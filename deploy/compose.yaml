@@ -3,7 +3,7 @@ name: kswu
 services:
   web:
     # CI replaces this only after a successful main-branch build and smoke check.
-    image: &image ghcr.io/biscuitnuke/kswu:sha-d2db6613a1b546bd344ceff8b21d6400ac3a69c2-48193331450-1
+    image: &image ghcr.io/biscuitnuke/kswu:sha-31d2f85eb3e9fc93a6efb826519ae7a15ecff551-48470732864-1
     restart: unless-stopped
     user: "101:101"
     read_only: true
