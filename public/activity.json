@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-11T06:39:24.878Z",
+  "updatedAt": "2026-12-14T04:27:30.219Z",
   "items": [
     {
       "repository": "BiscuitNuke/KSWU",
@@ -22,13 +22,6 @@
       "title": "RoamArc page: four-tab tour, privacy section, gallery (#14)",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/96a49e8d369e7a8ed1959f9d2b85a1ebcfd42c32",
       "date": "2026-11-24T03:03:44Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "751fc26c39e65759cce40d6a622938a400b09692",
-      "title": "Desk PC drawing, redone from the photos (#13)",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/751fc26c39e65759cce40d6a622938a400b09692",
-      "date": "2026-11-24T02:49:03Z"
     }
   ]
 }
