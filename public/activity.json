@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T04:27:30.219Z",
+  "updatedAt": "2026-12-16T06:38:04.550Z",
   "items": [
     {
       "repository": "BiscuitNuke/KSWU",
@@ -15,13 +15,6 @@
       "title": "Project pages: a signature piece on each (#15)",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/4c73f4e90c5d8a85a68b0b6f4ed9e0b62a8283c9",
       "date": "2026-11-24T03:18:32Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "96a49e8d369e7a8ed1959f9d2b85a1ebcfd42c32",
-      "title": "RoamArc page: four-tab tour, privacy section, gallery (#14)",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/96a49e8d369e7a8ed1959f9d2b85a1ebcfd42c32",
-      "date": "2026-11-24T03:03:44Z"
     }
   ]
 }
