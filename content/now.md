@@ -20,6 +20,7 @@ The Baja's engine is at the shop getting a closed-deck long block and a bigger t
 
 ## Building
 
-- The Flight Wall needs a wall mount that doesn't fall over mid-print.
-- First FPV quad: a 3" build on DJI O4. The goal is cinewhoops.
+- Flightwall improvements, including weather/space tracking.
+- First 5" FPV Quad. Trying some new things out with my tinywhoop too. 
 - RoamArc, my road-exploring iPhone app, when I have a free weekend.
+- Baja HAM Equipment. Planning on making it suitable for off-grid comms.

@@ -199,6 +199,33 @@ export const projects: Project[] = [
         ],
     },
     {
+        slug: "raskalai",
+        name: "Raskal AI",
+        kind: "AI Stack",
+        status: "In Development",
+        dates: "2026 — now",
+        summary: "A custom AI development stack with varying tiers for types of escalation. Ranges from small local models, to Codex or Claude Code API calls.",
+        stack: "Open WebUI / Main Orchestration / Shared storage drives / Agent Sandboxes",
+        facts: [
+            { value: "5", label: "Different types of models" },
+            { value: "4", label: "Different computers" },
+            { value: "1", label: "Main orchestration page" },
+        ],
+        story: [
+            "I'm a guy who has always like to learn more about how AI works and how agents can work together. Back in 2022, I was messing around with GPT-2, and now i'm building my own AI stack.",
+            "The plan is for me to be able to use my computer power to improve my apps, locally, and also try and learn. more about how AI traning works.",
+        ],
+        did: [
+            "Setup primary orchestration across my Mac, two testing PCs, and my primary desktop.",
+            "Made everything go through the primary Authentik gateway for security, and make sure that all agents have sandboxes",
+            "Manage to get models to escalate based off of difficulty, automatically, and query me if a Frontier model needs to be roped in.",
+        ],
+        now: "Working. Kind of. Needs to have my desktop online to do real stuff.",
+        broke: [
+            "A lot of things, primarily my brain as I had to figure out how to make everything work together.",
+        ],
+    },
+    {
         slug: "roamarc",
         name: "RoamArc",
         kind: "iOS app",
