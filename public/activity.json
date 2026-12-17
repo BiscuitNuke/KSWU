@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T06:38:04.550Z",
+  "updatedAt": "2026-12-17T17:37:03.131Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "d95a58c379a2b0c686e127870e7cb502c2b837ae",
+      "title": "Some projects",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/d95a58c379a2b0c686e127870e7cb502c2b837ae",
+      "date": "2026-12-17T17:36:26Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "e7f49901a81ec81344bfea60b17c2d447d44b18b",
       "title": "Something on every page (#16)",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/e7f49901a81ec81344bfea60b17c2d447d44b18b",
       "date": "2026-11-24T03:59:45Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "4c73f4e90c5d8a85a68b0b6f4ed9e0b62a8283c9",
-      "title": "Project pages: a signature piece on each (#15)",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/4c73f4e90c5d8a85a68b0b6f4ed9e0b62a8283c9",
-      "date": "2026-11-24T03:18:32Z"
     }
   ]
 }
