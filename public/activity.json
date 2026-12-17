@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T17:37:03.131Z",
+  "updatedAt": "2026-12-17T18:29:25.203Z",
   "items": [
     {
       "repository": "BiscuitNuke/KSWU",
@@ -8,13 +8,6 @@
       "title": "Some projects",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/d95a58c379a2b0c686e127870e7cb502c2b837ae",
       "date": "2026-12-17T17:36:26Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "e7f49901a81ec81344bfea60b17c2d447d44b18b",
-      "title": "Something on every page (#16)",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/e7f49901a81ec81344bfea60b17c2d447d44b18b",
-      "date": "2026-11-24T03:59:45Z"
     }
   ]
 }
