@@ -16,8 +16,16 @@ const build = {
 const terminal = [
     { cmd: "whoami", out: "kieran wittstruck · K2KSW" },
     { cmd: "cat roles", out: "infrastructure · security engineering · IR" },
-    { cmd: "ls ~/builds", out: "hamlab/  raskal/  hambot/  flightwall/  roamarc/" },
+    { cmd: "ls ~/builds", out: "honeypot-soc/  raskal/  hamlab/  raskal-ai/  hambot/  flightwall/" },
+    { cmd: "systemctl is-active soc", out: "active · T-Pot → Wazuh 5 → attackfeed → you" },
     { cmd: "git log -1 --oneline", out: build.sha + " · built " + build.date },
+];
+
+const infra = [
+    { slug: "hamlab", name: "HamLab", role: "The house's production rack", points: ["vSphere HA on Dell EPYC hosts", "512 GB RAM · 100 TB raw storage", "AD, two-tier PKI, 802.1X", "Juniper EX4400 core"] },
+    { slug: "raskal", name: "Raskal", role: "My own little enterprise", points: ["One MS-01 under my monitor", "Passwordless SSO with a YubiKey", "Caddy gateway in a DMZ zone", "Nightly patches, backups, config commits"] },
+    { slug: "honeypot", name: "Honeypot SOC", role: "Real attackers, real alerts", points: ["T-Pot in an isolated zone", "Wazuh 5 SIEM with MITRE-tagged findings", "Correlation against my real servers", "One malware sample a night into CAPE"] },
+    { slug: "raskalai", name: "Raskal AI", role: "Local first, frontier on approval", points: ["M5 Max Mac, RTX 5090 desktop, CPU box", "Router that escalates by difficulty", "Agents in gVisor sandboxes", "Reverse-engineering lane, local only"] },
 ];
 
 export default function Home() {
@@ -38,8 +46,9 @@ export default function Home() {
                 <div className="hero-grid">
                     <p className="hero-lead">
                         I'm a cybersecurity BS/MS student at RIT and a network tech on RIT's NetComm team.
-                        At home I run a vSphere cluster, my own SSO, and a Discord bot that patches my servers.
-                        This site runs on that stuff too.
+                        At home I run a vSphere cluster, my own passwordless SSO, a honeypot with a Wazuh SIEM behind it,
+                        a local-first AI stack, and a Discord bot that patches my servers. This site runs on that stuff too,
+                        as does the <Link className="text-link" href="/attacks/">live attack map</Link>.
                     </p>
                     <div className="term" aria-label="Terminal readout">
                         <div className="term-bar"><span /><span /><span /><em>kieran@ksw.dev: ~</em></div>
@@ -60,6 +69,24 @@ export default function Home() {
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <section className="infra-section wrap" aria-labelledby="infra-title">
+                <div className="section-head">
+                    <p className="label">The infrastructure</p>
+                    <MaskText id="infra-title" lines={["What it all runs on."]} />
+                    <p className="section-note">Everything here is real, in my house, and running right now. Each one links to the full build.</p>
+                </div>
+                <ol className="infra-grid">
+                    {infra.map(x => <li key={x.slug}>
+                        <Link className="infra-card" href={"/projects/" + x.slug + "/"}>
+                            <span className="label">{x.role}</span>
+                            <b>{x.name}</b>
+                            <ul>{x.points.map(p => <li key={p}>{p}</li>)}</ul>
+                            <em>Read the build →</em>
+                        </Link>
+                    </li>)}
+                </ol>
             </section>
 
             <section className="work-section wrap" id="work" aria-labelledby="work-title">

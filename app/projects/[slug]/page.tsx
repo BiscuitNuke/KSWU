@@ -59,6 +59,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {project.slug === "wannacry" && <RevTerminal />}
             {project.slug === "roamarc" && <><RoamDemo /><RoamTabs /></>}
             <div className="case-drawing"><ProjectDrawing slug={project.slug} /></div>
+
+            {project.parts && <section className="parts" aria-labelledby="parts-title">
+                <p className="label" id="parts-title">How it fits together</p>
+                <ol className="parts-flow">
+                    {project.parts.map((part, i) => <li key={part.name}>
+                        <span className="parts-n">{String(i + 1).padStart(2, "0")}</span>
+                        <b>{part.name}</b>
+                        <span>{part.what}</span>
+                    </li>)}
+                </ol>
+            </section>}
             {project.slug === "roamarc" && <RoamPrivacy />}
 
             <div className="case-body">
@@ -74,6 +85,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                     <p className="label">What broke</p>
                     <ul className="did broke">{project.broke.map(item => <li key={item}>{item}</li>)}</ul>
                 </section>
+                {project.learned && <section>
+                    <p className="label">What I learned</p>
+                    {project.learned.map(p => <p key={p}>{p}</p>)}
+                </section>}
                 <section>
                     <p className="label">Where it's at</p>
                     <p>{project.now}</p>
