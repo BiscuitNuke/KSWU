@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T21:33:42.573Z",
+  "updatedAt": "2026-12-21T21:35:08.472Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "9aceb3878fad77bb061987504881f5a0860971e5",
+      "title": "Lab strip: honeypot count and site build time; phone layout fix for the attack status line",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/9aceb3878fad77bb061987504881f5a0860971e5",
+      "date": "2026-12-21T21:34:43Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "7cf14b8bdeb52cce0adfa6dbaaa8f925090a516f",
@@ -29,13 +36,6 @@
       "title": "Add live honeypot attack map at /attacks",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/d2f3e5b58d09dfc70fcb4bbeb8e65be7565f1adb",
       "date": "2026-12-21T20:33:49Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "d95a58c379a2b0c686e127870e7cb502c2b837ae",
-      "title": "Some projects",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/d95a58c379a2b0c686e127870e7cb502c2b837ae",
-      "date": "2026-12-17T17:36:26Z"
     }
   ]
 }
