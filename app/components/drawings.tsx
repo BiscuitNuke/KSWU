@@ -567,7 +567,7 @@ export function AuthFlow() {
         { from: 1, to: 2, y: 155, t: "forward auth: who is this?" },
         { from: 2, to: 1, y: 200, t: "no session" },
         { from: 1, to: 0, y: 245, t: "go log in" },
-        { from: 0, to: 2, y: 290, t: "password + MFA" },
+        { from: 0, to: 2, y: 290, t: "YubiKey tap, no password" },
         { from: 0, to: 1, y: 335, t: "GET again, with a session" },
         { from: 1, to: 2, y: 370, t: "check" },
         { from: 1, to: 3, y: 405, t: "allowed. proxy it", hot: true },
@@ -740,8 +740,36 @@ const drawings: Record<string, D[]> = {
     wannacry: [{ C: KillSwitch, title: "Phases and the kill switch", meta: "CSEC 202" }],
 };
 
-export function ProjectDrawing({ slug }: { slug: string }) {
-    return <>{(drawings[slug] || []).map((d, i) => <Fig key={d.title} n={String(i + 1).padStart(2, "0")} title={d.title} meta={d.meta} className={d.C === Rack ? "fig-rack" : ""}><d.C /></Fig>)}</>;
+export function ProjectDrawing({ slug, index, n }: { slug: string; index?: number; n?: number }) {
+    const list = drawings[slug] || [];
+    const pick = index == null ? list.map((d, i) => [d, i] as const) : list[index] ? [[list[index], index] as const] : [];
+    return <>{pick.map(([d, i]) => <Fig key={d.title} n={String((n ?? i + 1)).padStart(2, "0")} title={d.title} meta={d.meta} className={d.C === Rack ? "fig-rack" : ""}><d.C /></Fig>)}</>;
+}
+
+export function drawingCount(slug: string) {
+    return (drawings[slug] || []).length;
+}
+
+/* ───────────── Zones: who can talk to whom ───────────── */
+export type Zones = { zones: { name: string; note: string; items: string[] }[]; flows: { from: string; to: string; what: string; ok: boolean }[] };
+
+export function ZoneDiagram({ data }: { data: Zones }) {
+    return <div className="zone-wrap">
+        <ol className="zone-row">
+            {data.zones.map(z => <li key={z.name} className="zone">
+                <span className="zone-name">{z.name}</span>
+                <span className="zone-note">{z.note}</span>
+                <ul>{z.items.map(i => <li key={i}>{i}</li>)}</ul>
+            </li>)}
+        </ol>
+        <ul className="zone-flows">
+            {data.flows.map(f => <li key={f.from + f.to + f.what} className={f.ok ? "ok" : "no"}>
+                <b>{f.ok ? "allow" : "block"}</b>
+                <span>{f.from}</span><i aria-hidden="true">{f.ok ? "→" : "⇸"}</i><span>{f.to}</span>
+                <em>{f.what}</em>
+            </li>)}
+        </ul>
+    </div>;
 }
 
 /* ───────────── Icons for "Off the clock" ───────────── */

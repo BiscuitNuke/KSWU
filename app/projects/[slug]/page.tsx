@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Navigation } from "../../components/nav";
 import Footer from "../../components/footer";
 import { MaskText, InView } from "../../components/reveal";
-import { ProjectDrawing } from "../../components/drawings";
+import { Fig, ProjectDrawing, ZoneDiagram, drawingCount } from "../../components/drawings";
 import { LabStatus, FlightsNow } from "../../components/live";
 import { RoamDemo } from "../../components/roam-demo";
 import { RoamTabs, RoamGallery } from "../../components/roam-more";
@@ -51,51 +51,55 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 {project.facts.map(fact => <div key={fact.label}><CountUp value={fact.value} /><span>{fact.label}</span></div>)}
             </InView>
 
-            {project.slug === "flight-wall" && <><FlightsNow /><LedBoard /></>}
-            {project.slug === "raskal" && <><LabStatus /><RequestTrace /></>}
-            {project.slug === "honeypot" && <AttackMap compact />}
-            {project.slug === "hamlab" && <StackLayers />}
-            {project.slug === "hambot" && <DiscordDemo />}
-            {project.slug === "wannacry" && <RevTerminal />}
-            {project.slug === "roamarc" && <><RoamDemo /><RoamTabs /></>}
-            <div className="case-drawing"><ProjectDrawing slug={project.slug} /></div>
+            {(() => {
+                // Visuals, spread between the text sections instead of stacked at the top.
+                const visuals: React.ReactNode[] = [];
+                let fig = 0;
+                const drawing = (i: number) => <div className="case-drawing case-visual" key={"d" + i}><ProjectDrawing slug={project.slug} index={i} n={++fig} /></div>;
+                const count = drawingCount(project.slug);
+                if (count > 0) visuals.push(drawing(0));
+                const widget = {
+                    "flight-wall": <><FlightsNow /><LedBoard /></>,
+                    raskal: <><LabStatus /><RequestTrace /></>,
+                    honeypot: <AttackMap compact />,
+                    hamlab: <StackLayers />,
+                    hambot: <DiscordDemo />,
+                    wannacry: <RevTerminal />,
+                    roamarc: <><RoamDemo /><RoamTabs /></>,
+                }[project.slug];
+                if (widget) visuals.push(<div className="case-visual" key="w">{widget}</div>);
+                if (project.parts) visuals.push(<div className="case-visual" key="p"><section className="parts" aria-labelledby="parts-title">
+                    <p className="label" id="parts-title">How it fits together</p>
+                    <ol className="parts-flow">
+                        {project.parts.map((part, i) => <li key={part.name}>
+                            <span className="parts-n">{String(i + 1).padStart(2, "0")}</span>
+                            <b>{part.name}</b>
+                            <span>{part.what}</span>
+                        </li>)}
+                    </ol>
+                </section></div>);
+                if (project.zones) { const z = project.zones; const n = ++fig; visuals.push(<div className="case-drawing case-visual" key="z"><Fig n={String(n).padStart(2, "0")} title={z.title} meta={z.meta}><ZoneDiagram data={z} /></Fig></div>); }
+                for (let i = 1; i < count; i++) visuals.push(drawing(i));
+                if (project.slug === "roamarc") visuals.push(<div className="case-visual" key="rp"><RoamPrivacy /></div>);
 
-            {project.parts && <section className="parts" aria-labelledby="parts-title">
-                <p className="label" id="parts-title">How it fits together</p>
-                <ol className="parts-flow">
-                    {project.parts.map((part, i) => <li key={part.name}>
-                        <span className="parts-n">{String(i + 1).padStart(2, "0")}</span>
-                        <b>{part.name}</b>
-                        <span>{part.what}</span>
-                    </li>)}
-                </ol>
-            </section>}
-            {project.slug === "roamarc" && <RoamPrivacy />}
-
-            <div className="case-body">
-                <section>
-                    <p className="label">What it is</p>
-                    {project.story.map(p => <p key={p}>{p}</p>)}
-                </section>
-                <section>
-                    <p className="label">What I did</p>
-                    <ul className="did">{project.did.map(item => <li key={item}>{item}</li>)}</ul>
-                </section>
-                <section>
-                    <p className="label">What broke</p>
-                    <ul className="did broke">{project.broke.map(item => <li key={item}>{item}</li>)}</ul>
-                </section>
-                {project.learned && <section>
-                    <p className="label">What I learned</p>
-                    {project.learned.map(p => <p key={p}>{p}</p>)}
-                </section>}
-                <section>
-                    <p className="label">Where it's at</p>
-                    <p>{project.now}</p>
-                    {project.slug === "raskal" && <p><Link className="text-link" href="/writeups/one-login/">The twelve things that broke on the way</Link></p>}
-                    {project.slug === "honeypot" && <p><Link className="text-link" href="/writeups/honeypot-soc/">The full write-up</Link> · <Link className="text-link" href="/attacks/">Live attack map</Link></p>}
-                </section>
-            </div>
+                const sections: React.ReactNode[] = [
+                    <section key="s"><p className="label">What it is</p>{project.story.map(p => <p key={p}>{p}</p>)}</section>,
+                    <section key="d"><p className="label">What I did</p><ul className="did">{project.did.map(item => <li key={item}>{item}</li>)}</ul></section>,
+                    <section key="b"><p className="label">What broke</p><ul className="did broke">{project.broke.map(item => <li key={item}>{item}</li>)}</ul></section>,
+                    ...(project.learned ? [<section key="l"><p className="label">What I learned</p>{project.learned.map(p => <p key={p}>{p}</p>)}</section>] : []),
+                    <section key="n"><p className="label">Where it&apos;s at</p><p>{project.now}</p>
+                        {project.slug === "raskal" && <p><Link className="text-link" href="/writeups/one-login/">The twelve things that broke on the way</Link></p>}
+                        {project.slug === "honeypot" && <p><Link className="text-link" href="/writeups/honeypot-soc/">The full write-up</Link> · <Link className="text-link" href="/attacks/">Live attack map</Link></p>}
+                    </section>,
+                ];
+                const out: React.ReactNode[] = [];
+                sections.forEach((sec, i) => {
+                    out.push(<div className="case-body" key={"b" + i}>{sec}</div>);
+                    if (i < sections.length - 1 && visuals.length) out.push(visuals.shift());
+                });
+                out.push(...visuals);
+                return out;
+            })()}
 
             {project.slug === "roamarc" && <RoamGallery />}
 

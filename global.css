@@ -1012,3 +1012,26 @@ html.zoom-open, html.zoom-open body { overflow: hidden; }
 .infra-card em { margin-top: auto; padding-top: 0.6rem; font-style: normal; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange); }
 @media (max-width: 1000px) { .infra-grid { grid-template-columns: 1fr 1fr; } .infra-grid > li:nth-child(3) { border-left: 0; } .infra-grid > li:nth-child(n+3) { border-top: 1px solid var(--line); } }
 @media (max-width: 600px) { .infra-grid { grid-template-columns: 1fr; } .infra-grid > li + li { border-left: 0; border-top: 1px solid var(--line); } }
+
+/* Project pages: zone diagram */
+.zone-wrap { padding: 1.25rem; display: grid; gap: 1.25rem; }
+.zone-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
+.zone { border: 1px dashed var(--line); border-radius: 4px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.zone-name { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange); }
+.zone-note { font-size: 0.82rem; color: var(--muted); }
+.zone ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
+.zone ul li { font-size: 0.86rem; color: var(--ink); padding: 0.3rem 0.5rem; background: var(--panel); border: 1px solid var(--line); border-radius: 3px; }
+.zone-flows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.86rem; }
+.zone-flows li { display: grid; grid-template-columns: 3.6rem auto 1.2rem auto 1fr; gap: 0.6rem; align-items: baseline; color: var(--text-2); }
+.zone-flows b { font-family: var(--mono); font-weight: 400; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.zone-flows .ok b, .zone-flows .ok i { color: #3fb950; }
+.zone-flows .no b, .zone-flows .no i { color: #e5484d; }
+.zone-flows i { font-style: normal; text-align: center; }
+.zone-flows em { font-style: normal; color: var(--muted); font-size: 0.8rem; }
+@media (max-width: 760px) { .zone-flows li { grid-template-columns: 3.2rem 1fr; } .zone-flows i { display: none; } .zone-flows li > span:nth-of-type(2)::before { content: "→ "; } .zone-flows em { grid-column: 2; } }
+/* visuals placed between the text sections */
+.case-visual { margin: 0.5rem 0 0; }
+.case-visual .parts { margin: 0; }
+.case-body + .case-visual, .case-visual + .case-body { margin-top: 4rem; }
+.case-visual + .case-visual { margin-top: 2.5rem; }
+.case-visual.case-drawing { margin-bottom: 0; }

@@ -65,6 +65,7 @@ export type Project = {
     photos?: { src: string; alt: string; w: number; h: number }[];
     parts?: { name: string; what: string }[];
     learned?: string[];
+    zones?: { title: string; meta: string; zones: { name: string; note: string; items: string[] }[]; flows: { from: string; to: string; what: string; ok: boolean }[] };
 };
 
 export const projects: Project[] = [
@@ -101,9 +102,11 @@ export const projects: Project[] = [
         ],
         now: "Running every day. Next is a Wazuh agent on every real server, so correlation has more to look at, and then turning the blocklist from report-only to blocking once a week of data says it's safe.",
         broke: [
-            "The first version targeted Wazuh 4. Wazuh 5 changed the ports, index names and fields, so the reader was redone.",
-            "An egress test from the box showed a non-web port still open. I added a block for everything else.",
-            "UniFi allows 15 ports per forward and no port in two rules. The sensor listens on about 50, so that took five rules.",
+            "The first version was written for Wazuh 4. Wazuh 5 changed the ports, index names and field names, so the reader had to be redone.",
+            "The agent couldn't connect for a while, as Wazuh 5 agents use one new port and the firewall was still open on the old ones.",
+            "UniFi only takes 15 ports per forward and no port can be in two rules. The sensor listens on about 50, so that took 5 rules (and one fix for a port I had in two of them).",
+            "Only Cowrie had its own decoder, so a dashboard filter by integration hid every other honeypot. Filtering by the T-Pot log path fixed it.",
+            "The live map sat empty most of the time, as real traffic comes in bursts. When it's quiet, the map now replays the last 6 hours.",
         ],
         parts: [
             { name: "T-Pot sensor", what: "About 20 honeypots in an isolated zone" },
@@ -118,6 +121,7 @@ export const projects: Project[] = [
             "A honeypot is only useful with a pipeline behind it. The raw logs are noise until something correlates them with what's real.",
             "Overall, the most valuable part was treating the sensor as hostile from day one, as every design choice after that got easier.",
         ],
+        zones: {"title": "Who can talk to whom", "meta": "zone firewall · tested from the sensor", "zones": [{"name": "Internet", "note": "Scanners and bots", "items": ["SSH and Telnet", "Web apps", "SMB, RDP, databases", "Industrial protocols"]}, {"name": "Honeypot zone", "note": "Treated as already owned", "items": ["T-Pot sensor", "About 20 honeypots"]}, {"name": "Raskal", "note": "My real servers", "items": ["Wazuh 5 SIEM", "attackfeed", "HamBot"]}, {"name": "Lab sandbox", "note": "Malware stays here", "items": ["Triage and Ghidra", "CAPE detonation"]}], "flows": [{"from": "Internet", "to": "Honeypot", "what": "forwarded honeypot ports only", "ok": true}, {"from": "Honeypot", "to": "Wazuh", "what": "agent traffic, one port, one address", "ok": true}, {"from": "Honeypot", "to": "Internet", "what": "web updates only", "ok": true}, {"from": "Honeypot", "to": "Internet", "what": "everything else (no using it to attack others)", "ok": false}, {"from": "Honeypot", "to": "anything in the house", "what": "every internal address times out", "ok": false}, {"from": "Raskal server", "to": "Honeypot", "what": "pulls one sample by hash, read-only account", "ok": true}, {"from": "attackfeed", "to": "ksw.dev", "what": "country, type and time, 5 minutes late", "ok": true}]},
     },
     {
         slug: "raskal",
@@ -129,7 +133,7 @@ export const projects: Project[] = [
         stack: "Authentik / OIDC / Caddy / GitLab / Guacamole / Docker / ESXi",
         facts: [
             { value: "1", label: "login for every app" },
-            { value: "6", label: "VMs on one MS-01" },
+            { value: "9", label: "VMs on one MS-01" },
             { value: "Nightly", label: "updates, backups, config commits" },
         ],
         story: [
@@ -150,9 +154,11 @@ export const projects: Project[] = [
         ],
         now: "Running every day. Next up is an SNI router so HamLab and Raskal can share one public IP without either gateway holding the other's keys.",
         broke: [
-            "Docker skips the host firewall. My published ports were wide open until I put rules in the DOCKER-USER chain.",
+            "Docker skips the host firewall, so my published ports were wide open until I put rules in the DOCKER-USER chain.",
             "Moving this site over, the gateway couldn't reach it. A tcpdump showed SYNs with no replies, and the culprit was my own iptables chain. I fixed it in the script that builds the rules, not with a one-off.",
             "Caddy doesn't reload on docker compose up -d. You have to restart it.",
+            "A new firewall zone defaulted to allowing everything toward the gateway. Two rules now limit it to DNS and NTP.",
+            "A single-file bind mount kept the old config after a Git pull, so a config change now means a container restart.",
         ],
         parts: [
             { name: "Internet", what: "Only the ports I chose" },
@@ -166,6 +172,7 @@ export const projects: Project[] = [
             "Identity is the real perimeter. Once every app sits behind one login, adding a new one is a 10-minute job instead of a new attack surface.",
             "Overall, writing every firewall rule down before clicking it saved me more time than any tool did.",
         ],
+        zones: {"title": "The zones", "meta": "UDM zone firewall", "zones": [{"name": "Internet", "note": "Only what I forward", "items": ["HTTPS to the gateway", "Minecraft to the game server"]}, {"name": "DMZ", "note": "The only thing facing out", "items": ["Caddy gateway", "Guacamole"]}, {"name": "Internal", "note": "Apps behind SSO", "items": ["Authentik", "GitLab", "Browser VS Code", "Docker host (this site)"]}, {"name": "Games", "note": "Can't talk back in", "items": ["AMP panel", "Minecraft server"]}], "flows": [{"from": "Internet", "to": "Gateway", "what": "HTTPS only", "ok": true}, {"from": "Gateway", "to": "Internal apps", "what": "only after Authentik says yes", "ok": true}, {"from": "Internet", "to": "Internal", "what": "no direct path", "ok": false}, {"from": "Games", "to": "Internal", "what": "blocked, except the SSO token exchange through the gateway", "ok": false}, {"from": "Any new zone", "to": "Gateway", "what": "DNS and NTP only (the default was allow all)", "ok": true}]},
     },
     {
         slug: "hamlab",
@@ -218,6 +225,7 @@ export const projects: Project[] = [
             "Monitoring that nobody checks is the same as no monitoring. Every scrape target now has an alert for when it goes quiet.",
             "Overall, running the house on it forces me to plan changes like a real change window, which is the habit I wanted to build.",
         ],
+        zones: {"title": "Who can talk to whom", "meta": "Juniper core · UniFi edge", "zones": [{"name": "Household", "note": "Family Wi-Fi", "items": ["Phones and laptops"]}, {"name": "IoT", "note": "Things I don't trust", "items": ["Smart home devices"]}, {"name": "Lab", "note": "The cluster", "items": ["vSphere hosts", "VMs", "AD and PKI"]}, {"name": "Storage", "note": "Two separate paths", "items": ["iSCSI path A", "iSCSI path B", "TrueNAS"]}], "flows": [{"from": "Household", "to": "Lab", "what": "kept apart", "ok": false}, {"from": "IoT", "to": "Lab", "what": "kept apart", "ok": false}, {"from": "ESXi", "to": "TrueNAS", "what": "two iSCSI paths, MPIO", "ok": true}, {"from": "Monitoring", "to": "Hosts and switches", "what": "iDRAC, SNMPv3, vCenter", "ok": true}, {"from": "Clients", "to": "Network", "what": "802.1X with FreeRADIUS", "ok": true}]},
     },
     {
         slug: "raskalai",
@@ -265,6 +273,7 @@ export const projects: Project[] = [
             "Most work doesn't need a frontier model. Making local the default, and asking before going out, cut how often I reach for one.",
             "Overall, building it taught me more about how agents and models actually behave than using any single product did.",
         ],
+        zones: {"title": "The lanes", "meta": "enforced in the router", "zones": [{"name": "Main lane", "note": "Most of my work", "items": ["Local models first", "Claude or ChatGPT on approval"]}, {"name": "Flow lane", "note": "Unrestricted local models", "items": ["Mac or 5090 only"]}, {"name": "RE lane", "note": "Malware jobs", "items": ["Triage, Ghidra, CAPE", "Local only"]}, {"name": "Sandboxes", "note": "Where agents run", "items": ["gVisor runners", "Isolated network"]}], "flows": [{"from": "Main lane", "to": "Frontier model", "what": "only after I tap approve", "ok": true}, {"from": "Flow lane", "to": "Frontier model", "what": "refused in code, no config switch", "ok": false}, {"from": "RE lane", "to": "Frontier model", "what": "samples never leave the house", "ok": false}, {"from": "Sandbox", "to": "GitHub", "what": "no push credentials, the runner pushes the branch", "ok": false}, {"from": "Sandbox", "to": "Internet", "what": "allowlisted proxy only", "ok": true}]},
     },
     {
         slug: "wannacry",
@@ -326,9 +335,10 @@ export const projects: Project[] = [
         ],
         now: "Running. I keep adding modules when the house (or another project) asks for something.",
         broke: [
-            "GitLab CE can't pull-mirror. That's a paid feature. So I wrote a small container that pushes copies from GitHub every 15 minutes.",
-            "The Litter-Robot carbon filter reset kept getting stuck. I pulled the feature instead of shipping something flaky.",
+            "GitLab CE can't pull-mirror, as that's a paid feature. So I wrote a small container that pushes copies from GitHub every 15 minutes.",
+            "The Litter-Robot carbon filter reset kept getting stuck, so I pulled the feature instead of shipping something flaky.",
             "Letting a bot reboot servers is scary. Each VM only takes a fixed list of verbs from HamBot's key, so a bad command can't become a shell.",
+            "Attacker text in alerts could break Discord formatting (or ping people), so every attacker string is escaped and every IP and URL is defanged.",
         ],
         parts: [
             { name: "Sources", what: "Honeypot, servers, Flight Wall, AI stack, sensors" },
@@ -372,10 +382,10 @@ export const projects: Project[] = [
         ],
         now: "On the wall and running. The 3D-printed mount is still on version 2, and a second wall for the honeypot is waiting on parts.",
         broke: [
-            "The stock whip antenna got about 5 nm. Max gain gave zero messages. A real 1090 antenna in the window fixed it.",
+            "The stock whip antenna got about 5 nm, and max gain gave zero messages. A real 1090 antenna in the window fixed it.",
             "The logo flickered at about 60 Hz until I soldered the PWM jumper.",
             "Under systemd there's no HOME, so git threw \"dubious ownership\" and the updater kept retrying a bad commit every minute.",
-            "The Pi dropped off Wi-Fi at night. It got a watchdog that restarts Wi-Fi, then reboots.",
+            "The Pi dropped off Wi-Fi at night, so it got a watchdog that restarts Wi-Fi, then reboots.",
             "A smoke test on a fake panel caught a crash that py_compile missed. Now it runs before every push.",
         ],
         parts: [
