@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T21:53:12.635Z",
+  "updatedAt": "2026-12-21T21:56:44.701Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "39dcfecfc66883ad4c12c2207db6b8667e01ce4e",
+      "title": "Attack map: fix feed timestamp filter that dropped every event; breathing origin markers, origin ripples, hit bursts, fast catch-up on load",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/39dcfecfc66883ad4c12c2207db6b8667e01ce4e",
+      "date": "2026-12-21T21:56:19Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "c27cf282fc47fed64b4c22a725cffd5afedeea54",
@@ -29,13 +36,6 @@
       "title": "Share cards per page, RSS feed, canonical links, Person and BlogPosting structured data",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/7cf14b8bdeb52cce0adfa6dbaaa8f925090a516f",
       "date": "2026-12-21T21:33:12Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "4f087a771170f112991b203ad45a630a095bc755",
-      "title": "Attacks page: live ticker, type filters, 6 h timeline, trap breakdown, count-up stats; honeypot write-up; Raskal AI rewrite",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/4f087a771170f112991b203ad45a630a095bc755",
-      "date": "2026-12-21T21:31:36Z"
     }
   ]
 }
