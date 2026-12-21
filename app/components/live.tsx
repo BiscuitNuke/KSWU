@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 type Live = {
     updated: number;
     lab?: { services: { name: string; up: boolean; uptime24: number | null }[]; up: number; total: number; stale?: boolean } | null;
+    attacks?: { attacks_24h: number; countries_24h: number } | null;
     flights?: { in_range: number; heard_today: number; farthest_nm: number | null; board_on: boolean; on_board: { type: string; alt_ft: number | null } | null; stale?: boolean } | null;
 };
 
@@ -28,11 +29,14 @@ function ago(ts: number) {
     const s = Math.max(0, Math.round(Date.now() / 1000 - ts));
     if (s < 90) return "just now";
     if (s < 3600) return Math.round(s / 60) + " min ago";
-    return Math.round(s / 3600) + " h ago";
+    if (s < 172800) return Math.round(s / 3600) + " h ago";
+    return Math.round(s / 86400) + " days ago";
 }
 
 // Older than 15 minutes means the feed itself stopped. Say so instead of pretending.
 const old = (l: Live) => Date.now() / 1000 - l.updated > 900;
+
+const BUILT = Number(process.env.NEXT_PUBLIC_BUILT_AT || 0);
 
 export function LabStatus() {
     const live = useLive();
@@ -53,6 +57,10 @@ export function LabStatus() {
                 {s.uptime24 != null && <em>{s.uptime24.toFixed(s.uptime24 >= 99.95 ? 0 : 1)}% · 24h</em>}
             </li>)}
         </ul>
+        <p className="live-foot">
+            {live.attacks && <a href="/attacks/"><span className="nav-dot" aria-hidden="true" />Honeypot: {live.attacks.attacks_24h.toLocaleString()} attacks from {live.attacks.countries_24h} countries · 24h</a>}
+            {BUILT > 0 && <span>Site built {ago(BUILT)}</span>}
+        </p>
     </div>;
 }
 

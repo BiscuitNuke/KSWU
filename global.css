@@ -972,3 +972,13 @@ html.zoom-open, html.zoom-open body { overflow: hidden; }
     .atk-ticker { position: static; width: auto; margin-top: 0.75rem; flex-direction: column; }
     .atk-tick:nth-child(n+4) { display: none; }
 }
+
+/* Lab strip footer: honeypot count and build time */
+.live-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin: 0.9rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.05em; color: var(--muted); text-transform: uppercase; }
+.live-foot a { display: inline-flex; align-items: center; gap: 0.5em; color: var(--ink); text-decoration: none; }
+.live-foot a:hover { color: var(--orange); }
+@media (max-width: 760px) {
+    .atk-head .live-head { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.6rem; row-gap: 0.3rem; }
+    .atk-head .live-head .live-ago { grid-column: 2; }
+    .live-foot { flex-direction: column; }
+}
