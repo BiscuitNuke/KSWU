@@ -33,7 +33,7 @@ export default function AttacksPage() {
                     <li><b>Feed.</b> A small service reads Wazuh with a read-only account, looks up each source&apos;s country, and alerts me on Discord. It writes a public copy every minute.</li>
                     <li><b>This page.</b> The public copy is country level only and at least 5 minutes old. No IP addresses, usernames, commands, URLs or file hashes leave my network.</li>
                 </ol>
-                <p>The same feed drives an LED wall in my room. More in the <Link className="text-link" href="/writeups/">writeups</Link>.</p></div>
+                <p>The same feed drives an LED wall in my room. How it all fits together: <Link className="text-link" href="/writeups/honeypot-soc/">the full write-up</Link>.</p></div>
             </section>
         </main>
         <Footer />

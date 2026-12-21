@@ -941,3 +941,34 @@ html.zoom-open, html.zoom-open body { overflow: hidden; }
 /* Homepage: compact attack map */
 .atk-compact { margin: 0.9rem 0 0; font-size: 0.92rem; }
 .atk-compact a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* /attacks: dynamic parts */
+.atk-map { position: relative; }
+.atk-grid { grid-template-columns: repeat(3, 1fr); }
+.atk-wide { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+.atk-panel.atk-wide + .atk-panel { border-left: 0; }
+.atk-ticker { position: absolute; right: 1.5rem; bottom: 1.25rem; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 0.3rem; width: min(17rem, 40%); pointer-events: none; }
+.atk-tick { display: grid; grid-template-columns: 0.6rem 1fr auto auto; gap: 0.5rem; align-items: center; padding: 0.35rem 0.6rem; background: color-mix(in srgb, var(--bg) 82%, transparent); border: 1px solid var(--line); border-radius: 4px; font-size: 0.75rem; color: var(--text-2); animation: atk-in 0.4s ease-out both; backdrop-filter: blur(4px); }
+.atk-tick:nth-child(n+4) { opacity: 0.5; }
+.atk-tick .atk-swatch { margin: 0; width: 0.55rem; height: 0.55rem; }
+.atk-tick b { font-weight: 500; color: var(--ink); }
+.atk-tick em { font-style: normal; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+@keyframes atk-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.atk-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.9rem 1rem; border: 1px solid var(--line); border-top: 0; }
+.atk-chip { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 0.82rem; cursor: pointer; transition: opacity 0.2s, border-color 0.2s; }
+.atk-chip .atk-swatch { margin: 0; }
+.atk-chip:hover { border-color: var(--muted); }
+.atk-chip.off { opacity: 0.4; text-decoration: line-through; }
+.atk-chip:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.atk-timeline { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 4.5rem; margin: 0.9rem 0 1.2rem; }
+.atk-timeline span { flex: 1; display: flex; flex-direction: column-reverse; min-height: 3px; border-radius: 2px 2px 0 0; overflow: hidden; background: var(--line); }
+.atk-timeline span i { display: block; }
+.atk-timeline em { position: absolute; bottom: -1.2rem; font-style: normal; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+.atk-tl-l { left: 0; } .atk-tl-r { right: 0; }
+@media (prefers-reduced-motion: reduce) { .atk-tick { animation: none; } }
+@media (max-width: 1000px) { .atk-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) {
+    .atk-grid { grid-template-columns: 1fr; }
+    .atk-ticker { position: static; width: auto; margin-top: 0.75rem; flex-direction: column; }
+    .atk-tick:nth-child(n+4) { display: none; }
+}

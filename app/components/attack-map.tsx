@@ -56,8 +56,14 @@ function useFeed() {
 
 type Arc = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; color: string; start: number };
 
-function MapCanvas({ feed, onReplay }: { feed: Feed | null; onReplay?: (on: boolean) => void }) {
+function MapCanvas({ feed, onReplay, hidden, onFire }: {
+    feed: Feed | null; onReplay?: (on: boolean) => void; hidden?: Set<Kind>; onFire?: (ev: Ev) => void;
+}) {
     const ref = useRef<HTMLCanvasElement>(null);
+    const hiddenRef = useRef<Set<Kind>>(new Set());
+    const fireRef = useRef<((ev: Ev) => void) | undefined>(undefined);
+    hiddenRef.current = hidden || new Set();
+    fireRef.current = onFire;
     const queue = useRef<{ at: number; ev: Ev }[]>([]);
     const lastT = useRef(0);
     const lastLive = useRef(0);
@@ -177,7 +183,12 @@ function MapCanvas({ feed, onReplay }: { feed: Feed | null; onReplay?: (on: bool
         };
 
         const frame = (now: number) => {
-            while (queue.current.length && queue.current[0].at <= now) spawn(queue.current.shift()!.ev, now);
+            while (queue.current.length && queue.current[0].at <= now) {
+                const ev = queue.current.shift()!.ev;
+                if (hiddenRef.current.has(ev.kind)) continue;
+                spawn(ev, now);
+                fireRef.current?.(ev);
+            }
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, w, h);
             ctx.drawImage(base, 0, 0, w, h);
@@ -248,13 +259,77 @@ function ago(ts: number) {
     return Math.round(s / 3600) + " h ago";
 }
 
+function CountUp({ value }: { value: number }) {
+    const [shown, setShown] = useState(value);
+    const from = useRef(value);
+    useEffect(() => {
+        const start = from.current, end = value;
+        if (start === end) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(end); from.current = end; return; }
+        const t0 = performance.now(); let raf = 0;
+        const step = (now: number) => {
+            const k = Math.min(1, (now - t0) / 900);
+            setShown(Math.round(start + (end - start) * (1 - Math.pow(1 - k, 3))));
+            if (k < 1) raf = requestAnimationFrame(step); else from.current = end;
+        };
+        raf = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(raf);
+    }, [value]);
+    return <>{shown.toLocaleString()}</>;
+}
+
+const HP_NAME: Record<string, string> = {
+    cowrie: "Cowrie · SSH/Telnet shell", dionaea: "Dionaea · SMB, FTP, malware", heralding: "Heralding · login traps",
+    h0neytr4p: "h0neytr4p · web exploits", rdphoneypot: "RDP honeypot", conpot: "Conpot · industrial",
+    tanner: "Tanner · web app", honeytrap: "Honeytrap · any port", mailoney: "Mailoney · SMTP",
+    redishoneypot: "Redis", adbhoney: "ADB · Android", ciscoasa: "Cisco ASA", citrixhoneypot: "Citrix",
+    elasticpot: "Elasticsearch", miniprint: "Printer", sentrypeer: "SIP · VoIP", wordpot: "WordPress",
+    dicompot: "DICOM · medical imaging", medpot: "HL7 · medical", ipphoney: "IPP printer", endlessh: "Endlessh · SSH tarpit",
+};
+
+function Timeline({ events }: { events: Ev[] }) {
+    if (!events.length) return <p className="muted small-note">No events in the window yet.</p>;
+    const now = Math.max(...events.map(e => e.t));
+    const bins = 24, size = 900; // 24 x 15 min = 6 h
+    const counts = Array.from({ length: bins }, () => ({ n: 0, k: {} as Partial<Record<Kind, number>> }));
+    for (const e of events) {
+        const i = bins - 1 - Math.floor((now - e.t) / size);
+        if (i < 0 || i >= bins) continue;
+        counts[i].n++; counts[i].k[e.kind] = (counts[i].k[e.kind] || 0) + 1;
+    }
+    const max = Math.max(1, ...counts.map(c => c.n));
+    return <div className="atk-timeline" role="img" aria-label={"Attacks per 15 minutes over the last 6 hours, " + events.length + " in total"}>
+        {counts.map((c, i) => <span key={i} title={c.n + " in 15 min"} style={{ height: Math.max(3, (c.n / max) * 100) + "%" }}>
+            {KINDS.filter(k => c.k[k.id]).map(k => <i key={k.id} style={{ flexGrow: c.k[k.id], background: k.color }} />)}
+        </span>)}
+        <em className="atk-tl-l">6 h ago</em><em className="atk-tl-r">now</em>
+    </div>;
+}
+
+type Tick = { id: number; ev: Ev; at: number };
+
+let regionNames: Intl.DisplayNames | null = null;
+function region(cc: string) {
+    try { regionNames ??= new Intl.DisplayNames(["en"], { type: "region" }); return regionNames.of(cc) || cc; } catch { return cc; }
+}
+
 export function AttackMap({ compact = false }: { compact?: boolean }) {
     const { feed, failed } = useFeed();
     const [replay, setReplay] = useState(false);
+    const [hidden, setHidden] = useState<Set<Kind>>(new Set());
+    const [ticks, setTicks] = useState<Tick[]>([]);
+    const tickId = useRef(0);
+    const [, force] = useState(0);
+    useEffect(() => { const t = setInterval(() => force(x => x + 1), 15000); return () => clearInterval(t); }, []);
+    const onFire = (ev: Ev) => setTicks(t => [{ id: ++tickId.current, ev, at: Date.now() }, ...t].slice(0, 5));
+    const toggle = (k: Kind) => setHidden(h => { const n = new Set(h); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+    const names = new Map((feed?.countries || []).map(([cc, name]) => [cc, name]));
     const stale = feed ? Date.now() / 1000 - feed.generated > 900 : false;
     const top = feed?.countries.slice(0, 8) || [];
     const max = top.length ? top[0][2] : 1;
     const kindTotal = feed ? Object.values(feed.kinds).reduce((a, b) => a + (b || 0), 0) : 0;
+    const hps = feed?.honeypots.slice(0, 6) || [];
+    const hpMax = hps.length ? hps[0][1] : 1;
     return <div className="atk">
         <div className={"live-strip atk-head" + (stale || failed ? " stale" : "")} aria-live="polite">
             <p className="live-head">
@@ -263,17 +338,37 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
                 {feed && <span className="live-ago">updated {ago(feed.generated)}</span>}
             </p>
         </div>
-        <div className="atk-map"><MapCanvas feed={feed} onReplay={setReplay} /></div>
+        <div className="atk-map">
+            <MapCanvas feed={feed} onReplay={setReplay} hidden={hidden} onFire={compact ? undefined : onFire} />
+            {!compact && ticks.length > 0 && <ol className="atk-ticker" aria-label="Latest attacks on the map">
+                {ticks.map(t => <li key={t.id} className="atk-tick">
+                    <span className="atk-swatch" style={{ background: COLOR[t.ev.kind] }} />
+                    <span>{flag(t.ev.cc)} {names.get(t.ev.cc) || region(t.ev.cc)}</span>
+                    <b>{KINDS.find(k => k.id === t.ev.kind)?.label}</b>
+                    <em>{ago(t.ev.t)}</em>
+                </li>)}
+            </ol>}
+        </div>
         {compact ? <p className="atk-compact muted">
-            {feed ? <>{feed.attacks_24h.toLocaleString()} attacks from {feed.countries.length} countries in the last 24 h. </> : null}
+            {feed ? <><CountUp value={feed.attacks_24h} /> attacks from {feed.countries.length} countries in the last 24 h. </> : null}
             <a href="/attacks/">Full map, top countries and passwords →</a>
-        </p> : <div className="atk-grid">
+        </p> : <>
+        <div className="atk-filters" role="group" aria-label="Show attack types on the map">
+            {KINDS.map(k => <button key={k.id} type="button" aria-pressed={!hidden.has(k.id)} className={"atk-chip" + (hidden.has(k.id) ? " off" : "")} onClick={() => toggle(k.id)}>
+                <span className="atk-swatch" style={{ background: k.color }} />{k.label}
+            </button>)}
+        </div>
+        <div className="atk-grid">
             <dl className="live-stats atk-stats">
-                <div><dt>Attacks · 24h</dt><dd>{feed ? feed.attacks_24h.toLocaleString() : "–"}</dd></div>
-                <div><dt>Sources · 24h</dt><dd>{feed ? feed.sources_24h.toLocaleString() : "–"}</dd></div>
-                <div><dt>Countries · 24h</dt><dd>{feed ? feed.countries.length : "–"}</dd></div>
+                <div><dt>Attacks · 24h</dt><dd>{feed ? <CountUp value={feed.attacks_24h} /> : "–"}</dd></div>
+                <div><dt>Sources · 24h</dt><dd>{feed ? <CountUp value={feed.sources_24h} /> : "–"}</dd></div>
+                <div><dt>Countries · 24h</dt><dd>{feed ? <CountUp value={feed.countries.length} /> : "–"}</dd></div>
                 <div><dt>Latest malware</dt><dd className="live-small">{feed?.sample_family || "None analyzed yet"}</dd></div>
             </dl>
+            <div className="atk-panel atk-wide">
+                <p className="label">Last 6 hours · per 15 min</p>
+                <Timeline events={feed?.events || []} />
+            </div>
             <div className="atk-panel">
                 <p className="label">Top countries · 24h</p>
                 <ol className="atk-bars">
@@ -283,6 +378,17 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
                         <span className="atk-n">{n.toLocaleString()}</span>
                     </li>)}
                     {!top.length && <li className="muted">No data yet.</li>}
+                </ol>
+            </div>
+            <div className="atk-panel">
+                <p className="label">Which trap they hit · 24h</p>
+                <ol className="atk-bars">
+                    {hps.map(([hp, n]) => <li key={hp}>
+                        <span className="atk-cc">{HP_NAME[hp] || hp}</span>
+                        <span className="atk-bar"><i style={{ width: Math.max(2, (n / hpMax) * 100) + "%" }} /></span>
+                        <span className="atk-n">{n.toLocaleString()}</span>
+                    </li>)}
+                    {!hps.length && <li className="muted">No data yet.</li>}
                 </ol>
             </div>
             <div className="atk-panel">
@@ -298,7 +404,8 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
                     })}
                 </ul>
             </div>
-        </div>}
+        </div>
+        </>}
         {feed && !compact && <p className="muted small-note">{feed.attribution}</p>}
     </div>;
 }
