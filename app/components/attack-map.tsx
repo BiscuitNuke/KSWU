@@ -1,0 +1,295 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { WORLD } from "../../lib/world-dots";
+
+// Reads /attacks.json, which the lab feed rewrites every minute from the honeypot.
+// Country level only, and at least 5 minutes old. No addresses, usernames, passwords,
+// commands, URLs or hashes ever reach this file.
+type Kind = "ssh" | "web" | "smb" | "ics" | "other";
+type Ev = { t: number; cc: string; kind: Kind; lat: number; lon: number };
+type Feed = {
+    generated: number;
+    delay_s: number;
+    events: Ev[];
+    attacks_24h: number;
+    sources_24h: number;
+    countries: [string, string, number][];
+    kinds: Partial<Record<Kind, number>>;
+    honeypots: [string, number][];
+    top_passwords_7d?: [string, number][];
+    sample_family: string | null;
+    attribution: string;
+};
+
+export const KINDS: { id: Kind; label: string; color: string; what: string }[] = [
+    { id: "ssh", label: "SSH / Telnet", color: "#ff5a4e", what: "Logins and shell commands (Cowrie)" },
+    { id: "web", label: "Web", color: "#f2b33d", what: "Web apps, APIs, Elasticsearch, printers" },
+    { id: "smb", label: "SMB / RDP / DB", color: "#b07cff", what: "Windows shares, remote desktop, databases" },
+    { id: "ics", label: "Industrial", color: "#3fd0e0", what: "Modbus, IEC 104, BACnet, Kamstrup meters" },
+    { id: "other", label: "Other", color: "#c9c2ba", what: "Android debug, mail, SIP, scans" },
+];
+const COLOR: Record<Kind, string> = Object.fromEntries(KINDS.map(k => [k.id, k.color])) as Record<Kind, string>;
+const HOME = { lat: 43.16, lon: -77.61 }; // Rochester, city level
+const ARC_MS = 1700;
+const FLASH_MS = 2400;
+const MAX_ARCS = 60;
+
+function flag(cc: string) {
+    return /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 0x1f1e6 + c.charCodeAt(0) - 65)) : "";
+}
+
+function useFeed() {
+    const [feed, setFeed] = useState<Feed | null>(null);
+    const [failed, setFailed] = useState(false);
+    useEffect(() => {
+        let alive = true;
+        const load = () => fetch("/attacks.json", { cache: "no-store" })
+            .then(r => (r.ok ? r.json() : Promise.reject()))
+            .then((d: Feed) => { if (alive && d && Array.isArray(d.events)) { setFeed(d); setFailed(false); } })
+            .catch(() => { if (alive) setFailed(true); });
+        load();
+        const t = setInterval(load, 60000);
+        return () => { alive = false; clearInterval(t); };
+    }, []);
+    return { feed, failed };
+}
+
+type Arc = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; color: string; start: number };
+
+function MapCanvas({ feed }: { feed: Feed | null }) {
+    const ref = useRef<HTMLCanvasElement>(null);
+    const queue = useRef<{ at: number; ev: Ev }[]>([]);
+    const lastT = useRef(0);
+    const reduced = useRef(false);
+
+    // New events from each fetch are replayed over the next minute, in their real order.
+    useEffect(() => {
+        if (!feed) return;
+        const fresh = feed.events.filter(e => e.t > lastT.current).sort((a, b) => a.t - b.t);
+        if (!fresh.length) return;
+        const first = lastT.current === 0;
+        const recent = first ? fresh.filter(e => e.t >= fresh[fresh.length - 1].t - 180).slice(-150) : fresh;
+        lastT.current = fresh[fresh.length - 1].t;
+        const t0 = recent[0].t;
+        const span = Math.max(1, recent[recent.length - 1].t - t0);
+        const now = performance.now();
+        for (const ev of recent) queue.current.push({ at: now + ((ev.t - t0) / span) * 55000 + Math.random() * 800, ev });
+        queue.current.sort((a, b) => a.at - b.at);
+        if (queue.current.length > 3000) queue.current.splice(0, queue.current.length - 3000);
+    }, [feed]);
+
+    useEffect(() => {
+        const canvas = ref.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const bits = WORLD.rows.map(r => [...r].map(h => parseInt(h, 16).toString(2).padStart(4, "0")).join(""));
+        let w = 0, h = 0, cell = 0, dpr = 1, raf = 0;
+        const base = document.createElement("canvas");
+        let arcs: Arc[] = [];
+        const css = () => getComputedStyle(canvas);
+
+        const xy = (lat: number, lon: number) => [
+            ((lon + 180) / 360) * w,
+            ((WORLD.top - lat) / (WORLD.top - WORLD.bottom)) * h,
+        ];
+
+        let dark = true;
+        const drawBase = () => {
+            const bg = (css().getPropertyValue("--bg").trim() || "#070606").replace("#", "");
+            const lum = bg.length >= 6 ? (parseInt(bg.slice(0, 2), 16) + parseInt(bg.slice(2, 4), 16) + parseInt(bg.slice(4, 6), 16)) / 3 : 0;
+            dark = lum < 128;
+            const rect = canvas.getBoundingClientRect();
+            dpr = Math.min(2, window.devicePixelRatio || 1);
+            w = rect.width; h = rect.width * (WORLD.h / WORLD.w); cell = w / WORLD.w;
+            canvas.width = base.width = Math.round(w * dpr);
+            canvas.height = base.height = Math.round(h * dpr);
+            canvas.style.height = h + "px";
+            const b = base.getContext("2d")!;
+            b.setTransform(dpr, 0, 0, dpr, 0, 0);
+            b.clearRect(0, 0, w, h);
+            b.fillStyle = css().getPropertyValue("--dim").trim() || "#4d433c";
+            const r = Math.max(0.6, cell * 0.28);
+            for (let y = 0; y < WORLD.h; y++) for (let x = 0; x < WORLD.w; x++) {
+                if (bits[y][x] !== "1") continue;
+                b.beginPath(); b.arc((x + 0.5) * cell, (y + 0.5) * cell, r, 0, Math.PI * 2); b.fill();
+            }
+        };
+
+        const home = () => xy(HOME.lat, HOME.lon);
+
+        const spawn = (ev: Ev, now: number) => {
+            if (arcs.length >= MAX_ARCS) return;
+            const [x0, y0] = xy(ev.lat + (Math.random() - 0.5) * 3, ev.lon + (Math.random() - 0.5) * 3);
+            const [x1, y1] = home();
+            const d = Math.hypot(x1 - x0, y1 - y0);
+            arcs.push({ x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: Math.min(y0, y1) - d * 0.3, color: COLOR[ev.kind] || COLOR.other, start: now });
+        };
+
+        const at = (a: Arc, u: number) => {
+            const p = 1 - u;
+            return [p * p * a.x0 + 2 * p * u * a.cx + u * u * a.x1, p * p * a.y0 + 2 * p * u * a.cy + u * u * a.y1];
+        };
+
+        const drawStatic = () => {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(base, 0, 0, w, h);
+            const counts = new Map<string, { n: number; lat: number; lon: number; kind: Kind }>();
+            for (const e of feed?.events || []) {
+                const c = counts.get(e.cc) || { n: 0, lat: e.lat, lon: e.lon, kind: e.kind };
+                c.n++; counts.set(e.cc, c);
+            }
+            for (const c of counts.values()) {
+                const [x, y] = xy(c.lat, c.lon);
+                ctx.fillStyle = COLOR[c.kind]; ctx.globalAlpha = 0.75;
+                ctx.beginPath(); ctx.arc(x, y, Math.min(14, 2 + Math.sqrt(c.n) * 1.5), 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            const [hx, hy] = home();
+            ctx.fillStyle = css().getPropertyValue("--orange").trim() || "#f2850d";
+            ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI * 2); ctx.fill();
+        };
+
+        const frame = (now: number) => {
+            while (queue.current.length && queue.current[0].at <= now) spawn(queue.current.shift()!.ev, now);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(base, 0, 0, w, h);
+            ctx.globalCompositeOperation = dark ? "lighter" : "source-over"; // additive glow only on dark
+            ctx.lineCap = "round";
+            let landed = 0;
+            arcs = arcs.filter(a => {
+                const t = now - a.start;
+                if (t > Math.max(ARC_MS + 700, FLASH_MS)) return false;
+                if (t < FLASH_MS) { // origin flash
+                    const k = 1 - t / FLASH_MS;
+                    ctx.fillStyle = a.color; ctx.globalAlpha = k;
+                    ctx.beginPath(); ctx.arc(a.x0, a.y0, 2 + (1 - k) * 6, 0, Math.PI * 2); ctx.fill();
+                }
+                if (t < ARC_MS + 700) { // comet along the arc, fading tail
+                    const u = 1 - Math.pow(1 - Math.min(1, t / ARC_MS), 2);
+                    const fade = t > ARC_MS ? 1 - (t - ARC_MS) / 700 : 1;
+                    const steps = 18;
+                    for (let i = 0; i < steps; i++) {
+                        const v = u - i * 0.018;
+                        if (v < 0) break;
+                        const [x, y] = at(a, v);
+                        ctx.globalAlpha = (1 - i / steps) * fade;
+                        ctx.fillStyle = a.color;
+                        ctx.beginPath(); ctx.arc(x, y, Math.max(0.8, cell * 0.45 * (1 - i / steps)), 0, Math.PI * 2); ctx.fill();
+                    }
+                    if (t >= ARC_MS && t < ARC_MS + 40) landed++;
+                }
+                return true;
+            });
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = "source-over";
+            const [hx, hy] = home();
+            const ring = (now % 2200) / 2200;
+            ctx.strokeStyle = css().getPropertyValue("--orange").trim() || "#f2850d";
+            ctx.globalAlpha = 0.6 * (1 - ring) + (landed ? 0.3 : 0);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(hx, hy, 3 + ring * 14, 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, Math.PI * 2); ctx.fill();
+            raf = requestAnimationFrame(frame);
+        };
+
+        const start = () => {
+            cancelAnimationFrame(raf);
+            drawBase();
+            if (reduced.current) drawStatic(); else raf = requestAnimationFrame(frame);
+        };
+        start();
+        const ro = new ResizeObserver(() => start());
+        ro.observe(canvas);
+        const mo = new MutationObserver(() => start()); // theme toggle changes the dot color
+        mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
+        const vis = () => { if (document.hidden) cancelAnimationFrame(raf); else start(); };
+        document.addEventListener("visibilitychange", vis);
+        return () => { cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); document.removeEventListener("visibilitychange", vis); };
+    }, [feed]);
+
+    return <canvas ref={ref} className="atk-canvas" role="img"
+        aria-label="World map. Each attack on my honeypot draws an arc from the attacker's country to Rochester." />;
+}
+
+function ago(ts: number) {
+    const s = Math.max(0, Math.round(Date.now() / 1000 - ts));
+    if (s < 90) return "just now";
+    if (s < 3600) return Math.round(s / 60) + " min ago";
+    return Math.round(s / 3600) + " h ago";
+}
+
+export function AttackMap() {
+    const { feed, failed } = useFeed();
+    const stale = feed ? Date.now() / 1000 - feed.generated > 900 : false;
+    const top = feed?.countries.slice(0, 8) || [];
+    const max = top.length ? top[0][2] : 1;
+    const kindTotal = feed ? Object.values(feed.kinds).reduce((a, b) => a + (b || 0), 0) : 0;
+    return <div className="atk">
+        <div className={"live-strip atk-head" + (stale || failed ? " stale" : "")} aria-live="polite">
+            <p className="live-head">
+                <span className={"live-dot" + (stale || failed || !feed ? " warn" : "")} />
+                <span>{!feed ? (failed ? "Feed offline" : "Loading") : stale ? "Feed stale" : "Live, about 5 min behind"}</span>
+                {feed && <span className="live-ago">updated {ago(feed.generated)}</span>}
+            </p>
+        </div>
+        <div className="atk-map"><MapCanvas feed={feed} /></div>
+        <div className="atk-grid">
+            <dl className="live-stats atk-stats">
+                <div><dt>Attacks · 24h</dt><dd>{feed ? feed.attacks_24h.toLocaleString() : "–"}</dd></div>
+                <div><dt>Sources · 24h</dt><dd>{feed ? feed.sources_24h.toLocaleString() : "–"}</dd></div>
+                <div><dt>Countries · 24h</dt><dd>{feed ? feed.countries.length : "–"}</dd></div>
+                <div><dt>Latest malware</dt><dd className="live-small">{feed?.sample_family || "None analyzed yet"}</dd></div>
+            </dl>
+            <div className="atk-panel">
+                <p className="label">Top countries · 24h</p>
+                <ol className="atk-bars">
+                    {top.map(([cc, name, n]) => <li key={cc}>
+                        <span className="atk-cc">{flag(cc)} {name}</span>
+                        <span className="atk-bar"><i style={{ width: Math.max(2, (n / max) * 100) + "%" }} /></span>
+                        <span className="atk-n">{n.toLocaleString()}</span>
+                    </li>)}
+                    {!top.length && <li className="muted">No data yet.</li>}
+                </ol>
+            </div>
+            <div className="atk-panel">
+                <p className="label">What they go after</p>
+                <ul className="atk-legend">
+                    {KINDS.map(k => {
+                        const n = feed?.kinds[k.id] || 0;
+                        return <li key={k.id}>
+                            <span className="atk-swatch" style={{ background: k.color }} />
+                            <span><b>{k.label}</b><em>{k.what}</em></span>
+                            <span className="atk-n">{kindTotal ? Math.round((n / kindTotal) * 100) + "%" : "–"}</span>
+                        </li>;
+                    })}
+                </ul>
+            </div>
+        </div>
+        {feed && <p className="muted small-note">{feed.attribution}</p>}
+    </div>;
+}
+
+export function AttackCount() {
+    const { feed } = useFeed();
+    if (!feed || !feed.attacks_24h) return null;
+    return <span className="atk-inline">{feed.attacks_24h.toLocaleString()} attacks on my honeypot in the last 24 hours</span>;
+}
+
+// The most-tried passwords this week. attackfeed only publishes ones that 5+ different
+// sources tried (dictionary lists, never one person's real password).
+export function PasswordWall() {
+    const { feed } = useFeed();
+    const pws = feed?.top_passwords_7d || [];
+    if (!pws.length) return null;
+    const max = pws[0][1];
+    return <div className="atk-pw" aria-label="Most tried passwords this week">
+        {pws.map(([pw, n]) => <span key={pw} title={n.toLocaleString() + " tries"}
+            style={{ fontSize: (0.8 + (n / max) * 1.4).toFixed(2) + "rem", opacity: (0.45 + (n / max) * 0.55).toFixed(2) }}>{pw}</span>)}
+    </div>;
+}
