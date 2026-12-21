@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T20:51:39.889Z",
+  "updatedAt": "2026-12-21T21:24:24.508Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "d7ba56cdc6c8981fb55703038dce233dcbb95ff9",
+      "title": "Attacks in the top bar, live map on the home page, replay when traffic is quiet",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/d7ba56cdc6c8981fb55703038dce233dcbb95ff9",
+      "date": "2026-12-21T21:24:00Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "d2f3e5b58d09dfc70fcb4bbeb8e65be7565f1adb",
