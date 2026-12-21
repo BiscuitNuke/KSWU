@@ -24,6 +24,13 @@ export default function Home() {
     return <>
         <Navigation />
         <main id="main">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+                "@context": "https://schema.org", "@type": "Person", name: "Kieran Wittstruck", url: "https://ksw.dev",
+                jobTitle: "Network Engineering Technician", affiliation: { "@type": "CollegeOrUniversity", name: "Rochester Institute of Technology" },
+                address: { "@type": "PostalAddress", addressLocality: "Rochester", addressRegion: "NY", addressCountry: "US" },
+                knowsAbout: ["Network engineering", "Cybersecurity", "Identity and access", "SIEM", "Homelab"],
+                sameAs: ["https://github.com/BiscuitNuke", "https://www.linkedin.com/in/kieranwittstruck/"],
+            }) }} />
             <section className="hero wrap" aria-labelledby="hero-title">
                 <p className="label hero-label" data-profile="K. WITTSTRUCK|ROLE:Network tech, RIT NetComm|STUDY:Computing Security BS/MS|CALL:K2KSW|THREAT:Friendly · low">Kieran Wittstruck — Rochester, NY</p>
                 <MaskText as="h1" id="hero-title" className="hero-title" lines={["I build networks.", "Then I figure out", "how they break."]} />

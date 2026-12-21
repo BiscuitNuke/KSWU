@@ -12,7 +12,7 @@ export default function WriteupsPage() {
     return <>
         <Navigation />
         <main id="main" className="wrap case">
-            <p className="label">Writeups</p>
+            <p className="label">Writeups · <a className="text-link" href="/writeups/feed.xml">RSS</a></p>
             <MaskText as="h1" lines={["Notes from", "the lab."]} className="case-title" />
             <div className="glow-line" aria-hidden="true" />
             <GitLog posts={posts.map(p => ({ slug: p.slug, title: p.title, date: p.date }))} />

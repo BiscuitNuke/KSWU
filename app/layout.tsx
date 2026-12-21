@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     },
     twitter: { card: "summary_large_image", title: "Kieran Wittstruck", description, images: ["/og.png"] },
     robots: { index: true, follow: true },
+    alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/writeups/feed.xml", title: "ksw.dev writeups" }] } },
     icons: {
         icon: [
             { url: "/favicon.ico", sizes: "any" },
