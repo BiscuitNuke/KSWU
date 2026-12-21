@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T18:29:25.203Z",
+  "updatedAt": "2026-12-21T20:51:39.889Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "d2f3e5b58d09dfc70fcb4bbeb8e65be7565f1adb",
+      "title": "Add live honeypot attack map at /attacks",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/d2f3e5b58d09dfc70fcb4bbeb8e65be7565f1adb",
+      "date": "2026-12-21T20:33:49Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "d95a58c379a2b0c686e127870e7cb502c2b837ae",
