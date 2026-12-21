@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T21:44:11.408Z",
+  "updatedAt": "2026-12-21T21:53:12.635Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "c27cf282fc47fed64b4c22a725cffd5afedeea54",
+      "title": "Project pages in my voice: deeper stories, how it fits together, what I learned; home page infrastructure strip",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/c27cf282fc47fed64b4c22a725cffd5afedeea54",
+      "date": "2026-12-21T21:52:43Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "f541a67b844e5c5401a5ab64dd793ed992d61629",
@@ -29,13 +36,6 @@
       "title": "Attacks page: live ticker, type filters, 6 h timeline, trap breakdown, count-up stats; honeypot write-up; Raskal AI rewrite",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/4f087a771170f112991b203ad45a630a095bc755",
       "date": "2026-12-21T21:31:36Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "d7ba56cdc6c8981fb55703038dce233dcbb95ff9",
-      "title": "Attacks in the top bar, live map on the home page, replay when traffic is quiet",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/d7ba56cdc6c8981fb55703038dce233dcbb95ff9",
-      "date": "2026-12-21T21:24:00Z"
     }
   ]
 }
