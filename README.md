@@ -18,6 +18,13 @@ npm run dev
 - `config/activity.json`: explicit allowlist of public GitHub repositories. Starts with KSWU only.
 - `scripts/refresh-activity.mjs`: verifies public visibility, reads useful commits, and writes `public/activity.json`. It never enumerates your private repositories.
 
+## Live attack map (`/attacks`)
+
+- `app/attacks/page.tsx` and `app/components/attack-map.tsx` draw the honeypot map on a canvas from `/attacks.json`. A dotted land mask in `lib/world-dots.ts` (Natural Earth, public domain) is the map. `prefers-reduced-motion` gets a still map with one circle for each country.
+- The feed service (`feed/feed.py`) reads attackfeed's public copy (`KSWU_ATTACKS_URL`, for example `http://192.168.88.20:8094/public/attacks.json`) every minute. It passes only country codes, attack kinds, times, counts and filtered wordlist passwords, then writes `/live/attacks.json`. nginx serves it as `/attacks.json` with `no-store`.
+- The data is country level and at least 5 minutes old. No IP address, username, command, URL or hash is in it. The page shows the DB-IP attribution (CC BY 4.0).
+- The homepage lab section links to the page and shows the 24-hour count.
+
 ## Build and check
 
 ```sh

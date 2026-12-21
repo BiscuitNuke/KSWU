@@ -10,18 +10,24 @@ Env:
   JOB_LABELS      job=Public name pairs, comma separated, e.g. "caddy=Gateway,authentik=SSO"
                   Only jobs listed here are published, under the public name.
   FLIGHTWALL_URL  Flight Wall base URL (empty = off). Uses GET /api/bot/now.
+  ATTACKS_URL     attackfeed public copy (empty = off), e.g.
+                  http://192.168.88.20:8094/public/attacks.json. Written to /live/attacks.json
+                  after a strict allowlist check (country, kind, counts only).
   INTERVAL        seconds between runs (default 120)
   OUT             output file (default /live/live.json)
 """
 import json
 import os
+import re
 import time
 import urllib.parse
 import urllib.request
 
 PROM = os.environ.get("PROM_URL", "").rstrip("/")
 FW = os.environ.get("FLIGHTWALL_URL", "").rstrip("/")
+ATTACKS = os.environ.get("ATTACKS_URL", "").strip()
 OUT = os.environ.get("OUT", "/live/live.json")
+OUT_ATTACKS = os.path.join(os.path.dirname(OUT) or ".", "attacks.json")
 INTERVAL = max(30, int(os.environ.get("INTERVAL", "120")))
 LABELS = {}
 for pair in os.environ.get("JOB_LABELS", "").split(","):
@@ -79,11 +85,63 @@ def flights():
     return out
 
 
-def write(doc):
-    tmp = OUT + ".tmp"
+KINDS = {"ssh", "web", "smb", "ics", "other"}
+CC = re.compile(r"^[A-Z]{2}$")
+NAME = re.compile(r"^[\w .,'()&-]{1,48}$")
+HP = re.compile(r"^[a-z0-9_.-]{1,30}$")
+PW = re.compile(r"^[\x21-\x7e]{1,24}$")
+PW_BAD = re.compile(r"[@/:<>]")
+
+
+def num(v, lo=0, hi=10**9):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if lo <= f <= hi else None
+
+
+def attacks():
+    """Honeypot map data. attackfeed already strips addresses; this is a second, strict filter
+    so that only country codes, attack kinds, times and counts can ever reach the internet."""
+    if not ATTACKS:
+        return None
+    d = get(ATTACKS, timeout=8)
+    events = []
+    for e in (d.get("events") or [])[:500]:
+        cc, kind = str(e.get("cc", "")), str(e.get("kind", ""))
+        t, lat, lon = num(e.get("t")), num(e.get("lat"), -90, 90), num(e.get("lon"), -180, 180)
+        if CC.match(cc) and kind in KINDS and t and lat is not None and lon is not None:
+            events.append({"t": int(t), "cc": cc, "kind": kind, "lat": round(lat, 2), "lon": round(lon, 2)})
+    day = d.get("last_24h") or {}
+    countries = [[c[0], c[1], int(c[2])] for c in (day.get("countries") or [])[:60]
+                 if len(c) == 3 and CC.match(str(c[0])) and NAME.match(str(c[1])) and num(c[2]) is not None]
+    kinds = {k: int(v) for k, v in (day.get("kinds") or {}).items() if k in KINDS and num(v) is not None}
+    hps = [[h[0], int(h[1])] for h in (day.get("honeypots") or [])[:8]
+           if len(h) == 2 and HP.match(str(h[0])) and num(h[1]) is not None]
+    pws = [[str(p[0]), int(p[1])] for p in (d.get("top_passwords_7d") or [])[:50]
+           if len(p) == 2 and PW.match(str(p[0])) and not PW_BAD.search(str(p[0])) and num(p[1]) is not None]
+    fam = d.get("sample_family")
+    return {
+        "generated": int(num(d.get("generated")) or time.time()),
+        "delay_s": int(num(d.get("delay_s"), 0, 86400) or 300),
+        "events": events,
+        "attacks_24h": int(num(day.get("attacks")) or 0),
+        "sources_24h": int(num(day.get("sources")) or 0),
+        "countries": countries,
+        "kinds": kinds,
+        "honeypots": hps,
+        "top_passwords_7d": pws,
+        "sample_family": fam if isinstance(fam, str) and NAME.match(fam) else None,
+        "attribution": "IP geolocation by DB-IP (db-ip.com), CC BY 4.0. Map: Natural Earth.",
+    }
+
+
+def write(doc, out=OUT):
+    tmp = out + ".tmp"
     with open(tmp, "w") as fh:
         json.dump(doc, fh, separators=(",", ":"))
-    os.replace(tmp, OUT)
+    os.replace(tmp, out)
 
 
 def main():
@@ -101,6 +159,14 @@ def main():
             write(doc)
         except OSError as e:
             print("write failed:", e, flush=True)
+        if ATTACKS:
+            try:
+                a = attacks()
+                doc["attacks"] = {"attacks_24h": a["attacks_24h"], "countries_24h": len(a["countries"])}
+                write(a, OUT_ATTACKS)
+                write(doc)
+            except Exception as e:  # attackfeed down: keep the last file, the page shows its age
+                print("attacks failed:", type(e).__name__, flush=True)
         time.sleep(INTERVAL)
 
 
