@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AttackMap } from "../../components/attack-map";
 import { notFound } from "next/navigation";
 import { Navigation } from "../../components/nav";
 import Footer from "../../components/footer";
@@ -52,6 +53,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
             {project.slug === "flight-wall" && <><FlightsNow /><LedBoard /></>}
             {project.slug === "raskal" && <><LabStatus /><RequestTrace /></>}
+            {project.slug === "honeypot" && <AttackMap compact />}
             {project.slug === "hamlab" && <StackLayers />}
             {project.slug === "hambot" && <DiscordDemo />}
             {project.slug === "wannacry" && <RevTerminal />}
@@ -76,6 +78,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                     <p className="label">Where it's at</p>
                     <p>{project.now}</p>
                     {project.slug === "raskal" && <p><Link className="text-link" href="/writeups/one-login/">The twelve things that broke on the way</Link></p>}
+                    {project.slug === "honeypot" && <p><Link className="text-link" href="/writeups/honeypot-soc/">The full write-up</Link> · <Link className="text-link" href="/attacks/">Live attack map</Link></p>}
                 </section>
             </div>
 

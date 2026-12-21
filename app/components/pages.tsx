@@ -9,10 +9,10 @@ const still = () => typeof window !== "undefined" && matchMedia("(prefers-reduce
 type P = { slug: string; name: string; kind: string; status: string; dates: string; summary: string };
 const groups: { k: string; match: (kind: string) => boolean }[] = [
     { k: "All", match: () => true },
+    { k: "Security", match: k => /malware|identity|detection|response/i.test(k) },
     { k: "Infrastructure", match: k => /identity|infrastructure|automation/i.test(k) },
+    { k: "Software & AI", match: k => /ios|app|\bai\b/i.test(k) },
     { k: "Hardware", match: k => /hardware|garage/i.test(k) },
-    { k: "Software", match: k => /ios|app/i.test(k) },
-    { k: "Security", match: k => /malware|identity|detection/i.test(k) },
 ];
 export function ProjectFilter({ projects }: { projects: P[] }) {
     const [g, setG] = useState(0);

@@ -6,7 +6,7 @@ import { LabStatus } from "./components/live";
 import { AttackMap } from "./components/attack-map";
 import { Rack, NodeN2, Desktop, Icon, Fig } from "./components/drawings";
 import { MaskText, InView } from "./components/reveal";
-import { experience, offClock, profile, skills, work } from "../lib/profile";
+import { experience, offClock, profile, projects, skills, work } from "../lib/profile";
 
 const build = {
     sha: (process.env.GITHUB_SHA || "local").slice(0, 7),
@@ -62,43 +62,14 @@ export default function Home() {
                 </div>
             </section>
 
-            <section className="lab-section" id="lab" aria-labelledby="lab-title">
-                <div className="wrap section-head">
-                    <p className="label">01 / The lab</p>
-                    <MaskText id="lab-title" lines={["What's running", "right now."]} />
-                    <p className="section-note">All of this is real and in my house. This page is one of the boxes.</p>
-                </div>
-                <div className="wrap"><Fig n="01" title="Everything I run, one page" meta="live layout · no IPs"><SystemMap /></Fig><LabStatus /><Fig n="02" title="Who's knocking, live" meta="honeypot · country level · 5 min delay"><AttackMap compact /></Fig></div>
-            </section>
-
-            <section className="metal-section wrap" id="metal" aria-labelledby="metal-title">
-                <div className="section-head">
-                    <p className="label">02 / The metal</p>
-                    <MaskText id="metal-title" lines={["Three boxes", "I actually run."]} />
-                    <p className="section-note">The real hardware behind the map. Built, racked, and wired by me. Drawn simple on purpose.</p>
-                </div>
-                <div className="metal-grid">
-                    <div className="metal-rack">
-                        <Fig n="03" title="N1 · HamLab rack" meta="basement · 48U" className="fig-rack" profile="N1|ROLE:HamLab core|SIZE:48U|HOSTS:4× PowerEdge, HL15|STATUS:Online"><Rack /></Fig>
-                        <p className="metal-copy">Every Ethernet run in the house lands here. Four PowerEdge hosts run vSphere HA. The HL15 is TrueNAS, their shared storage over iSCSI. The UDM up top is the edge for everything. <Link className="text-link" href="/projects/hamlab/">HamLab</Link></p>
-                    </div>
-                    <div className="metal-side">
-                        <Fig n="04" title="N2 · Raskal" meta="under my monitor" profile="N2|ROLE:Raskal host|HW:Minisforum MS-01|HYPERVISOR:ESXi|STATUS:Online"><NodeN2 /></Fig>
-                        <p className="metal-copy">One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. 10G fiber back to the rack, and a GL.iNet Comet KVM on top for when ESXi won't answer. <Link className="text-link" href="/projects/raskal/">Raskal</Link></p>
-                        <Fig n="05" title="The desk PC" meta="2 systems · 2 loops" profile="DESK|SYSTEMS:2 in one case|COOLING:2 hardline loops|CARD:8 of clubs|STATUS:Online"><Desktop /></Fig>
-                        <p className="metal-copy">Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there.</p>
-                    </div>
-                </div>
-            </section>
-
             <section className="work-section wrap" id="work" aria-labelledby="work-title">
                 <div className="section-head">
-                    <p className="label">03 / Work</p>
+                    <p className="label">01 / Work</p>
                     <MaskText id="work-title" lines={["Stuff I've built."]} />
                     <p className="section-note">Some for school, most because I wanted it to exist.</p>
                 </div>
                 <ol className="work-list">
-                    {work.map((project, i) => <li key={project.slug}>
+                    {work.slice(0, 6).map((project, i) => <li key={project.slug}>
                         <Link className="work-row" href={"/projects/" + project.slug + "/"} data-profile={project.name.toUpperCase() + "|TYPE:" + project.kind + "|STATUS:" + project.status + "|SINCE:" + project.dates + "|THREAT:low"}>
                             <span className="work-num">{String(i + 1).padStart(2, "0")}</span>
                             <span className="work-name">{project.name}</span>
@@ -107,11 +78,12 @@ export default function Home() {
                         </Link>
                     </li>)}
                 </ol>
+                <p className="work-more"><Link className="text-link" href="/projects/">All {projects.length} projects, including the hardware and the truck →</Link></p>
             </section>
 
             <section className="exp-section wrap" id="experience" aria-labelledby="exp-title">
                 <div className="section-head">
-                    <p className="label">04 / Experience</p>
+                    <p className="label">02 / Experience</p>
                     <MaskText id="exp-title" lines={["Where I work."]} />
                 </div>
                 {experience.map(job => <InView className="exp-row" key={job.company}>
@@ -131,6 +103,39 @@ export default function Home() {
                     <div><p className="label">School & certs</p><p>RIT Cybersecurity BS (May 2027) / MS (Dec 2027). Security+ CE. FCC General, {profile.callsign}. 3rd at IRSeC 2024. Education Chair, Pi Kappa Phi.</p></div>
                 </div>
             </section>
+
+            <section className="lab-section" id="lab" aria-labelledby="lab-title">
+                <div className="wrap section-head">
+                    <p className="label">03 / The lab</p>
+                    <MaskText id="lab-title" lines={["What's running", "right now."]} />
+                    <p className="section-note">All of this is real and in my house. This page is one of the boxes.</p>
+                </div>
+                <div className="wrap"><Fig n="01" title="Everything I run, one page" meta="live layout · no IPs"><SystemMap /></Fig><LabStatus /><Fig n="02" title="Who's knocking, live" meta="honeypot · country level · 5 min delay"><AttackMap compact /></Fig></div>
+            </section>
+
+            <section className="metal-section wrap" id="metal" aria-labelledby="metal-title">
+                <div className="section-head">
+                    <p className="label">04 / The metal</p>
+                    <MaskText id="metal-title" lines={["Three boxes", "I actually run."]} />
+                    <p className="section-note">The real hardware behind the map. Built, racked, and wired by me. Drawn simple on purpose.</p>
+                </div>
+                <div className="metal-grid">
+                    <div className="metal-rack">
+                        <Fig n="03" title="N1 · HamLab rack" meta="basement · 48U" className="fig-rack" profile="N1|ROLE:HamLab core|SIZE:48U|HOSTS:4× PowerEdge, HL15|STATUS:Online"><Rack /></Fig>
+                        <p className="metal-copy">Every Ethernet run in the house lands here. Four PowerEdge hosts run vSphere HA. The HL15 is TrueNAS, their shared storage over iSCSI. The UDM up top is the edge for everything. <Link className="text-link" href="/projects/hamlab/">HamLab</Link></p>
+                    </div>
+                    <div className="metal-side">
+                        <Fig n="04" title="N2 · Raskal" meta="under my monitor" profile="N2|ROLE:Raskal host|HW:Minisforum MS-01|HYPERVISOR:ESXi|STATUS:Online"><NodeN2 /></Fig>
+                        <p className="metal-copy">One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. 10G fiber back to the rack, and a GL.iNet Comet KVM on top for when ESXi won't answer. <Link className="text-link" href="/projects/raskal/">Raskal</Link></p>
+                        <Fig n="05" title="The desk PC" meta="2 systems · 2 loops" profile="DESK|SYSTEMS:2 in one case|COOLING:2 hardline loops|CARD:8 of clubs|STATUS:Online"><Desktop /></Fig>
+                        <p className="metal-copy">Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there.</p>
+                    </div>
+                </div>
+            </section>
+
+
+
+
 
             <section className="off-section wrap" aria-labelledby="off-title">
                 <div className="section-head">

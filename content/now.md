@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-23
+updated: 2026-12-21
 ---
 
 ## School
@@ -12,7 +12,9 @@ Student employee on RIT's NetComm team. Most of my time is the campus Wi-Fi 7 re
 
 ## The lab
 
-Raskal is up: one login with a YubiKey in front of everything, a gateway at the edge, GitLab, a game server, and the box this site runs on. Next is the HamLab version of the same portal, then Wazuh so the house network actually gets watched.
+Wazuh is up, and it has something to watch: a honeypot on my home internet, on its own isolated zone. Attacks turn into Discord alerts, a [live map](/attacks/) on this site, and one malware sample a night for my sandbox. Next is a Wazuh agent on every real server, so I find out if anyone who hits the honeypot also touches something real.
+
+Raskal AI, my local-first AI stack, runs every day now. It drafts my weekly honeypot write-up.
 
 ## The garage
 
@@ -20,6 +22,7 @@ The Baja's engine is at the shop getting a closed-deck long block and a bigger t
 
 ## Building
 
+- A second LED wall that shows the honeypot attacks live, once the parts show up.
 - Flightwall improvements, including weather/space tracking.
 - First 5" FPV Quad. Trying some new things out with my tinywhoop too. 
 - RoamArc, my road-exploring iPhone app, when I have a free weekend.

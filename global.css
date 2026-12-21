@@ -982,3 +982,4 @@ html.zoom-open, html.zoom-open body { overflow: hidden; }
     .atk-head .live-head .live-ago { grid-column: 2; }
     .live-foot { flex-direction: column; }
 }
+.work-more { margin: 1.5rem 0 0; }
