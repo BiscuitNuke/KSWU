@@ -110,7 +110,7 @@ def attacks():
     events = []
     for e in (d.get("events") or [])[:500]:
         cc, kind = str(e.get("cc", "")), str(e.get("kind", ""))
-        t, lat, lon = num(e.get("t")), num(e.get("lat"), -90, 90), num(e.get("lon"), -180, 180)
+        t, lat, lon = num(e.get("t"), 0, 10**11), num(e.get("lat"), -90, 90), num(e.get("lon"), -180, 180)
         if CC.match(cc) and kind in KINDS and t and lat is not None and lon is not None:
             events.append({"t": int(t), "cc": cc, "kind": kind, "lat": round(lat, 2), "lon": round(lon, 2)})
     day = d.get("last_24h") or {}
@@ -123,7 +123,7 @@ def attacks():
            if len(p) == 2 and PW.match(str(p[0])) and not PW_BAD.search(str(p[0])) and num(p[1]) is not None]
     fam = d.get("sample_family")
     return {
-        "generated": int(num(d.get("generated")) or time.time()),
+        "generated": int(num(d.get("generated"), 0, 10**11) or time.time()),
         "delay_s": int(num(d.get("delay_s"), 0, 86400) or 300),
         "events": events,
         "attacks_24h": int(num(day.get("attacks")) or 0),

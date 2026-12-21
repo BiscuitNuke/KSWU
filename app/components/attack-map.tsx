@@ -54,7 +54,8 @@ function useFeed() {
     return { feed, failed };
 }
 
-type Arc = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; color: string; start: number };
+type Arc = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; color: string; start: number; hit?: boolean };
+type Burst = { x: number; y: number; color: string; start: number; big: boolean };
 
 function MapCanvas({ feed, onReplay, hidden, onFire }: {
     feed: Feed | null; onReplay?: (on: boolean) => void; hidden?: Set<Kind>; onFire?: (ev: Ev) => void;
@@ -64,6 +65,8 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
     const fireRef = useRef<((ev: Ev) => void) | undefined>(undefined);
     hiddenRef.current = hidden || new Set();
     fireRef.current = onFire;
+    const feedRef = useRef<Feed | null>(feed);
+    feedRef.current = feed;
     const queue = useRef<{ at: number; ev: Ev }[]>([]);
     const lastT = useRef(0);
     const lastLive = useRef(0);
@@ -88,7 +91,12 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
         if (fresh.length) lastT.current = fresh[fresh.length - 1].t;
         const newest = all.length ? all[all.length - 1].t : 0;
         const liveNow = fresh.filter(e => e.t >= newest - 600 && newest >= feed.generated - feed.delay_s - 900);
-        if (first ? liveNow.length : fresh.length) {
+        if (first && liveNow.length < 8 && all.length) {
+            // Quiet start: a fast catch-up of the latest attacks, so the map is never empty on arrival.
+            schedule(all.slice(-40), 20000);
+            lastLive.current = performance.now();
+            onReplay?.(true);
+        } else if (first ? liveNow.length : fresh.length) {
             schedule(first ? liveNow.slice(-150) : fresh, 55000);
             lastLive.current = performance.now();
             onReplay?.(false);
@@ -118,6 +126,23 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
         let w = 0, h = 0, cell = 0, dpr = 1, raf = 0;
         const base = document.createElement("canvas");
         let arcs: Arc[] = [];
+        let bursts: Burst[] = [];
+        let originsFor: Feed | null = null;
+        let origins: { x: number; y: number; r: number; color: string; phase: number }[] = [];
+        const buildOrigins = () => {
+            const f = feedRef.current;
+            originsFor = f;
+            const m = new Map<string, { n: number; lat: number; lon: number; k: Partial<Record<Kind, number>> }>();
+            for (const e of f?.events || []) {
+                const c = m.get(e.cc) || { n: 0, lat: e.lat, lon: e.lon, k: {} };
+                c.n++; c.k[e.kind] = (c.k[e.kind] || 0) + 1; m.set(e.cc, c);
+            }
+            origins = [...m.values()].map((c, i) => {
+                const top = (Object.entries(c.k).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0]?.[0] || "other") as Kind;
+                const [x, y] = xy(c.lat, c.lon);
+                return { x, y, r: Math.min(9, 1.6 + Math.sqrt(c.n) * 1.1), color: COLOR[top], phase: i * 0.7 };
+            });
+        };
         const css = () => getComputedStyle(canvas);
 
         const xy = (lat: number, lon: number) => [
@@ -132,7 +157,7 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
             dark = lum < 128;
             const rect = canvas.getBoundingClientRect();
             dpr = Math.min(2, window.devicePixelRatio || 1);
-            w = rect.width; h = rect.width * (WORLD.h / WORLD.w); cell = w / WORLD.w;
+            w = rect.width; h = rect.width * (WORLD.h / WORLD.w); cell = w / WORLD.w; originsFor = null;
             canvas.width = base.width = Math.round(w * dpr);
             canvas.height = base.height = Math.round(h * dpr);
             canvas.style.height = h + "px";
@@ -155,6 +180,7 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
             const [x1, y1] = home();
             const d = Math.hypot(x1 - x0, y1 - y0);
             arcs.push({ x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: Math.min(y0, y1) - d * 0.3, color: COLOR[ev.kind] || COLOR.other, start: now });
+            bursts.push({ x: x0, y: y0, color: COLOR[ev.kind] || COLOR.other, start: now, big: false });
         };
 
         const at = (a: Arc, u: number) => {
@@ -194,6 +220,15 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
             ctx.drawImage(base, 0, 0, w, h);
             ctx.globalCompositeOperation = dark ? "lighter" : "source-over"; // additive glow only on dark
             ctx.lineCap = "round";
+            if (originsFor !== feedRef.current) buildOrigins();
+            for (const o of origins) { // every country seen in the window keeps a soft, breathing marker
+                const b = 0.5 + 0.5 * Math.sin(now / 900 + o.phase);
+                ctx.fillStyle = o.color;
+                ctx.globalAlpha = 0.10 + 0.08 * b;
+                ctx.beginPath(); ctx.arc(o.x, o.y, o.r * (2.2 + b * 0.6), 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 0.55 + 0.25 * b;
+                ctx.beginPath(); ctx.arc(o.x, o.y, Math.max(1.2, o.r * 0.45), 0, Math.PI * 2); ctx.fill();
+            }
             let landed = 0;
             arcs = arcs.filter(a => {
                 const t = now - a.start;
@@ -215,10 +250,27 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
                         ctx.fillStyle = a.color;
                         ctx.beginPath(); ctx.arc(x, y, Math.max(0.8, cell * 0.45 * (1 - i / steps)), 0, Math.PI * 2); ctx.fill();
                     }
-                    if (t >= ARC_MS && t < ARC_MS + 40) landed++;
+                    if (t >= ARC_MS && !a.hit) { a.hit = true; landed++; bursts.push({ x: a.x1, y: a.y1, color: a.color, start: now, big: true }); }
                 }
                 return true;
             });
+            bursts = bursts.filter(bu => { // ripples: small at the origin, bigger "hit" rings at Rochester
+                const life = bu.big ? 1400 : 1100;
+                const t = now - bu.start;
+                if (t > life) return false;
+                const k = t / life;
+                ctx.strokeStyle = bu.color;
+                ctx.lineWidth = bu.big ? 1.6 : 1;
+                for (const lag of bu.big ? [0, 0.22, 0.44] : [0, 0.3]) {
+                    const kk = k - lag;
+                    if (kk <= 0) continue;
+                    ctx.globalAlpha = (1 - kk) * (bu.big ? 0.9 : 0.6);
+                    ctx.beginPath(); ctx.arc(bu.x, bu.y, 2 + kk * (bu.big ? 26 : 12), 0, Math.PI * 2); ctx.stroke();
+                }
+                if (bu.big && t < 260) { ctx.globalAlpha = 1 - t / 260; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(bu.x, bu.y, 5, 0, Math.PI * 2); ctx.fill(); }
+                return true;
+            });
+            if (bursts.length > 400) bursts.splice(0, bursts.length - 400);
             ctx.globalAlpha = 1;
             ctx.globalCompositeOperation = "source-over";
             const [hx, hy] = home();
