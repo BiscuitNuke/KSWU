@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T21:24:24.508Z",
+  "updatedAt": "2026-12-21T21:32:03.627Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "4f087a771170f112991b203ad45a630a095bc755",
+      "title": "Attacks page: live ticker, type filters, 6 h timeline, trap breakdown, count-up stats; honeypot write-up; Raskal AI rewrite",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/4f087a771170f112991b203ad45a630a095bc755",
+      "date": "2026-12-21T21:31:36Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "d7ba56cdc6c8981fb55703038dce233dcbb95ff9",
