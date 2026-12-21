@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T21:32:03.627Z",
+  "updatedAt": "2026-12-21T21:33:42.573Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "7cf14b8bdeb52cce0adfa6dbaaa8f925090a516f",
+      "title": "Share cards per page, RSS feed, canonical links, Person and BlogPosting structured data",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/7cf14b8bdeb52cce0adfa6dbaaa8f925090a516f",
+      "date": "2026-12-21T21:33:12Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "4f087a771170f112991b203ad45a630a095bc755",
