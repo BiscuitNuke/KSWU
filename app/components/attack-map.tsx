@@ -56,26 +56,50 @@ function useFeed() {
 
 type Arc = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; color: string; start: number };
 
-function MapCanvas({ feed }: { feed: Feed | null }) {
+function MapCanvas({ feed, onReplay }: { feed: Feed | null; onReplay?: (on: boolean) => void }) {
     const ref = useRef<HTMLCanvasElement>(null);
     const queue = useRef<{ at: number; ev: Ev }[]>([]);
     const lastT = useRef(0);
+    const lastLive = useRef(0);
     const reduced = useRef(false);
+
+    const schedule = (evs: Ev[], over: number) => {
+        if (!evs.length) return;
+        const t0 = evs[0].t;
+        const span = Math.max(1, evs[evs.length - 1].t - t0);
+        const now = performance.now();
+        for (const ev of evs) queue.current.push({ at: now + ((ev.t - t0) / span) * over + Math.random() * 800, ev });
+        queue.current.sort((a, b) => a.at - b.at);
+        if (queue.current.length > 3000) queue.current.splice(0, queue.current.length - 3000);
+    };
 
     // New events from each fetch are replayed over the next minute, in their real order.
     useEffect(() => {
         if (!feed) return;
-        const fresh = feed.events.filter(e => e.t > lastT.current).sort((a, b) => a.t - b.t);
-        if (!fresh.length) return;
+        const all = [...feed.events].sort((a, b) => a.t - b.t);
+        const fresh = all.filter(e => e.t > lastT.current);
         const first = lastT.current === 0;
-        const recent = first ? fresh.filter(e => e.t >= fresh[fresh.length - 1].t - 180).slice(-150) : fresh;
-        lastT.current = fresh[fresh.length - 1].t;
-        const t0 = recent[0].t;
-        const span = Math.max(1, recent[recent.length - 1].t - t0);
-        const now = performance.now();
-        for (const ev of recent) queue.current.push({ at: now + ((ev.t - t0) / span) * 55000 + Math.random() * 800, ev });
-        queue.current.sort((a, b) => a.at - b.at);
-        if (queue.current.length > 3000) queue.current.splice(0, queue.current.length - 3000);
+        if (fresh.length) lastT.current = fresh[fresh.length - 1].t;
+        const newest = all.length ? all[all.length - 1].t : 0;
+        const liveNow = fresh.filter(e => e.t >= newest - 600 && newest >= feed.generated - feed.delay_s - 900);
+        if (first ? liveNow.length : fresh.length) {
+            schedule(first ? liveNow.slice(-150) : fresh, 55000);
+            lastLive.current = performance.now();
+            onReplay?.(false);
+        }
+    }, [feed]);
+
+    // Quiet: no live attack for 20 s and nothing queued. Replay the last hours (up to 60 arcs over a minute).
+    useEffect(() => {
+        const t = setInterval(() => {
+            if (!feed || queue.current.length) return;
+            if (performance.now() - lastLive.current < 20000) return;
+            const evs = [...feed.events].sort((a, b) => a.t - b.t).slice(-60);
+            if (!evs.length) return;
+            onReplay?.(true);
+            schedule(evs, 60000);
+        }, 5000);
+        return () => clearInterval(t);
     }, [feed]);
 
     useEffect(() => {
@@ -224,8 +248,9 @@ function ago(ts: number) {
     return Math.round(s / 3600) + " h ago";
 }
 
-export function AttackMap() {
+export function AttackMap({ compact = false }: { compact?: boolean }) {
     const { feed, failed } = useFeed();
+    const [replay, setReplay] = useState(false);
     const stale = feed ? Date.now() / 1000 - feed.generated > 900 : false;
     const top = feed?.countries.slice(0, 8) || [];
     const max = top.length ? top[0][2] : 1;
@@ -234,12 +259,15 @@ export function AttackMap() {
         <div className={"live-strip atk-head" + (stale || failed ? " stale" : "")} aria-live="polite">
             <p className="live-head">
                 <span className={"live-dot" + (stale || failed || !feed ? " warn" : "")} />
-                <span>{!feed ? (failed ? "Feed offline" : "Loading") : stale ? "Feed stale" : "Live, about 5 min behind"}</span>
+                <span>{!feed ? (failed ? "Feed offline" : "Loading") : stale ? "Feed stale" : replay ? "Quiet right now: replaying the last 6 hours" : "Live, about 5 min behind"}</span>
                 {feed && <span className="live-ago">updated {ago(feed.generated)}</span>}
             </p>
         </div>
-        <div className="atk-map"><MapCanvas feed={feed} /></div>
-        <div className="atk-grid">
+        <div className="atk-map"><MapCanvas feed={feed} onReplay={setReplay} /></div>
+        {compact ? <p className="atk-compact muted">
+            {feed ? <>{feed.attacks_24h.toLocaleString()} attacks from {feed.countries.length} countries in the last 24 h. </> : null}
+            <a href="/attacks/">Full map, top countries and passwords →</a>
+        </p> : <div className="atk-grid">
             <dl className="live-stats atk-stats">
                 <div><dt>Attacks · 24h</dt><dd>{feed ? feed.attacks_24h.toLocaleString() : "–"}</dd></div>
                 <div><dt>Sources · 24h</dt><dd>{feed ? feed.sources_24h.toLocaleString() : "–"}</dd></div>
@@ -270,8 +298,8 @@ export function AttackMap() {
                     })}
                 </ul>
             </div>
-        </div>
-        {feed && <p className="muted small-note">{feed.attribution}</p>}
+        </div>}
+        {feed && !compact && <p className="muted small-note">{feed.attribution}</p>}
     </div>;
 }
 

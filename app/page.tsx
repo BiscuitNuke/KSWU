@@ -3,7 +3,7 @@ import { Navigation } from "./components/nav";
 import Footer from "./components/footer";
 import SystemMap from "./components/system-map";
 import { LabStatus } from "./components/live";
-import { AttackCount } from "./components/attack-map";
+import { AttackMap } from "./components/attack-map";
 import { Rack, NodeN2, Desktop, Icon, Fig } from "./components/drawings";
 import { MaskText, InView } from "./components/reveal";
 import { experience, offClock, profile, skills, work } from "../lib/profile";
@@ -61,7 +61,7 @@ export default function Home() {
                     <MaskText id="lab-title" lines={["What's running", "right now."]} />
                     <p className="section-note">All of this is real and in my house. This page is one of the boxes.</p>
                 </div>
-                <div className="wrap"><Fig n="01" title="Everything I run, one page" meta="live layout · no IPs"><SystemMap /></Fig><LabStatus /><Link className="atk-link" href="/attacks/"><AttackCount /><b>Live attack map →</b></Link></div>
+                <div className="wrap"><Fig n="01" title="Everything I run, one page" meta="live layout · no IPs"><SystemMap /></Fig><LabStatus /><Fig n="02" title="Who's knocking, live" meta="honeypot · country level · 5 min delay"><AttackMap compact /></Fig></div>
             </section>
 
             <section className="metal-section wrap" id="metal" aria-labelledby="metal-title">
@@ -72,13 +72,13 @@ export default function Home() {
                 </div>
                 <div className="metal-grid">
                     <div className="metal-rack">
-                        <Fig n="02" title="N1 · HamLab rack" meta="basement · 48U" className="fig-rack" profile="N1|ROLE:HamLab core|SIZE:48U|HOSTS:4× PowerEdge, HL15|STATUS:Online"><Rack /></Fig>
+                        <Fig n="03" title="N1 · HamLab rack" meta="basement · 48U" className="fig-rack" profile="N1|ROLE:HamLab core|SIZE:48U|HOSTS:4× PowerEdge, HL15|STATUS:Online"><Rack /></Fig>
                         <p className="metal-copy">Every Ethernet run in the house lands here. Four PowerEdge hosts run vSphere HA. The HL15 is TrueNAS, their shared storage over iSCSI. The UDM up top is the edge for everything. <Link className="text-link" href="/projects/hamlab/">HamLab</Link></p>
                     </div>
                     <div className="metal-side">
-                        <Fig n="03" title="N2 · Raskal" meta="under my monitor" profile="N2|ROLE:Raskal host|HW:Minisforum MS-01|HYPERVISOR:ESXi|STATUS:Online"><NodeN2 /></Fig>
+                        <Fig n="04" title="N2 · Raskal" meta="under my monitor" profile="N2|ROLE:Raskal host|HW:Minisforum MS-01|HYPERVISOR:ESXi|STATUS:Online"><NodeN2 /></Fig>
                         <p className="metal-copy">One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. 10G fiber back to the rack, and a GL.iNet Comet KVM on top for when ESXi won't answer. <Link className="text-link" href="/projects/raskal/">Raskal</Link></p>
-                        <Fig n="04" title="The desk PC" meta="2 systems · 2 loops" profile="DESK|SYSTEMS:2 in one case|COOLING:2 hardline loops|CARD:8 of clubs|STATUS:Online"><Desktop /></Fig>
+                        <Fig n="05" title="The desk PC" meta="2 systems · 2 loops" profile="DESK|SYSTEMS:2 in one case|COOLING:2 hardline loops|CARD:8 of clubs|STATUS:Online"><Desktop /></Fig>
                         <p className="metal-copy">Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there.</p>
                     </div>
                 </div>
