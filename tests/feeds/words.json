@@ -1,0 +1,9 @@
+{
+  "/kit/": {
+    "loud": [["#live", "^\\d+,\\d{3} attacks in the last 24 hours"], ["#age", "^$"]],
+    "quiet": [["#live", "^312 attacks"], ["#age", "^$"]],
+    "stale": [["#live", "^\\d+,\\d{3} attacks"], ["#age", "Feed's stale. These are from 2 hours ago."]],
+    "empty": [["#live", "^Nothing in the last 24 hours", "\\b0\\b"], ["#age", "^$"]],
+    "gone": [["#live", "^No feed right now", "\\d"], ["#age", "^$"]]
+  }
+}
