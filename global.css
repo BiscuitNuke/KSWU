@@ -1,5 +1,8 @@
-/* ksw.dev
-   Colors from Nullify. Naut + Bee and the amber hairline from the old ksw.dev. */
+/* ksw.dev, the first version. It styles the pages in app/(old) and goes away with the last of them.
+   Colors from Nullify, and the amber hairline from the ksw.dev before it. Archivo and B612 Mono are free (SIL OFL, see licenses/). */
+@font-face { font-family: "Archivo Black Italic"; src: url(/fonts/display.woff2) format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+@font-face { font-family: Archivo; src: url(/fonts/text.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "B612 Mono"; src: url(/fonts/mono.woff2) format("woff2"); font-display: swap; }
 :root {
     --bg: #070606;
     --panel: #0d0b0a;
@@ -11,7 +14,8 @@
     --orange-soft: rgba(242, 133, 13, 0.14);
     --ease: cubic-bezier(0.33, 1, 0.68, 1);
     --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --label: var(--font-naut), var(--sans);
+    --label: Archivo, var(--sans);
+    --mark: "Archivo Black Italic", var(--sans);
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --grid: rgba(242, 133, 13, 0.06);
     --text-2: #cfc9c2;
@@ -61,7 +65,7 @@ ul, ol { margin: 0; padding: 0; }
 
 /* Header */
 .site-header { display: flex; justify-content: space-between; align-items: center; padding: 1.75rem 0; position: relative; z-index: 5; }
-.wordmark { font-family: var(--font-bee), var(--sans); font-size: 1.35rem; letter-spacing: 0.02em; color: var(--ink); }
+.wordmark { font-family: var(--mark); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; letter-spacing: 0.02em; color: var(--ink); }
 .wordmark span { color: var(--orange); }
 .site-header nav { display: flex; gap: 1.75rem; align-items: center; font-family: var(--label); font-size: 0.9rem; }
 .site-header nav a { color: var(--muted); transition: color 0.3s; }
@@ -387,7 +391,7 @@ section { scroll-margin-top: 2rem; }
 .footer-row p { margin: 0; }
 .footer-links { display: flex; gap: 1.5rem; }
 .footer-links a:hover { color: var(--ink); }
-.footer-mark { display: block; text-align: center; font-family: var(--font-bee), var(--sans); font-size: clamp(3rem, 16.5vw, 15rem); line-height: 1; padding: 3rem 0 1rem; color: transparent; -webkit-text-stroke: 1px var(--orange); opacity: 0.55; transition: opacity 0.5s, color 0.5s; white-space: nowrap; }
+.footer-mark { display: block; text-align: center; font-family: var(--mark); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: clamp(3rem, 14.5vw, 13rem); line-height: 1; padding: 3rem 0 1rem; color: transparent; -webkit-text-stroke: 1px var(--orange); opacity: 0.55; transition: opacity 0.5s, color 0.5s; white-space: nowrap; }
 .footer-mark:hover { opacity: 1; color: var(--orange-soft); }
 .footer-note { font-family: var(--label); font-size: 0.75rem; color: var(--muted); padding-bottom: 2rem; text-align: center; }
 
@@ -527,6 +531,8 @@ section { scroll-margin-top: 2rem; }
 .live-list { list-style: none; padding: 0; margin: 0.9rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; }
 .live-list li { color: var(--text-2); display: flex; align-items: center; }
 .live-list li.down { color: var(--orange); }
+.live-list li:is(.parked, .nodata) .live-dot { background: none; border: 1px solid currentColor; }
+.live-list b { margin-left: 0.5rem; font-weight: 400; color: var(--ink); }
 .live-list em { font-style: normal; color: var(--muted); margin-left: 0.5rem; }
 .live-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0 0; }
 .live-stats dt { text-transform: uppercase; font-size: 0.66rem; }
@@ -888,6 +894,14 @@ html.zoom-open, html.zoom-open body { overflow: hidden; }
     .drawing .fade { opacity: 1; }
     .drawing .stream, .drawing .wave, .drawing .town-ring { display: none; }
 }
+
+/* No scripts: nothing scrolls into view, so nothing may wait for it. The script that picks the theme also sets data-js. */
+html:not([data-js]) :is(.mask-line > span, .exp-row, .facts > div, .trace li, .term-line) { transform: none; opacity: 1; animation: none; }
+html:not([data-js]) .trace ol::before { transform: none; }
+html:not([data-js]) :is(.map .node > rect, .map .zone > rect, .map .wire, .map .antenna, .drawing .draw) { stroke-dashoffset: 0; }
+html:not([data-js]) .map .node > rect { fill-opacity: 1; }
+html:not([data-js]) :is(.map .node text, .map .zone text, .map .node g, .drawing .fade) { opacity: 1; }
+html:not([data-js]) :is(.theme-btn, .print-button) { display: none; }
 
 /* Print: the resume page only */
 @media print {
