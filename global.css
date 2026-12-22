@@ -1035,3 +1035,11 @@ html.zoom-open, html.zoom-open body { overflow: hidden; }
 .case-body + .case-visual, .case-visual + .case-body { margin-top: 4rem; }
 .case-visual + .case-visual { margin-top: 2.5rem; }
 .case-visual.case-drawing { margin-bottom: 0; }
+/* /attacks: type selector */
+.atk-filters { align-items: center; }
+.atk-filters-label, .atk-filters-note { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.atk-filters-note { margin-left: auto; }
+.atk-chip em { font-style: normal; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.atk-chip.on { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 14%, transparent); }
+.atk-chip.on em { color: var(--ink); }
+.atk-chip:disabled { opacity: 0.35; cursor: not-allowed; }

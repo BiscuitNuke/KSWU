@@ -57,13 +57,13 @@ function useFeed() {
 type Arc = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; color: string; start: number; hit?: boolean };
 type Burst = { x: number; y: number; color: string; start: number; big: boolean };
 
-function MapCanvas({ feed, onReplay, hidden, onFire }: {
-    feed: Feed | null; onReplay?: (on: boolean) => void; hidden?: Set<Kind>; onFire?: (ev: Ev) => void;
+function MapCanvas({ feed, onReplay, only, onFire }: {
+    feed: Feed | null; onReplay?: (on: boolean) => void; only?: Kind | null; onFire?: (ev: Ev) => void;
 }) {
     const ref = useRef<HTMLCanvasElement>(null);
-    const hiddenRef = useRef<Set<Kind>>(new Set());
+    const onlyRef = useRef<Kind | null>(null);
     const fireRef = useRef<((ev: Ev) => void) | undefined>(undefined);
-    hiddenRef.current = hidden || new Set();
+    onlyRef.current = only || null;
     fireRef.current = onFire;
     const feedRef = useRef<Feed | null>(feed);
     feedRef.current = feed;
@@ -103,12 +103,21 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
         }
     }, [feed]);
 
+    // A new filter: drop what is queued and replay the latest attacks of that type straight away.
+    const firstOnly = useRef(true);
+    useEffect(() => {
+        if (firstOnly.current) { firstOnly.current = false; return; }
+        queue.current = [];
+        const evs = [...(feed?.events || [])].filter(e => !only || e.kind === only).sort((a, b) => a.t - b.t).slice(-30);
+        if (evs.length) { schedule(evs, 15000); lastLive.current = performance.now(); onReplay?.(true); }
+    }, [only]);
+
     // Quiet: no live attack for 20 s and nothing queued. Replay the last hours (up to 60 arcs over a minute).
     useEffect(() => {
         const t = setInterval(() => {
             if (!feed || queue.current.length) return;
             if (performance.now() - lastLive.current < 20000) return;
-            const evs = [...feed.events].sort((a, b) => a.t - b.t).slice(-60);
+            const evs = [...feed.events].filter(e => !onlyRef.current || e.kind === onlyRef.current).sort((a, b) => a.t - b.t).slice(-60);
             if (!evs.length) return;
             onReplay?.(true);
             schedule(evs, 60000);
@@ -128,12 +137,14 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
         let arcs: Arc[] = [];
         let bursts: Burst[] = [];
         let originsFor: Feed | null = null;
+        let originsKind: Kind | null = null;
         let origins: { x: number; y: number; r: number; color: string; phase: number }[] = [];
         const buildOrigins = () => {
             const f = feedRef.current;
             originsFor = f;
             const m = new Map<string, { n: number; lat: number; lon: number; k: Partial<Record<Kind, number>> }>();
             for (const e of f?.events || []) {
+                if (onlyRef.current && e.kind !== onlyRef.current) continue;
                 const c = m.get(e.cc) || { n: 0, lat: e.lat, lon: e.lon, k: {} };
                 c.n++; c.k[e.kind] = (c.k[e.kind] || 0) + 1; m.set(e.cc, c);
             }
@@ -211,7 +222,7 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
         const frame = (now: number) => {
             while (queue.current.length && queue.current[0].at <= now) {
                 const ev = queue.current.shift()!.ev;
-                if (hiddenRef.current.has(ev.kind)) continue;
+                if (onlyRef.current && ev.kind !== onlyRef.current) continue;
                 spawn(ev, now);
                 fireRef.current?.(ev);
             }
@@ -220,7 +231,7 @@ function MapCanvas({ feed, onReplay, hidden, onFire }: {
             ctx.drawImage(base, 0, 0, w, h);
             ctx.globalCompositeOperation = dark ? "lighter" : "source-over"; // additive glow only on dark
             ctx.lineCap = "round";
-            if (originsFor !== feedRef.current) buildOrigins();
+            if (originsFor !== feedRef.current || originsKind !== onlyRef.current) { buildOrigins(); originsKind = onlyRef.current; }
             for (const o of origins) { // every country seen in the window keeps a soft, breathing marker
                 const b = 0.5 + 0.5 * Math.sin(now / 900 + o.phase);
                 ctx.fillStyle = o.color;
@@ -368,13 +379,14 @@ function region(cc: string) {
 export function AttackMap({ compact = false }: { compact?: boolean }) {
     const { feed, failed } = useFeed();
     const [replay, setReplay] = useState(false);
-    const [hidden, setHidden] = useState<Set<Kind>>(new Set());
+    const [only, setOnly] = useState<Kind | null>(null);
     const [ticks, setTicks] = useState<Tick[]>([]);
     const tickId = useRef(0);
     const [, force] = useState(0);
     useEffect(() => { const t = setInterval(() => force(x => x + 1), 15000); return () => clearInterval(t); }, []);
     const onFire = (ev: Ev) => setTicks(t => [{ id: ++tickId.current, ev, at: Date.now() }, ...t].slice(0, 5));
-    const toggle = (k: Kind) => setHidden(h => { const n = new Set(h); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+    const pick = (k: Kind | null) => { setOnly(k); setTicks([]); };
+    const shown = (feed?.events || []).filter(e => !only || e.kind === only);
     const names = new Map((feed?.countries || []).map(([cc, name]) => [cc, name]));
     const stale = feed ? Date.now() / 1000 - feed.generated > 900 : false;
     const top = feed?.countries.slice(0, 8) || [];
@@ -391,7 +403,7 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
             </p>
         </div>
         <div className="atk-map">
-            <MapCanvas feed={feed} onReplay={setReplay} hidden={hidden} onFire={compact ? undefined : onFire} />
+            <MapCanvas feed={feed} onReplay={setReplay} only={only} onFire={compact ? undefined : onFire} />
             {!compact && ticks.length > 0 && <ol className="atk-ticker" aria-label="Latest attacks on the map">
                 {ticks.map(t => <li key={t.id} className="atk-tick">
                     <span className="atk-swatch" style={{ background: COLOR[t.ev.kind] }} />
@@ -405,10 +417,17 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
             {feed ? <><CountUp value={feed.attacks_24h} /> attacks from {feed.countries.length} countries in the last 24 h. </> : null}
             <a href="/attacks/">Full map, top countries and passwords →</a>
         </p> : <>
-        <div className="atk-filters" role="group" aria-label="Show attack types on the map">
-            {KINDS.map(k => <button key={k.id} type="button" aria-pressed={!hidden.has(k.id)} className={"atk-chip" + (hidden.has(k.id) ? " off" : "")} onClick={() => toggle(k.id)}>
-                <span className="atk-swatch" style={{ background: k.color }} />{k.label}
-            </button>)}
+        <div className="atk-filters" role="radiogroup" aria-label="Show one type of attack on the map, ticker and timeline">
+            <span className="atk-filters-label">Show</span>
+            {[null, ...KINDS.map(k => k.id)].map(id => {
+                const k = KINDS.find(x => x.id === id);
+                const n = id ? (feed?.events || []).filter(e => e.kind === id).length : (feed?.events.length || 0);
+                return <button key={id || "all"} type="button" role="radio" aria-checked={only === id} disabled={!!id && !n}
+                    className={"atk-chip" + (only === id ? " on" : "")} onClick={() => pick(id)}>
+                    {k && <span className="atk-swatch" style={{ background: k.color }} />}{k ? k.label : "All"}<em>{n}</em>
+                </button>;
+            })}
+            <span className="atk-filters-note">last 6 h</span>
         </div>
         <div className="atk-grid">
             <dl className="live-stats atk-stats">
@@ -419,7 +438,7 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
             </dl>
             <div className="atk-panel atk-wide">
                 <p className="label">Last 6 hours · per 15 min</p>
-                <Timeline events={feed?.events || []} />
+                <Timeline events={shown} />
             </div>
             <div className="atk-panel">
                 <p className="label">Top countries · 24h</p>
