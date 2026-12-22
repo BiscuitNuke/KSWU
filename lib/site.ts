@@ -14,7 +14,7 @@ export const groups: Group[] = [
     {
         name: "Projects", all: "/projects/", pages: [
             { name: "Honeypot SOC", href: "/projects/honeypot/", note: "About 20 fake machines on my home internet" },
-            { name: "Raskal", href: "/projects/raskal/", note: "One login for everything I run" },
+            { name: "Raskal", href: "/projects/raskal/", note: "One login for the private stuff" },
             { name: "HamLab", href: "/projects/hamlab/", note: "The rack in my basement" },
             { name: "Raskal AI", href: "/projects/raskalai/", note: "Local models do the work first" },
             { name: "WannaCry", href: "/projects/wannacry/", note: "Taken apart, down to the x86" },

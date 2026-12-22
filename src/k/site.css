@@ -129,7 +129,7 @@ h2+.rows{margin-top:1.6rem}
 @media(max-width:360px){.trace{font-size:.8125rem!important}}
 .trace{background:var(--k);color:var(--dim);border-left:8px solid var(--k);padding:18px 14px;font:400 .9375rem/1.7 Mono,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-width:44rem}.trace :is(b,.end-of-line){font-weight:400;color:var(--o)}/* The two hops where it goes wrong. */.trace>:is(:nth-child(6),:nth-child(7)){color:var(--red)}
 /* The boot screen, for the `boot` command and the desk PC. */
-.boot{position:fixed;inset:0;z-index:9;background:var(--o);color:var(--k);display:grid;place-content:center;font:400 clamp(1rem,2.4vw,1.6rem)/1.7 Mono,monospace}.boot pre{font:inherit}.boot.out{opacity:0;transition:opacity .35s}
+.boot{position:fixed;inset:0;z-index:9;background:var(--o);color:var(--k);display:grid;place-content:center;font:400 clamp(.7rem,4vw,1.6rem)/1.7 Mono,monospace}.boot pre{font:inherit}.boot.out{opacity:0;transition:opacity .35s}
 /* The prompt. Type a command, or open the menu. */
 @media(max-width:360px){#cli #cmd{padding-right:0}}
 /* Keep the bar a hair see-through. If it is fully solid, Chrome drops a strip of the canvas as tall as the bar. */
