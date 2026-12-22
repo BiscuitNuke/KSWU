@@ -6,13 +6,18 @@ that file at https://ksw.dev/live.json. Nothing in the lab is exposed: this job 
 the internet only ever sees the finished file.
 
 Env:
-  PROM_URL        Prometheus base URL, e.g. http://host.docker.internal:9090 (empty = off)
+  PROM_URL        Prometheus base URL (empty = off)
   JOB_LABELS      job=Public name pairs, comma separated, e.g. "caddy=Gateway,authentik=SSO"
                   Only jobs listed here are published, under the public name.
+  PARKED          job=count pairs for machines that are off on purpose, e.g. "idrac=1". Not used with PARKED_HOSTS.
+  HOST_JOB        the job whose targets are the rack's servers (default idrac). Its targets are
+                  published as a plain list of on, off or parked, in a fixed order, with no names.
+  PARKED_HOSTS    comma list of targets of HOST_JOB that are off on purpose (optional). With it, only these
+                  count as parked, so another server that is off is down. Without it, nobody knows which
+                  one is parked, and the list of servers is not published.
   FLIGHTWALL_URL  Flight Wall base URL (empty = off). Uses GET /api/bot/now.
-  ATTACKS_URL     attackfeed public copy (empty = off), e.g.
-                  http://192.168.88.20:8094/public/attacks.json. Written to /live/attacks.json
-                  after a strict allowlist check (country, kind, counts only).
+  ATTACKS_URL     attackfeed public copy, .../public/attacks.json (empty = off). Written to
+                  /live/attacks.json after a strict allowlist check (country, kind, counts only).
   INTERVAL        seconds between runs (default 120)
   OUT             output file (default /live/live.json)
 """
@@ -29,12 +34,22 @@ ATTACKS = os.environ.get("ATTACKS_URL", "").strip()
 OUT = os.environ.get("OUT", "/live/live.json")
 OUT_ATTACKS = os.path.join(os.path.dirname(OUT) or ".", "attacks.json")
 INTERVAL = max(30, int(os.environ.get("INTERVAL", "120")))
-LABELS = {}
-for pair in os.environ.get("JOB_LABELS", "").split(","):
-    if "=" in pair:
-        job, name = pair.split("=", 1)
-        if job.strip() and name.strip():
-            LABELS[job.strip()] = name.strip()
+HOST_JOB = os.environ.get("HOST_JOB", "idrac").strip()
+PARKED_HOSTS = {h.strip() for h in os.environ.get("PARKED_HOSTS", "").split(",") if h.strip()}
+
+
+def pairs(name):
+    out = {}
+    for pair in os.environ.get(name, "").split(","):
+        if "=" in pair:
+            key, value = pair.split("=", 1)
+            if key.strip() and value.strip():
+                out[key.strip()] = value.strip()
+    return out
+
+
+LABELS = pairs("JOB_LABELS")
+PARKED = {job: int(n) for job, n in pairs("PARKED").items() if n.isdigit()}
 
 
 def get(url, timeout=5):
@@ -43,20 +58,48 @@ def get(url, timeout=5):
         return json.loads(r.read().decode("utf-8", "replace"))
 
 
+def ask(query):
+    return get(PROM + "/api/v1/query?" + urllib.parse.urlencode({"query": query}))["data"]["result"]
+
+
 def prom(query):
-    data = get(PROM + "/api/v1/query?" + urllib.parse.urlencode({"query": query}))
-    return {r["metric"].get("job", ""): float(r["value"][1]) for r in data["data"]["result"]}
+    return {r["metric"].get("job", ""): float(r["value"][1]) for r in ask(query)}
+
+
+def state(on, of, parked):
+    """Off on purpose, off, and nobody answered are three different things."""
+    if not of:
+        return "nodata"
+    if on == of:
+        return "up"
+    return "parked" if of - on <= parked else "down"
 
 
 def lab():
     if not PROM or not LABELS:
         return None
-    # A job is up only if every target in it is up.
-    up = prom("min by (job) (up)")
+    on, of = prom("sum by (job) (up)"), prom("count by (job) (up)")
     day = prom("avg by (job) (avg_over_time(up[24h]))")
-    services = [{"name": name, "up": up.get(job) == 1.0, "uptime24": round(day[job] * 100, 2) if job in day else None}
-                for job, name in LABELS.items() if job in up]
-    return {"services": services, "up": sum(s["up"] for s in services), "total": len(services)}
+    rack = hosts() if PARKED_HOSTS and HOST_JOB in LABELS and of.get(HOST_JOB) else None
+    services = []
+    for job, name in LABELS.items():
+        n, m = int(on.get(job, 0)), int(of.get(job, 0))
+        # A name beats a number. A number can't tell the parked server from one that just failed.
+        off = PARKED.get(job, 0) if not PARKED_HOSTS else rack.count("parked") if rack and job == HOST_JOB else 0
+        s = state(n, m, off)
+        services.append({"name": name, "up": s in ("up", "parked"), "state": s, "on": n, "of": m,
+                         "parked": min(m - n, off),
+                         "uptime24": round(day[job] * 100, 2) if job in day else None})
+    out = {"services": services, "up": sum(s["up"] for s in services), "total": len(services)}
+    if rack:
+        out["hosts"] = rack
+    return out
+
+
+def hosts():
+    """The rack's servers as a list of on, off or parked. The order is fixed, the names stay here."""
+    rows = sorted((r["metric"].get("instance", ""), float(r["value"][1])) for r in ask('up{job="%s"}' % HOST_JOB))
+    return ["on" if v == 1.0 else "parked" if name in PARKED_HOSTS else "off" for name, v in rows[:16]]
 
 
 def alt_band(alt):

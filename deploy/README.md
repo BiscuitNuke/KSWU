@@ -4,10 +4,10 @@ This package prepares a public, static portfolio for the Raskal stack. It does n
 
 ## Build and review
 
-Use Node 22 and the committed npm lockfile:
+Use Node 24 and the committed npm lockfile:
 
 ```sh
-npm ci
+npm ci --ignore-scripts && node node_modules/esbuild/install.js
 npm run build
 docker build -t kswu-local .
 docker run --rm --read-only --tmpfs /tmp:rw,size=32m,mode=1777 --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8080 kswu-local
@@ -15,15 +15,15 @@ docker run --rm --read-only --tmpfs /tmp:rw,size=32m,mode=1777 --cap-drop ALL --
 
 Open `http://127.0.0.1:8088`. Unknown URLs must return HTTP 404; they must not fall back to the homepage. The runtime is unprivileged nginx on port 8080, with a read-only filesystem and temporary writes limited to `/tmp`. The root Dockerfile builds the site; `deploy/Dockerfile` packages an already validated `out/` export in CI.
 
-Pull requests and `codex/**` branches build an export, package it in a local test container, check real HTTP routes and 404 responses, then upload an artifact. They do not publish images or update deployment pins. The artifact is a downloadable static export, not a hosted preview URL.
+Pull requests build an export, package it in a local test container, check real HTTP routes and 404 responses, then upload an artifact. They do not publish images or update deployment pins. The artifact is a downloadable static export, not a hosted preview URL.
 
 ## Automatic updates
 
-After merge to `main`, **Build portfolio** installs from `package-lock.json`, refreshes the public activity feed through `npm run build`, builds the export, smoke-tests the hardened container, pushes `ghcr.io/biscuitnuke/kswu:sha-<full-source-commit>-<run-id>-<run-attempt>`, and pins that image in `deploy/compose.yaml`. A daily scheduled run at 13:17 UTC refreshes public activity without requiring a code push. The schedule is a repository workflow and becomes active only when merged to the default branch with Actions enabled.
+After merge to `main`, **Build portfolio** installs from `package-lock.json`, refreshes the public data and the checks, commits them, builds the export from that commit, smoke-tests the hardened container, pushes `ghcr.io/biscuitnuke/kswu:sha-<full-source-commit>-<run-id>-<run-attempt>`, signs the image and its list of parts, and pins that image in `deploy/compose.yaml`. To check the signature: `gh attestation verify oci://<image> --repo BiscuitNuke/KSWU`. A daily scheduled run at 13:17 UTC refreshes public activity without requiring a code push. The schedule is a repository workflow and becomes active only when merged to the default branch with Actions enabled.
 
 The feed script controls an explicit public repository allowlist in `config/activity.json`. It does not receive an authenticated GitHub token here. Resume claims and case study text remain edited source content; they are not generated from commits. A failed feed request follows the script's cache behavior. A failed build or container smoke check cannot advance the image pin. Refusing a stale main revision avoids deploying over newer changes.
 
-The workflow commits only refreshed `public/activity.json` and the image pin. GitHub's normal `GITHUB_TOKEN` suppresses recursive push-triggered runs; `[skip ci]` and a Compose path exclusion provide additional loop prevention. Do not replace that token with a PAT. Branch protections may require an adjusted PR-based promotion flow: if direct bot pushes are blocked, the workflow fails without bypassing protection. Image tags include the source commit, workflow run ID, and run attempt. Scheduled rebuilds and retries get distinct tags, even when source is unchanged or a base image has updated; a later build never replaces an earlier release tag. Do not overwrite those tags manually. A failed deployment can be rolled back to an earlier known-good image tag.
+The workflow commits only refreshed `public/activity.json`, `lib/attack-data.json`, `content/checks.json` and the image pin. GitHub's normal `GITHUB_TOKEN` suppresses recursive push-triggered runs; `[skip ci]` and a Compose path exclusion provide additional loop prevention. Do not replace that token with a PAT. Branch protections may require an adjusted PR-based promotion flow: if direct bot pushes are blocked, the workflow fails without bypassing protection. Image tags include the source commit, workflow run ID, and run attempt. Scheduled rebuilds and retries get distinct tags, even when source is unchanged or a base image has updated; a later build never replaces an earlier release tag. Do not overwrite those tags manually. A failed deployment can be rolled back to an earlier known-good image tag.
 
 ## Connect Dockhand after review
 
@@ -46,9 +46,11 @@ Set these variables on the `kswu` stack in Dockhand:
 |---|---|---|
 | `KSWU_PROM_URL` | `http://host.docker.internal:9090` | Prometheus base URL. Empty turns the lab status off. |
 | `KSWU_JOB_LABELS` | `caddy=Gateway,authentik=SSO,gitlab=Git,amp=Game server` | Prometheus `job` names and their public names. The feed publishes only the jobs in this list. |
+| `KSWU_PARKED` | `idrac=1` (the default) | How many machines in a job are off on purpose. The site says "parked" for them, and "down" for any more. A number cannot tell the parked machine from one that failed, so `KSWU_PARKED_HOSTS` is better. |
+| `KSWU_PARKED_HOSTS` | one target of the `idrac` job, as Prometheus names it | Which servers are parked. Optional. With it, only these count as parked, `KSWU_PARKED` is not used, and the feed also publishes a list of on, off or parked for the servers in the rack. The names are never published. |
 | `KSWU_FLIGHTWALL_URL` | the same value as HamBot's `FLIGHTWALL_URL` | Flight Wall base URL. Empty turns the flight numbers off. |
 
-Public output: public service name, up or down, 24-hour uptime, aircraft in range, aircraft heard today, farthest range today, and the type and rounded altitude of the aircraft on the board. The feed does not publish job names, targets, addresses, callsigns, positions, or distances.
+Public output: public service name, its state (up, parked, down or no data), how many of its machines are on, a list of on, off or parked for the servers in the rack (only with `KSWU_PARKED_HOSTS`), 24-hour uptime, aircraft in range, aircraft heard today, farthest range today, and the type and rounded altitude of the aircraft on the board. The feed does not publish job names, targets, addresses, callsigns, positions, or distances.
 
 When a source fails, the feed keeps the last good values and marks them `stale`. The site shows "Feed stale" when the file is older than 15 minutes.
 

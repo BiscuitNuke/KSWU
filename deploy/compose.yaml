@@ -39,6 +39,9 @@ services:
     environment:
       PROM_URL: "${KSWU_PROM_URL:-}"
       JOB_LABELS: "${KSWU_JOB_LABELS:-}"
+      # One server in the rack is off on purpose. With PARKED_HOSTS only the servers in it count as parked, and PARKED is not used.
+      PARKED: "${KSWU_PARKED:-idrac=1}"
+      PARKED_HOSTS: "${KSWU_PARKED_HOSTS:-}"
       FLIGHTWALL_URL: "${KSWU_FLIGHTWALL_URL:-}"
       ATTACKS_URL: "${KSWU_ATTACKS_URL:-}"
       INTERVAL: "60"
