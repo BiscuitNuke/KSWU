@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T13:38:54.839Z",
+  "updatedAt": "2026-12-22T13:53:51.338Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "2940372b51613ed88d9749133e800c639563cab4",
+      "title": "Attack pages: last 24 hours (#18)",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/2940372b51613ed88d9749133e800c639563cab4",
+      "date": "2026-12-22T13:53:28Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "d869cf59aa52ebfad790bb783eab3aff3491df33",
@@ -29,13 +36,6 @@
       "title": "Attack map: fix feed timestamp filter that dropped every event; breathing origin markers, origin ripples, hit bursts, fast catch-up on load",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/39dcfecfc66883ad4c12c2207db6b8667e01ce4e",
       "date": "2026-12-21T21:56:19Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "c27cf282fc47fed64b4c22a725cffd5afedeea54",
-      "title": "Project pages in my voice: deeper stories, how it fits together, what I learned; home page infrastructure strip",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/c27cf282fc47fed64b4c22a725cffd5afedeea54",
-      "date": "2026-12-21T21:52:43Z"
     }
   ]
 }
