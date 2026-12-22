@@ -106,7 +106,7 @@ export const projects: Project[] = [
             "The agent couldn't connect for a while, as Wazuh 5 agents use one new port and the firewall was still open on the old ones.",
             "UniFi only takes 15 ports per forward and no port can be in two rules. The sensor listens on about 50, so that took 5 rules (and one fix for a port I had in two of them).",
             "Only Cowrie had its own decoder, so a dashboard filter by integration hid every other honeypot. Filtering by the T-Pot log path fixed it.",
-            "The live map sat empty most of the time, as real traffic comes in bursts. When it's quiet, the map now replays the last 6 hours.",
+            "The live map sat empty most of the time, as real traffic comes in bursts. Then one loud scanner filled the whole feed in 25 minutes. The map now loops through a spread-out sample of the last 24 hours.",
         ],
         parts: [
             { name: "T-Pot sensor", what: "About 20 honeypots in an isolated zone" },

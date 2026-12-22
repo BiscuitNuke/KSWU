@@ -50,4 +50,4 @@ KSWU is the professional portfolio. Chipnuke remains a separate future retro blo
 - `lib/attack-data.json` is made by `scripts/attack-data.mjs` from MITRE's own data. Do not edit it.
 - Each build checks the map against that data. A technique that does not exist, or a control matched to a mitigation that MITRE does not list, stops the build.
 - Each day CI gets the newest ATT&CK version. If the map still fits, the data file updates. If it does not fit, the site keeps the old data and the `attack-map` job fails. Then correct `lib/attack.ts`.
-- The live counts come from `techniques_7d` in `/attacks.json`. The page works without them.
+- The counts come from `techniques_24h` in `/attacks.json` (last 24 hours). The page works without them.

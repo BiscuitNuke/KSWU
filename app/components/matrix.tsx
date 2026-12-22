@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import data from "../../lib/attack-data.json";
 import { controls, techniques, type Technique } from "../../lib/attack";
 import { useFeed } from "./attack-map";
@@ -18,15 +18,14 @@ const mitreUrl = (id: string) => "https://attack.mitre.org/techniques/" + id.rep
 function ago(ts: number) {
     const h = Math.floor((Date.now() / 1000 - ts) / 3600);
     if (h < 2) return "in the last 2 hours";
-    if (h < 48) return h + " hours ago";
-    return Math.floor(h / 24) + " days ago";
+    return h + " hours ago";
 }
 const heat = (n: number) => (n <= 0 ? 0 : Math.min(5, 1 + Math.floor(Math.log10(n))));
 
-function Panel({ t, seen, since }: { t: Technique; seen?: [number, number, number]; since: string }) {
+function Panel({ t, seen, live }: { t: Technique; seen?: [number, number]; live: boolean }) {
     const m = MITRE[t.id];
     const others = m.tactics.filter(x => x !== t.tactic);
-    const n = Math.max(seen?.[0] || 0, seen?.[1] || 0);
+    const n = seen?.[0] || 0;
     return <div className="mx-panel" id={"p-" + t.id} role="region" aria-label={t.id + " " + m.name}>
         <div className="mx-panel-head">
             <p className="mx-panel-name">{m.parent && <span>{m.parent}: </span>}{m.name}</p>
@@ -35,7 +34,7 @@ function Panel({ t, seen, since }: { t: Technique; seen?: [number, number, numbe
         <dl className="mx-rows">
             {t.counts && <div>
                 <dt>Seen</dt>
-                <dd>{n > 0 ? <><b>{n.toLocaleString()}</b> {n === 1 ? "time" : "times"} {since}, last one {ago(seen![2])}. </> : since ? <>Not {since}. </> : null}
+                <dd>{n > 0 ? <><b>{n.toLocaleString()}</b> {n === 1 ? "time" : "times"} in the last 24 hours, last one {ago(seen![1])}. </> : live ? <>Not in the last 24 hours. </> : null}
                     <span className="muted">What I count: {t.counts.charAt(0).toLowerCase() + t.counts.slice(1)}</span></dd>
             </div>}
             {t.caught && <div><dt>Caught by</dt><dd>{t.caught}</dd></div>}
@@ -63,15 +62,9 @@ export function Matrix() {
     const [show, setShow] = useState<Show>("all");
     const [control, setControl] = useState<string | null>(null);
     const top = useRef<HTMLDivElement>(null);
-    const live = feed?.techniques_7d;
+    const live = feed?.techniques_24h;
     const seen = live?.seen || {};
-    const count = (id: string) => Math.max(seen[id]?.[0] || 0, seen[id]?.[1] || 0);
-    const since = useMemo(() => {
-        if (!live) return "";
-        const days = (Date.now() / 1000 - live.since) / 86400;
-        return days >= 7 ? "in the last 7 days" : "since " + new Date(live.since * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-    }, [live?.since]);
-
+    const count = (id: string) => seen[id]?.[0] || 0;
     // /matrix/#T1110.001 opens that technique, #yubikey picks a control. Project pages link here like that.
     useEffect(() => {
         const go = () => {
@@ -99,11 +92,11 @@ export function Matrix() {
         setControl(next); setShow("all"); setOpen(null);
         if (next) top.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     };
-    const chips: { id: Show; label: string }[] = [{ id: "all", label: "All" }, { id: "seen", label: "Seen live" }, { id: "caught", label: "Caught" }, { id: "stopped", label: "Stopped" }];
+    const chips: { id: Show; label: string }[] = [{ id: "all", label: "All" }, { id: "seen", label: "Last 24 h" }, { id: "caught", label: "Caught" }, { id: "stopped", label: "Stopped" }];
 
     return <>
         <dl className="live-stats mx-stats">
-            <div><dt>Seen live {since}</dt><dd>{live ? n.seen : "–"}</dd></div>
+            <div><dt>Seen in the last 24 h</dt><dd>{live ? n.seen : "–"}</dd></div>
             <div><dt>With an alert behind it</dt><dd>{n.caught}</dd></div>
             <div><dt>With a control in front</dt><dd>{n.stopped}</dd></div>
             <div><dt>ATT&amp;CK version</dt><dd>{data.version}</dd></div>
@@ -124,7 +117,7 @@ export function Matrix() {
                 return <section className="mx-row" key={row.id} aria-labelledby={row.id}>
                     <div className="mx-tactic">
                         <h3 id={row.id}>{row.name}</h3>
-                        <p>{total > 0 ? total.toLocaleString() + " seen" : live && row.items.some(t => t.counts) ? "nothing yet" : row.id}</p>
+                        <p>{total > 0 ? total.toLocaleString() + " in 24 h" : live && row.items.some(t => t.counts) ? "none in 24 h" : row.id}</p>
                     </div>
                     <div className="mx-cells">
                         {items.map(t => {
@@ -134,10 +127,10 @@ export function Matrix() {
                                 <span className="mx-id">{t.id}{t.id.startsWith("T0") && " · ICS"}<span className="mx-marks">
                                     {t.caught && <i className="mx-dot caught" title="Caught" />}{t.stops && <i className="mx-dot stopped" title="Stopped" />}</span></span>
                                 <span className="mx-name">{MITRE[t.id].name}</span>
-                                <span className="mx-n">{c > 0 ? c.toLocaleString() : t.counts && live ? "not yet" : "\u00a0"}</span>
+                                <span className="mx-n">{c > 0 ? c.toLocaleString() : t.counts && live ? "none" : "\u00a0"}</span>
                                 <span className="sr-only">{t.caught ? "Caught. " : ""}{t.stops ? "Stopped." : ""}</span>
                             </button>,
-                            open === t.id && <Panel key={"p" + t.id} t={t} seen={seen[t.id]} since={since} />];
+                            open === t.id && <Panel key={"p" + t.id} t={t} seen={seen[t.id]} live={!!live} />];
                         })}
                     </div>
                 </section>;

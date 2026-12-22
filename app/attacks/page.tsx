@@ -16,7 +16,7 @@ export default function AttacksPage() {
             <p className="label">/attacks · live from the lab</p>
             <MaskText as="h1" lines={["Who's knocking."]} className="case-title" />
             <div className="glow-line" aria-hidden="true" />
-            <p className="case-lede">My honeypot sits on the open internet and pretends to be about 20 different things: SSH servers, web apps, Windows shares, industrial controllers, printers. Nothing real is behind it. Every arc below is a real connection attempt, drawn from the attacker&apos;s country to Rochester.</p>
+            <p className="case-lede">My honeypot sits on the open internet and pretends to be about 20 different things: SSH servers, web apps, Windows shares, industrial controllers, printers. Nothing real is behind it. Every arc below is a real connection attempt from the last 24 hours, drawn from the attacker&apos;s country to Rochester.</p>
             <AttackMap />
             <section className="atk-section">
                 <p className="label">Passwords tried this week</p>
