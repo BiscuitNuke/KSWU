@@ -10,6 +10,7 @@ import { RoamDemo } from "../../components/roam-demo";
 import { RoamTabs, RoamGallery } from "../../components/roam-more";
 import { RoamPrivacy } from "../../components/roam-privacy";
 import { CountUp, LedBoard, DiscordDemo, RevTerminal, RequestTrace, StackLayers } from "../../components/showcase";
+import { DefendsAgainst } from "../../components/defends";
 import { getProject, projects } from "../../../lib/profile";
 
 export const dynamicParams = false;
@@ -89,7 +90,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                     ...(project.learned ? [<section key="l"><p className="label">What I learned</p>{project.learned.map(p => <p key={p}>{p}</p>)}</section>] : []),
                     <section key="n"><p className="label">Where it&apos;s at</p><p>{project.now}</p>
                         {project.slug === "raskal" && <p><Link className="text-link" href="/writeups/one-login/">The twelve things that broke on the way</Link></p>}
-                        {project.slug === "honeypot" && <p><Link className="text-link" href="/writeups/honeypot-soc/">The full write-up</Link> · <Link className="text-link" href="/attacks/">Live attack map</Link></p>}
+                        {project.slug === "honeypot" && <p><Link className="text-link" href="/writeups/honeypot-soc/">The full write-up</Link> · <Link className="text-link" href="/attacks/">Live attack map</Link> · <Link className="text-link" href="/matrix/">ATT&amp;CK matrix</Link></p>}
                     </section>,
                 ];
                 const out: React.ReactNode[] = [];
@@ -100,6 +101,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 out.push(...visuals);
                 return out;
             })()}
+
+            <DefendsAgainst slug={project.slug} />
 
             {project.slug === "roamarc" && <RoamGallery />}
 

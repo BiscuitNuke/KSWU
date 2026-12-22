@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run refresh-activity && next build --webpack",
+    "build": "npm run refresh-activity && npm run attack-data && next build --webpack",
     "start": "next dev",
     "typecheck": "tsc --noEmit",
-    "refresh-activity": "node scripts/refresh-activity.mjs"
+    "refresh-activity": "node scripts/refresh-activity.mjs",
+    "attack-data": "node scripts/attack-data.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
