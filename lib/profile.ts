@@ -49,6 +49,8 @@ export const skills = [
     { name: "Networks & automation", tools: "Junos, VLANs, iptables, Caddy, TLS, Python, PowerShell, Bash, Ansible" },
 ];
 
+export type Group = "security" | "infrastructure" | "software" | "hardware";
+
 export type Project = {
     slug: string;
     name: string;
@@ -56,12 +58,16 @@ export type Project = {
     status: string;
     dates: string;
     summary: string;
+    hook: string;                 // the line under the name
+    groups: Group[];              // for the filter on /projects/
     stack: string;
     facts: { value: string; label: string }[];
     story: string[];
     did: string[];
     now: string;
     broke: string[];
+    brokeTitles: string[];        // one for each line in broke, same order
+    wired?: [slug: string, line: string][];   // the other projects it talks to
     photos?: { src: string; alt: string; w: number; h: number }[];
     parts?: { name: string; what: string }[];
     learned?: string[];
@@ -76,6 +82,8 @@ export const projects: Project[] = [
         status: "Running",
         dates: "2026 — now",
         summary: "A honeypot on my home internet with a Wazuh 5 SIEM behind it, and a pipeline that turns every attack into alerts, correlation, a live map, and one malware sample a day for my sandbox.",
+        hook: "About 20 fake machines on my home internet. Every attack turns into an alert, and none of it can reach the house.",
+        groups: ["security"],
         stack: "T-Pot / Wazuh 5 / OpenSearch / Python / CrowdSec / CAPE / UniFi zones",
         facts: [
             { value: "~20", label: "honeypots on one sensor" },
@@ -108,6 +116,8 @@ export const projects: Project[] = [
             "Only Cowrie had its own decoder, so a dashboard filter by integration hid every other honeypot. Filtering by the T-Pot log path fixed it.",
             "The live map sat empty most of the time, as real traffic comes in bursts. Then one loud scanner filled the whole feed in 25 minutes. The map now loops through a spread-out sample of the last 24 hours.",
         ],
+        brokeTitles: ["Written for the wrong version", "The agent couldn't get in", "15 ports a rule, 50 ports to open", "One filter hid the rest", "One loud scanner filled the map"],
+        wired: [["raskal", "Everything it writes lands there."], ["hambot", "Posts the alerts."], ["raskalai", "Takes one sample a night."], ["flight-wall", "Shows the attacks when the sky's quiet."]],
         parts: [
             { name: "T-Pot sensor", what: "About 20 honeypots in an isolated zone" },
             { name: "Wazuh 5", what: "Collects and decodes every log, raises MITRE-tagged findings" },
@@ -130,6 +140,8 @@ export const projects: Project[] = [
         status: "Running",
         dates: "2026 — now",
         summary: "My own little enterprise. One passwordless login with a YubiKey in front of everything I run, a hardened gateway at the edge, and servers that patch, back up, and report on themselves.",
+        hook: "My own little enterprise. One YubiKey login in front of everything I run, this site included.",
+        groups: ["security", "infrastructure"],
         stack: "Authentik / OIDC / Caddy / GitLab / Guacamole / Docker / ESXi",
         facts: [
             { value: "1", label: "login for every app" },
@@ -160,6 +172,8 @@ export const projects: Project[] = [
             "A new firewall zone defaulted to allowing everything toward the gateway. Two rules now limit it to DNS and NTP.",
             "A single-file bind mount kept the old config after a Git pull, so a config change now means a container restart.",
         ],
+        brokeTitles: ["Docker walked past my firewall", "I blocked my own site", "Caddy didn't notice", "New zone, wide open", "The config that wouldn't change"],
+        wired: [["honeypot", "Watched from here, kept away from here."], ["hambot", "Patches these servers."], ["hamlab", "The rehearsal for its portal."]],
         parts: [
             { name: "Internet", what: "Only the ports I chose" },
             { name: "Caddy gateway", what: "TLS, headers and forward auth in the DMZ" },
@@ -181,6 +195,8 @@ export const projects: Project[] = [
         status: "Running",
         dates: "2024 — now",
         summary: "The rack in my house. A vSphere cluster, real storage, real identity, and real monitoring. The house runs on it, so I can't just break it whenever I want.",
+        hook: "The rack in my house. The house runs on it, so I can't just break it whenever I want.",
+        groups: ["security", "infrastructure"],
         stack: "ESXi / vCenter / TrueNAS / iSCSI / AD / PKI / Wazuh / Junos",
         facts: [
             { value: "512 GB", label: "RAM across the cluster" },
@@ -209,6 +225,8 @@ export const projects: Project[] = [
             "On Junos, channelized subports have to be set per interface. Putting them in an interface-range block overlaps and breaks.",
             "The switch's SNMP scrape was quietly down for a week. It turned out to be a firewall rule and an auth password mismatch, both found from the switch's own \"wrong digests\" counter.",
         ],
+        brokeTitles: ["\"Invalid parameter\"", "One power supply, three dead segments", "vCenter didn't trust me", "Junos wants it one at a time", "Quietly down for a week"],
+        wired: [["honeypot", "Same Wazuh, very different neighbors."], ["raskal", "Where I break things first, so the house doesn't have to."], ["hambot", "Tells me before the house does."]],
         photos: [
             { src: "/images/hamlab/Hamlab1-1200.webp", w: 1200, h: 1600, alt: "The HamLab rack with servers and network gear." },
             { src: "/images/hamlab/Hamlab2-1200.webp", w: 1200, h: 2122, alt: "The patch panel and switches where the house wiring lands." },
@@ -233,7 +251,9 @@ export const projects: Project[] = [
         kind: "AI stack",
         status: "Running",
         dates: "2026 — now",
-        summary: "My own AI dev stack. Local models on my Mac and desktop do the work first. Claude or ChatGPT only get a turn when the local ones are stuck and I tap approve on my phone.",
+        summary: "My own AI dev stack. Local models on my Mac and desktop do the work first. A frontier model only gets a turn when the local ones are stuck and I tap approve on my phone.",
+        hook: "Local models do the work first. The big ones only get a turn when I tap approve on my phone.",
+        groups: ["software"],
         stack: "llama.cpp / MLX / Python router / OpenCode / gVisor / Authentik / CAPE",
         facts: [
             { value: "3", label: "machines serving models" },
@@ -246,26 +266,28 @@ export const projects: Project[] = [
             "None of the machines are always on. My desktop sleeps, the aux box powers off when idle, and the Mac is a laptop. The router knows which nodes are up and routes around the rest. The hub can wake the aux box when a job needs it.",
         ],
         did: [
-            "A router with tiers and automatic escalation, model-aware routing across the Mac (MLX), the RTX 5090 desktop and a CPU box (llama.cpp).",
+            "A router with tiers and automatic escalation, model-aware routing across the Mac (MLX), my desktop and a CPU box (llama.cpp).",
             "An agent hub. Jobs run in gVisor sandboxes on an isolated VLAN, write code on a branch, and open a pull request. The sandbox never holds push credentials.",
-            "An approval gate for Claude and ChatGPT: local-first, one scrubbed question at a time, approved by me. Usage is measured, never capped by credits.",
+            "An approval gate for frontier models: local-first, one scrubbed question at a time, approved by me. Usage is measured, never capped by credits.",
             "A Flow lane for unrestricted local models that can never reach a frontier provider. That block is in code, not a config switch.",
             "A reverse-engineering lane: upload a sample, it gets triaged, decompiled with Ghidra and detonated in a CAPE sandbox, then the agents write a report. The samples never leave the house.",
             "A model store that deploys pinned, hash-checked weights as pull requests, plus a daily update check.",
             "A web portal behind Authentik for jobs, models, projects and approvals.",
         ],
-        now: "Running every day. My honeypot feeds it one captured sample a night, and it drafts my weekly honeypot write-up. Next is waking the desktop on demand so big jobs can use the 5090.",
+        now: "Running every day. My honeypot feeds it one captured sample a night, and it drafts my weekly honeypot write-up. Next is waking the desktop on demand so big jobs can use it.",
         broke: [
             "Every node being optional broke a lot of assumptions. Jobs now move to another machine when theirs goes away mid-pass.",
             "A single-file bind mount kept serving the old config after a Git pull. Now a config change means a container restart, and it's in the runbook.",
             "The disk on the Docker host hit 99% from model images. I moved containerd to the NVMe.",
             "A long Ghidra run made the runner drop the connection. Long commands now run in the background and the hub polls them.",
         ],
+        brokeTitles: ["The machine left mid-job", "The config that wouldn't change, again", "99% full", "Ghidra took too long"],
+        wired: [["honeypot", "Sends it one sample a night."], ["hambot", "Where the approval card shows up."], ["wannacry", "The first sample it took apart."]],
         parts: [
             { name: "Clients", what: "My Mac, OpenCode, Open WebUI, HamBot" },
             { name: "Router", what: "Picks a model by difficulty, routes around sleeping machines" },
-            { name: "Local models", what: "Mac (MLX), 5090 desktop, CPU box (llama.cpp)" },
-            { name: "Approval gate", what: "Claude or ChatGPT only after I tap approve" },
+            { name: "Local models", what: "Mac (MLX), my desktop, CPU box (llama.cpp)" },
+            { name: "Approval gate", what: "A frontier model, only after I tap approve" },
             { name: "Agent hub", what: "Jobs in gVisor sandboxes, results as pull requests" },
             { name: "RE lane", what: "Triage, Ghidra and CAPE, local only" },
         ],
@@ -273,7 +295,7 @@ export const projects: Project[] = [
             "Most work doesn't need a frontier model. Making local the default, and asking before going out, cut how often I reach for one.",
             "Overall, building it taught me more about how agents and models actually behave than using any single product did.",
         ],
-        zones: {"title": "The lanes", "meta": "enforced in the router", "zones": [{"name": "Main lane", "note": "Most of my work", "items": ["Local models first", "Claude or ChatGPT on approval"]}, {"name": "Flow lane", "note": "Unrestricted local models", "items": ["Mac or 5090 only"]}, {"name": "RE lane", "note": "Malware jobs", "items": ["Triage, Ghidra, CAPE", "Local only"]}, {"name": "Sandboxes", "note": "Where agents run", "items": ["gVisor runners", "Isolated network"]}], "flows": [{"from": "Main lane", "to": "Frontier model", "what": "only after I tap approve", "ok": true}, {"from": "Flow lane", "to": "Frontier model", "what": "refused in code, no config switch", "ok": false}, {"from": "RE lane", "to": "Frontier model", "what": "samples never leave the house", "ok": false}, {"from": "Sandbox", "to": "GitHub", "what": "no push credentials, the runner pushes the branch", "ok": false}, {"from": "Sandbox", "to": "Internet", "what": "allowlisted proxy only", "ok": true}]},
+        zones: {"title": "The lanes", "meta": "enforced in the router", "zones": [{"name": "Main lane", "note": "Most of my work", "items": ["Local models first", "A frontier model on approval"]}, {"name": "Flow lane", "note": "Unrestricted local models", "items": ["Mac or my desktop only"]}, {"name": "RE lane", "note": "Malware jobs", "items": ["Triage, Ghidra, CAPE", "Local only"]}, {"name": "Sandboxes", "note": "Where agents run", "items": ["gVisor runners", "Isolated network"]}], "flows": [{"from": "Main lane", "to": "Frontier model", "what": "only after I tap approve", "ok": true}, {"from": "Flow lane", "to": "Frontier model", "what": "refused in code, no config switch", "ok": false}, {"from": "RE lane", "to": "Frontier model", "what": "samples never leave the house", "ok": false}, {"from": "Sandbox", "to": "GitHub", "what": "no push credentials, the runner pushes the branch", "ok": false}, {"from": "Sandbox", "to": "Internet", "what": "allowlisted proxy only", "ok": true}]},
     },
     {
         slug: "wannacry",
@@ -282,6 +304,8 @@ export const projects: Project[] = [
         status: "Done",
         dates: "CSEC 202",
         summary: "I took WannaCry apart for my reverse engineering final, both statically and dynamically, down to the x86.",
+        hook: "I took it apart for my reverse engineering final, down to the x86.",
+        groups: ["security"],
         stack: "IDA / x32dbg / x86 assembly",
         facts: [
             { value: "4", label: "analysis phases" },
@@ -301,6 +325,8 @@ export const projects: Project[] = [
             "The kill-switch domain is sitting right there in the strings. Static analysis gets it before anything runs.",
             "Dynamic analysis only works in a box that can't reach anything, with a snapshot to roll back to.",
         ],
+        brokeTitles: ["It's right there in the strings", "Only in a sealed box"],
+        wired: [["raskalai", "Has a lane for this now."]],
         learned: [
             "Stepping through ransomware in a debugger made the kill switch and the SMB spreading code click in a way reading about it never did.",
             "Overall, it's why I built a reverse-engineering lane into my AI stack, and WannaCry was the first sample I ran through it.",
@@ -313,6 +339,8 @@ export const projects: Project[] = [
         status: "Running",
         dates: "2026 — now",
         summary: "A Discord bot for the house. Everyone at home uses it for chores and the cat's litter box. I use it to patch my VMs, approve AI requests, and get security alerts before stuff breaks.",
+        hook: "A Discord bot for the house. It runs the chores, the cat's litter box and my server patches.",
+        groups: ["infrastructure"],
         stack: "Python / discord.py / Docker / GitHub Actions / GHCR / Dockhand",
         facts: [
             { value: "20", label: "modules" },
@@ -328,7 +356,7 @@ export const projects: Project[] = [
             "Each bot runs in its own container. GitHub Actions builds only what changed and pins the image, and Dockhand sees the commit and swaps just that container (about 15 minutes from push to running).",
             "Wrote /update and /ops, which patch, snapshot and reboot my Raskal VMs over SSH. Each VM only accepts a fixed set of commands from HamBot's key.",
             "A security module for the honeypot: high and critical alerts at once, batched medium alerts, a morning digest, /attacker lookups with defanged output, and controls for the LED attack wall.",
-            "Approval cards for my AI stack, so Claude or ChatGPT only get a question after I tap approve.",
+            "Approval cards for my AI stack, so a frontier model only gets a question after I tap approve.",
             "Built pricewatch, a headless-browser price tracker, as its own container instead of signing up for a service.",
             "Morning and night digests: weather and SPC risk, power use from the Emporia monitor, chores, packages, and the litter box.",
             "Reads the Flight Wall's API for rare and military aircraft alerts.",
@@ -340,6 +368,7 @@ export const projects: Project[] = [
             "Letting a bot reboot servers is scary. Each VM only takes a fixed list of verbs from HamBot's key, so a bad command can't become a shell.",
             "Attacker text in alerts could break Discord formatting (or ping people), so every attacker string is escaped and every IP and URL is defanged.",
         ],
+        brokeTitles: ["Mirrors cost money", "The reset that kept sticking", "A bot that can reboot servers", "Attackers can type too"],
         parts: [
             { name: "Sources", what: "Honeypot, servers, Flight Wall, AI stack, sensors" },
             { name: "HamBot modules", what: "About 20, each in its own container" },
@@ -358,6 +387,8 @@ export const projects: Project[] = [
         status: "On the wall",
         dates: "2026",
         summary: "An LED sign in my room that shows the planes flying over the house, decoded live by my own ADS-B receiver. It also shows my honeypot's attacks when the sky is quiet, and it turns itself off at night because I sleep in there.",
+        hook: "An LED sign in my room that shows the planes over the house, heard by my own antenna.",
+        groups: ["hardware"],
         stack: "Raspberry Pi 4 / RTL-SDR / readsb / Python / HUB75 matrix",
         facts: [
             { value: "~100 nm", label: "range, up from 5" },
@@ -388,6 +419,8 @@ export const projects: Project[] = [
             "The Pi dropped off Wi-Fi at night, so it got a watchdog that restarts Wi-Fi, then reboots.",
             "A smoke test on a fake panel caught a crash that py_compile missed. Now it runs before every push.",
         ],
+        brokeTitles: ["Five miles of range", "Flicker at 60 Hz", "No HOME, no updates", "It fell off Wi-Fi at night", "The crash the checker missed"],
+        wired: [["hambot", "Tells me when something rare flies over."], ["honeypot", "Fills the board when nobody's flying."]],
         parts: [
             { name: "Antenna and SDR", what: "1090 MHz, filtered, in the window" },
             { name: "readsb", what: "Decodes ADS-B on the Pi" },
@@ -408,6 +441,8 @@ export const projects: Project[] = [
         status: "In progress",
         dates: "2026 — now",
         summary: "An iPhone app that turns driving into exploring. It tracks the roads you've actually driven, the towns you've covered, and gives you a reason to take the long way home.",
+        hook: "An iPhone app that gives you a reason to take the long way home.",
+        groups: ["software"],
         stack: "Swift / SwiftUI / MapKit / ActivityKit / Live Activities",
         facts: [
             { value: "0", label: "third-party packages" },
@@ -433,6 +468,8 @@ export const projects: Project[] = [
             "Live Activity updates could land out of order and overwrite a finished drive with old data. Updates are ordered now.",
             "Town maps flickered while panning because every redraw rebuilt the shapes. Boundaries now wait for the camera to settle and build off the main thread.",
         ],
+        brokeTitles: ["Free roads at every intersection", "Updates out of order", "The map that flickered"],
+        wired: [["baja", "What I'd drive it in."]],
         parts: [
             { name: "GPS", what: "Movement, not intersections" },
             { name: "Census TIGER", what: "Road and town data, no API keys" },
@@ -451,6 +488,8 @@ export const projects: Project[] = [
         status: "In the shop",
         dates: "2025 — now",
         summary: "A 2005 Subaru Baja Turbo with a stick. It's turning into a wardriving and overlanding rig, with a closed-deck engine to back it up.",
+        hook: "A 2005 Subaru Baja Turbo with a stick. Half Outback, half pickup, and almost nobody bought one.",
+        groups: ["hardware"],
         stack: "IAG 750 closed-deck / FP Red turbo / ETS FMIC / ID1300 injectors",
         facts: [
             { value: "2005", label: "Baja Turbo, manual" },
@@ -470,6 +509,8 @@ export const projects: Project[] = [
         broke: [
             "Rust. Control arms and CV axles were shot before I did anything fun.",
         ],
+        brokeTitles: ["Rust."],
+        wired: [["roamarc", "Where the road trips go."]],
         photos: [
             { src: "/images/baja/baja-1200.webp", w: 1200, h: 1600, alt: "My 2005 Subaru Baja." },
             { src: "/images/baja/bajahood-1200.webp", w: 1200, h: 1600, alt: "Under the hood of the Baja." },
@@ -482,12 +523,17 @@ export const projects: Project[] = [
     },
 ];
 
+for (const p of projects) {
+    if (p.broke.length !== p.brokeTitles.length) throw new Error(`${p.slug}: ${p.broke.length} lines in broke, ${p.brokeTitles.length} titles`);
+    for (const [slug] of p.wired || []) if (!projects.some(o => o.slug === slug)) throw new Error(`${p.slug}: wired into ${slug}, which is not a project`);
+}
+
 // The stuff that doesn't fit on a resume.
 export const offClock: { label: string; text: string; href?: string; link?: string }[] = [
     { label: "Photos", text: "Astro, lightning, and storm chasing on a Sony A7R V. Dark skies and supercells are worth the drive." },
     { label: "Subarus", text: "I daily a 2025 WRX tS on E50 and drove it Rochester to Spokane on I-90. The project car is a 2005 Baja Turbo.", href: "/projects/baja/", link: "The Baja build" },
     { label: "Radio", text: "General class, K2KSW. HF, mobile, and digital modes, plus the ADS-B antenna in my window." },
-    { label: "FPV", text: "Building my first FPV quad from scratch. 3-inch, DJI O4 Pro. Cinewhoops are the end goal." },
+    { label: "FPV", text: "Building my first 5-inch quad from scratch. Cinewhoops are the end goal." },
 ];
 
 // Baja is a garage project. It has a page but isn't in the work list.
