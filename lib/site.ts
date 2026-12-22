@@ -13,12 +13,12 @@ export const groups: Group[] = [
     },
     {
         name: "Projects", all: "/projects/", pages: [
-            { name: "Honeypot SOC", href: "/projects/honeypot/", note: "About 20 fake machines on my internet" },
+            { name: "Honeypot SOC", href: "/projects/honeypot/", note: "About 20 fake machines on my home internet" },
             { name: "Raskal", href: "/projects/raskal/", note: "One login for everything I run" },
             { name: "HamLab", href: "/projects/hamlab/", note: "The rack in my basement" },
             { name: "Raskal AI", href: "/projects/raskalai/", note: "Local models do the work first" },
             { name: "WannaCry", href: "/projects/wannacry/", note: "Taken apart, down to the x86" },
-            { name: "HamBot", href: "/projects/hambot/", note: "Clover runs the place" },
+            { name: "HamBot", href: "/projects/hambot/", note: "A Discord bot for the house" },
             { name: "Flight Wall", href: "/projects/flight-wall/", note: "The planes over my house" },
             { name: "RoamArc", href: "/projects/roamarc/", note: "An iPhone app for exploring roads" },
             { name: "Baja", href: "/projects/baja/", note: "A 2005 Subaru, still a project" },
@@ -38,7 +38,7 @@ export const groups: Group[] = [
             { name: "Contact", href: "/contact/", note: "My card, and how to reach me" },
             { name: "GitHub", href: "https://github.com/BiscuitNuke", note: "The code" },
             { name: "LinkedIn", href: "https://www.linkedin.com/in/kieranwittstruck/", note: "The other resume" },
-            { name: "Chipnuke", href: "https://chipnuke.com", note: "My other site. Less serious" },
+            { name: "Chipnuke", href: "https://chipnuke.com", note: "The less serious stuff" },
         ],
     },
 ];

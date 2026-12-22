@@ -18,7 +18,7 @@
   {
     "id": "attacks",
     "state": "pass",
-    "claim": "The attack numbers are real",
+    "claim": "The attack numbers add up",
     "result": "24,205 in 24 hours, country level only.",
     "command": "curl -s https://ksw.dev/attacks.json",
     "checked": "2026-12-22"

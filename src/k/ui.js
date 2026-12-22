@@ -75,10 +75,10 @@ const boot = () => {
 addEventListener("ksw:boot", boot);
 const jump = (id, line) => () => { if (go(id) && line) say(line); };
 const cmds = {
-  help: () => say("break   attacks   own <zone>   verify   ls   open <page>   n2   mat   clover   desk   jobs   card   resume   boot   clear", "zones: honeypot, internet, servers"),
+  help: () => say("break   attacks   own <zone>   verify   ls   open <page>   n2   mat   clover   desk   jobs   card   resume   whoami   boot   clear", "zones: honeypot, internet, servers"),
   break: jump("n1", "taking N1 apart."), fix: jump("top", "back in one piece."), home: () => $("#n1") ? go("top") : visit("/"),
   attacks: () => visit("/attacks/"), n2: jump("n2"), verify: jump("proof"), jobs: jump("jobs"), card: jump("contact"), mat: jump("n2"), clover: jump("work", "Clover runs the place."), desk: jump("me", "two PCs, two loops, one card."), "8": jump("me"), own: jump("zones"),
-  ls: () => say($$(".there a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")), whoami: () => say("kieran wittstruck, K2KSW. networks and security."), resume: () => { visit("/resume/"); say("opening the resume."); }, contact: () => visit("/contact/"), boot, clear: shut,
+  ls: () => say($$(".there a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")), whoami: () => say("K. WITTSTRUCK, K2KSW. network tech, RIT NetComm. computing security BS/MS.", "threat: friendly · low"), resume: () => { visit("/resume/"); say("opening the resume."); }, contact: () => visit("/contact/"), boot, clear: shut,
   "3d": () => { if (!scene) return say("no 3D on this page."); world(); say("loading the 3D."); },
   open: n => { const a = n && $$("#site a").find(x => x.href.toLowerCase().includes(`/${n.replaceAll(" ", "-")}/`) || x.firstElementChild.textContent.toLowerCase() === n); if (!a) return say("no page called that. open the Menu and type to search."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit. there's a back button."),
 };

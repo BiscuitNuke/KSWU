@@ -19,7 +19,7 @@ const checks = [
         const web = compose.slice(compose.indexOf("  web:"), compose.indexOf("  feed:")), ok = /read_only: true/.test(web) && /cap_drop: \[ALL\]/.test(web);
         return [ok, ok ? "Read-only, every capability dropped." : "It can."];
     } },
-    { id: "attacks", claim: "The attack numbers are real", command: `curl -s ${SITE}/attacks.json`, async run() {
+    { id: "attacks", claim: "The attack numbers add up", command: `curl -s ${SITE}/attacks.json`, async run() {
         const r = await get("/attacks.json"), text = await r.text(), d = JSON.parse(text), sum = Object.values(d.kinds).reduce((a, b) => a + b, 0);
         const ok = r.ok && sum === d.attacks_24h && !/\b\d{1,3}(\.\d{1,3}){3}\b/.test(text);
         return [ok, ok ? `${d.attacks_24h.toLocaleString("en-US")} in 24 hours, country level only.` : "The kinds don't add up to the total."];

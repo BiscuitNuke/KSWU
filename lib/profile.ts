@@ -116,7 +116,7 @@ export const projects: Project[] = [
             "Only Cowrie had its own decoder, so a dashboard filter by integration hid every other honeypot. Filtering by the T-Pot log path fixed it.",
             "The live map sat empty most of the time, as real traffic comes in bursts. Then one loud scanner filled the whole feed in 25 minutes. The map now loops through a spread-out sample of the last 24 hours.",
         ],
-        brokeTitles: ["Written for the wrong version", "The agent couldn't get in", "15 ports a rule, 50 ports to open", "One filter hid the rest", "One loud scanner filled the map"],
+        brokeTitles: ["Written for the wrong version", "The agent couldn't get in", "15 ports a rule, about 50 to open", "One filter hid the rest", "One loud scanner filled the map"],
         wired: [["raskal", "Everything it writes lands there."], ["hambot", "Posts the alerts."], ["raskalai", "Takes one sample a night."], ["flight-wall", "Shows the attacks when the sky's quiet."]],
         parts: [
             { name: "T-Pot sensor", what: "About 20 honeypots in an isolated zone" },
@@ -140,7 +140,7 @@ export const projects: Project[] = [
         status: "Running",
         dates: "2026 — now",
         summary: "My own little enterprise. One passwordless login with a YubiKey in front of everything I run, a hardened gateway at the edge, and servers that patch, back up, and report on themselves.",
-        hook: "My own little enterprise. One YubiKey login in front of everything I run, this site included.",
+        hook: "My own little enterprise. One passwordless login, a YubiKey, in front of the private stuff. This site runs on it too.",
         groups: ["security", "infrastructure"],
         stack: "Authentik / OIDC / Caddy / GitLab / Guacamole / Docker / ESXi",
         facts: [
@@ -225,7 +225,7 @@ export const projects: Project[] = [
             "On Junos, channelized subports have to be set per interface. Putting them in an interface-range block overlaps and breaks.",
             "The switch's SNMP scrape was quietly down for a week. It turned out to be a firewall rule and an auth password mismatch, both found from the switch's own \"wrong digests\" counter.",
         ],
-        brokeTitles: ["\"Invalid parameter\"", "One power supply, three dead segments", "vCenter didn't trust me", "Junos wants it one at a time", "Quietly down for a week"],
+        brokeTitles: ["\"Invalid parameter\"", "One power supply, three dark segments", "vCenter didn't trust me", "Junos wants it one at a time", "Quietly down for a week"],
         wired: [["honeypot", "Same Wazuh, very different neighbors."], ["raskal", "Where I break things first, so the house doesn't have to."], ["hambot", "Tells me before the house does."]],
         photos: [
             { src: "/images/hamlab/Hamlab1-1200.webp", w: 1200, h: 1600, alt: "The HamLab rack with servers and network gear." },
@@ -252,7 +252,7 @@ export const projects: Project[] = [
         status: "Running",
         dates: "2026 — now",
         summary: "My own AI dev stack. Local models on my Mac and desktop do the work first. A frontier model only gets a turn when the local ones are stuck and I tap approve on my phone.",
-        hook: "Local models do the work first. The big ones only get a turn when I tap approve on my phone.",
+        hook: "Local models do the work first. The big ones only get a turn when the local ones are stuck and I tap approve on my phone.",
         groups: ["software"],
         stack: "llama.cpp / MLX / Python router / OpenCode / gVisor / Authentik / CAPE",
         facts: [
@@ -419,7 +419,7 @@ export const projects: Project[] = [
             "The Pi dropped off Wi-Fi at night, so it got a watchdog that restarts Wi-Fi, then reboots.",
             "A smoke test on a fake panel caught a crash that py_compile missed. Now it runs before every push.",
         ],
-        brokeTitles: ["Five miles of range", "Flicker at 60 Hz", "No HOME, no updates", "It fell off Wi-Fi at night", "The crash the checker missed"],
+        brokeTitles: ["Five nautical miles of range", "Flicker at 60 Hz", "No HOME, no updates", "It fell off Wi-Fi at night", "The crash the checker missed"],
         wired: [["hambot", "Tells me when something rare flies over."], ["honeypot", "Fills the board when nobody's flying."]],
         parts: [
             { name: "Antenna and SDR", what: "1090 MHz, filtered, in the window" },
@@ -533,7 +533,7 @@ export const offClock: { label: string; text: string; href?: string; link?: stri
     { label: "Photos", text: "Astro, lightning, and storm chasing on a Sony A7R V. Dark skies and supercells are worth the drive." },
     { label: "Subarus", text: "I daily a 2025 WRX tS on E50 and drove it Rochester to Spokane on I-90. The project car is a 2005 Baja Turbo.", href: "/projects/baja/", link: "The Baja build" },
     { label: "Radio", text: "General class, K2KSW. HF, mobile, and digital modes, plus the ADS-B antenna in my window." },
-    { label: "FPV", text: "Building my first 5-inch quad from scratch. Cinewhoops are the end goal." },
+    { label: "FPV", text: "Building my first FPV quad from scratch. 5-inch. Cinewhoops are the end goal." },
 ];
 
 // Baja is a garage project. It has a page but isn't in the work list.
