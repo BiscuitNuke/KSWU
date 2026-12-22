@@ -1,0 +1,46 @@
+// Runs before `next build`. Bundles src/k into public/k/<hash>/ and writes the address to lib/assets.ts.
+// The hash is made from the files themselves, so a browser can keep them for a year and still get each change.
+import { createHash } from "node:crypto";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { build } from "esbuild";
+
+const SRC = "src/k", OUT = "public/k", TMP = path.join(OUT, "new");
+const files = d => readdirSync(d).sort().flatMap(f => { const p = path.join(d, f); return statSync(p).isDirectory() ? files(p) : [p]; });
+const posix = p => p.split(path.sep).join("/"), ships = f => process.env.KSW_KIT || !posix(f).split("/").some(p => /^kit\b/.test(p));   // kit.js, kit-ui.js and img/kit/ are for the tests
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(TMP, { recursive: true });
+
+// A page loads ui.js or its own <page>-ui.js, and later the scene file that calls run([...]). All the others are parts of those.
+const scripts = files(SRC).filter(f => f.endsWith(".js") && (/(^|[/-])ui\.js$/.test(posix(f)) || /^run\(\[/m.test(readFileSync(f, "utf8"))) && ships(f));
+await build({ entryPoints: scripts, outdir: TMP, outbase: SRC, bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", legalComments: "none", chunkNames: "part-[hash]", logLevel: "warning" });
+await build({ entryPoints: files(SRC).filter(f => f.endsWith(".css") && ships(f)), outdir: TMP, outbase: SRC, bundle: true, minify: true, external: ["*.woff2", "*.webp"], target: ["chrome120", "safari17", "firefox128"], logLevel: "warning" });
+for (const d of ["fonts", "img"]) cpSync(path.join(SRC, d), path.join(TMP, d), { recursive: true, filter: f => !path.basename(f).startsWith(".") && ships(f) });
+// The licenses of the fonts and of the 3D library travel with them.
+cpSync("licenses", path.join(TMP, "licenses"), { recursive: true });
+
+/** Width and height of a webp file, from its first bytes. */
+function size(file) {
+    const b = readFileSync(file), kind = b.toString("latin1", 12, 16);
+    if (kind === "VP8X") return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+    if (kind === "VP8L") { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; }
+    if (kind === "VP8 ") return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    throw new Error(`${file} is not a webp file`);
+}
+
+const all = files(TMP), sum = createHash("sha256"), pictures = {};
+for (const f of all) {
+    const name = posix(path.relative(TMP, f));
+    sum.update(name + "\0").update(readFileSync(f));
+    if (name.endsWith(".webp")) pictures[name.slice(4, -5)] = size(f);
+}
+const hash = sum.digest("hex").slice(0, 10), scenes = scripts.map(f => posix(path.relative(SRC, f)).slice(0, -3));
+cpSync(TMP, path.join(OUT, hash), { recursive: true });
+rmSync(TMP, { recursive: true });
+writeFileSync("lib/assets.ts", `// Made by scripts/assets.mjs before each build. Don't edit it, and don't commit it.
+export const K = "/k/${hash}/";
+export const SCRIPTS: readonly string[] = ${JSON.stringify(scenes)};
+export const PICTURES: Record<string, [number, number]> = ${JSON.stringify(pictures)};
+`);
+console.log(`${all.length} files in ${OUT}/${hash}: ${scenes.join(", ")}`);

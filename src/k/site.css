@@ -1,0 +1,190 @@
+/* ksw.dev: one stylesheet for every page. Colors, type and spacing are set once, here. */
+@font-face{font-family:Display;src:url(fonts/display.woff2) format("woff2");font-weight:900;font-style:italic;font-display:swap}
+@font-face{font-family:Txt;src:url(fonts/text.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/mono.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--o:#f2850d;--k:#070606;--w:#fff4e6;--dim:#c6b9ab;--red:#ff5a3d;--rule:#3a322b;--bar:3.5rem;--pad:clamp(18px,4.4vw,76px);--ink:var(--w)}
+*{box-sizing:border-box;min-width:0}
+/* The room at the bottom keeps the command bar off a link that you reach by key. */
+html{background:var(--k);-webkit-text-size-adjust:100%;scroll-padding-bottom:calc(var(--bar) + 12px)}
+/* Past 1600 px everything grows with the screen: 18 px at 1920, 22 px at 2560. It adds to the visitor's own text size instead of replacing it. */
+@media(min-width:1600px){html{font-size:calc(100% + min(12px,(100vw - 1600px)*.00625,(100svh - 700px)*.0095))}}
+body{margin:0;background:var(--k);color:var(--w);font:400 clamp(1.0625rem,1rem + .25vw,1.2rem)/1.55 Txt,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;padding-bottom:var(--bar);min-height:100svh;display:flex;flex-direction:column}
+/* On a short page the last part grows, so the footer always ends at the command bar. */
+main{flex:1 0 auto;display:flex;flex-direction:column}main>:last-child{flex:1 0 auto}
+h1,h2,h3{margin:0;font:italic 900 1em/.9 Display,Impact,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(2.9rem,11.8vw,8rem)}h2{font-size:clamp(2.35rem,1rem + 4.7vw,5.2rem)}h3{font-size:clamp(1.55rem,1.1rem + 1.5vw,2.4rem);line-height:.95}
+p{margin:0;max-width:52ch;text-wrap:pretty}a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}
+@media(hover:hover){a:hover{text-decoration-thickness:4px}}
+ul,ol{margin:0;padding:0;list-style:none}b,strong{font-weight:700}
+/* The ring has the text color of its section, not of the thing itself. An orange word on a black button would get an orange ring on an orange page. */
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+/* These fill a block or sit on an edge, so their ring goes inside, in their own color. */
+:is(.skip,.row,.next,.cp,.cmd code,#menu,#site a):focus-visible{outline-color:currentColor;outline-offset:-6px}
+.skip{position:fixed;left:12px;top:-80px;z-index:9;background:var(--w);color:var(--k);padding:12px 18px;font-weight:700}.skip:focus{top:12px}
+[hidden]{display:none!important}.nb{white-space:nowrap}/* Controls that need scripts stay out of the way until the script is here. */
+html:not([data-js]) :is(#cli label,#cli input,.dial label,input[type=range]){display:none}
+/* The 3D sits on top of the page and only ever paints inside a .box, so it can't cover words. */
+#world{position:absolute;left:0;top:0;width:100%;height:100lvh;z-index:2;pointer-events:none}
+/* The canvas and its labels ride along with the page, so nothing slides around during a fast scroll. While a walk is pinned, they hold still with it. */
+.stuck :is(#world,[data-tag]){position:fixed}
+.box{position:relative}.box>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s}.box.live>img{opacity:0}
+[data-tag]{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;font:400 .8125rem/1.25 Mono,monospace;white-space:nowrap}
+.o{background:var(--o);color:var(--k);--ink:var(--k)}.k{background:var(--k);color:var(--w);--ink:var(--w)}
+/* Selected text is the opposite of what it's on. The last line is for the black blocks inside an orange section. */
+::selection{background:var(--o);color:var(--k)}:is(.o,.there) ::selection{background:var(--k);color:var(--o)}
+.k ::selection,.cmd ::selection,.trace ::selection,.trace::selection{background:var(--o);color:var(--k)}
+.k h2,.k h3{color:var(--o)}.k p{color:var(--dim)}.k p strong{color:var(--w)}.o p{font-weight:500}
+section,header,footer{position:relative;scroll-margin-top:0}
+.copy{padding-inline:var(--pad)}
+.sec{padding-block:clamp(56px,8vw,120px)}
+/* These come with a margin of their own. Taking it away must not beat the space that .stack puts between things. */
+:where(figure,dl,pre){margin:0}
+.stack>*+*{margin-top:1.1rem}.stack>:is(.num,.parts,.fig,.trace,.broke,.acts,.cmd){margin-top:1.9rem}.stack>*+h2{margin-top:clamp(56px,7vw,104px)}
+/* The opening of a page: words on the left, a box on the right, and the slant of the site below. It has the angle of the one on Home. */
+.open{--rise:clamp(2.6rem,7vw,11rem)}.open>.slab{position:absolute;inset:0;background:var(--k);clip-path:polygon(0 100.2%,100% calc(100% - var(--rise)),100% 100.2%)}
+.open>.copy{position:relative}.open .lead{display:grid;gap:28px;padding-block:clamp(40px,6vw,96px) calc(var(--rise)*.75 + 2.5rem)}.open .box{height:min(80vw,44svh)}
+@media(min-width:900px){.open .lead:has(.box){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(24px,3.4vw,64px);align-items:center}.open .lead:has(.box) h1{font-size:min(6.5vw,17svh)}.open .box{height:min(38vw,64svh)}}
+.split{display:grid;gap:24px}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:clamp(24px,3.4vw,64px);align-items:center}.split h2{font-size:clamp(2.2rem,.9rem + 3.3vw,4.4rem)}}
+.go{display:inline-block;font-weight:700;padding-block:.35em}
+.btn{display:inline-block;font:700 1rem Txt,sans-serif;padding:.94rem 1.5rem;border:0;cursor:pointer;background:none;color:var(--o);text-decoration:none;position:relative;isolation:isolate;--face:var(--k)}
+/* The cut shape lies behind the words, so it doesn't cut off the focus ring, and the button keeps its slant when it has the focus. */
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--face);clip-path:polygon(.75rem 0,100% 0,calc(100% - .75rem) 100%,0 100%)}
+.btn:active,.pick button:active,.cp:active{translate:0 2px}.k .btn{--face:var(--o);color:var(--k)}.btn:hover{--face:var(--w)!important;color:var(--k)}
+.btn.two{--face:transparent;color:inherit;box-shadow:inset 0 0 0 3px currentColor}.btn.two::before{clip-path:none}.k .btn.two{--face:transparent;color:var(--w);box-shadow:inset 0 0 0 2px var(--o)}.btn.two:hover{color:var(--k)!important}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.num{display:flex;flex-wrap:wrap;gap:1rem 2.1rem}.num b{display:block;font:italic 900 clamp(2rem,1.5rem + 2vw,3.2rem)/.95 Display,sans-serif;letter-spacing:-.03em}.num span{font-size:.98rem}dl.num>div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.num dd{margin:0;font:italic 900 clamp(2rem,1.5rem + 2vw,3.2rem)/.95 Display,sans-serif;letter-spacing:-.03em}.num dt{font-size:.98rem}.k .num dd{color:var(--o)}
+/* On a phone three numbers don't fit side by side, and two and one looks loose. So each gets a line, with its label next to it. */
+@media(max-width:599px){dl.num{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.55rem 1rem}dl.num>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:baseline}dl.num dt{grid-area:1/2}dl.num dd{grid-area:1/1;font-size:1.75rem}}
+/* Next to a box there is less room, so all three stay in one line and the labels wrap. */
+@media(min-width:600px){.open .lead:has(.box) dl.num{display:grid;grid-template-columns:repeat(3,auto);justify-content:start}.open .lead:has(.box) dd{font-size:clamp(1.75rem,1rem + 1.6vw,3.2rem);white-space:nowrap}}
+/* The header is one line. Always. It can't wrap, and it measures itself, not the window: links leave in order when room runs out. */
+.bar{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:baseline;font-weight:700;container-type:inline-size;padding-top:14px}.bar>*{flex:none}.bar b{font:italic 900 1.5rem/1.3 Display,sans-serif;letter-spacing:-.03em;margin-right:auto}.bar b a{text-decoration:none;display:inline-block;padding-block:.3em}.bar>a{padding-block:.6em;margin-left:1.35em}
+@media(max-width:520px){.bar{font-size:1rem}.bar b{font-size:1.3rem}}
+@container (max-width:25em){.bar>a:is([href$="#proof"],[href="/attacks/"]){display:none}}
+@container (max-width:23em){.bar>a[href$="#jobs"]{display:none}}
+@container (max-width:18em){.bar>a{margin-left:1.1em}}
+@container (max-width:16em){.bar>a:is([href$="#work"],[href="/projects/"]){display:none}}
+/* Down to the wordmark and one link, with very large text on a very small phone: shrink to fit before anything breaks. */
+@container (max-width:13em){.bar b{font-size:min(1.3em,11.6cqi)}.bar>a{font-size:min(1em,8cqi);margin-left:.5em}}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{font:700 1rem Txt,sans-serif;min-height:46px;padding:0 clamp(11px,3.4vw,18px);background:none;color:var(--w);border:2px solid var(--o);cursor:pointer}.pick button[aria-pressed=true],.pick button:hover{background:var(--o);color:var(--k)}
+.o .pick button{color:var(--k);border-color:var(--k)}.o .pick button[aria-pressed=true],.o .pick button:hover{background:var(--k);color:var(--o)}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--o)}input[type=range]::-moz-range-track{height:6px;background:var(--o)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:38px;margin-top:-16px;background:var(--w);border:0;clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}input[type=range]::-moz-range-thumb{width:26px;height:38px;background:var(--w);border:0;border-radius:0}
+/* The walk. The picture stays put and the words go by. */
+.walk h2{font-size:clamp(2.1rem,1.1rem + 2.7vw,3.8rem)}.walk .steps>div{display:flex;align-items:center}
+.walk{--pic:46svh;overflow:clip}@media(max-height:700px){.walk{--pic:40svh}}
+.walk .box{position:sticky;top:0;z-index:1;background:var(--k)}html:not([data-js]) .walk .box{position:relative}
+@media(max-width:899px){
+ .walk>.copy{padding-top:56px}.walk .box{height:var(--pic);margin:20px calc(var(--pad)*-1) 0}
+ /* On a phone the picture is pinned on top and the words hold still under it, one step at a time. Each step fades before the next one comes. Long lists scroll, and melt into the edge. */
+ .walk .steps>div{min-height:calc(100svh - var(--pic) - var(--bar));display:block;padding-top:1.6rem}.walk .steps>div::after{content:"";display:block;height:7rem}.walk .steps .stack:not(.long){position:sticky;top:calc(var(--pic) + 1.6rem)}
+ .walk .box::after{content:"";position:absolute;inset:100% 0 auto;height:2.6rem;background:linear-gradient(var(--k),transparent);pointer-events:none}
+}
+@media(min-width:900px){
+ .walk>.copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:clamp(24px,3vw,56px)}
+ .walk .intro,.walk .steps>div{min-height:74svh;align-content:center}.walk .intro{min-height:96svh}.walk .box{grid-column:2;grid-row:1/3;height:calc(100svh - var(--bar));margin-right:calc(var(--pad)*-1)}.walk .steps{grid-column:1}.walk .steps>div:last-child{min-height:96svh}
+}
+.grab{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.held{cursor:grabbing}.grab>img{pointer-events:none}
+.ob img{display:block;width:100%;height:100%;object-fit:contain}.live .ob img{opacity:0}
+/* Small charts, drawn as SVG so they need no scripts and no inline styles. */
+.bars{display:block;overflow:visible}.bars .a{fill:var(--k)}.k .bars .a{fill:var(--o)}.bars .b{fill:var(--w)}.n{display:block;width:100%;height:10px}
+/* Rows: a turning object, a name, a line of text and a number. */
+h2+.rows{margin-top:1.6rem}
+.row{display:grid;gap:4px 24px;grid-template-columns:92px minmax(0,1fr);padding:20px var(--pad);margin-inline:calc(var(--pad)*-1);border-top:2px solid var(--o);text-decoration:none;transition:background .12s,color .12s}
+.row h3{font-size:clamp(1.35rem,.2rem + 6.6vw,3.5rem);color:var(--w);align-self:center}.row p,.row div{grid-column:1/-1}.row b{font:italic 900 1.7rem/1 Display,sans-serif;letter-spacing:-.03em;color:var(--o)}.row i{font-style:normal;font-size:.98rem;margin-inline:.5em}.row i:first-child{margin-left:0}
+.ob{width:92px;height:84px}.k .row:focus-visible{background:var(--o);color:var(--k)}.k .row:focus-visible :is(p,b,h3){color:var(--k)}.row .word{font:700 1.05rem/1.3 Txt,sans-serif;letter-spacing:0}
+/* A finger leaves hover behind on the last thing it touched, so a row only lights up for a mouse or a key. */
+@media(hover:hover){.k .row:hover{background:var(--o);color:var(--k)}.k .row:hover :is(p,b,h3){color:var(--k)}.o .row:is(a,button):hover{background:var(--k)}.o .row:is(a,button):hover :is(h3,p,b,i){color:var(--o)}}
+/* On the smallest phone the object makes room, or a long name breaks inside the word. */
+@media(max-width:359px){.row{grid-template-columns:72px minmax(0,1fr);column-gap:14px}.ob{width:72px;height:66px}}
+.more{border-top:2px solid var(--o);padding-top:22px;max-width:none}
+@media(min-width:900px){.row{grid-template-columns:140px minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,.62fr);align-items:center;padding-block:12px}.row h3{font-size:clamp(1.9rem,3.7vw,3.5rem)}.row p,.row div{grid-column:auto}.row i{display:block;margin:0}.ob{width:140px;height:122px}}
+@media(min-width:1600px){.row{grid-template-columns:8.75rem minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,.62fr)}.ob{width:8.75rem;height:7.6rem}}
+.o .row{border-color:var(--k)}.o .row :is(h3,b){color:var(--k)}.o .row:is(a,button):focus-visible{background:var(--k);color:var(--o)}.o .row:is(a,button):focus-visible :is(h3,p,b,i){color:var(--o)}
+/* A command to copy. */
+.cmd{display:flex;margin-top:4px}.k .cmd{border:2px solid var(--rule)}.cmd code{flex:1;background:var(--k);color:var(--w);font:400 .875rem/1.4 Mono,monospace;padding:12px 14px;overflow-x:auto;white-space:nowrap}.cp{font:700 .95rem Txt,sans-serif;min-width:84px;min-height:44px;background:var(--k);color:var(--o);border:0;border-left:2px solid var(--o);cursor:pointer}.cp:hover{background:var(--w);color:var(--k)}
+/* The frame for a diagram or a widget. It's a label on a figure, so capitals are fine here. */
+.fig{position:relative;border:2px solid var(--rule);font:400 .9375rem/1.5 Mono,monospace}.fig::before,.fig::after{content:"";position:absolute;width:.875rem;height:.875rem;border:0 solid var(--o);pointer-events:none}.fig::before{left:-2px;top:-2px;border-width:4px 0 0 4px}.fig::after{right:-2px;bottom:-2px;border-width:0 4px 4px 0}
+.fig figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1.2em;padding:.75em 1.1rem;border-bottom:2px solid var(--rule);font-size:.8125rem;text-transform:uppercase}.fig figcaption b{font-weight:400;color:var(--o);margin-right:1.2em}.fig figcaption i{font-style:normal;color:var(--dim)}.fig .in{padding:1.1rem}
+.o .fig,.o .fig figcaption,.o .fig::before,.o .fig::after{border-color:var(--k)}.o .fig figcaption :is(b,i){color:var(--k)}
+.status{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.1em;max-width:none}@media(max-width:599px){.status span:not(:last-child){order:1;flex-basis:100%}}.status b{font-size:1.1em}.k .status b,.k .row .word{color:var(--o)}
+/* What broke. A line, a name for it, and the story. */
+.broke{display:grid;gap:clamp(24px,3vw,40px) clamp(24px,4vw,72px)}.broke li{border-top:3px solid currentColor;padding-top:16px}.broke h3{line-height:1}.broke p{margin-top:.6rem}@media(min-width:900px){.broke{grid-template-columns:1fr 1fr}}
+/* How it fits together. One line runs through all the steps, with a slanted mark where each one starts. */
+.parts{display:grid}.parts li{position:relative;padding:.2rem 0 1.5rem 1.7rem;border-left:4px solid var(--o)}.parts li::before{content:"";position:absolute;left:-4px;top:.45rem;width:1.25rem;height:.75rem;background:var(--o);clip-path:polygon(0 0,100% 0,72% 100%,0 100%)}.parts li:last-child{padding-bottom:0}.parts b{font-size:1.1em;color:var(--w)}.parts p{line-height:1.45}
+@media(min-width:900px){.parts{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));row-gap:2.4rem}.parts li,.parts li:last-child{border-left:0;border-top:4px solid var(--o);padding:1.5rem 1.4rem 0 0}.parts li::before{left:0;top:-4px;width:1.625rem;height:1rem;clip-path:polygon(0 0,100% 0,calc(100% - .4375rem) 100%,0 100%)}}
+/* Who gets to what. The words say it, and the color only helps. */
+.flows li{display:grid;gap:2px 24px;padding-block:12px;border-top:1px solid var(--rule)}.flows li:first-child{border-top:0;padding-top:0}.flows li:last-child{padding-bottom:0}.flows b{color:var(--o)}.flows .no b{color:var(--red)}.flows span{color:var(--w)}@media(min-width:700px){.flows li{grid-template-columns:min(22%,12rem) min(32%,18rem) minmax(0,1fr)}}
+/* The way to the next project, and the end of the page. It is black until you point at it, so it doesn't read as one more headline. */
+.next strong{color:var(--o)}.next:is(:hover,:focus-visible) strong{color:inherit}
+.next{display:block;padding:clamp(36px,5vw,72px) var(--pad);text-decoration:none;font-weight:700}.next strong{display:block;font:italic 900 clamp(2.5rem,10.5vw,9rem)/.92 Display,sans-serif;letter-spacing:-.03em;text-transform:uppercase;overflow-wrap:anywhere}.next:focus-visible{background:var(--o);color:var(--k)}@media(hover:hover){.next:hover{background:var(--o);color:var(--k)}}@media(hover:none){.next:hover strong{color:var(--o)}.next:focus-visible strong{color:inherit}}
+.end{border-top:3px solid var(--k)}.k.end{border-top-color:var(--rule)}.open+.k,main:has(>.open:last-child)+.k.end{border-top:0}.end .copy{padding-block:clamp(22px,3vw,40px)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;font-weight:700}@media(max-width:599px){.foot{gap:4px 1rem}.foot #clock{flex-basis:100%}}@media(max-width:359px){.foot a{flex-basis:calc(50% - .5rem)}}.foot span{font-weight:400;font-size:.95rem;margin-left:auto}.foot a{padding-block:.5em}@media(max-width:899px){.foot span{margin-left:0}}.sign{font-size:.95rem;max-width:none;margin-top:10px}
+/* The address that led nowhere. Its headline stays on one line on a laptop, so the way back is on the first screen. */
+.lost h1{font-size:clamp(2.9rem,8.4vw,7rem)}
+/* The hops come in one by one, once, like the real command. Without scripts, or with less motion, they are just there. */
+@media(scripting:enabled) and (prefers-reduced-motion:no-preference){.trace>span{animation:hop .01s calc(var(--n)*.14s + .15s) backwards}.trace>:nth-child(2){--n:1}.trace>:nth-child(3){--n:2}.trace>:nth-child(4){--n:3}.trace>:nth-child(5){--n:4}.trace>:nth-child(6){--n:5}.trace>:nth-child(7){--n:6}.trace>:nth-child(8){--n:7}@keyframes hop{from{visibility:hidden}}}
+@media(max-width:360px){.trace{font-size:.8125rem!important}}
+.trace{background:var(--k);color:var(--dim);border-left:8px solid var(--k);padding:18px 14px;font:400 .9375rem/1.7 Mono,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-width:44rem}.trace :is(b,.end-of-line){font-weight:400;color:var(--o)}
+/* The boot screen, for the `boot` command and the desk PC. */
+.boot{position:fixed;inset:0;z-index:9;background:var(--o);color:var(--k);display:grid;place-content:center;font:400 clamp(1rem,2.4vw,1.6rem)/1.7 Mono,monospace}.boot.out{opacity:0;transition:opacity .35s}
+/* The prompt. Type a command, or open the menu. */
+@media(max-width:360px){#cli #cmd{padding-right:0}}
+/* Keep the bar a hair see-through. If it is fully solid, Chrome drops a strip of the canvas as tall as the bar. */
+#cli{position:fixed;inset:auto 0 0;z-index:5;height:var(--bar);background:rgb(7 6 6/.996);border-top:2px solid var(--o);display:flex;align-items:center;font:400 1rem Mono,monospace;color:var(--o);padding-left:var(--pad)}
+#cli label{flex:none}#cli input{flex:1;font:inherit;height:100%;background:none;border:0;color:var(--w);padding:0 10px;outline:0}#cli input::placeholder{color:#a8998b;opacity:1}#cli:has(input:focus){box-shadow:inset 0 0 0 3px var(--w)}
+#menu{flex:none;margin-left:auto;box-sizing:content-box;width:3.3em;height:100%;padding:0 max(20px,var(--pad)) 0 20px;text-align:center;white-space:nowrap;border:0;background:rgb(242 133 13/.996);color:var(--k);font:700 1rem Txt,sans-serif;cursor:pointer}#menu:active{padding-top:4px;height:calc(100% - 4px)}@media(hover:hover){#menu:hover{background:var(--w)}}
+#cliout{position:fixed;inset:auto 0 var(--bar);z-index:5;background:rgb(7 6 6/.996);color:var(--w);border-top:2px solid var(--o);padding:14px var(--pad);font:400 .9375rem/1.6 Mono,monospace;max-height:70svh;overflow:auto}#cliout p{max-width:none;white-space:pre-wrap;color:var(--w)}
+
+/* The Menu. A sheet over the page, so it can hold 20 pages or 200. Groups fold on a phone. It opens without scripts. */
+#site{position:fixed;inset:0 0 var(--bar);z-index:4;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--o);color:var(--k);overflow:auto;overscroll-behavior:contain}
+/* A scroll bar that takes up room stays, because taking it away resizes the page behind the sheet. */
+html:not([data-bar]):has(#site:popover-open){overflow:hidden}
+#site summary{display:flex;align-items:baseline;gap:.4em;cursor:pointer;list-style:none;font:italic 900 1.95rem/1 Display,sans-serif;letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap}#site summary::-webkit-details-marker{display:none}#site summary i{font-size:.5em}
+#site a{display:block;padding:9px 12px;margin-inline:-12px;text-decoration:none;line-height:1.3}#site a b{display:block}#site a span{display:block;font-size:.95rem;font-weight:500}#site .whole b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+.there a:is(:focus-visible,[aria-current]){background:var(--k);color:var(--o)}.here{background:var(--k);color:var(--o)}.here a{color:var(--w)}.here a:focus-visible{background:var(--o);color:var(--k)}@media(hover:hover){.there a:hover{background:var(--k);color:var(--o)}.here a:hover{background:var(--o);color:var(--k)}}
+#found{font:italic 900 1.95rem/1 Display,sans-serif;letter-spacing:-.03em;color:var(--o);text-transform:uppercase}#found:empty{display:none}
+@media(min-width:600px) and (max-width:899px){#site ul{columns:2;column-gap:36px}#site li{break-inside:avoid}}
+/* A group shows nine pages, then a link to the full list. Searching shows them all. */
+#site:not([data-find]) .there li:nth-child(n+10):not(.whole){display:none}
+@media(max-width:899px){
+ #site details{padding-inline:var(--pad);border-bottom:3px solid var(--k)}.here details{border-color:var(--o)!important}#site summary{padding-block:17px 13px}#site summary{position:relative;padding-right:1.1em}#site summary::before,#site summary::after{content:"";position:absolute;right:0;top:calc(17px + .42em);width:.62em;border-top:.17em solid}#site details:not([open])>summary::before{transform:rotate(100deg)}#site ul{padding-bottom:14px}#site summary:focus-visible{outline:0}#site summary:focus-visible b{box-shadow:0 .16em 0 currentColor}#found{padding:17px var(--pad) 15px}
+}
+@media(min-width:900px){
+ #site{grid-template-columns:minmax(250px,25%) minmax(0,1fr)}#site:popover-open{display:grid}
+ .here{position:sticky;top:0;height:calc(100svh - var(--bar));overflow:auto;padding:clamp(24px,5svh,56px) 16% 24px var(--pad);clip-path:polygon(0 0,100% 0,calc(100% - 9svh) 100%,0 100%)}
+ .there{padding:clamp(24px,5svh,56px) var(--pad) 24px clamp(20px,2.4vw,48px);columns:15rem;column-gap:clamp(24px,3vw,60px)}.there details{margin-bottom:clamp(20px,4svh,44px);break-inside:avoid}
+ #site summary{pointer-events:none;margin-bottom:8px}.here summary i{display:none}
+}
+/* One edge, one move. The sheet wipes up from the bar on the slant of the site and drops back the same way, faster. The words stay where they are.
+   A black slab leads it, with an orange rim, so you see the edge on an orange page and on a black one.
+   It's all in the stylesheet: it works without scripts, a second tap turns it around halfway, and an older browser just shows the Menu. */
+@media(prefers-reduced-motion:no-preference){
+ #site{--lean:9vw;--down:.26s cubic-bezier(.5,0,.8,.6);--up:.46s cubic-bezier(.32,.72,0,1);clip-path:polygon(0 calc(100% + var(--lean)),100% 100%,100% calc(100% + var(--lean)),0 calc(100% + var(--lean)));pointer-events:none;transition:clip-path var(--down) .05s,display .31s allow-discrete,overlay .31s allow-discrete}
+ #site:popover-open{clip-path:polygon(0 0,100% calc(0px - var(--lean)),100% calc(100% + var(--lean)),0 calc(100% + var(--lean)));pointer-events:auto;transition:clip-path var(--up),display .46s allow-discrete,overlay .46s allow-discrete}
+ #site::before,#site::after{content:"";position:fixed;inset:0 0 var(--bar);z-index:2;pointer-events:none}
+ #site::before{background:var(--k);clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% + var(--lean)));transition:clip-path var(--down)}
+ #site::after{background:var(--o);clip-path:polygon(0 0,100% 0,100% calc(100% + 5px),0 calc(100% + var(--lean) + 5px));transition:clip-path var(--down) .05s}
+ #site:popover-open::before{clip-path:polygon(0 0,100% 0,100% calc(0px - var(--lean)),0 0);transition:clip-path var(--up) .05s}
+ #site:popover-open::after{clip-path:polygon(0 0,100% 0,100% calc(5px - var(--lean)),0 5px);transition:clip-path var(--up),visibility 0s .46s;visibility:hidden}
+ @starting-style{
+  #site:popover-open{clip-path:polygon(0 calc(100% + var(--lean)),100% 100%,100% calc(100% + var(--lean)),0 calc(100% + var(--lean)))}
+  #site:popover-open::before{clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% + var(--lean)))}
+  #site:popover-open::after{clip-path:polygon(0 0,100% 0,100% calc(100% + 5px),0 calc(100% + var(--lean) + 5px));visibility:visible}
+ }
+}
+/* A group on a phone unfolds in step with the one that folds, and the plus turns into the minus. */
+@media(max-width:899px) and (prefers-reduced-motion:no-preference){
+ #site details::details-content{display:grid;grid-template-rows:0fr;overflow-y:clip;transition:grid-template-rows .3s cubic-bezier(.3,.7,.2,1),content-visibility .3s allow-discrete}#site [open]::details-content{grid-template-rows:1fr}
+ #site ul{align-self:start;min-height:0;padding-bottom:0}#site ul::after{content:"";display:block;height:14px;column-span:all}
+ #site summary::before{transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+ #site[data-find] details::details-content,#site[data-find] summary::before{transition:none}
+}
+/* Numbers keep their width, so nothing next to them jumps when they change. This comes after every `font:`, as that sets it back. */
+.num,.num :is(b,dd),.row b,output,#clock,[data-feed],[data-tag=hour]{font-variant-numeric:tabular-nums}
+/* From page to page: a short cut, no slide. */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.15s}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{#world,#cli,#cliout,#site,.box{display:none}.k,.o,body{background:#fff;color:#000}.k p,.k h2,.k h3{color:#000}}
