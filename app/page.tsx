@@ -75,7 +75,7 @@ export default function Home() {
                 <div className="section-head">
                     <p className="label">The infrastructure</p>
                     <MaskText id="infra-title" lines={["What it all runs on."]} />
-                    <p className="section-note">Everything here is real, in my house, and running right now. Each one links to the full build.</p>
+                    <p className="section-note">Everything here is real, in my house, and running right now. Each one links to the full build, and <Link className="text-link" href="/matrix/">the ATT&amp;CK matrix</Link> shows what each piece stops.</p>
                 </div>
                 <ol className="infra-grid">
                     {infra.map(x => <li key={x.slug}>

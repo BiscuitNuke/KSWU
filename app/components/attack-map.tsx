@@ -17,6 +17,7 @@ type Feed = {
     kinds: Partial<Record<Kind, number>>;
     honeypots: [string, number][];
     top_passwords_7d?: [string, number][];
+    techniques_7d?: { since: number; seen: Record<string, [number, number, number]> } | null; // ATT&CK ID: events, alerts, hour of the last one
     sample_family: string | null;
     attribution: string;
 };
@@ -38,7 +39,7 @@ function flag(cc: string) {
     return /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 0x1f1e6 + c.charCodeAt(0) - 65)) : "";
 }
 
-function useFeed() {
+export function useFeed() {
     const [feed, setFeed] = useState<Feed | null>(null);
     const [failed, setFailed] = useState(false);
     useEffect(() => {

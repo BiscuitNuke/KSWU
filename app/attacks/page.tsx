@@ -24,6 +24,7 @@ export default function AttacksPage() {
                 <p className="muted">The most common passwords bots tried on my fake SSH and Telnet servers in the last 7 days. Bigger means more tries. A password only shows up here if at least five different sources tried it, so these are wordlist entries, not anyone&apos;s real password.</p>
                 <PasswordWall />
             </section>
+            <Link className="atk-link mx-promo" href="/matrix/"><span>What they try after they get in, what catches it, and what stops it on my real servers.</span><b>Open the ATT&amp;CK matrix →</b></Link>
             <section className="atk-section">
                 <p className="label">How this works</p>
                 <h2 className="atk-h2">The pipeline.</h2>

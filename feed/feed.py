@@ -91,6 +91,7 @@ NAME = re.compile(r"^[\w .,'()&-]{1,48}$")
 HP = re.compile(r"^[a-z0-9_.-]{1,30}$")
 PW = re.compile(r"^[\x21-\x7e]{1,24}$")
 PW_BAD = re.compile(r"[@/:<>]")
+TECHNIQUE = re.compile(r"^T\d{4}(\.\d{3})?$")
 
 
 def num(v, lo=0, hi=10**9):
@@ -99,6 +100,17 @@ def num(v, lo=0, hi=10**9):
     except (TypeError, ValueError):
         return None
     return f if lo <= f <= hi else None
+
+
+def techniques(d):
+    """ATT&CK IDs with counts and the hour of the last one. Anything else is dropped."""
+    if not isinstance(d, dict) or not isinstance(d.get("seen"), dict) or not num(d.get("since"), 1, 10**11):
+        return None
+    seen = {}
+    for tid, v in list(d["seen"].items())[:120]:
+        if TECHNIQUE.match(str(tid)) and isinstance(v, list) and len(v) == 3 and all(num(x, 0, 10**11) is not None for x in v):
+            seen[tid] = [int(v[0]), int(v[1]), int(v[2]) // 3600 * 3600]
+    return {"since": int(d["since"]) // 86400 * 86400, "seen": seen}
 
 
 def attacks():
@@ -132,6 +144,7 @@ def attacks():
         "kinds": kinds,
         "honeypots": hps,
         "top_passwords_7d": pws,
+        "techniques_7d": techniques(d.get("techniques_7d")),
         "sample_family": fam if isinstance(fam, str) and NAME.match(fam) else None,
         "attribution": "IP geolocation by DB-IP (db-ip.com), CC BY 4.0. Map: Natural Earth.",
     }

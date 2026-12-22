@@ -1,0 +1,727 @@
+{
+ "version": "20.1",
+ "ics": "20.1",
+ "total": 227,
+ "tactics": [
+  {
+   "id": "TA0043",
+   "name": "Reconnaissance"
+  },
+  {
+   "id": "TA0042",
+   "name": "Resource Development"
+  },
+  {
+   "id": "TA0001",
+   "name": "Initial Access"
+  },
+  {
+   "id": "TA0002",
+   "name": "Execution"
+  },
+  {
+   "id": "TA0003",
+   "name": "Persistence"
+  },
+  {
+   "id": "TA0004",
+   "name": "Privilege Escalation"
+  },
+  {
+   "id": "TA0005",
+   "name": "Stealth"
+  },
+  {
+   "id": "TA0112",
+   "name": "Defense Impairment"
+  },
+  {
+   "id": "TA0006",
+   "name": "Credential Access"
+  },
+  {
+   "id": "TA0007",
+   "name": "Discovery"
+  },
+  {
+   "id": "TA0008",
+   "name": "Lateral Movement"
+  },
+  {
+   "id": "TA0009",
+   "name": "Collection"
+  },
+  {
+   "id": "TA0011",
+   "name": "Command and Control"
+  },
+  {
+   "id": "TA0010",
+   "name": "Exfiltration"
+  },
+  {
+   "id": "TA0040",
+   "name": "Impact"
+  }
+ ],
+ "techniques": {
+  "T0883": {
+   "name": "Internet Accessible Device",
+   "tactics": [
+    "Initial Access"
+   ],
+   "mitigations": [
+    "M0930"
+   ]
+  },
+  "T1003.008": {
+   "name": "/etc/passwd and /etc/shadow",
+   "parent": "OS Credential Dumping",
+   "tactics": [
+    "Credential Access"
+   ],
+   "mitigations": [
+    "M1026",
+    "M1027"
+   ]
+  },
+  "T1016": {
+   "name": "System Network Configuration Discovery",
+   "tactics": [
+    "Discovery"
+   ],
+   "mitigations": []
+  },
+  "T1021.002": {
+   "name": "SMB/Windows Admin Shares",
+   "parent": "Remote Services",
+   "tactics": [
+    "Lateral Movement"
+   ],
+   "mitigations": [
+    "M1026",
+    "M1027",
+    "M1035",
+    "M1037"
+   ]
+  },
+  "T1021.004": {
+   "name": "SSH",
+   "parent": "Remote Services",
+   "tactics": [
+    "Lateral Movement"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1032",
+    "M1042"
+   ]
+  },
+  "T1033": {
+   "name": "System Owner/User Discovery",
+   "tactics": [
+    "Discovery"
+   ],
+   "mitigations": []
+  },
+  "T1037.004": {
+   "name": "RC Scripts",
+   "parent": "Boot or Logon Initialization Scripts",
+   "tactics": [
+    "Persistence",
+    "Privilege Escalation"
+   ],
+   "mitigations": [
+    "M1022"
+   ]
+  },
+  "T1040": {
+   "name": "Network Sniffing",
+   "tactics": [
+    "Credential Access",
+    "Discovery"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1030",
+    "M1032",
+    "M1041"
+   ]
+  },
+  "T1046": {
+   "name": "Network Service Discovery",
+   "tactics": [
+    "Discovery"
+   ],
+   "mitigations": [
+    "M1030",
+    "M1031",
+    "M1042"
+   ]
+  },
+  "T1048": {
+   "name": "Exfiltration Over Alternative Protocol",
+   "tactics": [
+    "Exfiltration"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1022",
+    "M1030",
+    "M1031",
+    "M1037",
+    "M1057"
+   ]
+  },
+  "T1053.003": {
+   "name": "Cron",
+   "parent": "Scheduled Task/Job",
+   "tactics": [
+    "Execution",
+    "Persistence",
+    "Privilege Escalation"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1047"
+   ]
+  },
+  "T1057": {
+   "name": "Process Discovery",
+   "tactics": [
+    "Discovery"
+   ],
+   "mitigations": []
+  },
+  "T1059.004": {
+   "name": "Unix Shell",
+   "parent": "Command and Scripting Interpreter",
+   "tactics": [
+    "Execution"
+   ],
+   "mitigations": [
+    "M1038"
+   ]
+  },
+  "T1070.003": {
+   "name": "Clear Command History",
+   "parent": "Indicator Removal",
+   "tactics": [
+    "Stealth"
+   ],
+   "mitigations": [
+    "M1022",
+    "M1029",
+    "M1039"
+   ]
+  },
+  "T1070.004": {
+   "name": "File Deletion",
+   "parent": "Indicator Removal",
+   "tactics": [
+    "Stealth"
+   ],
+   "mitigations": []
+  },
+  "T1071.001": {
+   "name": "Web Protocols",
+   "parent": "Application Layer Protocol",
+   "tactics": [
+    "Command and Control"
+   ],
+   "mitigations": [
+    "M1031",
+    "M1037"
+   ]
+  },
+  "T1078.001": {
+   "name": "Default Accounts",
+   "parent": "Valid Accounts",
+   "tactics": [
+    "Stealth",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "mitigations": [
+    "M1027",
+    "M1032"
+   ]
+  },
+  "T1082": {
+   "name": "System Information Discovery",
+   "tactics": [
+    "Discovery"
+   ],
+   "mitigations": []
+  },
+  "T1083": {
+   "name": "File and Directory Discovery",
+   "tactics": [
+    "Discovery"
+   ],
+   "mitigations": []
+  },
+  "T1087.001": {
+   "name": "Local Account",
+   "parent": "Account Discovery",
+   "tactics": [
+    "Discovery"
+   ],
+   "mitigations": [
+    "M1028"
+   ]
+  },
+  "T1095": {
+   "name": "Non-Application Layer Protocol",
+   "tactics": [
+    "Command and Control"
+   ],
+   "mitigations": [
+    "M1030",
+    "M1031",
+    "M1037",
+    "M1047"
+   ]
+  },
+  "T1098": {
+   "name": "Account Manipulation",
+   "tactics": [
+    "Persistence",
+    "Privilege Escalation"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1022",
+    "M1026",
+    "M1028",
+    "M1030",
+    "M1032",
+    "M1042"
+   ]
+  },
+  "T1098.004": {
+   "name": "SSH Authorized Keys",
+   "parent": "Account Manipulation",
+   "tactics": [
+    "Persistence",
+    "Privilege Escalation"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1022",
+    "M1042"
+   ]
+  },
+  "T1105": {
+   "name": "Ingress Tool Transfer",
+   "tactics": [
+    "Command and Control"
+   ],
+   "mitigations": [
+    "M1031",
+    "M1037"
+   ]
+  },
+  "T1110.001": {
+   "name": "Password Guessing",
+   "parent": "Brute Force",
+   "tactics": [
+    "Credential Access"
+   ],
+   "mitigations": [
+    "M1027",
+    "M1032",
+    "M1036",
+    "M1051"
+   ]
+  },
+  "T1133": {
+   "name": "External Remote Services",
+   "tactics": [
+    "Persistence",
+    "Initial Access"
+   ],
+   "mitigations": [
+    "M1021",
+    "M1030",
+    "M1032",
+    "M1035",
+    "M1042"
+   ]
+  },
+  "T1136.001": {
+   "name": "Local Account",
+   "parent": "Create Account",
+   "tactics": [
+    "Persistence"
+   ],
+   "mitigations": [
+    "M1026",
+    "M1032"
+   ]
+  },
+  "T1140": {
+   "name": "Deobfuscate/Decode Files or Information",
+   "tactics": [
+    "Stealth"
+   ],
+   "mitigations": []
+  },
+  "T1190": {
+   "name": "Exploit Public-Facing Application",
+   "tactics": [
+    "Initial Access"
+   ],
+   "mitigations": [
+    "M1016",
+    "M1026",
+    "M1030",
+    "M1035",
+    "M1037",
+    "M1048",
+    "M1050",
+    "M1051"
+   ]
+  },
+  "T1195.002": {
+   "name": "Compromise Software Supply Chain",
+   "parent": "Supply Chain Compromise",
+   "tactics": [
+    "Initial Access"
+   ],
+   "mitigations": [
+    "M1016",
+    "M1051"
+   ]
+  },
+  "T1200": {
+   "name": "Hardware Additions",
+   "tactics": [
+    "Initial Access"
+   ],
+   "mitigations": [
+    "M1034",
+    "M1035"
+   ]
+  },
+  "T1210": {
+   "name": "Exploitation of Remote Services",
+   "tactics": [
+    "Lateral Movement"
+   ],
+   "mitigations": [
+    "M1016",
+    "M1019",
+    "M1026",
+    "M1030",
+    "M1042",
+    "M1048",
+    "M1050",
+    "M1051"
+   ]
+  },
+  "T1213": {
+   "name": "Data from Information Repositories",
+   "tactics": [
+    "Collection"
+   ],
+   "mitigations": [
+    "M1017",
+    "M1018",
+    "M1032",
+    "M1041",
+    "M1047",
+    "M1054",
+    "M1060"
+   ]
+  },
+  "T1222.002": {
+   "name": "Linux and Mac Permissions",
+   "parent": "File and Directory Permissions Modification",
+   "tactics": [
+    "Defense Impairment"
+   ],
+   "mitigations": [
+    "M1022",
+    "M1026"
+   ]
+  },
+  "T1485": {
+   "name": "Data Destruction",
+   "tactics": [
+    "Impact"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1032",
+    "M1053"
+   ]
+  },
+  "T1486": {
+   "name": "Data Encrypted for Impact",
+   "tactics": [
+    "Impact"
+   ],
+   "mitigations": [
+    "M1040",
+    "M1053"
+   ]
+  },
+  "T1490": {
+   "name": "Inhibit System Recovery",
+   "tactics": [
+    "Impact"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1028",
+    "M1038",
+    "M1053"
+   ]
+  },
+  "T1496.001": {
+   "name": "Compute Hijacking",
+   "parent": "Resource Hijacking",
+   "tactics": [
+    "Impact"
+   ],
+   "mitigations": []
+  },
+  "T1498": {
+   "name": "Network Denial of Service",
+   "tactics": [
+    "Impact"
+   ],
+   "mitigations": [
+    "M1037"
+   ]
+  },
+  "T1529": {
+   "name": "System Shutdown/Reboot",
+   "tactics": [
+    "Impact"
+   ],
+   "mitigations": []
+  },
+  "T1539": {
+   "name": "Steal Web Session Cookie",
+   "tactics": [
+    "Credential Access"
+   ],
+   "mitigations": [
+    "M1017",
+    "M1021",
+    "M1032",
+    "M1047",
+    "M1051",
+    "M1054"
+   ]
+  },
+  "T1543.002": {
+   "name": "Systemd Service",
+   "parent": "Create or Modify System Process",
+   "tactics": [
+    "Persistence",
+    "Privilege Escalation"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1022",
+    "M1026",
+    "M1033"
+   ]
+  },
+  "T1546.004": {
+   "name": "Unix Shell Configuration Modification",
+   "parent": "Event Triggered Execution",
+   "tactics": [
+    "Privilege Escalation",
+    "Persistence"
+   ],
+   "mitigations": [
+    "M1022"
+   ]
+  },
+  "T1548.003": {
+   "name": "Sudo and Sudo Caching",
+   "parent": "Abuse Elevation Control Mechanism",
+   "tactics": [
+    "Privilege Escalation"
+   ],
+   "mitigations": [
+    "M1022",
+    "M1026",
+    "M1028"
+   ]
+  },
+  "T1552.001": {
+   "name": "Credentials In Files",
+   "parent": "Unsecured Credentials",
+   "tactics": [
+    "Credential Access"
+   ],
+   "mitigations": [
+    "M1017",
+    "M1022",
+    "M1027",
+    "M1047"
+   ]
+  },
+  "T1557": {
+   "name": "Adversary-in-the-Middle",
+   "tactics": [
+    "Credential Access",
+    "Collection"
+   ],
+   "mitigations": [
+    "M1017",
+    "M1030",
+    "M1031",
+    "M1035",
+    "M1037",
+    "M1041",
+    "M1042"
+   ]
+  },
+  "T1564.001": {
+   "name": "Hidden Files and Directories",
+   "parent": "Hide Artifacts",
+   "tactics": [
+    "Stealth"
+   ],
+   "mitigations": []
+  },
+  "T1567": {
+   "name": "Exfiltration Over Web Service",
+   "tactics": [
+    "Exfiltration"
+   ],
+   "mitigations": [
+    "M1021",
+    "M1057"
+   ]
+  },
+  "T1595": {
+   "name": "Active Scanning",
+   "tactics": [
+    "Reconnaissance"
+   ],
+   "mitigations": [
+    "M1056"
+   ]
+  },
+  "T1611": {
+   "name": "Escape to Host",
+   "tactics": [
+    "Privilege Escalation"
+   ],
+   "mitigations": [
+    "M1026",
+    "M1038",
+    "M1042",
+    "M1048",
+    "M1051"
+   ]
+  },
+  "T1621": {
+   "name": "Multi-Factor Authentication Request Generation",
+   "tactics": [
+    "Credential Access"
+   ],
+   "mitigations": [
+    "M1017",
+    "M1032",
+    "M1036"
+   ]
+  },
+  "T1685": {
+   "name": "Disable or Modify Tools",
+   "tactics": [
+    "Defense Impairment"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1022",
+    "M1024",
+    "M1038",
+    "M1042",
+    "M1047",
+    "M1054"
+   ]
+  },
+  "T1686": {
+   "name": "Disable or Modify System Firewall",
+   "tactics": [
+    "Defense Impairment"
+   ],
+   "mitigations": [
+    "M1018",
+    "M1022",
+    "M1024",
+    "M1047"
+   ]
+  },
+  "T1698": {
+   "name": "Indirect Prompt Injection",
+   "tactics": [
+    "Execution"
+   ],
+   "mitigations": [
+    "M1017",
+    "M1018",
+    "M1022",
+    "M1026",
+    "M1030",
+    "M1038"
+   ]
+  },
+  "T1700": {
+   "name": "AI-Enabled Exfiltration",
+   "tactics": [
+    "Exfiltration"
+   ],
+   "mitigations": [
+    "M1017",
+    "M1022",
+    "M1048"
+   ]
+  }
+ },
+ "mitigations": {
+  "M0930": "Network Segmentation",
+  "M1016": "Vulnerability Scanning",
+  "M1017": "User Training",
+  "M1018": "User Account Management",
+  "M1019": "Threat Intelligence Program",
+  "M1021": "Restrict Web-Based Content",
+  "M1022": "Restrict File and Directory Permissions",
+  "M1024": "Restrict Registry Permissions",
+  "M1026": "Privileged Account Management",
+  "M1027": "Password Policies",
+  "M1028": "Operating System Configuration",
+  "M1029": "Remote Data Storage",
+  "M1030": "Network Segmentation",
+  "M1031": "Network Intrusion Prevention",
+  "M1032": "Multi-factor Authentication",
+  "M1033": "Limit Software Installation",
+  "M1034": "Limit Hardware Installation",
+  "M1035": "Limit Access to Resource Over Network",
+  "M1036": "Account Use Policies",
+  "M1037": "Filter Network Traffic",
+  "M1038": "Execution Prevention",
+  "M1039": "Environment Variable Permissions",
+  "M1040": "Behavior Prevention on Endpoint",
+  "M1041": "Encrypt Sensitive Information",
+  "M1042": "Disable or Remove Feature or Program",
+  "M1047": "Audit",
+  "M1048": "Application Isolation and Sandboxing",
+  "M1050": "Exploit Protection",
+  "M1051": "Update Software",
+  "M1053": "Data Backup",
+  "M1054": "Software Configuration",
+  "M1056": "Pre-compromise",
+  "M1057": "Data Loss Prevention",
+  "M1060": "Out-of-Band Communications Channel"
+ }
+}
