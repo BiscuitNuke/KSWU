@@ -10,14 +10,15 @@ type Ev = { t: number; cc: string; kind: Kind; lat: number; lon: number };
 type Feed = {
     generated: number;
     delay_s: number;
-    events: Ev[];
+    events: Ev[]; // a sample of the last 24 hours, spread over hours, countries and types
     attacks_24h: number;
     sources_24h: number;
     countries: [string, string, number][];
     kinds: Partial<Record<Kind, number>>;
     honeypots: [string, number][];
     top_passwords_7d?: [string, number][];
-    techniques_7d?: { since: number; seen: Record<string, [number, number, number]> } | null; // ATT&CK ID: events, alerts, hour of the last one
+    techniques_24h?: { seen: Record<string, [number, number]> } | null; // ATT&CK ID: events, hour of the last one
+    hourly_24h?: Partial<Record<Kind, number>>[] | null; // real totals per hour, oldest first
     sample_family: string | null;
     attribution: string;
 };
@@ -58,8 +59,8 @@ export function useFeed() {
 type Arc = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; color: string; start: number; hit?: boolean };
 type Burst = { x: number; y: number; color: string; start: number; big: boolean };
 
-function MapCanvas({ feed, onReplay, only, onFire }: {
-    feed: Feed | null; onReplay?: (on: boolean) => void; only?: Kind | null; onFire?: (ev: Ev) => void;
+function MapCanvas({ feed, only, onFire }: {
+    feed: Feed | null; only?: Kind | null; onFire?: (ev: Ev) => void;
 }) {
     const ref = useRef<HTMLCanvasElement>(null);
     const onlyRef = useRef<Kind | null>(null);
@@ -70,7 +71,6 @@ function MapCanvas({ feed, onReplay, only, onFire }: {
     feedRef.current = feed;
     const queue = useRef<{ at: number; ev: Ev }[]>([]);
     const lastT = useRef(0);
-    const lastLive = useRef(0);
     const reduced = useRef(false);
 
     const schedule = (evs: Ev[], over: number) => {
@@ -83,48 +83,35 @@ function MapCanvas({ feed, onReplay, only, onFire }: {
         if (queue.current.length > 3000) queue.current.splice(0, queue.current.length - 3000);
     };
 
-    // New events from each fetch are replayed over the next minute, in their real order.
+    // The map loops through the last 24 hours in their real order (15 to 75 s a loop).
+    const loop = (kind: Kind | null) => {
+        const evs = (feedRef.current?.events || []).filter(e => !kind || e.kind === kind).sort((a, b) => a.t - b.t);
+        schedule(evs, Math.min(75000, Math.max(15000, evs.length * 150)));
+    };
+
+    // First data: start the loop straight away. Later fetches: only what is new, on top of the loop.
     useEffect(() => {
         if (!feed) return;
         const all = [...feed.events].sort((a, b) => a.t - b.t);
         const fresh = all.filter(e => e.t > lastT.current);
         const first = lastT.current === 0;
         if (fresh.length) lastT.current = fresh[fresh.length - 1].t;
-        const newest = all.length ? all[all.length - 1].t : 0;
-        const liveNow = fresh.filter(e => e.t >= newest - 600 && newest >= feed.generated - feed.delay_s - 900);
-        if (first && liveNow.length < 8 && all.length) {
-            // Quiet start: a fast catch-up of the latest attacks, so the map is never empty on arrival.
-            schedule(all.slice(-40), 20000);
-            lastLive.current = performance.now();
-            onReplay?.(true);
-        } else if (first ? liveNow.length : fresh.length) {
-            schedule(first ? liveNow.slice(-150) : fresh, 55000);
-            lastLive.current = performance.now();
-            onReplay?.(false);
-        }
+        if (first) loop(onlyRef.current); else schedule(fresh, 55000);
     }, [feed]);
 
-    // A new filter: drop what is queued and replay the latest attacks of that type straight away.
+    // A new filter: drop what is queued and loop that type.
     const firstOnly = useRef(true);
     useEffect(() => {
         if (firstOnly.current) { firstOnly.current = false; return; }
         queue.current = [];
-        const evs = [...(feed?.events || [])].filter(e => !only || e.kind === only).sort((a, b) => a.t - b.t).slice(-30);
-        if (evs.length) { schedule(evs, 15000); lastLive.current = performance.now(); onReplay?.(true); }
+        loop(only || null);
     }, [only]);
 
-    // Quiet: no live attack for 20 s and nothing queued. Replay the last hours (up to 60 arcs over a minute).
+    // End of the loop: start again.
     useEffect(() => {
-        const t = setInterval(() => {
-            if (!feed || queue.current.length) return;
-            if (performance.now() - lastLive.current < 20000) return;
-            const evs = [...feed.events].filter(e => !onlyRef.current || e.kind === onlyRef.current).sort((a, b) => a.t - b.t).slice(-60);
-            if (!evs.length) return;
-            onReplay?.(true);
-            schedule(evs, 60000);
-        }, 5000);
+        const t = setInterval(() => { if (!queue.current.length) loop(onlyRef.current); }, 1500);
         return () => clearInterval(t);
-    }, [feed]);
+    }, []);
 
     useEffect(() => {
         const canvas = ref.current;
@@ -149,10 +136,11 @@ function MapCanvas({ feed, onReplay, only, onFire }: {
                 const c = m.get(e.cc) || { n: 0, lat: e.lat, lon: e.lon, k: {} };
                 c.n++; c.k[e.kind] = (c.k[e.kind] || 0) + 1; m.set(e.cc, c);
             }
-            origins = [...m.values()].map((c, i) => {
+            const real = new Map((f?.countries || []).map(([cc, , n]) => [cc, n]));
+            origins = [...m.entries()].map(([cc, c], i) => {
                 const top = (Object.entries(c.k).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0]?.[0] || "other") as Kind;
                 const [x, y] = xy(c.lat, c.lon);
-                return { x, y, r: Math.min(9, 1.6 + Math.sqrt(c.n) * 1.1), color: COLOR[top], phase: i * 0.7 };
+                return { x, y, r: Math.min(9, 1.6 + Math.log10((onlyRef.current ? c.n : real.get(cc) || c.n) + 1) * 1.7), color: COLOR[top], phase: i * 0.7 };
             });
         };
         const css = () => getComputedStyle(canvas);
@@ -351,22 +339,23 @@ const HP_NAME: Record<string, string> = {
     dicompot: "DICOM · medical imaging", medpot: "HL7 · medical", ipphoney: "IPP printer", endlessh: "Endlessh · SSH tarpit",
 };
 
-function Timeline({ events }: { events: Ev[] }) {
-    if (!events.length) return <p className="muted small-note">No events in the window yet.</p>;
-    const now = Math.max(...events.map(e => e.t));
-    const bins = 24, size = 900; // 24 x 15 min = 6 h
-    const counts = Array.from({ length: bins }, () => ({ n: 0, k: {} as Partial<Record<Kind, number>> }));
-    for (const e of events) {
-        const i = bins - 1 - Math.floor((now - e.t) / size);
-        if (i < 0 || i >= bins) continue;
-        counts[i].n++; counts[i].k[e.kind] = (counts[i].k[e.kind] || 0) + 1;
-    }
-    const max = Math.max(1, ...counts.map(c => c.n));
-    return <div className="atk-timeline" role="img" aria-label={"Attacks per 15 minutes over the last 6 hours, " + events.length + " in total"}>
-        {counts.map((c, i) => <span key={i} title={c.n + " in 15 min"} style={{ height: Math.max(3, (c.n / max) * 100) + "%" }}>
-            {KINDS.filter(k => c.k[k.id]).map(k => <i key={k.id} style={{ flexGrow: c.k[k.id], background: k.color }} />)}
+function Timeline({ feed, only }: { feed: Feed | null; only: Kind | null }) {
+    if (!feed) return <p className="muted small-note">Loading.</p>;
+    const hours = Array.from({ length: 24 }, (_, i) => {
+        const k: Partial<Record<Kind, number>> = {};
+        for (const x of KINDS) if (!only || x.id === only) k[x.id] = feed.hourly_24h?.[i]?.[x.id] || 0;
+        return { k, n: Object.values(k).reduce((a, b) => a + (b || 0), 0) };
+    });
+    const total = hours.reduce((a, h) => a + h.n, 0);
+    if (!total) return <p className="muted small-note">Hourly numbers aren&apos;t in yet.</p>;
+    const max = Math.max(...hours.map(h => h.n));
+    // Square root scale, so one loud hour doesn't flatten the other 23
+    const height = (n: number) => Math.max(3, Math.sqrt(n / max) * 100);
+    return <div className="atk-timeline" role="img" aria-label={"Attacks per hour over the last 24 hours, " + total.toLocaleString() + " in total"}>
+        {hours.map((h, i) => <span key={i} title={h.n.toLocaleString() + (i === 23 ? " in the last hour" : " in the hour, " + (24 - i) + " h ago")} style={{ height: height(h.n) + "%" }}>
+            {KINDS.filter(k => h.k[k.id]).map(k => <i key={k.id} style={{ flexGrow: h.k[k.id], background: k.color }} />)}
         </span>)}
-        <em className="atk-tl-l">6 h ago</em><em className="atk-tl-r">now</em>
+        <em className="atk-tl-l">24 h ago</em><em className="atk-tl-r">now</em>
     </div>;
 }
 
@@ -379,7 +368,6 @@ function region(cc: string) {
 
 export function AttackMap({ compact = false }: { compact?: boolean }) {
     const { feed, failed } = useFeed();
-    const [replay, setReplay] = useState(false);
     const [only, setOnly] = useState<Kind | null>(null);
     const [ticks, setTicks] = useState<Tick[]>([]);
     const tickId = useRef(0);
@@ -387,7 +375,6 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
     useEffect(() => { const t = setInterval(() => force(x => x + 1), 15000); return () => clearInterval(t); }, []);
     const onFire = (ev: Ev) => setTicks(t => [{ id: ++tickId.current, ev, at: Date.now() }, ...t].slice(0, 5));
     const pick = (k: Kind | null) => { setOnly(k); setTicks([]); };
-    const shown = (feed?.events || []).filter(e => !only || e.kind === only);
     const names = new Map((feed?.countries || []).map(([cc, name]) => [cc, name]));
     const stale = feed ? Date.now() / 1000 - feed.generated > 900 : false;
     const top = feed?.countries.slice(0, 8) || [];
@@ -399,12 +386,12 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
         <div className={"live-strip atk-head" + (stale || failed ? " stale" : "")} aria-live="polite">
             <p className="live-head">
                 <span className={"live-dot" + (stale || failed || !feed ? " warn" : "")} />
-                <span>{!feed ? (failed ? "Feed offline" : "Loading") : stale ? "Feed stale" : replay ? "Quiet right now: replaying the last 6 hours" : "Live, about 5 min behind"}</span>
+                <span>{!feed ? (failed ? "Feed offline" : "Loading") : stale ? "Feed stale" : "Last 24 hours, about 5 min behind"}</span>
                 {feed && <span className="live-ago">updated {ago(feed.generated)}</span>}
             </p>
         </div>
         <div className="atk-map">
-            <MapCanvas feed={feed} onReplay={setReplay} only={only} onFire={compact ? undefined : onFire} />
+            <MapCanvas feed={feed} only={only} onFire={compact ? undefined : onFire} />
             {!compact && ticks.length > 0 && <ol className="atk-ticker" aria-label="Latest attacks on the map">
                 {ticks.map(t => <li key={t.id} className="atk-tick">
                     <span className="atk-swatch" style={{ background: COLOR[t.ev.kind] }} />
@@ -422,13 +409,13 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
             <span className="atk-filters-label">Show</span>
             {[null, ...KINDS.map(k => k.id)].map(id => {
                 const k = KINDS.find(x => x.id === id);
-                const n = id ? (feed?.events || []).filter(e => e.kind === id).length : (feed?.events.length || 0);
+                const n = id ? feed?.kinds[id] || 0 : feed?.attacks_24h || 0;
                 return <button key={id || "all"} type="button" role="radio" aria-checked={only === id} disabled={!!id && !n}
                     className={"atk-chip" + (only === id ? " on" : "")} onClick={() => pick(id)}>
-                    {k && <span className="atk-swatch" style={{ background: k.color }} />}{k ? k.label : "All"}<em>{n}</em>
+                    {k && <span className="atk-swatch" style={{ background: k.color }} />}{k ? k.label : "All"}<em>{n.toLocaleString()}</em>
                 </button>;
             })}
-            <span className="atk-filters-note">last 6 h</span>
+            <span className="atk-filters-note">last 24 h</span>
         </div>
         <div className="atk-grid">
             <dl className="live-stats atk-stats">
@@ -438,8 +425,8 @@ export function AttackMap({ compact = false }: { compact?: boolean }) {
                 <div><dt>Latest malware</dt><dd className="live-small">{feed?.sample_family || "None analyzed yet"}</dd></div>
             </dl>
             <div className="atk-panel atk-wide">
-                <p className="label">Last 6 hours · per 15 min</p>
-                <Timeline events={shown} />
+                <p className="label">Last 24 hours · per hour, square root scale</p>
+                <Timeline feed={feed} only={only} />
             </div>
             <div className="atk-panel">
                 <p className="label">Top countries · 24h</p>

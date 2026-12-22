@@ -103,14 +103,21 @@ def num(v, lo=0, hi=10**9):
 
 
 def techniques(d):
-    """ATT&CK IDs with counts and the hour of the last one. Anything else is dropped."""
-    if not isinstance(d, dict) or not isinstance(d.get("seen"), dict) or not num(d.get("since"), 1, 10**11):
+    """ATT&CK IDs with a count and the hour of the last one. Anything else is dropped."""
+    if not isinstance(d, dict) or not isinstance(d.get("seen"), dict):
         return None
     seen = {}
     for tid, v in list(d["seen"].items())[:120]:
-        if TECHNIQUE.match(str(tid)) and isinstance(v, list) and len(v) == 3 and all(num(x, 0, 10**11) is not None for x in v):
-            seen[tid] = [int(v[0]), int(v[1]), int(v[2]) // 3600 * 3600]
-    return {"since": int(d["since"]) // 86400 * 86400, "seen": seen}
+        if TECHNIQUE.match(str(tid)) and isinstance(v, list) and len(v) == 2 and num(v[0], 1) and num(v[1], 1, 10**11):
+            seen[tid] = [int(v[0]), int(v[1]) // 3600 * 3600]
+    return {"seen": seen}
+
+
+def hourly(rows):
+    """24 hours of counts per attack type, oldest first."""
+    if not isinstance(rows, list) or len(rows) != 24 or not all(isinstance(r, dict) for r in rows):
+        return None
+    return [{k: int(v) for k, v in r.items() if k in KINDS and num(v, 1)} for r in rows]
 
 
 def attacks():
@@ -120,7 +127,7 @@ def attacks():
         return None
     d = get(ATTACKS, timeout=8)
     events = []
-    for e in (d.get("events") or [])[:500]:
+    for e in (d.get("events") or [])[:600]:
         cc, kind = str(e.get("cc", "")), str(e.get("kind", ""))
         t, lat, lon = num(e.get("t"), 0, 10**11), num(e.get("lat"), -90, 90), num(e.get("lon"), -180, 180)
         if CC.match(cc) and kind in KINDS and t and lat is not None and lon is not None:
@@ -144,7 +151,8 @@ def attacks():
         "kinds": kinds,
         "honeypots": hps,
         "top_passwords_7d": pws,
-        "techniques_7d": techniques(d.get("techniques_7d")),
+        "techniques_24h": techniques(d.get("techniques_24h")),
+        "hourly_24h": hourly(d.get("hourly_24h")),
         "sample_family": fam if isinstance(fam, str) and NAME.match(fam) else None,
         "attribution": "IP geolocation by DB-IP (db-ip.com), CC BY 4.0. Map: Natural Earth.",
     }

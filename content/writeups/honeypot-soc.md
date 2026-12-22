@@ -51,7 +51,7 @@ Every night one new captured file goes to my malware lab: triage, Ghidra, and a 
 - The agent couldn't connect for a while. Wazuh 5 agents talk on one new port, and the firewall still had the old ones open.
 - My first egress rule let more out than I thought. A test from the box showed a non-web port still open, so I added a block for everything else.
 - UniFi only takes 15 ports per forward rule, and no port can be in two rules. The honeypot listens on about 50, so that took five rules.
-- The live map was empty most of the time. Real traffic is bursty, so when it's quiet the map now replays the last six hours.
+- The live map was empty most of the time. Real traffic is bursty, and one loud scanner could fill the whole feed in 25 minutes. The map now loops through a spread-out sample of the last 24 hours.
 
 ## Next
 
