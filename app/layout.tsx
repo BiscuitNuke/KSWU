@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { card, feed } from "./ui/meta";
-
-const description = "Cybersecurity BS/MS at RIT. I build networks, run a homelab with my own SSO, and work on keeping it all secure. Looking for infrastructure, security engineering, and IR work.";
+import { about as description, card, feed } from "./ui/meta";
 
 export const metadata: Metadata = {
     metadataBase: new URL("https://ksw.dev"),

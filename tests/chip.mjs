@@ -18,7 +18,7 @@ export default async browser => {
     if (on !== wants) bad(wants ? "the 3D doesn't load by itself" : "the 3D loads, and it shouldn't"); if (await offer.count() !== (wants ? 0 : 1)) bad(`the Menu ${wants ? "offers what is already on" : "has no way to turn on the 3D"}`);
     if (!wants && await offer.count()) {
       if (await p.evaluate(() => performance.getEntriesByType("resource").some(r => /\/(part-|home|kit)[^/]*\.js$/.test(r.name) && r.encodedBodySize > 50000))) bad("the 3D engine was downloaded for nothing");
-      if (await p.evaluate(() => [...document.querySelectorAll(".box>img,.ob img")].some(i => getComputedStyle(i).opacity !== "1"))) bad("a still picture is hidden");
+      if (await p.evaluate(() => [...document.querySelectorAll(".box img,.ob img")].some(i => getComputedStyle(i).opacity !== "1"))) bad("a still picture is hidden");
       await p.click("#menu"); await offer.click(); const went = await p.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: what.webgl ? 60000 : 3000 }).then(() => true, () => false);
       if (went !== what.webgl) bad("asking for the 3D does the wrong thing"); if (!what.webgl && !/can't run here/.test(await p.locator("#cliout").innerText())) bad("asking for the 3D gives no answer");
     }

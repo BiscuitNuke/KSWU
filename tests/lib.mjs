@@ -18,7 +18,8 @@ export const size = s => { const [width, height] = s.split("x").map(Number); ret
 export async function visit(browser, url, { viewport = size("1280x800"), motion = false, world = true, at, ...more } = {}) {
   const c = await browser.newContext({ viewport, reducedMotion: motion ? "no-preference" : "reduce", ...more }), p = await c.newPage(), faults = [];
   p.on("pageerror", e => faults.push("script error: " + e.message.slice(0, 200))); p.on("console", m => /Content Security|Refused|TrustedScript|violat|did not start/i.test(m.text()) && faults.push("blocked: " + m.text().slice(0, 200)));
-  if (at) await p.clock.setFixedTime(new Date(at));
+  // Only what the clock says changes. A made-up clock for the timers and the frames too would break the tests that read the canvas.
+  if (at) await p.addInitScript(by => { const Real = Date; globalThis.Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(Real.now() + by); } static now() { return Real.now() + by; } }; }, new Date(at) - Date.now());
   await p.goto(BASE + url);
   if (world && await p.locator("#world").count()) { await p.locator("#cmd").fill("3d"); await p.keyboard.press("Enter"); await p.keyboard.press("Escape"); await p.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: 60000 }); }
   return { p, c, faults };

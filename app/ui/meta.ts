@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 // Next doesn't mix these with the ones in app/layout.tsx. A page that sets one loses all of the others, so each page gets the full set.
 export const card = { url: "/og.png", alt: "ksw.dev: I build networks. Then I figure out how they break." };
+/** What the site is about, for a search result and a shared link of Home. */
+export const about = "Cybersecurity BS/MS at RIT. I build networks, run a homelab with my own SSO, and work on keeping it all secure. Looking for infrastructure, security engineering, and IR work.";
 export const feed = { "application/rss+xml": [{ url: "/writeups/feed.xml", title: "ksw.dev writeups" }] };
 
 /** The title, the description, the address and the share picture of a page: `export const metadata = meta({ ... })`. Home has no title of its own. */

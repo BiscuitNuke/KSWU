@@ -7,7 +7,7 @@ export default async browser => {
   for (const url of PAGES) for (const s of ["1100x1000", "390x844"]) {
     const { p, c } = await visit(browser, url, { viewport: size(s) });
     for (const id of await scenes(p)) {
-      if (!await p.locator(`${id} .box > img[src*="/still-"]`).count()) continue;
+      if (!await p.locator(`${id} .box img[src*="/still-"]`).count()) continue;
       await show(p, id); const a = await grab(p, id, K), b = await p.evaluate(still, [id, K]); looked++; if (b.length !== a.d.length) { problems.push(`/${name(url)} ${id}, ${s}: the two pictures don't have the same size`); continue; }
       // Compare the colors as they look on black, plus how see-through they are.
       let n = 0; for (let i = 0; i < b.length; i += 4) { const A = a.d[i + 3] / 255, B = b[i + 3] / 255; if ([0, 1, 2].reduce((d, k) => d + Math.abs(a.d[i + k] * A - b[i + k] * B), Math.abs(A - B) * 255) > 190) n++; }

@@ -27,7 +27,7 @@ html:not([data-js]) :is(#cli label,#cli input,.dial label,input[type=range]){dis
 #world{position:absolute;left:0;top:0;width:100%;height:100lvh;z-index:2;pointer-events:none}
 /* The canvas and its labels ride along with the page, so nothing slides around during a fast scroll. While a walk is pinned, they hold still with it. */
 .stuck :is(#world,[data-tag]){position:fixed}
-.box{position:relative}.box>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s}.box.live>img{opacity:0}
+.box{position:relative}.box picture{display:contents}.box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s}.box.live img{opacity:0}
 [data-tag]{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;font:400 .8125rem/1.25 Mono,monospace;white-space:nowrap}
 .o{background:var(--o);color:var(--k);--ink:var(--k)}.k{background:var(--k);color:var(--w);--ink:var(--w)}
 /* Selected text is the opposite of what it's on. The last line is for the black blocks inside an orange section. */
@@ -86,7 +86,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:38px;m
  .walk>.copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:clamp(24px,3vw,56px)}
  .walk .intro,.walk .steps>div{min-height:74svh;align-content:center}.walk .intro{min-height:96svh}.walk .box{grid-column:2;grid-row:1/3;height:calc(100svh - var(--bar));margin-right:calc(var(--pad)*-1)}.walk .steps{grid-column:1}.walk .steps>div:last-child{min-height:96svh}
 }
-.grab{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.held{cursor:grabbing}.grab>img{pointer-events:none}
+.grab{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.held{cursor:grabbing}.grab img{pointer-events:none}
 .ob img{display:block;width:100%;height:100%;object-fit:contain}.live .ob img{opacity:0}
 /* Small charts, drawn as SVG so they need no scripts and no inline styles. */
 .bars{display:block;overflow:visible}.bars .a{fill:var(--k)}.k .bars .a{fill:var(--o)}.bars .b{fill:var(--w)}.n{display:block;width:100%;height:10px}

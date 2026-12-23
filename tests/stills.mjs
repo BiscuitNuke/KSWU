@@ -1,22 +1,27 @@
 // Takes the still picture that each 3D box shows before its scene is ready, or instead of it. Run it after each change to a scene: npm run stills
 // The pages say what to take: each picture with the name still-<something> in a .box. A box that changes has more pictures, and those are in MORE.
+// A box with a <source> has another shape on a phone, so it gets each picture twice: <name>.webp and <name>-phone.webp.
 import { existsSync, statSync, writeFileSync } from "node:fs"; import { PAGES, name, scenes, show, size, visit } from "./lib.mjs";
 const LIMIT = 60 * 1024;   // the same limit as in weight.mjs
 const MORE = {
   "": [
-    ["home/still-n1", "#walk", p => p.evaluate(() => scrollTo({ top: document.getElementById("n1").offsetTop + 5, behavior: "instant" }))],
+    ["home/still-n1", "#walk", (p, phone) => p.evaluate(phone => scrollTo({ top: phone ? document.querySelector("#walk .box").offsetTop : document.getElementById("n1").offsetTop + 5, behavior: "instant" }), phone)],
     ["home/still-zones-internet", "#zones", p => p.click("#own [data-z=internet]")],
     ["home/still-zones-servers", "#zones", p => p.click("#own [data-z=servers]")],
+    ["home/still-desk-off", "#me", p => p.click("#power")],
   ],
 };
+// On a phone the first picture of the rack is the one at the top of the page. It starts to come apart with the first scroll.
+const PHONE = { "home/still-top": p => p.evaluate(() => scrollTo({ top: 60, behavior: "instant" })) };
 export default async browser => {
   const problems = [];
-  for (const url of PAGES) {
-    const { p, c, faults } = await visit(browser, url, { viewport: size("1100x1000"), deviceScaleFactor: 1.4 }), live = await scenes(p);
-    const list = await p.evaluate(ids => ids.flatMap(id => [...document.querySelectorAll(id + ' .box > img[src*="/still-"]')].map(i => [i.getAttribute("src").match(/img\/(.+)\.webp$/)[1], id])), live);
-    for (const [picture, id, first] of [...list, ...(MORE[url] || [])]) {
-      if (!live.includes(id)) { problems.push(`/${name(url)} has no scene ${id}`); continue; }
-      await show(p, id); if (first) await first(p); await p.waitForTimeout(1600);
+  for (const url of PAGES) for (const phone of [false, true]) {
+    // At noon, as the desk PC is shut down at night.
+    const { p, c, faults } = await visit(browser, url, { ...(phone ? { viewport: size("390x844"), deviceScaleFactor: 2 } : { viewport: size("1100x1000"), deviceScaleFactor: 1.4 }), at: "2026-12-22T17:00:00Z" }), live = await scenes(p);
+    const list = await p.evaluate(ids => ids.flatMap(id => [...document.querySelectorAll(id + ' .box img[src*="/still-"]')].map(i => [i.getAttribute("src").match(/img\/(.+)\.webp$/)[1], id])), live), two = phone ? await p.evaluate(ids => ids.filter(id => document.querySelector(id + " .box source")), live) : live;
+    for (const [plain, id, first = phone && PHONE[plain]] of [...list, ...(MORE[url] || [])]) {
+      if (!live.includes(id)) { problems.push(`/${name(url)} has no scene ${id}`); continue; } if (!two.includes(id)) continue; const picture = plain + (phone ? "-phone" : "");
+      await show(p, id); if (first) await first(p, phone); await p.waitForTimeout(1600);
       const { data, w, h, levels } = await p.evaluate(take, [id, LIMIT]), file = `src/k/img/${picture}.webp`, was = existsSync(file) ? statSync(file).size : 0;
       if (!data) { problems.push(`${file}: ${w ? `still over ${LIMIT / 1024} KB` : "the scene draws nothing"}`); continue; }
       writeFileSync(file, Buffer.from(data, "base64")); console.log(`     ${file}: ${w} x ${h}, ${(statSync(file).size / 1024).toFixed(1)} KB (was ${(was / 1024).toFixed(1)})${levels < 256 ? `, ${levels} steps of see-through` : ""}`);
