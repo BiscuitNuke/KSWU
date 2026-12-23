@@ -121,7 +121,7 @@ export default function Home() {
 
         <section className="k" id="me" aria-labelledby="m-h"><div className="copy sec split">
             <div className="stack"><h2 id="m-h">The rest of me.</h2><p>This is my desk. Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there.</p>
-                <div className="acts"><button className="btn" id="power" type="button" hidden>Shut it down</button></div><p id="mesay" role="status" /></div>
+                <div className="acts"><button className="btn" id="power" type="button" hidden>Shut it down</button><button className="btn two" id="apart" type="button" aria-pressed="false" hidden>Take it apart</button></div><p id="mesay" role="status" /></div>
             <div className="box"><Pic name="home/still-desk" phone={900} /></div></div>
             {Object.entries(desk).map(([k, [name, note]]) => <Tag key={k} name={`d-${k}`}>{name}<small>{note}</small></Tag>)}
             <dl className="copy off">{offClock.map(o => <div key={o.label}><dt>{o.label}<svg viewBox="0 0 64 64" aria-hidden="true">{drawings[o.label].map(d => <path key={d} d={d} />)}</svg></dt><dd>{whole(o.text)}{o.href && <> <a href={o.href}>{o.link}</a></>}</dd></div>)}</dl></section>
