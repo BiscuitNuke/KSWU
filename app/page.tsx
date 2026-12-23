@@ -116,7 +116,7 @@ export default function Home() {
 
         <section className="k" id="jobs" aria-labelledby="j-h"><div className="copy sec"><h2 id="j-h">Where I work.</h2><div className="jb">
             {experience.map(j => <div key={j.company}><h3>{j.company}</h3><p>{j.role}<time>{to(j.dates)}{j.role.startsWith(j.team) ? "" : ` · ${j.team}`}{j.note && ` · ${to(j.note).replace(j.team + " ", "").replace(" · ", " ")}`}</time></p><p>{whole(j.points.join(" "))}</p></div>)}
-            <div><h3>School and certs</h3><p>{school}</p></div></div></div><div className="box floor"><Pic name="home/still-dots" phone={900} /></div><p className="dots copy">8,000 dots. There are more access points than that.</p></section>
+            <div><h3>School and certs</h3><p>{school}</p></div></div></div><div className="box floor"><Pic name="home/still-dots" phone={900} /></div><p className="dots copy">8,000 dots. There are more access points than that.</p><Tag name="n-net">{null}</Tag></section>
 
         <section className="k" id="me" aria-labelledby="m-h"><div className="copy sec split">
             <div className="stack"><h2 id="m-h">The rest of me.</h2><p>This is my desk. Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there.</p>

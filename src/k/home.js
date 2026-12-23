@@ -3,6 +3,7 @@ import { T, ORANGE, RED, WARM, still, $, $$, clamp, smooth, mix, v3, W, H, wide,
 import { deep, fuse, holes, host, railed, screw, driver, PITCH, rotor, paws, DRIVES, glowing, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
+import { network } from "./net.js";
 import { sum } from "./day.js";
 import { BLUE, FIBER } from "./cables.js";
 import { VIEW, knot } from "./knot.js";
@@ -385,19 +386,6 @@ const seal = once(() => {
   return { s, cam, draw(now, r, R) { from ||= now; const p = clamp((H - R.y) / (R.h + H)) - 0.5; g.rotation.set(tx + p * 0.5, ty + (still ? 0 : (now - from) / 9000), tz + p * 2.4); all.rotation.set(hand.y, hand.x, 0); frameBox(cam, where, look, R, 1, 0.4); } };
 });
 
-/* ── Jobs: 8,000 access points, one dot each ─────────────── */
-
-const field = once(() => {
-  const s = new T.Scene(), v = new Float32Array(24000), cam = camera(30); for (let i = 0; i < 8000; i++) { v[i * 3] = ((i % 160) - 79.5) * 0.17; v[i * 3 + 2] = (Math.floor(i / 160) - 25) * 0.34; }
-  const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(v, 3));
-  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, px: { value: 1 }, at: { value: new T.Vector2() } },
-    vertexShader: "uniform float t,px;uniform vec2 at;varying float k;void main(){vec3 p=position;float d=distance(p.xz,at),e=distance(p.xz,vec2(6.,-3.));k=pow(max(0.,sin(d*1.6-t*2.2)),10.)*exp(-d*.16)+.75*pow(max(0.,sin(e*1.3-t*1.7)),14.)*exp(-e*.12);p.y+=k*.34;vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=px*(20.+k*34.)/-q.z;}",
-    fragmentShader: "varying float k;void main(){if(length(gl_PointCoord-.5)>.5)discard;gl_FragColor=vec4(mix(vec3(.95,.52,.05),vec3(1.,.957,.9),min(1.,k)),.34+k*.66);}" });
-  const pts = new T.Points(g, m); pts.frustumCulled = false; s.add(pts); const where = v3(0, 2.5, 9.4), look = v3(0, 0.35, 0); let x = -4;   // the rings start under the mouse
-  return { s, cam, draw(now, r, R) { const to = still || mouse.px < 0 ? -4 : mouse.sx * 9; x = Math.abs(to - x) < 0.004 ? to : x + (to - x) * 0.08; m.uniforms.t.value = 2.2 + (still ? 0 : tide.t); m.uniforms.px.value = gl.getPixelRatio() * H / 800; m.uniforms.at.value.set(x, 1.5); frameBox(cam, where, look, R, 0.01, 0.6); } };
-});
-
-$("#hint").textContent = "Click or tap a piece to pull it out, then drag to turn it.";   // the pictures can't do that, so they don't say it
 /* ── The scan card. It names what the mouse is on: a piece of the rack, or a project ── */
 
 // A piece that has nothing to say gets a small label with its name, not an empty card.
@@ -466,5 +454,5 @@ run([
   // While the opening words are still on screen, nothing from the rack may fly past them.
   { id: "#walk", scene: () => rack, tag: "u", bleed: q => { const t = hello.getBoundingClientRect(); return [q.width < W * 0.9 && t.bottom > 0 ? Math.min(0, q.left - t.right - 6) : 0, 0, 0, 0]; } },
   { id: "#attack", scene: city, tag: "hour" }, { id: "#zones", scene: zones, tag: "z-" }, { id: "#proof", scene: seal }, { id: "#work", scene: work },
-  { id: "#n2", scene: node, bleed: [0, 0, 0, 400] }, { id: "#jobs", scene: field }, { id: "#me", scene: desk, tag: "d-" }, { id: "#contact", scene: card, bleed: [80, 14, 80, 14] },
+  { id: "#n2", scene: node, bleed: [0, 0, 0, 400] }, { id: "#jobs", scene: network(tide), tag: "n-" }, { id: "#me", scene: desk, tag: "d-" }, { id: "#contact", scene: card, bleed: [80, 14, 80, 14] },
 ], { frame: now => { tide.step(now); scan(); }, size: () => attack.style.setProperty("--dial", dial.offsetHeight + "px") });
