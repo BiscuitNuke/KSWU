@@ -173,7 +173,7 @@ const desk = once(() => {
     // While a part is out, a drag turns that part and the machine stays.
     if (out) { turn.x += (hand.x - held.x) * 1.3; turn.y = clamp(turn.y + (hand.y - held.y) * 1.3, -1.1, 1.1); hand.x = held.x; hand.y = held.y; }
     const e = smooth(0, 1, ex), pts = names ? withNames(R.w) : alone; pts.wide = pts[7].x - pts[0].x; pts.mid = (pts[7].x + pts[0].x) / 2;
-    all.rotation.set(0.05 + hand.y + e * 0.13, 0.2 + hand.x + e * 0.42 + (still ? 0 : mouse.sx * 0.09), 0); all.scale.setScalar(mix(1, 0.66, e)); all.position.set(-0.4 * e, -0.35 * e, 0); fit(cam, eye, look, pts, { x: R.x + R.w * 0.01, y: R.y + R.h * 0.05, w: R.w * 0.98, h: R.h * 0.9 }, 0); const moved = place(step, pts); all.updateMatrixWorld(true); const rect = { left: R.x - 4, top: R.y - 10, bottom: R.y + R.h + 10 }, calm = Math.abs(hand.x) < 0.3 && Math.abs(hand.y) < 0.2 && up < 0.2 && !moved; for (const n of leads) { n.l.visible = n.dot.visible = names && calm; pin(n.name, probe.copy(n.at).applyMatrix4(g.matrixWorld), cam, rect, names && calm); }
+    all.rotation.set(0.05 + hand.y + e * 0.13, 0.2 + hand.x + e * 0.42 + (still ? 0 : mouse.sx * 0.09), 0); all.scale.setScalar(mix(1, names ? 0.8 : 0.66, e)); all.position.set(-0.4 * e, -0.35 * e, 0); fit(cam, eye, look, pts, { x: R.x + R.w * 0.01, y: R.y + R.h * 0.05, w: R.w * 0.98, h: R.h * 0.9 }, 0); const moved = place(step, pts); all.updateMatrixWorld(true); const rect = { left: R.x - 4, top: R.y - 10, bottom: R.y + R.h + 10 }, calm = Math.abs(hand.x) < 0.3 && Math.abs(hand.y) < 0.2 && up < 0.2 && !moved; for (const n of leads) { n.l.visible = n.dot.visible = names && calm; pin(n.name, probe.copy(n.at).applyMatrix4(g.matrixWorld), cam, rect, names && calm); }
   } };
 });
 
