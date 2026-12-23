@@ -30,8 +30,8 @@ h1{font-size:min(11.8vw,6.4rem)}
 @media(min-width:900px){
  #attack>.copy{position:relative;min-height:calc(100svh - var(--bar));display:flex;flex-direction:column}#attack .words{container-type:inline-size;width:min(var(--room,46vw),46%,40rem);padding:clamp(28px,5svh,72px) 0 max(9vw,16svh)}
  #attack h2{font-size:min(4.7vw,8.6svh,4.9rem,12.8cqi)}#attack h2.long{font-size:min(3.3vw,6svh,3.4rem,10.6cqi)}#attack .words p{margin-block:12px 6px}
- #attack[data-words=right] .words{margin-left:auto}#attack[data-words=top] .words{width:auto;padding-bottom:0;height:min-content}#attack[data-words=top] h2{max-width:none;font-size:min(4.7vw,8.6svh,4.9rem)}#attack[data-words=top] p{max-width:none}
- #attack .box{position:absolute;inset:0;height:auto;bottom:var(--dial,118px);margin:0}#attack .bars{inset:12% 4% 0;width:92%;height:88%}#attack[data-words=top] .bars{top:17rem;height:calc(100% - 17rem)}
+ #attack[data-words=right] .words{margin-left:auto}#attack[data-words=top] .words{width:auto;padding-bottom:0;height:min-content}#attack[data-words=top] h2{max-width:none;font-size:min(3.7vw,8.6svh,4.4rem)}#attack[data-words=top] p{max-width:none}
+ #attack .box{position:absolute;inset:0;height:auto;bottom:var(--dial,118px);margin:0}#attack .bars{inset:12% 4% 0;width:92%;height:88%}#attack[data-words=top] .bars{top:calc(var(--words) + 1rem);height:calc(100% - var(--words) - 1rem)}#attack[data-words=top]>.copy{min-height:max(calc(100svh - var(--bar)),calc(var(--words) + 25vw + var(--dial,118px)))}
  .dial{margin-top:auto;padding-block:12px 14px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.dial label{grid-column:1/-1}
 }
 [data-tag=hour]{font:italic 900 clamp(1.5rem,1rem + 1.6vw,2.5rem)/1 Display,sans-serif;color:var(--k);translate:-50% -100%;letter-spacing:-.03em;background:var(--o);padding:.06em .16em .02em .1em}
@@ -77,3 +77,5 @@ h1{font-size:min(11.8vw,6.4rem)}
 .lede{color:var(--dim);max-width:52ch}@media(scripting:enabled){#flows .mute,#flows i{display:none}}#flows i{font-style:normal;color:var(--w)}
 /* Without scripts nothing comes apart, so the steps are a plain list. */
 @media(scripting:none){.lede{display:none}#n1 .intro,#n1 .steps>div{min-height:0!important;padding-block:18px!important}#n1 .steps>div::after{display:none}#walk .steps .stack{position:static!important}#n1>.copy{width:auto!important;padding-block:44px!important}@media(min-width:700px){#n1 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:12px 40px}#n1 .steps>div{align-items:start!important}#walk .box{grid-row:1}}}
+/* On a phone on its side the names of the desk PC come without their notes, or they touch. */
+@media(max-height:460px){[data-tag^=d-] small{display:none}}

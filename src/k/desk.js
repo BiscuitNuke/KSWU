@@ -1,4 +1,4 @@
-import { T, ORANGE, still, $, clamp, smooth, mix, v3, W, H, mouse, mesh, paint, camera, poke, once, pin, probe, fit, corners, pane, grab } from "./stage.js";
+import { T, ORANGE, still, $, clamp, smooth, mix, v3, W, H, mouse, mesh, paint, camera, poke, once, pin, probe, tags, fit, corners, pane, grab } from "./stage.js";
 
 /* ── The desk PC: two systems, two loops, one eight of clubs ── */
 
@@ -67,13 +67,14 @@ const desk = once(() => {
   const deal = () => { want = want ? 0 : 1; cardT = performance.now(); say.textContent = want ? "Yes, that's an eight of clubs in there." : ""; poke(); }; addEventListener("ksw:card8", deal);
   // home-ui.js has the switch, as it also works without the 3D.
   let set = window.ksw?.on === false ? 0 : 1, on = set, then = 0; addEventListener("ksw:power", e => { set = e.detail ? 1 : 0; poke(); });
-  const cam = camera(17, 6, 60), eye = v3(0, 0, 26), look = v3(0, 0, 0), alone = corners(-3.85, -3.7, 0, 3.85, 3.7, 0.95), withNames = corners(-6.3, -3.7, 0, 5.9, 3.7, 0.95), reds = [[red, new T.Color("#e0675a")], [wine, new T.Color("#d8321f")]];
+  const cam = camera(17, 6, 60), eye = v3(0, 0, 26), look = v3(0, 0, 0), alone = corners(-3.85, -3.7, 0, 3.85, 3.7, 0.95), // The names on the right have a fixed size, so a narrow box needs more room for them, or they slide back over their lines.
+    withNames = w => { const need = tags["d-res"].offsetWidth + 14, x = Math.max(5.9, 10.7 / (1 - need / (w * 0.98)) - 6.3); return corners(-6.3, -3.7, 0, x, 3.7, 0.95); }, reds = [[red, new T.Color("#e0675a")], [wine, new T.Color("#d8321f")]];
   return { s, cam, draw(now, r, R) {
     const dt = Math.min(60, now - then) / 1000, names = R.w > 660; then = now; on = still ? set : on + clamp(set - on, -dt / 1.1, dt / 1.5); if (Math.abs(on - set) > 0.001) poke(); const k = smooth(0, 1, on);
     for (const [m, c, low] of inks) m.color.copy(c).multiplyScalar(mix(low, 1, k)); for (const [m, c] of reds) m.color.copy(c).multiplyScalar(mix(0.28, 1, k)); glass.opacity = mix(0.4, 1, k); pulse.opacity = k; pulse.visible = k > 0.02; for (const t of tanks) t.scale.y = mix(0.16, 1, k); for (const m of [cap, pump, white]) if (m.userData.k) m.userData.k.value = mix(0.4, 1, k); white.color.set("#ebe6df").multiplyScalar(mix(0.35, 1, k));
     if (!still && k > 0.02) { dash.offset.x -= dt * 1.5 * k; spin.forEach((w, i) => { w.rotation.z -= dt * (3.4 - i * 0.7) * k; }); }
     up += (want - up) * (still ? 1 : 0.1); if (Math.abs(up - want) > 0.003) poke(); if (want && performance.now() - cardT > 6000) { want = 0; say.textContent = ""; } eight.position.lerpVectors(seat, out, up); eight.rotation.set(0, up * P * 2, 0.07 * (1 - up)); eight.scale.setScalar(1 + up * 1.1);
-    all.rotation.set(0.05 + hand.y, 0.2 + hand.x + (still ? 0 : mouse.sx * 0.09), 0); fit(cam, eye, look, names ? withNames : alone, { x: R.x + R.w * 0.01, y: R.y + R.h * 0.05, w: R.w * 0.98, h: R.h * 0.9 }, 0); all.updateMatrixWorld(true); const rect = { left: R.x - 4, top: R.y - 10, bottom: R.y + R.h + 10 }, calm = Math.abs(hand.x) < 0.3 && Math.abs(hand.y) < 0.2 && up < 0.2; for (const n of leads) { n.l.visible = n.dot.visible = names && calm; pin(n.name, probe.copy(n.at).applyMatrix4(g.matrixWorld), cam, rect, names && calm); }
+    all.rotation.set(0.05 + hand.y, 0.2 + hand.x + (still ? 0 : mouse.sx * 0.09), 0); fit(cam, eye, look, names ? withNames(R.w) : alone, { x: R.x + R.w * 0.01, y: R.y + R.h * 0.05, w: R.w * 0.98, h: R.h * 0.9 }, 0); all.updateMatrixWorld(true); const rect = { left: R.x - 4, top: R.y - 10, bottom: R.y + R.h + 10 }, calm = Math.abs(hand.x) < 0.3 && Math.abs(hand.y) < 0.2 && up < 0.2; for (const n of leads) { n.l.visible = n.dot.visible = names && calm; pin(n.name, probe.copy(n.at).applyMatrix4(g.matrixWorld), cam, rect, names && calm); }
   } };
 });
 
