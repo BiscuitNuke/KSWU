@@ -2,7 +2,7 @@
 // One set of parts for all: a painted plate, small boxes and round things on it, jacks and outlets. Seen from behind, x goes from left to right in px, 1024 for the width of a unit.
 import { T, mesh, plain } from "./stage.js";
 import { WIDE, U, brush, contacts, deep, host, jacks, outlet, paint2, parts, skin } from "./gear.js";
-import { JACKS } from "./ports.js";
+import { DUCT, JACKS } from "./ports.js";
 
 const S = WIDE / 1024, INK = "#0b0b0c", TIN = "#c9ccce", GREEN = "#4dff88", BLUE = "#2f66c4", disc = new T.CylinderGeometry(0.5, 0.5, 1, 24).rotateX(Math.PI / 2);
 const made = {};
@@ -95,5 +95,5 @@ function build(kind, h, id) {
   out.add(mesh(new T.PlaneGeometry(WIDE, t * S), skinned, 0, 0, z + 0.001)); if (l.length) out.add(parts(l)); if (dots.length) out.add(parts(dots, undefined, disc));
   if (ports.length) { const m = jacks(ports, "#c2beb7", t / 2); m.position.z = id === 9 ? 0.05 : z; out.add(m); }
   if (power.length) { const m = new T.InstancedMesh(outlet(), plain(kind === "ups" ? "#d9d5cc" : "#5c5a5f", 0.55, 0), power.length), at = new T.Matrix4(); power.forEach(([x, y, r], i) => m.setMatrixAt(i, at.makeRotationZ(r).setPosition(X(x), Y(y), 0.0045))); out.add(m); }
-  out.rotation.y = Math.PI; out.position.z = -d; out.userData.bits = l.length + dots.length + ports.length + power.length; return out;
+  out.rotation.y = Math.PI; out.position.z = -d - (id === DUCT.slot ? DUCT.deep : 0); out.userData.bits = l.length + dots.length + ports.length + power.length; return out;
 }
