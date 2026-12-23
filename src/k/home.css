@@ -22,6 +22,8 @@ h1{font-size:min(11.8vw,6.4rem)}
  #n1>.copy{width:40%;padding-right:clamp(16px,2vw,40px)}
  #n1 .intro,#n1 .steps>div{min-height:74svh;align-content:center;align-items:center;padding-top:0}#n1 .intro{min-height:96svh;display:grid}#n1 .steps>div:last-child{min-height:96svh}#n1>.copy{padding-top:0}
 }
+/* The first view stays put while the screws of the rack come out beside it. Only with the 3D and with motion. */
+@media(min-width:700px){#walk.long{--tall:max(calc(100svh - var(--bar)),560px)}#walk.long #top::after{content:"";display:block;height:60svh}#walk.long #top>*{position:sticky;top:min(0px,calc(100svh - var(--bar) - 560px))}#walk.long .slab{inset:auto;top:min(0px,calc(100svh - var(--bar) - 560px));height:var(--tall);margin-bottom:calc(var(--tall)*-1)}}
 /* The attack chart. Plain bars first, 3D on top when it's ready. */
 #attack .words{padding-block:clamp(40px,6vw,72px) 20px;position:relative;z-index:1}#attack .words p{margin-block:16px 8px;max-width:44ch}#attack h2{max-width:12ch}#attack h2.long{max-width:none;font-size:clamp(1.9rem,1rem + 2.6vw,3.2rem)}#attack .words p+p{margin-block:0 8px}#attack #a-age{font-weight:400;margin-block:0 6px}
 #attack .box{height:min(64vw,46svh);margin-inline:calc(var(--pad)*-1)}
@@ -35,8 +37,8 @@ h1{font-size:min(11.8vw,6.4rem)}
  .dial{margin-top:auto;padding-block:22px 14px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.dial label{grid-column:1/-1}
 }
 /* A laptop window that isn't tall: the words get closer together, so the slider and its line stay in the first view. */
-@media(min-width:900px) and (max-height:779px){
- #attack .words{padding-block:clamp(14px,3svh,24px) max(5.2vw,10.5svh)}#attack h2{font-size:min(4.7vw,7.4svh,10.8cqi)}#attack h2.long{font-size:min(3.3vw,4.7svh,10.6cqi)}#attack .words p{margin-block:8px 4px}#attack[data-words=top] h2{font-size:min(3.4vw,6.4svh)}
+@media(min-width:900px) and (min-height:630px) and (max-height:779px){
+ #attack .words{padding-block:clamp(12px,2.4svh,20px) max(6.2vw,13svh)}#attack h2{font-size:min(4.7vw,6.5svh,9.8cqi)}#attack h2.long{font-size:min(3.3vw,4.7svh,10.6cqi)}#attack .words p{margin-block:7px 2px;line-height:1.45}#attack[data-words=top] h2{font-size:min(3.4vw,6.4svh)}
  #attack[data-words=top]>.copy{min-height:max(calc(100svh - var(--bar)),calc(var(--words) + min(25vw,36svh) + var(--dial,7.4rem)))}
 }
 [data-tag=hour]{font:italic 900 clamp(1.5rem,1rem + 1.6vw,2.5rem)/1 Display,sans-serif;color:var(--k);translate:-50% -100%;letter-spacing:-.03em;background:var(--o);padding:.06em .16em .02em .1em}
