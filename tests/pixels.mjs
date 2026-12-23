@@ -22,10 +22,14 @@ export async function behind(p, id) {
   const clip = await p.evaluate(id => {
     const r = (document.querySelector(id + " .box") || document.querySelector(id)).getBoundingClientRect(), x = Math.round(Math.max(0, r.left)), y = Math.round(Math.max(0, r.top)); for (const e of document.querySelectorAll("#world,[data-tag],.box > *,.ob > *,#cli,#cliout")) { e.dataset.was = e.style.visibility; e.style.visibility = "hidden"; }
     return { x, y, width: Math.round(Math.min(innerWidth, r.right)) - x, height: Math.round(Math.min(innerHeight, r.bottom)) - y };
-  }, id), png = await p.screenshot({ clip });
+  }, id), shot = await pixels(p, clip);
   await p.evaluate(() => { for (const e of document.querySelectorAll("[data-was]")) { e.style.visibility = e.dataset.was; delete e.dataset.was; } });
+  return shot;
+}
+/** The pixels of a part of the window, as a visitor sees them. */
+export async function pixels(p, clip) {
   // The browser reads the picture, in an empty page, as the policy of this one doesn't allow it.
-  const desk = await p.context().newPage(), size = [clip.width, clip.height];
+  const png = await p.screenshot({ clip }), desk = await p.context().newPage(), size = [clip.width, clip.height];
   const d = await desk.evaluate(async ([src, w, h]) => { const i = new Image(); i.src = src; await i.decode(); const g = Object.assign(document.createElement("canvas"), { width: w, height: h }).getContext("2d"); g.drawImage(i, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let out = ""; for (let i = 0; i < d.length; i += 8192) out += String.fromCharCode(...d.subarray(i, i + 8192)); return btoa(out); }, ["data:image/png;base64," + png.toString("base64"), ...size]);
   await desk.close(); return { w: size[0], h: size[1], d: Buffer.from(d, "base64") };
 }

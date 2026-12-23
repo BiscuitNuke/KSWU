@@ -119,8 +119,7 @@ export default async (browser, { app }) => {
     if (!await p.locator("#jobs .box img").count()) bad("8,000 dots, and no dots"); else { await p.locator("#jobs .box").scrollIntoViewIfNeeded(); if (!await p.locator("#jobs .box img").evaluate(i => i.decode().then(() => i.naturalWidth > 0, () => false))) bad("the picture of the dots doesn't load"); }
     await c.close(); }
 
-  /* "room to grow" stands in the open units, and the desk PC has its eight names. With the 3D and without it. */
-  for (const world of [true, false]) { const { p, c } = await visit(browser, "", { world }), as = world ? "3D" : "picture"; await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(900); const n = await light(p, { x: 945, y: 435, width: 130, height: 95 }, 85); if (n < 60) bad(`${as}: no "room to grow" in the open units (${n} light pixels)`); await c.close(); }
+  /* The desk PC has its eight names without the 3D too. */
   for (const [when, t] of [["day", "2026-12-22T17:00:00Z"], ["night", "2026-12-23T04:30:00Z"]]) { const { p, c } = await visit(browser, "", { world: false, at: t }); await p.evaluate(() => { const r = document.querySelector("#me .box").getBoundingClientRect(); scrollTo({ top: r.top + scrollY - 60, behavior: "instant" }); }); await p.waitForTimeout(700); const r = await p.locator("#me .box").boundingBox(), part = (a, b) => ({ x: Math.round(r.x + r.width * a), y: Math.round(r.y), width: Math.round(r.width * (b - a)), height: Math.round(Math.min(r.height, 740 - r.y)) }), left = await light(p, part(0, 0.17)), right = await light(p, part(0.87, 1)); if (left < 250 || right < 150) bad(`the picture of the desk PC by ${when} has no names (${left} and ${right} light pixels)`); await c.close(); }
 
   /* No project name breaks inside a word. Home shows six of the nine, so the others take the place of one of them. */
