@@ -1,5 +1,6 @@
 // The engine every 3D page on ksw.dev shares: one canvas, a list of boxes, and the loop that draws into them.
 import * as T from "./three.entry.js";
+import { pacer } from "./pace.js";
 
 const ORANGE = "#f2850d", BLACK = "#070606", GREEN = "#7dff8a", RED = "#ff3b1f", WARM = "#fff4e6";
 const canvas = document.getElementById("world"), root = document.documentElement;
@@ -9,7 +10,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, 
 const v3 = (x, y, z) => new T.Vector3(x, y, z);
 
 // No graphics chip? Then the page only draws when something moves.
-let soft = !document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+const soft = !document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
 let W = 1, H = 1, wide = true, dirty = true, lazy = still || soft, until = 0;
 const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: -1, py: -1 };
 
@@ -140,19 +141,21 @@ function shelf(id, make, move, orange = false) {
 
 // A view is a section, a box inside it, and a scene. The scene is built the first time it is needed and
 // can only paint inside its box, plus any bleed it asks for. Until it is ready, the box shows a still picture.
-let held = false, off = 0, views = [], before = 0, late = 0, count = 0, best = 999, lost = false, stopped = 0, draws = 0; const hooks = [], ksw = window.ksw ??= {};
+let held = false, off = 0, views = [], before = 0, lost = false, stopped = 0, draws = 0; const hooks = [], pace = pacer(), ksw = window.ksw ??= {};
 const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 200);
-function build(v) { if (v.ok || v.busy) return; v.busy = true; const sc = v.scene(), go = () => { v.ok = true; dirty = true; }; if (gl.compileAsync && !lazy) gl.compileAsync(sc.s, sc.cam).then(go, go); else go(); }
+function build(v) { if (v.ok || v.busy) return; v.busy = true; const sc = v.scene(), go = () => { v.ok = true; dirty = true; pace.rest(); }; pace.rest(); if (gl.compileAsync && !lazy) gl.compileAsync(sc.s, sc.cam).then(go, go); else go(); }
 function drip() { const v = views.find(v => !v.ok && !v.busy); if (!v || lazy) return; idle(() => { build(v); setTimeout(drip, 350); }); }
-function size() { W = document.documentElement.clientWidth; H = innerHeight; wide = W >= 900; gl.setPixelRatio(lazy && !still ? 1 : Math.min(devicePixelRatio, wide ? 1.75 : 1.6)); gl.setSize(W, H, false); canvas.style.height = H + "px"; dirty = true; hooks.forEach(f => f.size?.()); }
-function plainer() { lazy = soft = true; gl.setPixelRatio(1); gl.setSize(W, H, false); }
-function pace(now) {                          // slow machine? drop the resolution, then only draw when something moves
-  const dt = now - before; before = now; if (lazy || dt > 1500 || ++count < 4) return; if (count < 8) { best = Math.min(best, dt); if (count === 7 && best > 65) return plainer(); } if (dt > 260) return plainer(); late = late * 0.9 + (dt > 42 ? 1 : 0) + (dt > 110 ? 2 : 0);
-  if (late > 7) { late = 0; if (gl.getPixelRatio() > 1) { gl.setPixelRatio(1); gl.setSize(W, H, false); count = 0; } else lazy = soft = true; }
+function size() { W = document.documentElement.clientWidth; H = innerHeight; wide = W >= 900; pace.fit(devicePixelRatio, W, H); pace.rest(); sharpen(); canvas.style.height = H + "px"; dirty = true; hooks.forEach(f => f.size?.()); }
+// Without a graphics chip the 3D stays at one pixel per pixel. With less motion a frame is drawn once and then stands, so it can always be sharp.
+function sharpen() { gl.setPixelRatio(still ? pace.top : lazy ? 1 : pace.ratio); gl.setSize(W, H, false); }
+// The sharpness changes just before a frame is drawn, so nobody sees an empty canvas.
+function timing(now) {
+  const dt = now - before; if (!before || views.some(v => v.busy && !v.ok)) pace.rest(2); before = now; if (still || soft || !pace.frame(dt)) return;
+  const was = lazy; lazy = pace.worn; sharpen(); if (was && !lazy) drip();
 }
 const hush = v => { if (v.tag) for (const t in tags) if (t.startsWith(v.tag)) tags[t].style.opacity = 0; };
 function frame(now) {
-  if (lost) return; requestAnimationFrame(frame); if (ksw.covered) { before = now; dirty = true; return; } if (document.hidden || (lazy && !dirty && now > until)) return; if (dirty && !still) until = now + (soft ? 260 : 700); dirty = false; pace(now);
+  if (lost) return; requestAnimationFrame(frame); if (ksw.covered) { before = 0; dirty = true; return; } if (document.hidden || (lazy && !dirty && now > until)) { before = 0; return; } if (dirty && !still) until = now + (lazy ? 260 : 700); dirty = false; timing(now);
   if (ksw.hold) now = stopped ||= now; else stopped = 0;   // a test holds the clock, to see that nothing else moves
   mouse.sx += (mouse.x - mouse.sx) * 0.07; mouse.sy += (mouse.y - mouse.sy) * 0.07; if (still) mouse.sx = mouse.sy = 0;
   for (const g of grabs) { if (!g.x && !g.y && !g.vx) continue; const r = g.el.getBoundingClientRect(); if (!g.held && (r.bottom < 0 || r.top > H)) g.home(); else g.drift(); }
@@ -164,7 +167,7 @@ function frame(now) {
     const x0 = Math.max(0, q.left - bl), x1 = Math.min(W, q.right + br), y0 = Math.max(0, r.top, q.top - bt), y1 = Math.min(H, r.bottom, q.bottom + bb);
     if (y1 - y0 < 1 || x1 - x0 < 1 || q.height < 2) { hush(v); if (!v.ok && r.top < H * 2 && r.bottom > -H) build(v); continue; }
     if (!v.ok) { build(v); continue; } const sc = v.scene(); (v.draw || sc.draw)(now, r, R);
-    gl.setScissor(x0, H - y1, x1 - x0, y1 - y0); gl.clearDepth(); gl.info.reset(); gl.render(sc.s, sc.cam); draws++; v.calls = gl.info.render.calls; v.triangles = gl.info.render.triangles; if (!v.seen) { v.seen = true; v.box.classList.add("live"); }
+    gl.setScissor(x0, H - y1, x1 - x0, y1 - y0); gl.clearDepth(); gl.info.reset(); gl.render(sc.s, sc.cam); draws++; v.calls = gl.info.render.calls; v.triangles = gl.info.render.triangles; if (!v.seen) { v.seen = true; pace.rest(); v.box.classList.add("live"); }
   }
   root.dataset.ready = "1"; hooks.forEach(f => f.frame?.(now));
 }
