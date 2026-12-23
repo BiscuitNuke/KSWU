@@ -14,7 +14,10 @@ mkdirSync(TMP, { recursive: true });
 
 // A page loads ui.js or its own <page>-ui.js, and later the scene file that calls run([...]). All the others are parts of those.
 const scripts = files(SRC).filter(f => f.endsWith(".js") && (/(^|[/-])ui\.js$/.test(posix(f)) || /^run\(\[/m.test(readFileSync(f, "utf8"))) && ships(f));
-await build({ entryPoints: scripts, outdir: TMP, outbase: SRC, bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", legalComments: "none", chunkNames: "part-[hash]", logLevel: "warning" });
+// What a page loads first is one file with all it needs. In parts it is 1 KB more, and most visitors see one page. The scenes share the 3D engine, so those are in parts.
+const first = scripts.filter(f => /ui\.js$/.test(f)), scene = scripts.filter(f => !first.includes(f));
+await build({ entryPoints: first, outdir: TMP, outbase: SRC, bundle: true, format: "esm", minify: true, target: "es2022", legalComments: "none", logLevel: "warning" });
+await build({ entryPoints: scene, outdir: TMP, outbase: SRC, bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", legalComments: "none", chunkNames: "part-[hash]", logLevel: "warning" });
 await build({ entryPoints: files(SRC).filter(f => f.endsWith(".css") && ships(f)), outdir: TMP, outbase: SRC, bundle: true, minify: true, external: ["*.woff2", "*.webp"], target: ["chrome120", "safari17", "firefox128"], logLevel: "warning" });
 for (const d of ["fonts", "img"]) cpSync(path.join(SRC, d), path.join(TMP, d), { recursive: true, filter: f => !path.basename(f).startsWith(".") && ships(f) });
 // The licenses of the fonts and of the 3D library travel with them.
