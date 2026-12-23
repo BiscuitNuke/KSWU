@@ -1,6 +1,6 @@
 // The scenes on the home page. Each one draws into its own box and nowhere else.
 import { T, ORANGE, RED, WARM, still, $, $$, clamp, smooth, mix, v3, W, H, wide, lazy, mouse, gl, world, shade, hot, mesh, box, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, block, decal, comb, grab, orbit, run } from "./stage.js";
-import { deep, fuse, holes, host, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
+import { deep, fuse, holes, host, railed, screw, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { sum } from "./day.js";
@@ -52,32 +52,46 @@ const rack = (() => {
   const bunches = [[7, "#eceae4", [0, 1, 2, 3, 4, 5].map(upper)], [10, "#ff8a14", [lower(0)]], [10, "#eceae4", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(lower)]]
     .map(([n, color, l]) => { const m = mesh(fuse(l.flat()), new T.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0, transparent: true })); g.add(m); return { n, m }; });
   const floor = shade(s, 6, TOP - 48 * U - 0.17), cam = camera(34, 0.6, 40), where = v3(0, 0, 0), look = v3(0, 0, 0);
-  // Taking it apart: 0 is a working rack, 1 is every unit on its own. Each unit slides out on its rails first, bottom to top, right behind the
-  // black edge coming up the page. Its outline lights up while it moves. Then the whole stack opens up at once, so nothing ever passes through anything.
+  // Taking it apart: 0 is a working rack, 1 is every unit on its own, and all of it hangs on the scroll. From the bottom to the top, each unit lets go
+  // of its screws and then slides straight out on its rails. Its outline lights up while it moves. When the last one is out, the frame goes back,
+  // and only then the stack opens up. So nothing ever passes through anything.
+  const FREE = 0.075, last = units.length - 1, begin = i => (1 - i / last) * 0.47, step = new T.Group(), bolts = [], slides = [];
+  units.forEach((u, i) => { u.from = begin(i); const all = holes(u.h).flatMap(y => [-0.588, 0.588].map(x => [x, y])); all.forEach(([x, y], q) => bolts.push({ u, x, y, z: host(u.kind) ? 0.0615 : 0.0115, from: begin(i) + q / all.length * 0.03 })); if (railed(u.kind)) for (const k of [-1, 1]) slides.push([u, k]); });
+  const steel = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.36, transparent: true }), screws = new T.InstancedMesh(screw(), steel, bolts.length), seen = new T.InstancedBufferAttribute(new Float32Array(bolts.length), 1); screws.frustumCulled = false; g.add(screws);
+  // Each screw fades on its own, once it is out.
+  screws.geometry.setAttribute("seen", seen); steel.onBeforeCompile = m => { m.vertexShader = m.vertexShader.replace("#include <common>", "attribute float seen;varying float vSeen;\n#include <common>").replace("#include <begin_vertex>", "vSeen=seen;\n#include <begin_vertex>"); m.fragmentShader = m.fragmentShader.replace("#include <common>", "varying float vSeen;\n#include <common>").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a*=vSeen;"); };
+  // Two more parts to each rail: one stays in the frame, one goes half the way.
+  const rail = x => { const m = parts(slides.map(([u, k]) => [k * x, u.y - 0.02, -0.75, 0.007, 0.036, 1.4, x > 0.56 ? "#6d6b70" : "#a3a0a6"])); frame.add(m); return m; }, middle = rail(0.557); rail(0.5655);
   const pose = e => {
-    const k = smooth(0.34, 1, e);
-    units.forEach((u, i) => { const from = (1 - i / (units.length - 1)) * 0.3, pull = smooth(from, from + 0.3, e); u.line.opacity = Math.max(pull * (1 - pull) * 4, k * 0.5); u.a.position.set(u.out.x * k, u.y + u.out.y * k, u.out.z * pull); u.a.rotation.set(u.tip * k, u.turn * k, 0);   // three degrees at most, so the gear stays easy to read
+    const back = smooth(0.655, 0.83, e), k = smooth(0.8, 1, e);
+    units.forEach((u, i) => { const from = begin(i) + FREE, go = smooth(from + 0.012, from + 0.11, e), pull = 0.025 * smooth(from, from + 0.02, e) + (Math.max(0.4, u.out.z) - 0.025) * go; u.pull = pull; u.line.opacity = Math.max(go * (1 - go) * 4, k * 0.5); u.a.position.set(u.out.x * k, u.y + u.out.y * k, mix(pull, u.out.z, k)); u.a.rotation.set(u.tip * k, u.turn * k, 0);   // three degrees at most, so the gear stays easy to read
       if (u.lid) { const o = u.kind === "parked" ? 0 : smooth(0.45, 1, k), tall = u.kind === "hl15"; u.guts.visible = o > 0.01; u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
     free.material.opacity = clamp(1 - e * 3); free.visible = e < 0.33;   // once the HL15 comes out it stands in front of half the words
-    frame.position.z = -2.2 * e; frame.scale.setScalar(1 + e * 0.25);
-    bunches.forEach(({ m }) => { const o = clamp(e * 5); m.visible = o < 1; m.position.z = 0.14 * o; m.material.opacity = 1 - o; });
+    frame.position.z = -2.2 * back; frame.scale.setScalar(1 + back * 0.25);
+    if (screws.visible = e < 0.68) { bolts.forEach((b, i) => { const t = b.t = smooth(b.from, b.from + 0.045, e); step.position.set(b.x, b.u.y + b.y, b.u.a.position.z + b.z + t * 0.06); step.rotation.z = b.x * 9 + t * Math.PI * 7; const left = seen.array[i] = 1 - smooth(b.u.from + FREE, b.u.from + FREE + 0.035, e); step.scale.setScalar(left ? 1 : 0); step.updateMatrix(); screws.setMatrixAt(i, step.matrix); }); step.rotation.z = 0; screws.instanceMatrix.needsUpdate = seen.needsUpdate = true; }
+    slides.forEach(([u, side], i) => { step.position.set(side * 0.557, u.y - 0.02, -0.75 + u.pull / 2 * (1 - back)); step.scale.set(0.007, 0.036, 1.4); step.updateMatrix(); middle.setMatrixAt(i, step.matrix); }); middle.instanceMatrix.needsUpdate = true;
+    bunches.forEach(({ n, m }) => { const free = at(n).from, o = smooth(free - 0.07, free, e); m.visible = o < 1; m.position.z = 0.16 * o; m.material.opacity = clamp(2 - o * 2); });
   };
   const shot = (n, dx, dy, dz) => { const u = at(n); return [v3(u.out.x + dx, u.y + u.out.y + dy, u.out.z + dz), v3(u.out.x, u.y + u.out.y, u.out.z)]; };
   const stops = [[v3(0, 0, 0), v3(0, 0, 0)], [v3(4.1, mid + 2.35, 12.3), v3(0.1, mid + 0.68, 0.3)], shot(4, 0.75, 0.42, 2.5), shot(10, -0.4, 0.4, 2.5), [v3(1.5, 2.45, 5.15), v3(0.02, 0.7, 0.86)], [v3(-0.95, 0.76, 3.95), v3(0, -0.72, 0.52)], shot(43, 0.7, 0.4, 2.5)];
   const part = $("#n1"), steps = $$("#n1 [data-step]"), rest = new T.Color("#b9a28c"), night = new T.Color("#4a4038"), onOrange = new T.Color("#3f3e40"), onBlack = new T.Color("#6b6a6d"), away = v3(2.9, 1.1, 8.6), side = v3(0.948, 0, -0.319), ink = floor.material.opacity;
   // Beside the words, or under them? The layout decides, so ask the layout.
-  const beside = R => R.w < W * 0.9;
+  const beside = R => R.w < W * 0.9, close = [v3(0, 0, 0), v3(0, 0, 0)], aside = (R, far) => (W * 0.79 - R.x - R.w / 2) * (2 * far * Math.tan(cam.base * Math.PI / 360)) / R.h;
   // The opening shot: the whole rack, right of the words. On a phone, closer in, with its feet behind the black.
-  const open = R => { const wide = beside(R), far = wide ? 1 : 0.7, [w, l] = stops[0]; l.set(0, wide ? 0 : 0.8, 0); if (wide) l.addScaledVector(side, -(W * 0.79 - R.x - R.w / 2) * (2 * away.length() * Math.tan(cam.base * Math.PI / 360)) / R.h); w.copy(l).addScaledVector(away, far); };
+  const open = R => { const wide = beside(R), far = wide ? 1 : 0.7, [w, l] = stops[0]; l.set(0, wide ? 0 : 0.8, 0); if (wide) l.addScaledVector(side, -aside(R, away.length())); w.copy(l).addScaledVector(away, far); };
+  // What the tests read: how far each unit is out, and how far its screws are.
+  ksw.rack = () => ({ e: me.e, units: units.map(u => ({ n: u.n, name: u.name, y: u.a.position.y, z: u.a.position.z, screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1) })) });
   const me = {
     s, cam, units, mid, e: 0,
     // One rack, start to finish. The black edge coming up the page is what sets it off.
     draw(now, r, R) {
-      const wide = beside(R), edge = part.getBoundingClientRect().top, way = scrollY / Math.max(1, edge + scrollY - R.h), e = me.e = still ? ((wide ? edge < H * 0.55 : way > 0.6) ? 1 : 0) : wide ? smooth(H * 0.96, H * 0.28, edge) : smooth(0.3, 1.05, way); pose(e); open(R);
+      const wide = beside(R), edge = part.getBoundingClientRect().top, way = scrollY / Math.max(1, edge + scrollY - R.h), e = me.e = still ? ((wide ? edge < H * 0.55 : way > 0.6) ? 1 : 0) : wide ? clamp((scrollY / Math.max(1, edge + scrollY) - 0.02) / 0.93) : clamp((way - 0.28) / 0.68); pose(e); open(R);
       let t = e; const line = H * (wide ? 0.5 : 0.66);
       steps.forEach((st, i) => { if (i) t += smooth(line + H * (wide ? 0.38 : 0.22), line - H * 0.05, st.getBoundingClientRect().top); });
-      t = clamp(t, 0, stops.length - 1.001); const i = Math.floor(t), f = still ? Math.round(t - i) : i ? t - i : smooth(0, 0.7, t), dusk = smooth(0, 0.55, e);
+      t = clamp(t, 0, stops.length - 1.001); const i = Math.floor(t), f = still ? Math.round(t - i) : i ? t - i : 0, dusk = smooth(0, 0.55, e);
       where.lerpVectors(stops[i][0], stops[i + 1][0], f); look.lerpVectors(stops[i][1], stops[i + 1][1], f);
+      // While the screws turn, come closer and follow them up. Then step back, as the stack needs the room.
+      if (!i && !still) { const near = smooth(0.01, 0.15, e), far = wide ? clamp(6 * R.h / W, 4.7, 9) : 3.7; close[1].set(0, mix(-1.35, 1.35, clamp((e - 0.13) / 0.46)), 0.2); if (wide) close[1].addScaledVector(side, -aside(R, far)); close[0].copy(close[1]).addScaledVector(away, far / away.length()); [where, look].forEach((v, q) => v.lerp(close[q], near).lerp(stops[1][q], smooth(0.62, 1, e))); }
       // Nothing here moves on its own. The scroll is the only thing that drives the rack, so it stands still when you do.
       frameBox(cam, where, look, R, 0.86, 0.3); rims.forEach((l, k) => { l.intensity = [2, 1.5][k] * dusk; });
       const lamp = smooth(4.5, 5.6, t);   // the UPS units sit low, so bring a lamp
