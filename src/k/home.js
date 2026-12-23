@@ -1,6 +1,6 @@
 // The scenes on the home page. Each one draws into its own box and nowhere else.
 import { T, ORANGE, RED, WARM, still, $, $$, clamp, smooth, mix, v3, W, H, wide, lazy, mouse, gl, world, shade, hot, mesh, box, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, block, decal, comb, grab, orbit, run } from "./stage.js";
-import { U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
+import { deep, fuse, holes, host, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { sum } from "./day.js";
@@ -20,9 +20,10 @@ const rack = (() => {
   const s = world(true), g = new T.Group(), frame = new T.Group(), units = [], cache = {}; s.add(g); g.add(frame);
   const wires = () => new T.LineBasicMaterial({ color: ORANGE, transparent: true, opacity: 0 }), rims = [[-7, 2, -4], [6, -1, -6]].map(p => { const l = new T.DirectionalLight("#ffa238", 0); l.position.set(...p); s.add(l); return l; });
   const mid = TOP - 24 * U;
-  for (const k of [-1, 1]) { frame.add(box(0.07, 5, 0.09, coat, k * 0.61, mid, 0.02), box(0.05, 5, DEEP + 0.2, coat, k * 0.68, mid, -DEEP / 2)); }
+  for (const k of [-1, 1]) { frame.add(box(0.07, 5, 0.09, coat, k * 0.61, mid, -0.053), box(0.05, 5, DEEP + 0.2, coat, k * 0.68, mid, -DEEP / 2)); }
   frame.add(box(1.42, 0.09, DEEP + 0.3, coat, 0, TOP + 0.1, -DEEP / 2), box(1.42, 0.12, DEEP + 0.3, coat, 0, TOP - 48 * U - 0.1, -DEEP / 2));
   frame.add(box(1.36, 5, 0.03, coat, 0, mid, -DEEP - 0.08));
+  { const l = []; for (let n = 0; n < 48; n++) for (const y of [0.024, 0.076]) for (const k of [-1, 1]) l.push([k * 0.588, TOP - n * U - y, -0.008, 0.02, 0.02, 0.002, "#060506"]); const m = parts(l); m.castShadow = false; frame.add(m); }   // the holes in the posts, as in his drawing
   frame.add(box(1.09, 0.035, 1.1, coat, 0, TOP - 14 * U + 0.03, -0.55));   // the empty shelf
   // The open units, with his words from the first drawing.
   const free = (() => { const w = paint(512, 80, c => { c.clearRect(0, 0, 512, 80); c.font = "700 58px Txt,sans-serif"; c.textAlign = "center"; c.fillStyle = "#c6b9ab"; c.fillText("room to grow", 256, 58); }), q = mesh(new T.PlaneGeometry(0.96, 0.15), new T.MeshBasicMaterial({ map: w, transparent: true, depthWrite: false, toneMapped: false }), 0, TOP - 31.5 * U, -0.02); q.castShadow = q.receiveShadow = false; frame.add(q); return q; })();
@@ -30,8 +31,8 @@ const rack = (() => {
   const spots = { 15: [0, 1.4, 0.1], 17: [0, 1.02, 0.5], 19: [0, 0.64, 0.9], 21: [0, 0.26, 1.3], 24: [0, -0.72, 0.9] };
   const tub = new T.MeshStandardMaterial({ color: "#5c5d61", metalness: 0.4, roughness: 0.42, side: 2, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });   // the outline always wins over the face behind it
   data.units.forEach(([n, h, kind, name], i) => { const wire = wires();
-    const pe = kind === "dell" || kind === "parked", id = pe ? +name.at(-1) : n, open = pe || kind === "hl15", d = DEEP * (h > 1 ? 0.92 : 0.5), a = new T.Group(), side = open ? tub : coat, lidOff = tub.clone();
-    const m = box(WIDE, h * U - 0.008, d, [side, side, open ? lidOff : coat, side, skin(face(kind, h, id), kind === "parked" ? 0 : 1.5), side], 0, 0, -d / 2); a.add(m); m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), wire));
+    const pe = host(kind), id = pe ? +name.at(-1) : n, open = pe || kind === "hl15", d = deep(kind, h), a = new T.Group(), side = open ? tub : coat, lidOff = tub.clone();
+    const m = box(WIDE, h * U - 0.008, d, [side, side, open ? lidOff : coat, side, kind === "tiny" ? coat : skin(face(kind, h, id), kind === "parked" ? 0 : 1.5), side], 0, 0, -d / 2); a.add(m); m.visible = kind !== "tiny"; { const q = m.geometry; q.clearGroups(); for (const [from, n, k] of open ? [[0, 12, 0], [12, 6, 2], [18, 6, 0], [24, 6, 4], [30, 6, 0]] : [[0, 24, 0], [24, 6, 4], [30, 6, 0]]) q.addGroup(from, n, k); } m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), wire));
     const y = TOP - (n - 1) * U - h * U / 2, ears = trim(kind, h, id); a.position.y = y; g.add(a); m.userData.i = i; a.add(ears);
     let guts = null, lid = null, bez = null; if (pe) { bez = bezel(id, kind === "dell"); a.add(bez); } if (kind === "hl15") a.add(facePlate());
     if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub, 0, 0, 0); lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wire)); a.add(guts, lid); }
@@ -44,12 +45,12 @@ const rack = (() => {
     u.a.remove(u.ears, u.bez); [u.m.material[4], u.ears, u.bez] = looks.get(key); u.a.add(u.ears, u.bez); u.kind = kind;
   }, dress = list => { hosts.forEach((u, i) => wear(u, list[i] === "on")); poke(); };
   if (ksw.hosts) dress(ksw.hosts); addEventListener("ksw:lab", () => dress(ksw.hosts));
-  const at = n => units.find(u => u.n === n), tubes = [];
-  const Y = n => at(n).y, dye = c => new T.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0 }), white = dye("#eceae4"), orange = dye("#ff8a14");
-  const wireUp = (pts, m, r = 0.0068, n = 26) => { const t = mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => v3(...p))), n, r, 7), m); g.add(t); tubes.push(t); }, plug = (x, y, m) => { const q = box(0.02, 0.018, 0.034, m, x, y, 0.017); g.add(q); tubes.push(q); };
-  const lead = (x, top, bottom, m) => { plug(x, top, m); plug(x, bottom, m); wireUp([[x, top, 0.03], [x, top + 0.004, 0.066], [x, (top + bottom) / 2, 0.088], [x, bottom - 0.004, 0.066], [x, bottom, 0.03]], m, 0.0062, 20); };
-  for (let i = 0; i < 6; i++) lead(portX(92 + i * 33), Y(6) - 0.012, Y(7) + 0.004, white);
-  for (let i = 0; i < 12; i++) lead(portX(451 + i * 34.3 + (i > 5 ? 4 : 0)), Y(9) - 0.002, Y(10) + 0.014, i ? white : orange);
+  const at = n => units.find(u => u.n === n), Y = n => at(n).y;
+  // The patch leads: each end sits in its own jack. A bunch is one mesh, and it comes out before the unit under it does.
+  const lead = (x0, x1, top, bottom) => [[x0, top], [x1, bottom]].map(([x, y]) => new T.BoxGeometry(0.02, 0.018, 0.034).translate(x, y, 0.017)).concat(new T.TubeGeometry(new T.CatmullRomCurve3([[x0, top, 0.03], [x0, top + 0.004, 0.066], [(x0 + x1) / 2, (top + bottom) / 2, 0.088], [x1, bottom - 0.004, 0.066], [x1, bottom, 0.03]].map(p => v3(...p))), 20, 0.0062, 7));
+  const upper = i => lead(portX(91.5 + i * 33), portX(34.5 + i * 37), Y(6) - 0.011, Y(7) - 0.006), lower = i => lead(portX(28 + (i + 9) * 42.2), portX(450 + i * 34.3 + (i > 5 ? 4.2 : 0)), Y(9) + 0.002, Y(10) + 0.016);
+  const bunches = [[7, "#eceae4", [0, 1, 2, 3, 4, 5].map(upper)], [10, "#ff8a14", [lower(0)]], [10, "#eceae4", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(lower)]]
+    .map(([n, color, l]) => { const m = mesh(fuse(l.flat()), new T.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0, transparent: true })); g.add(m); return { n, m }; });
   const floor = shade(s, 6, TOP - 48 * U - 0.17), cam = camera(34, 0.6, 40), where = v3(0, 0, 0), look = v3(0, 0, 0);
   // Taking it apart: 0 is a working rack, 1 is every unit on its own. Each unit slides out on its rails first, bottom to top, right behind the
   // black edge coming up the page. Its outline lights up while it moves. Then the whole stack opens up at once, so nothing ever passes through anything.
@@ -59,10 +60,10 @@ const rack = (() => {
       if (u.lid) { const o = u.kind === "parked" ? 0 : smooth(0.45, 1, k), tall = u.kind === "hl15"; u.guts.visible = o > 0.01; u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
     free.material.opacity = clamp(1 - e * 3); free.visible = e < 0.33;   // once the HL15 comes out it stands in front of half the words
     frame.position.z = -2.2 * e; frame.scale.setScalar(1 + e * 0.25);
-    tubes.forEach(t => { t.visible = e < 0.4; t.geometry.setDrawRange(0, Math.floor(t.geometry.index.count * clamp(1 - e * 2.6) / 3) * 3); });
+    bunches.forEach(({ m }) => { const o = clamp(e * 5); m.visible = o < 1; m.position.z = 0.14 * o; m.material.opacity = 1 - o; });
   };
   const shot = (n, dx, dy, dz) => { const u = at(n); return [v3(u.out.x + dx, u.y + u.out.y + dy, u.out.z + dz), v3(u.out.x, u.y + u.out.y, u.out.z)]; };
-  const stops = [[v3(0, 0, 0), v3(0, 0, 0)], [v3(4.1, mid + 2.35, 12.3), v3(0.1, mid + 0.68, 0.3)], shot(4, 0.75, 0.42, 2.5), shot(10, -0.75, 0.4, 2.5), [v3(1.5, 2.45, 5.15), v3(0.02, 0.7, 0.86)], [v3(-0.95, 0.76, 3.95), v3(0, -0.72, 0.52)], shot(43, 0.7, 0.4, 2.5)];
+  const stops = [[v3(0, 0, 0), v3(0, 0, 0)], [v3(4.1, mid + 2.35, 12.3), v3(0.1, mid + 0.68, 0.3)], shot(4, 0.75, 0.42, 2.5), shot(10, -0.4, 0.4, 2.5), [v3(1.5, 2.45, 5.15), v3(0.02, 0.7, 0.86)], [v3(-0.95, 0.76, 3.95), v3(0, -0.72, 0.52)], shot(43, 0.7, 0.4, 2.5)];
   const part = $("#n1"), steps = $$("#n1 [data-step]"), rest = new T.Color("#b9a28c"), night = new T.Color("#4a4038"), onOrange = new T.Color("#3f3e40"), onBlack = new T.Color("#6b6a6d"), away = v3(2.9, 1.1, 8.6), side = v3(0.948, 0, -0.319), ink = floor.material.opacity;
   // Beside the words, or under them? The layout decides, so ask the layout.
   const beside = R => R.w < W * 0.9;
