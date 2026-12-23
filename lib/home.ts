@@ -15,7 +15,7 @@ export const rack: Unit[] = [
     { slot: 7, height: 1, kind: "patch", name: "Patch panel", note: "Every run in the house", state: "" },
     { slot: 8, height: 1, kind: "cable", name: "Brush panel", note: "Cables go in, dust doesn't", state: "" },
     { slot: 9, height: 1, kind: "patch", name: "Patch panel", note: "Every run in the house", state: "" },
-    { slot: 10, height: 1, kind: "core", name: "Juniper EX4400", note: "The core switch", state: "" },
+    { slot: 10, height: 1, kind: "core", name: "Juniper EX4400", note: "The core switch. Its 24 port lights are 24 hours of attacks. Brighter is more", state: "" },
     { slot: 11, height: 2, kind: "tiny", name: "Lenovo Tiny x4", note: "", state: "" },
     { slot: 15, height: 2, kind: "dell", name: "PowerEdge 1", note: "Runs vCenter. Stands alone", state: "" },
     { slot: 17, height: 2, kind: "dell", name: "PowerEdge 2", note: "HamCluster, with vSphere HA", state: "" },
