@@ -1,5 +1,5 @@
 // What Home does without the 3D: the rack's backdrop, the day on the honeypot, the zone picker, the switch of the desk PC and the live numbers.
-import { $, $$, data, ksw, tell, say, go, night } from "./ui.js";
+import { $, $$, data, calm, ksw, tell, say, go, night } from "./ui.js";
 import { bars, clock, each, good, hour, n, peak, read, room, step as bar, story, word } from "./day.js";
 import { ago, follow, late } from "./feed.js";
 import "./walk.js";
@@ -74,6 +74,8 @@ const own = z => {
   if (!$("#zones .box").classList.contains("live")) swap($("#zones .box"), z === OWN[0] ? "zones" : "zones-" + z); tell("own", z);   // the 3D shows it already, so don't load a picture for nothing
 };
 pick.addEventListener("click", e => { if (e.target.dataset.z) own(e.target.dataset.z); }); pick.hidden = false; ksw.own = OWN[0];
+// The list is as high as its longest set of rules, so the buttons and the rest of the page stay where they are.
+{ const list = $("#flows"); let was = 0; const keep = () => { was = innerWidth; list.style.minHeight = ""; const tall = OWN.map(z => { for (const f of list.children) f.classList.toggle("mute", f.dataset.z !== z); return list.offsetHeight; }); for (const f of list.children) f.classList.toggle("mute", f.dataset.z !== ksw.own); list.style.minHeight = Math.max(...tall) + "px"; }; keep(); document.fonts.ready.then(keep); addEventListener("resize", () => { if (innerWidth !== was) keep(); }); }
 
 /* ── The desk PC. It sleeps when I do: from 11 PM to 7 AM it starts shut down. The switch also works without the 3D. ── */
 const power = $("#power"), flip = on => { ksw.on = on; power.textContent = on ? "Shut it down" : "Boot it"; if (!$("#me .box").classList.contains("live")) swap($("#me .box"), on ? "desk" : "desk-off"); tell("power", on); };
@@ -83,6 +85,7 @@ power.addEventListener("click", () => { flip(!ksw.on); $("#mesay").textContent =
 /* ── Commands that only Home can answer ──────────────────── */
 Object.assign(ksw.cmds, {
   attacks: () => { go("attack"); say(`${n(ksw.day.attacks)} attacks in 24 hours. ${$("#a-age").textContent}`); }, verify: () => { go("proof"); say(data.verdict); }, card: () => { go("contact"); tell("flip"); },
+  clover: () => { const row = $("#work .row[href='/projects/hambot/']"); if (!row) return go("work"); row.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); say("Clover runs the place."); },
   mat: () => { go("n2"); tell("mat", true); say("there are 7 things on it."); }, "8": () => { go("me"); tell("card8"); },
   own: z => { if (!OWN.includes(z)) return say("own what? try: own honeypot"); go("zones"); own(z); say("you own: " + data.names[z] + ". good luck."); },
 });
