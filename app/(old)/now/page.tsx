@@ -1,15 +1,18 @@
+import { Ld } from "../../ui/ld";
+import { meta } from "../../ui/meta";
+import { trail } from "../../../lib/seo";
 import { Navigation } from "../components/nav";
 import Footer from "../components/footer";
 import { MaskText } from "../components/reveal";
 import { getNow, niceDate } from "../../../lib/content";
 import { NowBoard } from "../components/pages";
 
-export const metadata = { title: "Now", description: "What I'm working on right now." };
+export const metadata = meta({ title: "Now", description: "What I'm working on right now, in the lab, at school and in the garage.", path: "/now/" });
 
 export default function NowPage() {
     const now = getNow();
     return <>
-        <Navigation />
+        <Ld data={trail(["Now", "/now/"])} /><Navigation />
         <main id="main" className="wrap case">
             <p className="label">/now · updated {niceDate(now.updated)}</p>
             <MaskText as="h1" lines={["Right now."]} className="case-title" />

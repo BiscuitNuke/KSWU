@@ -1,11 +1,14 @@
+import { Ld } from "../../ui/ld";
+import { meta } from "../../ui/meta";
+import { trail } from "../../../lib/seo";
 import { Navigation } from "../components/nav";
 import Footer from "../components/footer";
 import { experience, profile, projects, skills } from "../../../lib/profile";
 import { CareerPath } from "../components/pages";
-export const metadata = { title: "Resume" };
+export const metadata = meta({ title: `Resume of ${profile.name}`, description: `${profile.name}, cybersecurity BS/MS student at RIT and network tech. Looking for infrastructure, security engineering or incident response work.`, path: "/resume/" });
 const PDF = "/resume/Kieran-Wittstruck-Resume.pdf";
 export default function Resume() {
-    return <><Navigation /><main className="wrap resume-page" id="main"><div className="resume-heading"><div><p className="label">Resume</p><h1>Kieran Wittstruck</h1><p>{profile.location} · <a href={"mailto:" + profile.email}>{profile.email}</a></p><p><a href={profile.linkedin}>LinkedIn</a> · <a href={profile.github}>GitHub</a></p></div>
+    return <><Ld data={trail(["Resume", "/resume/"])} /><Navigation /><main className="wrap resume-page" id="main"><div className="resume-heading"><div><p className="label">Resume</p><h1>Kieran Wittstruck</h1><p>{profile.location} · <a href={"mailto:" + profile.email}>{profile.email}</a></p><p><a href={profile.linkedin}>LinkedIn</a> · <a href={profile.github}>GitHub</a></p></div>
             <div className="resume-actions"><a className="button" href={PDF} download>Download PDF</a><a className="text-link" href={PDF} target="_blank" rel="noopener">Open full size</a></div></div>
         <a className="resume-sheet" href={PDF} target="_blank" rel="noopener" aria-label="Open my resume as a PDF"><img src="/resume/page1.webp" width={1275} height={1650} alt="My resume, page one. The text version is below." /></a>
         <CareerPath />

@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { Ld } from "../../ui/ld";
+import { meta } from "../../ui/meta";
+import { trail } from "../../../lib/seo";
 import { Navigation } from "../components/nav";
 import Footer from "../components/footer";
 import { MaskText } from "../components/reveal";
 import { profile } from "../../../lib/profile";
 import { MorseBeacon } from "../components/pages";
 
-export const metadata = { title: "Contact" };
+export const metadata = meta({ title: "Contact", description: `How to reach ${profile.name}: email, LinkedIn, GitHub, and ham radio as ${profile.callsign}.`, path: "/contact/" });
 
 const socials = [
     { label: "Email", handle: profile.email, href: "mailto:" + profile.email },
@@ -16,7 +19,7 @@ const socials = [
 
 export default function Contact() {
     return <>
-        <Navigation />
+        <Ld data={trail(["Contact", "/contact/"])} /><Navigation />
         <main className="wrap inner-page" id="main">
             <p className="label">Contact</p>
             <MaskText as="h1" lines={["Say hi."]} />

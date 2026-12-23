@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { AttackMap } from "../../components/attack-map";
 import { notFound } from "next/navigation";
+import { Ld } from "../../../ui/ld";
+import { meta } from "../../../ui/meta";
+import { trail } from "../../../../lib/seo";
 import { Navigation } from "../../components/nav";
 import Footer from "../../components/footer";
 import { MaskText, InView } from "../../components/reveal";
@@ -21,7 +24,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
     const project = getProject((await params).slug);
-    return { title: project?.name || "Not found", description: project?.summary };
+    if (!project) return {};
+    // A search result cuts a long text off, so the long ones use the short line.
+    return meta({ title: project.title, description: project.summary.length > 160 ? project.hook : project.summary, path: `/projects/${project.slug}/`, picture: null });
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -32,6 +37,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     const next = projects[(i + 1) % projects.length];
 
     return <>
+        <Ld data={trail(["Projects", "/projects/"], [project.name, `/projects/${project.slug}/`])} />
         <Navigation />
         <main id="main" className="wrap case">
             <Link className="text-link back" href="/projects/">All projects</Link>

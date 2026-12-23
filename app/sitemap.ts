@@ -1,7 +1,4 @@
 import type { MetadataRoute } from "next";
-import { projects } from "../lib/profile";
-import { getWriteups } from "../lib/content";
+import { pages, SITE } from "../lib/seo";
 export const dynamic = "force-static";
-export default function sitemap(): MetadataRoute.Sitemap {
-    return ["", "/projects", "/contact", "/resume", "/now", "/attacks", "/matrix", "/writeups", ...getWriteups().map(p => "/writeups/" + p.slug), ...projects.map(project => "/projects/" + project.slug)].map(path => ({ url: "https://ksw.dev" + path + "/" }));
-}
+export default function sitemap(): MetadataRoute.Sitemap { return pages.map(p => ({ url: SITE + p.path, ...(p.changed && { lastModified: p.changed }) })); }

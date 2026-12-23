@@ -1,16 +1,19 @@
 import Link from "next/link";
+import { Ld } from "../../ui/ld";
+import { meta } from "../../ui/meta";
+import { trail } from "../../../lib/seo";
 import { Navigation } from "../components/nav";
 import Footer from "../components/footer";
 import { MaskText } from "../components/reveal";
 import { getWriteups, niceDate } from "../../../lib/content";
 import { GitLog } from "../components/pages";
 
-export const metadata = { title: "Writeups", description: "Build logs and the stuff that broke along the way." };
+export const metadata = meta({ title: "Write-ups", description: "Build logs from my homelab, my honeypot and this site, and the stuff that broke along the way.", path: "/writeups/" });
 
 export default function WriteupsPage() {
     const posts = getWriteups();
     return <>
-        <Navigation />
+        <Ld data={trail(["Write-ups", "/writeups/"])} /><Navigation />
         <main id="main" className="wrap case">
             <p className="label">Writeups · <a className="text-link" href="/writeups/feed.xml">RSS</a></p>
             <MaskText as="h1" lines={["Notes from", "the lab."]} className="case-title" />

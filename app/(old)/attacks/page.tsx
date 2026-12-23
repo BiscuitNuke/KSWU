@@ -1,17 +1,17 @@
 import Link from "next/link";
+import { Ld } from "../../ui/ld";
+import { meta } from "../../ui/meta";
+import { trail } from "../../../lib/seo";
 import { Navigation } from "../components/nav";
 import Footer from "../components/footer";
 import { MaskText } from "../components/reveal";
 import { AttackMap, PasswordWall } from "../components/attack-map";
 
-export const metadata = {
-    title: "Live attack map",
-    description: "Real attacks on my home honeypot, live. Country level, a few minutes behind.",
-};
+export const metadata = meta({ title: "Live attack map from my honeypot", description: "Real attacks on my home honeypot, live. Country level, a few minutes behind.", path: "/attacks/", picture: null });
 
 export default function AttacksPage() {
     return <>
-        <Navigation />
+        <Ld data={trail(["Attacks", "/attacks/"])} /><Navigation />
         <main id="main" className="wrap case">
             <p className="label">/attacks · live from the lab</p>
             <MaskText as="h1" lines={["Who's knocking."]} className="case-title" />
