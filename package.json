@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/assets.mjs && next dev",
+    "dev": "node scripts/live.mjs",
+    "live": "node scripts/live.mjs --pull",
     "refresh": "node scripts/refresh-activity.mjs && node scripts/attack-data.mjs",
     "build": "node scripts/assets.mjs && next build --webpack && node scripts/strip.mjs",
     "typecheck": "node scripts/assets.mjs && tsc --noEmit",

@@ -22,6 +22,9 @@ export const VARIANTS = {
   "bad-time": attacks(d => { d.generated = "today"; }), "bad-short": attacks(d => { d.hourly_24h.pop(); }), "no-hours": attacks(d => { d.hourly_24h = null; }),
   "bad-flights": live(d => { delete d.flights.heard_today; d.lab.hosts = ["on", "off", "on", "parked"]; }),
   "future": (d, f) => { d[f === "live.json" ? "updated" : "generated"] += 172800; },
+  // The feed as it was on ksw.dev before this version: only if all of a kind answer, and the share of the day.
+  "first-feed": live(d => { delete d.lab.hosts; d.lab.services = d.lab.services.map(({ name, uptime24 }) => ({ name, uptime24, up: name !== "PowerEdge hosts" })); }),
+  "all-on": live(d => { d.lab.hosts = ["on", "on", "on", "on"]; }), "no-monitoring": live(d => { d.lab.stale = true; }),
   // PARKED_HOSTS isn't set, so there is no list of the hosts, only a number.
   "down": live(d => { delete d.lab.hosts; Object.assign(d.lab.services.find(s => s.name === "PowerEdge hosts"), { up: false, state: "down", on: 2, of: 4 }); }),
   "storage-down": live(d => { Object.assign(d.lab.services.find(s => s.name === "Storage"), { up: false, state: "down", on: 0 }); }),

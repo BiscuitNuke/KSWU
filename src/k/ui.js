@@ -35,7 +35,7 @@ const shut = () => { box.hidden = true; };
 const say = (...lines) => { clearTimeout(hush); box.replaceChildren(...lines.map(l => { const p = document.createElement("p"); p.textContent = l; return p; })); box.hidden = !lines.length; if (lines.length === 1) hush = setTimeout(shut, 9000); };
 
 /* ── The Menu. The page brings the list and the browser opens it. This folds it on a phone and searches it. ── */
-const site = $("#site"), roomy = matchMedia("(min-width:900px)"), folds = $$("#site details"), entries = $$("#site li"), up = () => site.matches(":popover-open");
+const site = $("#site"), list = $(".list"), roomy = matchMedia("(min-width:900px)"), folds = $$("#site details"), entries = $$("#site li"), up = () => site.matches(":popover-open:not([data-shut])");
 const fold = () => folds.forEach(d => { d.open = roomy.matches; d.firstElementChild.tabIndex = roomy.matches ? -1 : 0; });
 const search = q => {
   q = q.trim().toLowerCase(); site.toggleAttribute("data-find", !!q); for (const e of entries) e.hidden = !!q && (e.classList.contains("whole") || !e.textContent.toLowerCase().includes(q));
@@ -43,27 +43,38 @@ const search = q => {
   const n = entries.filter(e => !e.hidden).length; $("#found").textContent = q ? (n ? `${n} found` : "No page. Enter runs it.") : "";
 };
 const seen = () => $$("#site a").filter(a => a.checkVisibility());
+const face = on => { menu.textContent = on ? "Close" : "Menu"; input.placeholder = on ? "find page" : "type help"; input.value = ""; shut(); };
 // The list is only put back in order when the Menu opens. Doing it on the way out would fold the groups while you still see them.
-// The 3D waits behind the sheet, so the machine has nothing else to do while the edge moves.
-site.addEventListener("beforetoggle", e => { const on = e.newState === "open"; menu.textContent = on ? "Close" : "Menu"; input.placeholder = on ? "find page" : "type help"; input.value = ""; if (on) { search(""); document.documentElement.toggleAttribute("data-bar", innerWidth > document.documentElement.clientWidth); } shut(); ksw.covered = on; });
-site.addEventListener("toggle", () => { if (!up()) return; site.scrollTop = 0; if (matchMedia("(hover:hover)").matches && document.activeElement === menu) input.focus(); });   // on a phone that would throw the keyboard up over the list
+let turn = 0;
+const enter = () => {
+  turn++; const back = site.matches(":popover-open"); site.removeAttribute("data-shut"); face(true); if (!back || site.hasAttribute("data-find")) search(""); if (back) return;
+  root.toggleAttribute("data-bar", innerWidth > root.clientWidth); site.showPopover(); list.scrollTop = 0;
+};
+// The edge goes down first, over a page that stands still. Only then does the browser take the sheet away, unlock the page and draw the 3D again.
+const leave = () => {
+  if (!up()) return; const mine = ++turn, moves = (site.dataset.shut = "", face(false), site.getAnimations({ subtree: true })), gone = () => { if (mine === turn) site.hidePopover(); };
+  moves.length ? Promise.allSettled(moves.map(m => m.finished)).then(gone) : gone();
+};
+site.addEventListener("beforetoggle", e => { ksw.covered = e.newState === "open"; });   // the 3D waits behind the sheet
+$$("[popovertarget=site]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); if (up()) { leave(); menu.focus({ focusVisible: false }); } else { enter(); if (matchMedia("(hover:hover)").matches) input.focus(); } }));   // on a phone the focus would throw the keyboard up over the list
 // Opening a group folds the last one. Work out where the list has to end up so the group you tapped is in view, then scroll there in step with the fold.
 // Everything moves by the same share in each frame, so nothing goes back and forth. A finger or a wheel takes over at once.
 let follow = 0; const letGo = () => cancelAnimationFrame(follow), inside = d => d.lastElementChild.offsetHeight;
 const keep = (d, last) => {
-  letGo(); const from = site.scrollTop, y0 = d.offsetTop, tall0 = site.scrollHeight, view = site.clientHeight, end = performance.now() + 700; let to, more;
+  letGo(); const from = list.scrollTop, y0 = d.offsetTop, tall0 = list.scrollHeight, view = list.clientHeight, end = performance.now() + 700; let to, more;
   const step = now => {
     if (to === undefined) { more = inside(d); const less = last ? inside(last) : 0, y = y0 - (last && folds.indexOf(last) < folds.indexOf(d) ? less : 0), foot = y + d.firstElementChild.offsetHeight + more + 3; to = Math.max(0, Math.min(y, Math.max(from, foot - view), tall0 - less + more - view)); }
-    const share = Math.min(1, Math.max(0, (d.offsetHeight - d.firstElementChild.offsetHeight - 3) / more)); site.scrollTop = from + (to - from) * share;
+    const share = Math.min(1, Math.max(0, (d.offsetHeight - d.firstElementChild.offsetHeight - 3) / more)); list.scrollTop = from + (to - from) * share;
     if (share < .999 && d.open && up() && now < end) follow = requestAnimationFrame(step);
   }; follow = requestAnimationFrame(step);
 };
 folds.forEach(d => d.firstElementChild.addEventListener("click", () => { if (roomy.matches || d.open) return letGo(); const last = folds.find(x => x !== d && x.open); if (last) last.open = false; keep(d, last); }));
 ["touchstart", "wheel"].forEach(t => site.addEventListener(t, letGo, { passive: true }));
-site.addEventListener("wheel", e => { if (site.scrollHeight <= site.clientHeight) e.preventDefault(); }, { passive: false });   // or the page scrolls behind the sheet
+site.addEventListener("wheel", e => { if (list.scrollHeight <= list.clientHeight) e.preventDefault(); }, { passive: false });   // or the page scrolls behind the sheet
 roomy.addEventListener("change", fold); fold();
 input.addEventListener("input", () => { if (up()) search(input.value); });
-site.addEventListener("click", e => { if (e.target.closest("a")) site.hidePopover(); });
+// A link to a part of this page: go there and draw it behind the sheet, then drop the edge.
+site.addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; if (calm || !a.hash) return leave(); ksw.covered = false; requestAnimationFrame(() => requestAnimationFrame(() => { if (up()) { ksw.covered = true; leave(); } })); });
 if (scene) $(".here ul").append(...(() => { const li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("b"); a.href = "#"; b.textContent = "Turn on the 3D"; a.append(b); li.append(a); a.addEventListener("click", e => { e.preventDefault(); if (asked) return say("it's already on."); world(); say("Loading the 3D. It might run slow here."); }); return wanted ? [] : [li]; })());
 entries.push(...$$(".here li").filter(e => !entries.includes(e)));
 const boot = () => {
@@ -82,13 +93,13 @@ const cmds = {
   "3d": () => { if (!scene) return say("no 3D on this page."); world(); say("loading the 3D."); },
   open: n => { const a = n && $$("#site a").find(x => x.href.toLowerCase().includes(`/${n.replaceAll(" ", "-")}/`) || x.firstElementChild.textContent.toLowerCase() === n); if (!a) return say("no page called that. open the Menu and type to search."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit. there's a back button."),
 };
-form.addEventListener("submit", e => { e.preventDefault(); const t = input.value.trim().toLowerCase(); if (up()) { const hit = t && seen()[0]; if (!t) return; if (hit) return hit.click(); site.hidePopover(); } past.push(t); at = past.length; input.value = ""; const [c, ...a] = t.split(/\s+/); if (!c) return; shut(); const rest = a.join(" "); if (Object.hasOwn(ksw.cmds, c)) ksw.cmds[c](rest); else if (Object.hasOwn(cmds, c)) cmds[c](rest); else say(c + ": not found. try: help"); });
+form.addEventListener("submit", e => { e.preventDefault(); const t = input.value.trim().toLowerCase(); if (up()) { const hit = t && seen()[0]; if (!t) return; if (hit) return hit.click(); leave(); } past.push(t); at = past.length; input.value = ""; const [c, ...a] = t.split(/\s+/); if (!c) return; shut(); const rest = a.join(" "); if (Object.hasOwn(ksw.cmds, c)) ksw.cmds[c](rest); else if (Object.hasOwn(cmds, c)) cmds[c](rest); else say(c + ": not found. try: help"); });
 input.addEventListener("keydown", e => { if (up()) { if (e.key === "ArrowDown") { seen()[0]?.focus(); e.preventDefault(); } return; } if (e.key === "ArrowUp" && at > 0) { input.value = past[--at]; e.preventDefault(); } else if (e.key === "ArrowDown") { at = Math.min(past.length, at + 1); input.value = past[at] || ""; } });
 site.addEventListener("keydown", e => { const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!step || !document.activeElement.matches("#site a")) return; const all = seen(), i = all.indexOf(document.activeElement) + step; (i < 0 ? input : all[Math.min(i, all.length - 1)]).focus(); e.preventDefault(); });
 // Escape closes the top thing only. The scenes listen for it too, so it stops here if it was used here.
 addEventListener("keydown", e => {
-  if (e.key === "Escape") { if (up()) { site.hidePopover(); menu.focus(); e.stopImmediatePropagation(); } else if (!box.hidden) { shut(); e.stopImmediatePropagation(); } }
-  else if (e.key === "/" && !up() && !e.target.closest("input,textarea")) { site.showPopover(); input.focus(); e.preventDefault(); }
+  if (e.key === "Escape") { if (up()) { leave(); menu.focus(); e.stopImmediatePropagation(); } else if (!box.hidden) { shut(); e.stopImmediatePropagation(); } }
+  else if (e.key === "/" && !up() && !e.target.closest("input,textarea")) { enter(); input.focus(); e.preventDefault(); }
 });
 
 /* ── Copy buttons ────────────────────────────────────────── */
