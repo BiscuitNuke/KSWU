@@ -1,7 +1,7 @@
 // Serves out/ the way nginx does on the live site: the same addresses, the same 404 page and the same headers.
 // Run it alone with: npm run serve
 import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import zlib from "node:zlib"; import { pathToFileURL } from "node:url";
-import { done } from "../lib/done.ts";
+import { done } from "../lib/done.ts"; import { VARIANTS } from "./feeds/variants.mjs";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain", ".asc": "text/plain" };
 export const PORT = +(process.env.PORT || 4300);
@@ -9,14 +9,14 @@ export const POLICY = fs.readFileSync("deploy/nginx.conf", "utf8").match(/"(defa
 
 const ENDINGS = [...fs.readFileSync("deploy/nginx.conf", "utf8").matchAll(/\$\{uri\}(-\w+)/g)].map(m => m[1]);
 
-/** A saved feed, moved to now. `old` is its age in seconds. Without a sample, the feed is missing. */
+/** A saved feed, moved to now. The ones in tests/feeds/variants.mjs are the loud feed with a change. `old` is its age in seconds. Without a sample, the feed is missing. */
 export const FEEDS = { loud: 200, quiet: 200, stale: 7200, empty: 200 };
 export function feed(name, file) {
   if (!name) return null;
-  const from = `tests/feeds/${name === "stale" ? "loud" : name}/${file}`; if (!fs.existsSync(from)) return null;
-  const doc = JSON.parse(fs.readFileSync(from, "utf8")), then = doc.generated || doc.updated, move = Math.round(Date.now() / 1000) - FEEDS[name] - then;
+  const from = `tests/feeds/${name === "stale" || VARIANTS[name] ? "loud" : name}/${file}`; if (!fs.existsSync(from)) return null;
+  const doc = JSON.parse(fs.readFileSync(from, "utf8")), then = doc.generated || doc.updated, move = Math.round(Date.now() / 1000) - (FEEDS[name] ?? 200) - then;
   if (doc.generated) { doc.generated += move; for (const e of doc.events) e.t += move; for (const v of Object.values(doc.techniques_24h?.seen || {})) v[1] += move; } if (doc.updated) doc.updated += move;
-  return JSON.stringify(doc);
+  VARIANTS[name]?.(doc, file); return JSON.stringify(doc);
 }
 
 export function serve(port = PORT, root = path.resolve("out")) {

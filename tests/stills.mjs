@@ -5,7 +5,7 @@ import { existsSync, statSync, writeFileSync } from "node:fs"; import { PAGES, n
 const LIMIT = 60 * 1024;   // the same limit as in weight.mjs
 const MORE = {
   "": [
-    ["home/still-n1", "#walk", (p, phone) => p.evaluate(phone => scrollTo({ top: phone ? document.querySelector("#walk .box").offsetTop : document.getElementById("n1").offsetTop + 5, behavior: "instant" }), phone)],
+    ["home/still-n1", "#walk", (p, phone) => p.evaluate(phone => scrollTo({ top: phone ? document.getElementById("top").offsetHeight : document.getElementById("n1").offsetTop + 5, behavior: "instant" }), phone)],
     ["home/still-zones-internet", "#zones", p => p.click("#own [data-z=internet]")],
     ["home/still-zones-servers", "#zones", p => p.click("#own [data-z=servers]")],
     ["home/still-desk-off", "#me", p => p.click("#power")],
