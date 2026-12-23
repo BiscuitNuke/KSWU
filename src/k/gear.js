@@ -64,12 +64,20 @@ function fuse(list, tint) {
   const g = new T.BufferGeometry(), all = list.map(q => q.index ? q.toNonIndexed() : q); for (const k of ["position", "normal"]) g.setAttribute(k, new T.Float32BufferAttribute(all.flatMap(q => [...q.attributes[k].array]), 3));
   if (tint) { const c = new T.Color(); g.setAttribute("color", new T.Float32BufferAttribute(all.flatMap((q, i) => Array(q.attributes.position.count).fill(c.set(tint[i]).toArray()).flat()), 3)); } return g;
 }
-// One screw: a round head with a cross in it, a washer, and a thread that shows when it comes out. Its middle is the front of the ear.
-function screw() {
-  const head = new T.Shape(), x = new T.Shape(), a = 0.0027, b = 0.0092, turn = g => g.rotateX(Math.PI / 2); head.absarc(0, 0, 0.0115, 0, Math.PI * 2);
-  [[a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a], [-a, -b], [a, -b], [a, -a], [b, -a], [b, a]].forEach(([u, v], i) => x[i ? "lineTo" : "moveTo"](u, v)); head.holes.push(x);
-  const thread = Array.from({ length: 9 }, (_, i) => new T.Vector2(i && i < 8 ? i % 2 ? 0.0066 : 0.0048 : 0, -0.056 + i * 0.007));
-  return fuse([new T.ExtrudeGeometry(head, { depth: 0.0025, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, 0.005), new T.CircleGeometry(0.0115, 10).translate(0, 0, 0.0078), turn(new T.CylinderGeometry(0.0165, 0.0165, 0.002, 11)).translate(0, 0, 0.001), turn(new T.LatheGeometry(thread, 5))], ["#c4c0ba", "#0a0909", "#8d8a86", "#b5b1aa"]);
+// One screw: a round head with a cross in it, a washer, and a thread. Its middle is the front of the ear. The two that you see from close by are fine ones, with a real thread:
+// a turn to the left brings it out by PITCH, so the thread stands still in the hole while the screw comes out.
+const PITCH = 0.0085, turned = g => g.rotateX(Math.PI / 2), cross = (a, b) => [[a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a], [-a, -b], [a, -b], [a, -a], [b, -a], [b, a]];
+function screw(fine) {
+  const head = new T.Shape(), x = new T.Shape(); head.absarc(0, 0, 0.0115, 0, Math.PI * 2); cross(0.0025, 0.0092).forEach(([u, v], i) => x[i ? "lineTo" : "moveTo"](u, v)); head.holes.push(x);
+  const thread = fine ? new T.PlaneGeometry(1, 1, 20, 72) : turned(new T.LatheGeometry(Array.from({ length: 9 }, (_, i) => new T.Vector2(i && i < 8 ? i % 2 ? 0.0066 : 0.0048 : 0, -0.056 + i * 0.007)), 5));
+  if (fine) { const p = thread.attributes.position; for (let i = 0; i < p.count; i++) { const a = (p.getX(i) + 0.5) * Math.PI * 2, z = (p.getY(i) - 0.5) * 0.058, k = ((z / PITCH - a / Math.PI / 2) % 1 + 1) % 1, r = (0.0052 + 0.0022 * Math.max(0, 1 - Math.abs(k - 0.5) * 3)) * Math.min(1, (z + 0.058) / 0.008 + 0.25); p.setXYZ(i, Math.cos(a) * r, Math.sin(a) * r, z); } thread.computeVertexNormals(); }
+  return fuse([new T.ExtrudeGeometry(head, { depth: 0.0025, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: fine ? 5 : 1, curveSegments: fine ? 20 : 6 }).translate(0, 0, 0.005), new T.CircleGeometry(0.0115, fine ? 24 : 10).translate(0, 0, fine ? 0.0045 : 0.0078), turned(new T.CylinderGeometry(0.0165, 0.0165, 0.002, fine ? 40 : 11)).translate(0, 0, 0.001), thread], ["#c4c0ba", "#0a0909", "#8d8a86", "#b5b1aa"]);
+}
+// The driver bit that undoes them: a cross that fits the slot, a shaft, a hex and the holder. Its tip is at zero, and it comes from the front.
+function driver() {
+  const tip = new T.Shape(); cross(0.0018, 0.0078).forEach(([u, v], i) => tip[i ? "lineTo" : "moveTo"](u, v));
+  const rod = (a, b, len, from, n) => turned(new T.CylinderGeometry(b, a, len, n)).translate(0, 0, from + len / 2);
+  return fuse([new T.ExtrudeGeometry(tip, { depth: 0.01, bevelEnabled: false }), rod(0.0082, 0.0088, 0.05, 0.009, 20), rod(0.009, 0.0135, 0.008, 0.058, 6), rod(0.0135, 0.0135, 0.06, 0.066, 6), rod(0.021, 0.021, 0.014, 0.118, 28), rod(0.0185, 0.0215, 0.02, 0.132, 28), rod(0.0215, 0.0215, 0.05, 0.152, 10), rod(0.0215, 0.012, 0.012, 0.202, 28)], ["#a9a6a2", "#a9a6a2", "#8b8884", "#8b8884", "#f2850d", "#4a484b", "#4a484b", "#4a484b"]);
 }
 // The shelf at 11: a tray with his four Lenovo Tinys lying flat, two and two. On edge they are 4U high, and there are only 2U here.
 function tinies(l, t) {
@@ -282,4 +290,4 @@ diffuseColor.rgb=mix(mix(vec3(.004)+cop*vec3(.012,.0115,.011),AU*2.6,au),vec3(.5
   } };
 });
 
-export { deep, fuse, holes, host, railed, screw, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };
+export { deep, fuse, holes, host, railed, screw, driver, PITCH, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };

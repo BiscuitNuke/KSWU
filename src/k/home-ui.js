@@ -7,6 +7,9 @@ import "./walk.js";
 // A box can have one picture for a phone and one for all other screens.
 const swap = (box, name) => { const img = box.querySelector("img"), phone = box.querySelector("source"), at = img.src.replace(/still-[^/]+$/, "still-" + name); if (img.src === at + ".webp") return; img.src = at + ".webp"; if (phone) phone.srcset = at + "-phone.webp"; };
 
+// With the 3D, the first view holds still a little longer, so there is time to see the screws come out. Known from the start, so nothing jumps when the 3D comes.
+if (ksw.wanted) $("#walk").classList.add("long");
+
 /* ── The rack's own backdrop. On a phone the black climbs behind it, and without 3D the picture changes over. ── */
 {
   const stand = $("#walk .box"), part = $("#n1"), slab = $("#top .slab"), words = $$("#top h1, #top .words p, #top .words .btn"), step = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }; let due = false;
