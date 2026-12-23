@@ -26,11 +26,12 @@ const verdict = !bad ? `All ${word(good)} of these pass.` : !good ? "None of the
 const saved = { attacks: `attacks in 24 hours, saved ${date(day.end * 1000)}`, heard: `aircraft heard, saved ${date(day.end * 1000)}` };
 const more = projects.filter(p => !builds.some(b => b.slug === p.slug));
 
-/* The four drawings of the first ksw.dev, on a grid of 64. The first line of each is the orange one. */
+/* The drawings beside the four names, on a grid of 64. The first line of each is the orange one. */
 const ring = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`;
 const drawings: Record<string, [string, string]> = {
     Photos: ["M8 22H20L24 15H40L44 22H56V50H8Z", `M8 28H15V50${ring(34, 36, 11)}${ring(34, 36, 5.5)}M27 15V12H37V15M48 27h4`],
-    Subarus: ["M5 43V37L13 35L22 26H41L49 34L59 36V43", `M52 43H59M40 43H24M5 43H11${ring(17.5, 43, 6)}${ring(46, 43, 6)}M43 33h6l1.5-2M55 35V29H61M25 27V34M38 27V34`],
+    // My Baja from the side: a scoop, four doors, a roof rail, and the open bed with its sloped panel and sport bar.
+    Subarus: ["M7 44H2V37L5 35L18 32.5L26 24H40L49 33H62V44H55", `M20 44H42${ring(13.5, 44, 6)}${ring(48.5, 44, 6)}M10 33.5L12 31H17M27 20.5H40M22 33H40V24M31 24V44M40 24H51L56 33`],
     Radio: ["M22 24H40V58H22Z", "M27 24V5M26 29H36V37H26ZM26 42h2M31 42h2M36 42h.5M26 47h2M31 47h2M36 47h.5M26 52h2M31 52h2M36 52h.5M45 14q6 6 0 12M50 9q11 11 0 22"],
     FPV: ["M17 17L47 47M47 17L17 47", `${ring(14, 14, 10)}${ring(50, 14, 10)}${ring(14, 50, 10)}${ring(50, 50, 10)}M25 25H39V39H25ZM29 25V20H35V25`],
 };
