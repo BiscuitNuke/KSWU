@@ -1,6 +1,6 @@
 // The scenes on the home page. Each one draws into its own box and nowhere else.
 import { T, ORANGE, RED, WARM, still, $, $$, clamp, smooth, mix, v3, W, H, wide, lazy, mouse, gl, world, shade, hot, mesh, box, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, block, decal, comb, grab, orbit, run } from "./stage.js";
-import { deep, fuse, holes, host, railed, screw, driver, PITCH, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
+import { deep, fuse, holes, host, railed, screw, driver, PITCH, rotor, paws, DRIVES, glowing, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { sum } from "./day.js";
@@ -49,30 +49,43 @@ const rack = (() => {
   const upper = i => lead(portX(91.5 + i * 33), portX(34.5 + i * 37), Y(6) - 0.011, Y(7) - 0.006), lower = i => lead(portX(28 + (i + 9) * 42.2), portX(450 + i * 34.3 + (i > 5 ? 4.2 : 0)), Y(9) + 0.002, Y(10) + 0.016);
   const bunches = [[7, "#eceae4", [0, 1, 2, 3, 4, 5].map(upper)], [10, "#ff8a14", [lower(0)]], [10, "#eceae4", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(lower)]]
     .map(([n, color, l]) => { const m = mesh(fuse(l.flat()), new T.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0, transparent: true })); g.add(m); return { n, m }; });
+  // Things for those who look. The fans of the storage box turn and the drives of a host blink while somebody points at it or has it out, and only if the feed doesn't say that it is down.
+  const blades = new T.InstancedMesh(rotor(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 }), 3); at(24).a.add(blades);
+  hosts.forEach(u => { u.lamps = parts(DRIVES[u.id].flatMap(i => [9, 20].map(x => [portX(70.5 + i * 36.9 + x), u.h * U / 2 - 0.0168, 0.0035, 0.0085, 0.0075, 0.003, "#ffffff"])), glowing); u.lamps.castShadow = false; u.lamps.visible = false; u.a.add(u.lamps); });
+  const runs = u => u.bez ? u.kind === "dell" : ksw.lab?.find(x => x?.name === "Storage")?.state !== "down", tint = new T.Color(); let turned = 0;
+  const alive = (u, dt) => {
+    const live = !still && u && (u.bez || u.kind === "hl15") && runs(u) ? u : null; if (live) turned += dt / 1000 * smooth(0, 0.6, tide.push);
+    if (live?.kind === "hl15" || !blades.set) { blades.set = true; [-0.352, 0, 0.352].forEach((x, i) => { step.position.set(x, 0.013, 0.03); step.rotation.set(0, 0, i * 0.4 - turned * 5); step.scale.setScalar(1); step.updateMatrix(); blades.setMatrixAt(i, step.matrix); }); step.rotation.set(0, 0, 0); blades.instanceMatrix.needsUpdate = true; }
+    hosts.forEach(h => { h.lamps.visible = h === live; if (h !== live) return; for (let i = 0; i < h.lamps.count; i++) h.lamps.setColorAt(i, tint.set("#4dff88").multiplyScalar(i % 2 ? 1 : Math.sin(turned * (9 + i * 1.7) + i * 5) + Math.sin(turned * (23 - i) + i) > -0.2 ? 1 : 0.08)); h.lamps.instanceColor.needsUpdate = true; });
+  };
+  // The core switch has 24 ports in a row, and a day has 24 hours. So its lights are the day on the honeypot: the last hour is on the right, and a brighter light is more attacks.
+  const ports = parts(Array.from({ length: 24 }, (_, i) => [portX(30 + (i % 6) * 34.3 + Math.floor(i / 6) * 210), 0.0011, 0.004, 0.026, 0.0052, 0.004, "#ffffff"]), glowing); ports.castShadow = false; at(10).a.add(ports);
+  const count = () => { const n = ksw.day.hours.map(sum), most = Math.max(1, ...n); n.forEach((x, i) => ports.setColorAt(i, tint.set("#4dff88").multiplyScalar(0.05 + 1.15 * (x / most) ** 0.7))); ports.instanceColor.needsUpdate = true; poke(); }; count(); addEventListener("ksw:day", count);
+  { const p = new T.PlaneGeometry(0.93, 1.4).rotateX(-Math.PI / 2), q = mesh(p, new T.MeshStandardMaterial({ map: paws(), transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 0, U - 0.0035, -0.78); q.castShadow = false; at(43).a.add(q); }
   const floor = shade(s, 6, TOP - 48 * U - 0.17), cam = camera(34, 0.6, 40), where = v3(0, 0, 0), look = v3(0, 0, 0);
   // Taking it apart: 0 is a working rack, 1 is every unit on its own, and all of it hangs on the scroll, so it also runs backwards.
   // First, from close by, a driver undoes the lowest unit. Then the others follow in a quick wave to the top: the screws wind out and drop, the unit gives a little and
   // slides straight out on its rails. When the last one is out, the frame goes back, and only then the stack opens up. So nothing ever passes through anything.
   const last = units.length - 1, step = new T.Group(), bolts = [], slides = [], RUN = 0.052, FIRST = [[0.12, 0.215], [0.262, 0.315]];   // when the two screws that you see turn
   units.forEach((u, i) => {
-    const low = i === last, all = holes(u.h); u.from = low ? 0.06 : 0.345 + (last - 1 - i) / (last - 1) * 0.22; u.free = low ? 0.325 : u.from + 0.055;
-    all.forEach((y, q) => [-1, 1].forEach(k => { const [on, off] = low ? FIRST[1 - q] : [u.from + q / all.length * 0.012, u.from + q / all.length * 0.012 + 0.04]; bolts.push({ u, k, y, on, off, low, z: host(u.kind) ? 0.0615 : 0.0115, spin: 9 + (bolts.length * 7 % 5) }); }));
+    const low = i === last, all = holes(u.h); u.from = low ? 0.06 : 0.345 + (last - 1 - i) / (last - 1) * 0.2; u.free = low ? 0.325 : u.from + 0.07;
+    all.forEach((y, q) => [-1, 1].forEach(k => { const [on, off] = low ? FIRST[1 - q] : [u.from + q / all.length * 0.012, u.from + q / all.length * 0.012 + 0.055]; bolts.push({ u, k, y, on, off, low, big: Math.min(host(u.kind) ? 1.15 : 1.35, 1 + Math.max(0, last - i - 1) * 0.12), z: host(u.kind) ? 0.0615 : 0.0115, spin: 9 + (bolts.length * 7 % 5) }); }));
     if (railed(u.kind)) for (const k of [-1, 1]) slides.push([u, k]);
   });
   const metal = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.36 }), sets = [false, true].map(low => { const l = bolts.filter(b => b.low === low), m = new T.InstancedMesh(screw(low), metal, l.length); m.frustumCulled = false; g.add(m); return [m, l]; }), bit = mesh(driver(), metal); bit.castShadow = bit.receiveShadow = false; g.add(bit);
   const ground = TOP - 48 * U - 0.2, undo = (b, e) => {
     // It winds out, wobbles when the thread ends, goes a little to the side, clear of everything below it, and falls with its own weight.
     const t = b.t = mix(smooth(b.on, b.off, e), clamp((e - b.on) / (b.off - b.on)), 0.6), loose = b.low ? 0.012 : 0.002, d = clamp((e - b.off - loose) / 0.075), side = smooth(0, 0.14, d), fall = 7 * Math.max(0, d - 0.09) ** 2, rock = Math.sin(clamp((e - b.off) / (loose + 0.01)) * Math.PI * 3) * 0.16 * (e > b.off ? 1 : 0) * (1 - side);
-    b.fall = fall; step.position.set(b.k * (0.588 + 0.1 * side), b.u.y + b.y - fall, b.z + t * RUN + 0.13 * side); step.rotation.set(d * b.spin * 0.8 + rock, rock * 0.6 + d * b.spin * 0.3, b.k * b.y * 40 + t * RUN / PITCH * Math.PI * 2); step.scale.setScalar(step.position.y < ground || d >= 1 ? 0 : 1); step.updateMatrix();
+    b.fall = fall; step.position.set(b.k * (0.588 + 0.1 * side), b.u.y + b.y - fall, b.z + t * RUN * b.big + 0.13 * side); step.rotation.set(d * b.spin * 0.8 + rock, rock * 0.6 + d * b.spin * 0.3, b.k * b.y * 40 + t * RUN / PITCH * Math.PI * 2); step.scale.setScalar(step.position.y < ground || d >= 1 ? 0 : b.big); step.updateMatrix();   // from further away they are a little larger, or nobody sees them turn
   };
   // Two more parts to each rail: one stays in the frame, one goes half the way.
   const rail = x => { const m = parts(slides.map(([u, k]) => [k * x, u.y - 0.02, -0.75, 0.007, 0.036, 1.4, x > 0.56 ? "#6d6b70" : "#a3a0a6"])); frame.add(m); return m; }, middle = rail(0.557); rail(0.5655);
   const pose = e => {
-    const back = smooth(0.7, 0.85, e), k = smooth(0.82, 1, e);
+    const back = smooth(0.71, 0.86, e), k = smooth(0.83, 1, e);
     units.forEach((u, i) => { const give = smooth(u.free, u.free + 0.01, e), go = smooth(u.free + 0.014, u.free + 0.09, e), pull = 0.022 * give + (Math.max(0.4, u.out.z) - 0.022) * go, sag = 0.004 * give * (1 - smooth(u.free + 0.01, u.free + 0.03, e)); u.pull = pull; u.line.opacity = Math.max(go * (1 - go) * 4, k * 0.5); u.a.position.set(u.out.x * k, u.y - sag + u.out.y * k, mix(pull, u.out.z, k)); u.a.rotation.set(u.tip * k + sag * 2.5, u.turn * k, 0);   // three degrees at most, so the gear stays easy to read
       if (u.lid) { const o = u.kind === "parked" ? smooth(0, 0.5, u.q) : smooth(0.45, 1, k), there = 1 - smooth(0, 0.45, u.q), tall = u.kind === "hl15"; u.guts.visible = o > 0.01; u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; u.lid.material.opacity = there; u.lid.children[0].material.opacity = u.line.opacity * there; u.lid.visible = there > 0; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) * (1 - u.q) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
     frame.position.z = -2.2 * back; frame.scale.setScalar(1 + back * 0.25);
-    for (const [m, l] of sets) if (m.visible = e < 0.71) { l.forEach((b, i) => { undo(b, e); m.setMatrixAt(i, step.matrix); }); m.instanceMatrix.needsUpdate = true; }
+    for (const [m, l] of sets) if (m.visible = e < 0.72) { l.forEach((b, i) => { undo(b, e); m.setMatrixAt(i, step.matrix); }); m.instanceMatrix.needsUpdate = true; }
     // The driver: up from below, in, a small push into the slot, along with the screw, and out. Then to the one below it, faster.
     if (bit.visible = e > 0.05 && e < 0.36) {
       const [one, two] = sets[1][1].filter(b => b.k < 0).sort((a, b) => a.on - b.on), over = smooth(0.222, 0.246, e), b = over < 0.5 ? one : two, low = 1 - smooth(0.07, 0.1, e) + smooth(0.325, 0.36, e), gap = 0.11 * (1 - smooth(0.092, 0.109, e)) + 0.07 * Math.sin(Math.PI * smooth(0.215, 0.26, e)) + 0.11 * smooth(0.316, 0.332, e), push = 0.0022 * smooth(0.106, 0.112, e) * (1 - smooth(0.112, 0.12, e)); undo(b, Math.min(e, b.off));
@@ -104,12 +117,12 @@ const rack = (() => {
       to.set(0, 0, u.d / 2 * size).applyQuaternion(goal.quaternion).add(cam.position).addScaledVector(ahead, DIST); to.y += tall * cut / 2;   // the card stands under it
       u.a.position.z += Math.min(u.d + 0.1, far * 0.4) * smooth(0, 0.45, p); u.a.position.lerp(to, b); u.a.quaternion.slerp(goal.quaternion, b); u.a.scale.setScalar(mix(1, size, b));
     });
-    veil.visible = most > 0; veil.material.opacity = 0.8 * most; veil.position.copy(cam.position).addScaledVector(ahead, 2.15); veil.quaternion.copy(cam.quaternion);
+    alive(units[me.out < 0 ? me.hover : me.out], dt); veil.visible = most > 0; veil.material.opacity = 0.8 * most; veil.position.copy(cam.position).addScaledVector(ahead, 2.15); veil.quaternion.copy(cam.quaternion);
   };
   // Where a unit is in the window, in px.
   const place = u => { u.a.updateWorldMatrix(true, false); const xs = [], ys = []; for (const c of corners(-0.615, -u.h * U / 2, -u.d, 0.615, u.h * U / 2, 0.06)) { c.applyMatrix4(u.a.matrixWorld).project(cam); xs.push((c.x + 1) / 2 * W); ys.push((1 - c.y) / 2 * H); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
   // What the tests read: how far each unit is out, and how far its screws are.
-  ksw.rack = () => ({ e: me.e, turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
+  ksw.rack = () => ({ e: me.e, fans: turned, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
   const me = {
     s, cam, units, mid, place, e: 0, hover: -1, out: -1, room: 90, turn: { x: 0, y: 0 },
     // One rack, start to finish. The black edge coming up the page is what sets it off.
@@ -122,10 +135,10 @@ const rack = (() => {
       // First right up to the corner of the lowest unit, where the driver works. Then a step back, and up along the rack with the screws. Then all the way back, as the stack needs the room.
       cam.near = 0.6; let calm = 0.3;
       if (!i && !still) {
-        const down = smooth(0, 0.085, e), up = smooth(0.32, 0.43, e), lowest = units[last].y, far = wide ? clamp(6 * R.h / W, 4.7, 9) : 3.7, near = wide ? 0.82 : 0.62;
-        aim.copy(away).normalize().lerp(corner, down).lerp(tall.copy(away).normalize(), up).normalize(); look.set(0, wide ? 0 : 0.8, 0).lerp(tall.set(-0.555, lowest - 0.012, 0.05), down).lerp(tall.set(0, mix(-1.35, 1.35, clamp((e - 0.36) / 0.34)), 0.2), up);
+        const down = smooth(0, 0.085, e), up = smooth(0.32, 0.43, e), lowest = units[last].y, far = wide ? clamp(6 * R.h / W, 4.1, 9) : 3.4, near = wide ? 0.82 : 0.62;
+        aim.copy(away).normalize().lerp(corner, down).lerp(tall.copy(away).normalize(), up).normalize(); look.set(0, wide ? 0 : 0.8, 0).lerp(tall.set(-0.555, lowest - 0.012, 0.05), down).lerp(tall.set(0, mix(-1.6, 1.5, clamp((e - 0.35) / 0.29)), 0.2), up);
         const d = Math.exp(mix(mix(Math.log(away.length() * (wide ? 1 : 0.7)), Math.log(near), down), Math.log(far), up)); if (wide) look.addScaledVector(tall.set(aim.z, 0, -aim.x).normalize(), -aside(R, d, 0.79 + 0.05 * down * (1 - up))); where.copy(look).addScaledVector(aim, d);
-        const out = smooth(0.68, 1, e); where.lerp(stops[1][0], out); look.lerp(stops[1][1], out); cam.near = clamp(d * 0.3, 0.12, 0.6); calm = 0.3 * Math.min(1, d / 5);
+        const out = smooth(0.69, 1, e); where.lerp(stops[1][0], out); look.lerp(stops[1][1], out); cam.near = clamp(d * 0.3, 0.12, 0.6); calm = 0.3 * Math.min(1, d / 5);
       }
       // Nothing here moves on its own. The scroll is the only thing that drives the rack, so it stands still when you do.
       frameBox(cam, where, look, R, 0.86, calm); handle(now, R); rims.forEach((l, k) => { l.intensity = [2, 1.5][k] * dusk; });
