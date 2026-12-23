@@ -1,7 +1,8 @@
 // The still picture is the same view as the first 3D frame, so nothing jumps when the 3D takes over.
 import { PAGES, name, scenes, show, size, visit } from "./lib.mjs"; import { grab } from "./pixels.mjs";
 const LIMIT = 0.04, K = 0.5;
-const apart = (a, b) => { let n = 0; for (let i = 0; i < b.length; i += 4) { const A = a[i + 3] / 255, B = b[i + 3] / 255; if ([0, 1, 2].reduce((d, k) => d + Math.abs(a[i + k] * A - b[i + k] * B), Math.abs(A - B) * 255) > 190) n++; } return n / (b.length / 4); };
+// A still without see-through parts lies on a black section, so then only the colors count.
+const apart = (a, b) => { const solid = !b.some((v, i) => i % 4 === 3 && v < 250); let n = 0; for (let i = 0; i < b.length; i += 4) { const A = a[i + 3] / 255, B = b[i + 3] / 255; if ([0, 1, 2].reduce((d, k) => d + Math.abs(a[i + k] * A - b[i + k] * B), solid ? 0 : Math.abs(A - B) * 255) > 190) n++; } return n / (b.length / 4); };
 export default async browser => {
   const problems = []; let looked = 0;
   // A phone is only for your information, as a scene can have a different view there on purpose.

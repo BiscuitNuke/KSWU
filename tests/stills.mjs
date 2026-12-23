@@ -13,8 +13,9 @@ const MORE = {
 };
 // The flat pictures of the rows and of the card are not stills by name, but they stand in for the 3D in the same way.
 const ALSO = { "": [["gear/card", "#contact"], ...["honeypot", "raskal", "hamlab", "raskalai", "hambot", "flight-wall"].map(n => ["objects/" + n, "#work"])] };
-/** The best webp that stays under the limit. If none does, the picture gets smaller, a step at a time: 8,000 dots over the whole width don't fit at 2 pixels for each pixel of the page. The see-through part costs the most, so it loses its fine steps first. sharp comes with Next. */
-async function pack(png) { const { width } = await sharp(png).metadata(); for (let k = 1; k > 0.4; k -= 0.1) for (const [quality, alphaQuality] of [[82, 90], [76, 70], [70, 50], [64, 40], [58, 30], [52, 20], [46, 10]]) { const data = await sharp(png).resize(Math.round(width * k)).webp({ quality, alphaQuality, effort: 6, smartSubsample: true }).toBuffer(); if (data.length <= LIMIT) return { data, quality, k }; } return {}; }
+/** The best webp that stays under the limit. If none does, the picture gets smaller, a step at a time: 8,000 dots over the whole width don't fit at 2 pixels for each pixel of the page. The see-through part costs the most, so it loses its fine steps first. sharp comes with Next.
+ *  `solid` is for the dots. They always lie on black, and a see-through picture of 8,000 dots weighs more than three times as much. */
+async function pack(png, solid) { if (solid) png = await sharp(png).flatten({ background: "#070606" }).png().toBuffer(); const { width } = await sharp(png).metadata(); for (let k = 1; k > 0.4; k -= 0.1) for (const [quality, alphaQuality] of [[82, 90], [76, 70], [70, 50], [64, 40], [58, 30], [52, 20], [46, 10]]) { const data = await sharp(png).resize(Math.round(width * k)).webp({ quality, alphaQuality, effort: 6, smartSubsample: true }).toBuffer(); if (data.length <= LIMIT) return { data, quality, k }; } return {}; }
 // On a phone the first picture of the rack is the one at the top of the page. It starts to come apart with the first scroll.
 const PHONE = { "home/still-top": p => p.evaluate(() => scrollTo({ top: 60, behavior: "instant" })) };
 export default async browser => {
@@ -27,7 +28,7 @@ export default async browser => {
       if (!live.includes(id)) { problems.push(`/${name(url)} has no scene ${id}`); continue; } if (!two.includes(id)) continue; const picture = plain + (phone ? "-phone" : "");
       await show(p, id); if (first) await first(p, phone); await p.waitForTimeout(1600);
       const { png, w, h } = await p.evaluate(take, [id, plain.startsWith("objects/") ? plain.slice(8) : ""]), file = `src/k/img/${picture}.webp`, was = existsSync(file) ? statSync(file).size : 0;
-      if (!png) { problems.push(`${file}: the scene draws nothing`); continue; } const { data, quality, k } = await pack(Buffer.from(png, "base64")); if (!data) { problems.push(`${file}: ${w} x ${h} is still over ${LIMIT / 1024} KB`); continue; }
+      if (!png) { problems.push(`${file}: the scene draws nothing`); continue; } const { data, quality, k } = await pack(Buffer.from(png, "base64"), /still-dots/.test(plain)); if (!data) { problems.push(`${file}: ${w} x ${h} is still over ${LIMIT / 1024} KB`); continue; }
       writeFileSync(file, data); console.log(`     ${file}: ${w} x ${h}, ${(data.length / 1024).toFixed(1)} KB (was ${(was / 1024).toFixed(1)}), quality ${quality}${k < 1 ? `, at ${k.toFixed(1)} of its size` : ""}`);
     }
     problems.push(...faults); await c.close();
