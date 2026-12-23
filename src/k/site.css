@@ -169,10 +169,16 @@ html:not([data-bar]):has(#site:popover-open){overflow:hidden}
 }
 @media(min-width:900px){
  .list{display:grid;grid-template-columns:minmax(250px,25%) minmax(0,1fr)}
- .here{position:sticky;top:0;height:calc(100svh - var(--bar));overflow:auto;padding:clamp(24px,5svh,56px) 16% 24px var(--pad);clip-path:polygon(0 0,100% 0,calc(100% - 9svh) 100%,0 100%)}
- .there{padding:clamp(24px,5svh,56px) var(--pad) 24px clamp(20px,2.4vw,48px);columns:15rem;column-gap:clamp(24px,3vw,60px)}.there details{margin-bottom:clamp(20px,4svh,44px);break-inside:avoid}
- #site summary{pointer-events:none;margin-bottom:8px}.here summary i{display:none}
+ .here{position:sticky;top:0;height:calc(100svh - var(--bar));overflow:auto;padding:clamp(16px,4svh,56px) 16% 12px var(--pad);clip-path:polygon(0 0,100% 0,calc(100% - 9svh) 100%,0 100%)}
+ .there{padding:clamp(16px,4svh,56px) var(--pad) 12px clamp(20px,2.4vw,48px);columns:11.5rem 4;column-gap:clamp(20px,2vw,60px)}#site li{break-inside:avoid}.there details{margin-bottom:clamp(10px,3svh,44px);break-inside:avoid}.there details:last-child{margin-bottom:0}
+ #site summary{pointer-events:none;margin-bottom:8px;font-size:clamp(1.4rem,min(4.4svh,1.95vw),1.95rem)}.here summary i{display:none}
+ #site a{padding-block:clamp(6.5px,2.5svh - 10px,12px)}#site .there a span{display:none}
 }
+/* All of it is in view with no scroll, from 900 x 640 up. The rows and the gaps follow the height of the window. The notes only show where there is room for them. */
+@media(min-width:1400px) and (min-height:850px){.there{columns:15rem 4}#site a{padding-block:clamp(6.5px,1svh,12px)}#site .there a span{display:block}}
+/* On a phone the closed groups are all in view. A long group opens in two columns of names, so it fits too. */
+@media(max-width:599px){#site details:has(li:nth-child(6)) ul{columns:2;column-gap:30px}#site details:has(li:nth-child(6)) li{break-inside:avoid}#site details:has(li:nth-child(6)) a span{display:none}}
+@media(max-width:599px) and (max-height:700px){#site .there a span{display:none}#site a{padding-block:7px}#site summary{padding-block:14px 10px}#site summary::before,#site summary::after{top:calc(14px + .42em)}}
 /* One edge, one move. The sheet wipes up from the bar on the slant of the site and drops back the same way. The words stay where they are.
    A black slab with an orange rim is the edge, so you see it on an orange page and on a black one.
    Only transforms move, so the graphics chip does all of it. .wipe is a window that slides, .list slides the other way by just as much, so it stands still.
