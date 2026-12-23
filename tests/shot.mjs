@@ -5,7 +5,7 @@ const apart = (a, b) => { let n = 0; for (let i = 0; i < b.length; i += 4) { con
 export default async browser => {
   const problems = []; let looked = 0;
   // A phone is only for your information, as a scene can have a different view there on purpose.
-  for (const url of PAGES) for (const s of ["1100x1000", "390x844"]) {
+  for (const url of PAGES) for (const s of ["1280x800", "390x844"]) {
     const { p, c } = await visit(browser, url, { viewport: size(s) });
     for (const id of await scenes(p)) {
       if (!await p.locator(`${id} .box img[src*="/still-"]`).count()) continue;
