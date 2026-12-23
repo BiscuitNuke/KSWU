@@ -11,13 +11,14 @@ import { done } from "../lib/done.ts";
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1e8 });
 const files = d => readdirSync(d).sort().flatMap(f => { const p = path.join(d, f); return statSync(p).isDirectory() ? files(p) : [p]; });
 const sums = d => new Map(files(d).map(f => [path.relative(d, f).split(path.sep).join("/"), createHash("sha256").update(readFileSync(f)).digest("hex")]));
-// The copy has no history, so tell the build which commit it is. Both builds get the same words.
+// Tell both builds which commit it is. The copy also gets the history, as the dates for search engines come from it.
 const env = { ...process.env, KSW_KIT: "", KSW_COMMIT: git("rev-parse", "HEAD").trim(), SOURCE_DATE_EPOCH: git("log", "-1", "--format=%ct").trim() };
 const build = cwd => { rmSync(path.join(cwd, "out"), { recursive: true, force: true }); rmSync(path.join(cwd, ".next"), { recursive: true, force: true }); execSync("npm run build", { cwd, env, stdio: ["ignore", "ignore", "inherit"] }); return sums(path.join(cwd, "out")); };
 
 const other = path.join(mkdtempSync(path.join(tmpdir(), "ksw-")), "a-folder-with-another-name");
 let one, two;
 try {
+    git("clone", "-q", "--no-checkout", process.cwd(), other);
     for (const f of git("ls-files", "-coz", "--exclude-standard").split("\0")) if (f && existsSync(f)) { mkdirSync(path.dirname(path.join(other, f)), { recursive: true }); cpSync(f, path.join(other, f)); }
     cpSync("node_modules", path.join(other, "node_modules"), { recursive: true, verbatimSymlinks: true });
     one = build(process.cwd()); two = build(other);

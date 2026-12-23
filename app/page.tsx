@@ -100,7 +100,7 @@ export default function Home() {
             <div className="box"><img src="/knot.svg" alt="" width="800" height="800" loading="lazy" /></div></div>
             <p className="knot copy">The knot is tied from this build's commit, <span>{commit}</span>{`, from ${date(built * 1000)}. Change the code and it ties itself differently. `}<Hint>Drag it.</Hint></p></section>
 
-        <section className="k" id="work" aria-labelledby="w-h"><div className="copy sec"><h2 id="w-h">Stuff I've built.</h2><p className="why">Some for school, most because I wanted it to exist. <Hint>Point at one and it opens. The cat does tricks.</Hint></p>
+        <section className="k" id="work" aria-labelledby="w-h"><div className="copy sec"><h2 id="w-h">Stuff I've built.</h2><p className="why">Some for school, most because I wanted it to exist. <Hint mouse>Point at one and it opens. The cat does tricks.</Hint></p>
             <div className="rows">{builds.map(b => { const p = getProject(b.slug)!; return <Row key={b.slug} href={`/projects/${b.slug}/`} name={p.name} object={b.slug} num={b.live ? <span data-feed={b.live}>{b.num}</span> : b.num} label={b.live ? saved[b.live] : b.label}
                 scan={[p.name, p.status, `TYPE   ${p.kind}`, `SINCE  ${to(p.dates)}`, "THREAT low"].join("|")}>{p.hook}</Row>; })}</div>
             <p className="more">Also: {more.map((p, i) => <span key={p.slug}>{i ? i === more.length - 1 ? " and " : ", " : ""}<a href={`/projects/${p.slug}/`}>{p.name}</a></span>)}. <a href="/projects/">{`All ${projects.length} projects`}</a>, including the hardware and the truck.</p></div></section>
@@ -115,7 +115,7 @@ export default function Home() {
             <div><h3>School and certs</h3><p>{school}</p></div></div></div><div className="box floor"><Pic name="home/still-dots" phone={900} /></div><p className="dots copy">8,000 dots. RIT has more access points than that. <Hint>Point at one or tap it to see where its cable goes.</Hint></p><Tag name="n-lab">HAMLAB</Tag></section>
 
         <section className="k" id="me" aria-labelledby="m-h"><div className="copy sec split">
-            <div className="stack"><h2 id="m-h">The rest of me.</h2><p>This is my desk. Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there. <Hint>Click it. Click any other part to take it out, then drag to turn it.</Hint></p>
+            <div className="stack"><h2 id="m-h">The rest of me.</h2><p>This is my desk. Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there. <Hint>Click or tap it, or any other part to take it out. Then drag to turn it.</Hint></p>
                 <div className="acts"><button className="btn" id="power" type="button" hidden>Shut it down</button><button className="btn two" id="apart" type="button" aria-pressed="false" hidden>Take it apart</button></div><p id="mesay" role="status" /></div>
             <div className="box"><Pic name="home/still-desk" alt="My desk PC: two computers in one case, with red water cooling tubes." phone={900} /></div></div>
             {Object.entries(desk).map(([k, [name, note]]) => <Tag key={k} name={`d-${k}`}>{name}<small>{note}</small></Tag>)}
@@ -124,7 +124,7 @@ export default function Home() {
 }
 
 /** What can be done by hand. Only the 3D can do it, so the 3D shows these lines. */
-function Hint({ children }: { children: string }) { return <span className="tip" hidden>{children}</span>; }
+function Hint({ children, mouse }: { children: string; mouse?: boolean }) { return <span className={mouse ? "tip mouse" : "tip"} hidden>{children}</span>; }
 const sketch = (label: string) => <svg viewBox="0 0 64 64" aria-hidden="true">{drawings[label].map(d => <path key={d} d={d} />)}</svg>;
 
 /** The end of Home is his card, and the footer sits below it. */

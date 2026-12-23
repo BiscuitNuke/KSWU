@@ -15,7 +15,7 @@ export function hosts(lab, ago) {
   if (lab.stale) return say("My monitoring doesn't answer right now, so I can't say which ones are on.");
   if (ago) return say(`${c ? c.on ? `${cap(word(c.on))} of ${word(c.of)} ${c.on === 1 ? "was" : "were"} on` : "None of them was on" : `${s.up ? "All" : "Not all"} of them answered`} ${ago}. I've heard nothing since.`);
   // The first feed only says if all of them answer. uptime24 is for all of them together, so it can't be turned into a number of hosts.
-  if (!c) return say(s.up ? `All of them answer right now.${day === 100 ? " They did for the last 24 hours too." : ""}` : `Not all of them answer right now. Added up, they were on ${n(Math.round(day))}% of the last 24 hours.`);
+  if (!c) return say(s.up ? `All of them answer right now.${day === 100 ? " They did for the last 24 hours too." : ""}` : `Not all of them answer right now. Added up, they answered ${n(Math.round(day))}% of the last 24 hours.`);
   const { on, of, parked, lost } = c, off = Math.max(0, of - on - parked - lost), kept = parked ? cap(are(parked)) + " parked on purpose" : "";
   if (lost === of) return say("");
   if (on === of) return say(`All ${word(of)} ${day === 100 ? "were on for the last 24 hours" : "are on right now"}.`, "all awake");

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
-import swc from "next/dist/build/swc/index.js";   // the minifier that Next itself uses
+import swc from "next/dist/build/swc/index.js";   // the minifier that Next itself uses. It is an inside part: if an update moves it, the build stops here
 
 const SRC = "src/k", OUT = "public/k", TMP = path.join(OUT, "new");
 const files = d => readdirSync(d).sort().flatMap(f => { const p = path.join(d, f); return statSync(p).isDirectory() ? files(p) : [p]; });
@@ -15,13 +15,13 @@ mkdirSync(TMP, { recursive: true });
 
 // The 3D library comes with every material and with VR. This site draws with the standard, the basic and the shadow material, so the rest stays out.
 // If a new version of the library names something differently, the build stops here and says so.
-const UNUSED = { mats: ["backgroundCube", "cube", "distance", "equirect", "linedashed", "meshlambert", "meshmatcap", "meshnormal", "meshphong", "meshtoon", "points", "sprite"], parts: /^(batching|bumpmap|clearcoat|displacementmap|gradientmap|iridescence|lights_(toon|phong|lambert)|logdepthbuf|matcap|morph|skin|transmission|clipping_planes)\w*$/ };
+const UNUSED = { mats: ["backgroundCube", "cube", "distance", "equirect", "linedashed", "meshlambert", "meshmatcap", "meshnormal", "meshphong", "meshtoon", "points", "sprite"], parts: "batching_pars_vertex batching_vertex bumpmap_pars_fragment clearcoat_normal_fragment_begin clearcoat_normal_fragment_maps clearcoat_pars_fragment clipping_planes_fragment clipping_planes_pars_fragment clipping_planes_pars_vertex clipping_planes_vertex displacementmap_pars_vertex displacementmap_vertex gradientmap_pars_fragment iridescence_fragment iridescence_pars_fragment lights_lambert_fragment lights_lambert_pars_fragment lights_phong_fragment lights_phong_pars_fragment lights_toon_fragment lights_toon_pars_fragment logdepthbuf_fragment logdepthbuf_pars_fragment logdepthbuf_pars_vertex logdepthbuf_vertex morphcolor_vertex morphinstance_vertex morphnormal_vertex morphtarget_pars_vertex morphtarget_vertex skinbase_vertex skinning_pars_vertex skinning_vertex skinnormal_vertex transmission_fragment transmission_pars_fragment".split(" ") };
 const VR = `class WebXRManager { constructor() { this.enabled = this.isPresenting = false; for (const f of ["addEventListener", "removeEventListener", "dispose", "setAnimationLoop"]) this[f] = () => {}; this.hasDepthSensing = () => false; this.getEnvironmentBlendMode = () => "opaque"; } }\n`;
 const lean = { name: "lean", setup(b) { b.onLoad({ filter: /three[\\/]build[\\/]three\.module\.js$/ }, ({ path: file }) => {
-    let code = readFileSync(file, "utf8"), n = 0; const need = (ok, what) => { if (!ok) throw new Error(`scripts/assets.mjs: the 3D library has no ${what} any more. Look at UNUSED and VR.`); };
-    const empty = name => { const was = code; code = code.replace(new RegExp(`^((?:const|var) ${name.replace("$", "\\$")} = )"(?:[^"\\\\]|\\\\.)*";$`, "m"), '$1"";'); need(was !== code, name); n++; };
+    let code = readFileSync(file, "utf8"); const need = (ok, what) => { if (!ok) throw new Error(`scripts/assets.mjs: the 3D library has no ${what} any more. Look at UNUSED and VR.`); };
+    const empty = name => { const was = code; code = code.replace(new RegExp(`^((?:const|var) ${name.replace("$", "\\$")} = )"(?:[^"\\\\]|\\\\.)*";$`, "m"), '$1"";'); need(was !== code, name); };
     for (const m of UNUSED.mats) for (const end of ["vert", "frag"]) { const name = code.match(new RegExp(`^\\t${m}_${end}: ([\\w$]+),?$`, "m"))?.[1]; need(name, `${m}_${end}`); empty(name); }
-    for (const [, name] of [...code.matchAll(/^(?:const|var) (\w+) = "/gm)]) if (UNUSED.parts.test(name)) empty(name); need(n > 40, "parts of the shaders by these names");
+    UNUSED.parts.forEach(empty);
     const from = code.indexOf("class WebXRManager extends"), to = code.indexOf("\n}\n", from); need(from > 0 && to > from, "WebXRManager"); return { contents: code.slice(0, from) + VR + code.slice(to + 3), loader: "js" };
 }); } };
 

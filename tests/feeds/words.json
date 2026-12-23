@@ -25,7 +25,7 @@
     "down": [["#hosts-h", "^Four hosts, one down$"], ["#hosts-say", "^One is parked on purpose, but one is down right now\\.$"]],
     "morning": [["#a-h", "^Something found my honeypot\\.$"], ["#a-text", "^It hammered my fake remote desktop for at least four hours\\.$"], ["#hourout", ": 1,655 attacks in an hour, 1,600 on remote desktop"]],
     "ends": [["#a-h", "^\\d+ [AP]M\\. Something found my honeypot\\.$"], ["#a-text", "about three hours"], ["#hourout", ": 1,985 attacks in an hour"]],
-    "first-feed": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^Not all of them answer right now\\. Added up, they were on 75% of the last 24 hours\\.$", "asleep|parked|down|awake"]],
+    "first-feed": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^Not all of them answer right now\\. Added up, they answered 75% of the last 24 hours\\.$", "asleep|parked|down|awake"]],
     "all-on": [["#hosts-h", "^Four hosts, all awake$"], ["#hosts-say", "^All four are on right now\\.$"]],
     "no-monitoring": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^My monitoring doesn't answer right now, so I can't say which ones are on\\.$", "asleep|parked|down|awake"]]
   }
