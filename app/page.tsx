@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Foot } from "./ui/footer";
 import { Page } from "./ui/frame";
 import { Header } from "./ui/header";
+import { Ld } from "./ui/ld";
 import { about, meta } from "./ui/meta";
 import { Pic } from "./ui/pic";
 import { Row } from "./ui/row";
@@ -10,6 +11,7 @@ import { built, commit } from "../lib/build";
 import { day, savedClock, savedDay, savedStory } from "../lib/day";
 import { builds, desk, flows, labels, rack, school, sections, zones } from "../lib/home";
 import { experience, getProject, offClock, profile, projects } from "../lib/profile";
+import { home } from "../lib/seo";
 import { WORLD } from "../lib/world-dots";
 import { bars, hour, n, peak, word } from "../src/k/day.js";
 
@@ -51,32 +53,25 @@ const data = {
 
 export default function Home() {
     return <Page path="/" script="home-ui" scene="home" css="home" sections={sections} skip={["Skip to the rack", "#n1"]} data={data} footer={<Contact />}>
-        {/* Search engines read this. It is the same as on the first ksw.dev. */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-            "@context": "https://schema.org", "@type": "Person", name: profile.name, url: "https://ksw.dev",
-            jobTitle: "Network Engineering Technician", affiliation: { "@type": "CollegeOrUniversity", name: "Rochester Institute of Technology" },
-            address: { "@type": "PostalAddress", addressLocality: "Rochester", addressRegion: "NY", addressCountry: "US" },
-            knowsAbout: ["Network engineering", "Cybersecurity", "Identity and access", "SIEM", "Homelab"],
-            sameAs: [profile.github, profile.linkedin],
-        }) }} />
+        <Ld data={home(about)} />
         <div className="walk" id="walk">
             <header className="o" id="top"><div className="slab" aria-hidden="true" /><div className="copy">
                 <Header home />
                 <div className="words"><h1>I build networks.</h1>
                     <p className="then">Then I figure out how they <span className="brk">break.</span></p>
-                    <p>{profile.name}, Rochester, NY. I'm a cybersecurity BS/MS student at RIT and a network tech on the NetComm team. This site runs on a server in my house.</p>
+                    <p>{profile.name}, {profile.area}. I'm a cybersecurity BS/MS student at RIT and a network tech on the NetComm team. This site runs on a server in my house.</p>
                     <p><strong>Looking for:</strong> infrastructure, security engineering or incident response. <span className="nb">Full-time</span> after I finish my MS in December 2027.</p>
                     <div className="acts"><a className="btn" href="/resume/">Resume</a><a className="btn two" href="#n1">Take my rack apart</a></div></div>
             </div></header>
-            <div className="box"><Pic name="home/still-top" phone={700} first /></div>
+            <div className="box"><Pic name="home/still-top" alt="My homelab: a 48U rack with switches, patch panels, servers and storage." phone={700} first /></div>
             <section className="k" id="n1"><div className="copy" id="lab">
                 <div className="intro" data-step=""><div className="stack"><h2><span className="nb">Here's mine,</span> <span className="nb">taken apart.</span></h2>
-                    <p>N1 is the 48U rack in my basement, and the house runs on it. Every Ethernet run lands here. Built, racked, and wired by me. <span id="hint" /></p>
+                    <p>N1 is my homelab, a 48U rack in my basement, and the house runs on it. Every Ethernet run lands here. Built, racked, and wired by me. <span id="hint" /></p>
                     <div className="acts" id="pulls" hidden><button className="btn two" type="button">Pull one out</button><button className="btn two" type="button" hidden>Next</button></div><p id="pulled" role="status" /></div></div>
                 <div className="steps">
                     <Step title="Everything comes in here"><p>The <Pull slot={4}>UDM Pro Max</Pull> is the edge. Every zone has its own rules, and the honeypot gets one with no route home.</p></Step>
                     <Step title="One switch in the middle"><p>A <Pull slot={10}>Juniper EX4400</Pull> is the core. It also runs 10G fiber up to Raskal, the little box this site lives on.</p></Step>
-                    <Step title="Four hosts" id="hosts-h"><p><Pull slot={17}>Dell EPYC hosts</Pull> with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. The middle two are the HamCluster, with vSphere HA. The first one runs vCenter, and it stands alone like the fourth. <span id="hosts-say" /></p><a className="go" href="/projects/hamlab/">Read the build</a></Step>
+                    <Step title="Four hosts" id="hosts-h"><p><Pull slot={17}>Dell EPYC hosts</Pull> with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. The middle two are the HamCluster, with vSphere HA. The first one runs vCenter, and it stands alone like the fourth. <span id="hosts-say" /></p><a className="go" href="/projects/hamlab/">Read the HamLab build</a></Step>
                     <Step title="Two paths to every disk"><p>The <Pull slot={24}>HL15</Pull> is TrueNAS, 100 TB raw, shared over iSCSI on two separate paths. I swapped a power supply once and 3 backplane segments went dark.</p></Step>
                     <Step title="And it stays up"><p>Two <Pull slot={43}>UPS units</Pull> sit at the bottom. When memory, swap or a machine goes, Alertmanager tells me on Discord.</p></Step>
                 </div></div>{labels.map(([slot, name]) => <Tag key={slot} name={`u${slot}`}>{name}</Tag>)}</section>
@@ -113,7 +108,7 @@ export default function Home() {
         <section className="o" id="n2" aria-labelledby="n-h"><div className="copy sec split">
             <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff.</p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
                 <div className="acts" id="matctl" hidden><button className="btn" id="matbtn" type="button" aria-pressed="false">Look under it</button></div><p id="matsay" role="status" /></div>
-            <div className="box"><Pic name="home/still-n2" phone={900} /><div id="eggs" hidden /></div></div></section>
+            <div className="box"><Pic name="home/still-n2" alt="N2, the small server that this site runs on." phone={900} /><div id="eggs" hidden /></div></div></section>
 
         <section className="k" id="jobs" aria-labelledby="j-h"><div className="copy sec"><h2 id="j-h">Where I work.</h2><div className="jb">
             {experience.map(j => <div key={j.company}><h3>{j.company}</h3><p>{j.role}<time>{to(j.dates)}{j.role.startsWith(j.team) ? "" : ` · ${j.team}`}{j.note && ` · ${to(j.note).replace(j.team + " ", "").replace(" · ", " ")}`}</time></p><p>{whole(j.points.join(" "))}</p></div>)}
@@ -122,7 +117,7 @@ export default function Home() {
         <section className="k" id="me" aria-labelledby="m-h"><div className="copy sec split">
             <div className="stack"><h2 id="m-h">The rest of me.</h2><p>This is my desk. Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there.</p>
                 <div className="acts"><button className="btn" id="power" type="button" hidden>Shut it down</button><button className="btn two" id="apart" type="button" aria-pressed="false" hidden>Take it apart</button></div><p id="mesay" role="status" /></div>
-            <div className="box"><Pic name="home/still-desk" phone={900} /></div></div>
+            <div className="box"><Pic name="home/still-desk" alt="My desk PC: two computers in one case, with red water cooling tubes." phone={900} /></div></div>
             {Object.entries(desk).map(([k, [name, note]]) => <Tag key={k} name={`d-${k}`}>{name}<small>{note}</small></Tag>)}
             <dl className="copy off">{offClock.map(o => <div key={o.label}><dt>{o.label}<svg viewBox="0 0 64 64" aria-hidden="true">{drawings[o.label].map(d => <path key={d} d={d} />)}</svg></dt><dd>{whole(o.text)}{o.href && <> <a href={o.href}>{o.link}</a></>}</dd></div>)}</dl></section>
     </Page>;

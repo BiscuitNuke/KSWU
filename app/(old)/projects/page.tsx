@@ -1,14 +1,17 @@
+import { Ld } from "../../ui/ld";
+import { meta } from "../../ui/meta";
+import { trail } from "../../../lib/seo";
 import { Navigation } from "../components/nav";
 import Footer from "../components/footer";
 import { MaskText } from "../components/reveal";
 import { projects } from "../../../lib/profile";
 import { ProjectFilter } from "../components/pages";
 
-export const metadata = { title: "Projects", description: "Everything I've built: the lab, the bots, the apps, and the truck." };
+export const metadata = meta({ title: "Projects", description: "Everything I've built: the lab, the bots, the apps, and the truck.", path: "/projects/" });
 
 export default function Projects() {
     return <>
-        <Navigation />
+        <Ld data={trail(["Projects", "/projects/"])} /><Navigation />
         <main className="wrap inner-page" id="main">
             <p className="label">Projects · {projects.length}</p>
             <MaskText as="h1" lines={["Everything", "I've built."]} />

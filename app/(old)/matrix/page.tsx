@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Ld } from "../../ui/ld";
+import { meta } from "../../ui/meta";
+import { trail } from "../../../lib/seo";
 import { Navigation } from "../components/nav";
 import Footer from "../components/footer";
 import { MaskText } from "../components/reveal";
@@ -6,14 +9,11 @@ import { Matrix } from "../components/matrix";
 import data from "../../../lib/attack-data.json";
 import { techniques } from "../../../lib/attack";
 
-export const metadata = {
-    title: "ATT&CK matrix",
-    description: "My homelab mapped to MITRE ATT&CK: what bots try on my honeypot, what catches it, and what stops it on my real servers.",
-};
+export const metadata = meta({ title: "ATT&CK matrix of my homelab", description: "My homelab mapped to MITRE ATT&CK: what bots try on my honeypot, what catches it, and what stops it on my real servers.", path: "/matrix/", picture: null });
 
 export default function MatrixPage() {
     return <>
-        <Navigation />
+        <Ld data={trail(["ATT&CK matrix", "/matrix/"])} /><Navigation />
         <main id="main" className="wrap case">
             <p className="label">/matrix · MITRE ATT&amp;CK v{data.version}</p>
             <MaskText as="h1" lines={["What they try.", "What stops it."]} className="case-title mx-title" />

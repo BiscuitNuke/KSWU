@@ -5,6 +5,7 @@ export const profile = {
     name: "Kieran Wittstruck",
     email: "kieran@ksw.dev",
     location: "North Chili, NY",
+    area: "Rochester, NY",         // the city that people know
     github: "https://github.com/BiscuitNuke",
     linkedin: "https://www.linkedin.com/in/kieranwittstruck/",
     chipnuke: "https://chipnuke.com",
@@ -54,6 +55,7 @@ export type Group = "security" | "infrastructure" | "software" | "hardware";
 export type Project = {
     slug: string;
     name: string;
+    title: string;                // for a search result and the tab, where the name alone says too little
     kind: string;
     status: string;
     dates: string;
@@ -78,6 +80,7 @@ export const projects: Project[] = [
     {
         slug: "honeypot",
         name: "Honeypot SOC",
+        title: "Honeypot SOC with T-Pot and Wazuh",
         kind: "Detection & response",
         status: "Running",
         dates: "2026 — now",
@@ -136,6 +139,7 @@ export const projects: Project[] = [
     {
         slug: "raskal",
         name: "Raskal",
+        title: "Raskal, self-hosted single sign-on",
         kind: "Identity & access",
         status: "Running",
         dates: "2026 — now",
@@ -191,6 +195,7 @@ export const projects: Project[] = [
     {
         slug: "hamlab",
         name: "HamLab",
+        title: "HamLab, my homelab rack",
         kind: "Infrastructure & detection",
         status: "Running",
         dates: "2024 — now",
@@ -248,6 +253,7 @@ export const projects: Project[] = [
     {
         slug: "raskalai",
         name: "Raskal AI",
+        title: "Raskal AI, a local AI dev stack",
         kind: "AI stack",
         status: "Running",
         dates: "2026 — now",
@@ -300,6 +306,7 @@ export const projects: Project[] = [
     {
         slug: "wannacry",
         name: "WannaCry",
+        title: "WannaCry, reverse engineered",
         kind: "Malware analysis",
         status: "Done",
         dates: "CSEC 202",
@@ -335,6 +342,7 @@ export const projects: Project[] = [
     {
         slug: "hambot",
         name: "HamBot",
+        title: "HamBot, a Discord bot for the house",
         kind: "Automation & ops",
         status: "Running",
         dates: "2026 — now",
@@ -383,6 +391,7 @@ export const projects: Project[] = [
     {
         slug: "flight-wall",
         name: "Flight Wall",
+        title: "Flight Wall, an ADS-B LED sign",
         kind: "Hardware & radio",
         status: "On the wall",
         dates: "2026",
@@ -437,6 +446,7 @@ export const projects: Project[] = [
     {
         slug: "roamarc",
         name: "RoamArc",
+        title: "RoamArc, an iPhone app for exploring roads",
         kind: "iOS app",
         status: "In progress",
         dates: "2026 — now",
@@ -484,6 +494,7 @@ export const projects: Project[] = [
     {
         slug: "baja",
         name: "Baja",
+        title: "Baja, a 2005 Subaru project",
         kind: "Garage",
         status: "In the shop",
         dates: "2025 — now",

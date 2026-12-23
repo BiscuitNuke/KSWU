@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { about as description, card, feed } from "./ui/meta";
+import { about as description, card, feed, homeTitle } from "./ui/meta";
 
 export const metadata: Metadata = {
     metadataBase: new URL("https://ksw.dev"),
-    title: { default: "Kieran Wittstruck | ksw.dev", template: "%s | ksw.dev" },
+    title: { default: homeTitle, template: "%s | ksw.dev" },
     description,
     // The link preview. Discord, iMessage, Slack, and LinkedIn all read these.
     openGraph: {
