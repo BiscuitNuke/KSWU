@@ -62,8 +62,10 @@ h1{font-size:min(11.8vw,6.4rem)}
 .why{margin:.7rem 0 1.6rem}.k .why{color:var(--w)}[data-tag^=z-] small{display:block;font-size:inherit;color:var(--o)}[data-tag^=z-][data-on] small{color:var(--k)}
 /* The desk PC's labels, as the drawing had them: the name, then a small note. */
 [data-tag^=d-]{font:500 1rem/1.2 Txt,sans-serif;color:var(--w);translate:0 -50%}[data-tag^=d-] small{display:block;font:400 .8125rem/1.3 Mono,monospace;color:var(--dim);letter-spacing:-.02em}:is([data-tag=d-roof],[data-tag=d-pc1],[data-tag=d-gpu],[data-tag=d-flow],[data-tag=d-pc2]){translate:-100% -50%;text-align:right}
+/* The drawing and the name share a narrow column here. */
+@media(max-width:1099px){.off dt{font-size:1.3rem;gap:0}.off svg{width:2.75rem;height:2.75rem;margin-top:-10px}}
 /* A phone gets a little less air, so that Home stays as short as the first ksw.dev was. */
-@media(max-width:599px){.sec{padding-block:44px}#attack .words{padding-top:36px}.row{padding-block:16px}.jb{gap:28px}.floor{height:195px}.off{padding-bottom:44px}#proof .box{height:28svh}#attack .box{height:min(60vw,46svh)}#me .sec{padding-bottom:14px}.chk{padding-block:12px}#me .box{height:86vw}.off dt{font-size:1.3rem;gap:0}.off svg{width:2.75rem;height:2.75rem;margin-top:-10px}}
+@media(max-width:599px){.sec{padding-block:44px}#attack .words{padding-top:36px}.row{padding-block:16px}.jb{gap:28px}.floor{height:195px}.off{padding-bottom:44px}#proof .box{height:28svh}#attack .box{height:min(60vw,46svh)}#me .sec{padding-bottom:14px}.chk{padding-block:12px}#me .box{height:86vw}.knot{padding-bottom:24px}}
 @media(max-width:359px){#attack h2{font-size:2.1rem}}
 /* Without scripts nothing comes apart, so the steps are a plain list. */
 @media(scripting:none){#n1 .intro,#n1 .steps>div{min-height:0!important;padding-block:18px!important}#n1 .steps>div::after{display:none}#walk .steps .stack{position:static!important}#n1>.copy{width:auto!important;padding-block:44px!important}@media(min-width:700px){#n1 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:12px 40px}#n1 .steps>div{align-items:start!important}#walk .box{grid-row:1}}}
