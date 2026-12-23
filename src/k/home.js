@@ -476,5 +476,5 @@ run([
   // While the opening words are still on screen, nothing from the rack may fly past them.
   { id: "#walk", scene: () => rack, tag: "u", bleed: q => { const t = hello.getBoundingClientRect(); return [q.width < W * 0.9 && t.bottom > 0 ? Math.min(0, q.left - t.right - 6) : 0, 0, 0, 0]; } },
   { id: "#attack", scene: city, tag: "hour" }, { id: "#zones", scene: zones, tag: "z-" }, { id: "#proof", scene: seal }, { id: "#work", scene: work },
-  { id: "#n2", scene: node, bleed: [900, 0, 0, 2000] }, { id: "#jobs", scene: network(tide), tag: "n-" }, { id: "#me", scene: desk, tag: "d-" }, { id: "#contact", scene: card, bleed: [80, 14, 80, 14] },
+  { id: "#n2", scene: node, bleed: [900, 0, 0, 2000] }, { id: "#jobs", scene: network(data.units), tag: "n-" }, { id: "#me", scene: desk, tag: "d-" }, { id: "#contact", scene: card, bleed: [80, 14, 80, 14] },
 ], { frame: now => { tide.step(now); scan(); }, size: () => attack.style.setProperty("--dial", dial.offsetHeight + "px") });
