@@ -5,6 +5,7 @@ import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { sum } from "./day.js";
 import { BLUE, FIBER, KVM } from "./cables.js";
+import { JACKS, LEADS, end } from "./ports.js";
 import { VIEW, knot } from "./knot.js";
 
 const data = JSON.parse(document.getElementById("data").textContent), ksw = window.ksw, attack = $("#attack");
@@ -41,7 +42,7 @@ const rack = (() => {
     const y = TOP - (n - 1) * U - h * U / 2, ears = trim(kind, h, id); a.position.y = y; g.add(a); m.userData.i = i; a.add(ears);
     let guts = null, lid = null, bez = null; if (pe) { bez = bezel(id, kind === "dell"); a.add(bez); } if (kind === "hl15") a.add(facePlate());
     if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub.clone(), 0, 0, 0); lid.material.transparent = true; lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wires())); a.add(guts, lid); }
-    const at = spots[n]; units.push({ near: 0, p: 0, q: 0, a, m, d, ears, line: wire, id, guts, lid, lidOff, bez, y, n, h, kind, name, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at ? 0 : ((i * 3 % 5) - 2) * 0.012 });
+    const at = spots[n]; units.push({ near: 0, p: 0, q: 0, a, m, d, ears, line: wire, id, guts, lid, lidOff, bez, y, n, h, kind, name, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at || n < 11 ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at || n < 11 ? 0 : ((i * 3 % 5) - 2) * 0.012 });
   });
   // The feed says which hosts run. A parked host and a dead one are both dark, and their lid stays on. A host that nobody knows about is neutral. Each look is made once.
   const looks = new Map(), hosts = units.filter(u => u.bez), wear = (u, kind) => {
@@ -51,11 +52,21 @@ const rack = (() => {
   }, dress = () => { hosts.forEach((u, i) => wear(u, ksw.listed && { on: "dell", off: "parked", parked: "parked" }[ksw.hosts[i]] || "unsure")); poke(); };
   dress(); addEventListener("ksw:lab", dress);
   const at = n => units.find(u => u.n === n), Y = n => at(n).y;
-  // The patch leads: each end sits in its own jack. A bunch is one mesh, and it comes out before the unit under it does.
-  const lead = (x0, x1, top, bottom) => [[x0, top], [x1, bottom]].map(([x, y]) => new T.BoxGeometry(0.02, 0.018, 0.034).translate(x, y, 0.017)).concat(new T.TubeGeometry(new T.CatmullRomCurve3([[x0, top, 0.03], [x0, top + 0.004, 0.066], [(x0 + x1) / 2, (top + bottom) / 2, 0.088], [x1, bottom - 0.004, 0.066], [x1, bottom, 0.03]].map(p => v3(...p))), 20, 0.0062, 7));
-  const upper = i => lead(portX(91.5 + i * 33), portX(34.5 + i * 37), Y(6) - 0.011, Y(7) - 0.006), lower = i => lead(portX(28 + (i + 9) * 42.2), portX(450 + i * 34.3 + (i > 5 ? 4.2 : 0)), Y(9) + 0.002, Y(10) + 0.016);
-  const bunches = [[7, "#eceae4", [0, 1, 2, 3, 4, 5].map(upper)], [10, "#ff8a14", [lower(0)]], [10, "#eceae4", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(lower)]]
-    .map(([n, color, l]) => { const m = mesh(fuse(l.flat()), new T.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0, transparent: true })); g.add(m); return { n, m }; });
+  // The patch leads, all in one mesh. Each end knows its unit and goes where the unit goes, so nothing hangs in the air. The lower unit slides first: the lead follows it
+  // at once and bows over its front. Only when a piece is pulled out by hand, its leads come off. The light in them runs while the visitor moves, as in the cables of N2.
+  const ENDS = [2, 4, 5, 6, 7, 9, 10], leads = (() => {
+    const all = [], which = [], tint = [], uv = [], c = new T.Color();
+    LEADS.forEach(([a, b, color], i) => {
+      const [p, q] = [a, b].map(e => { const [x, y] = end(e), u = at(e[0]); return [portX(x), u.y + (u.h * 47 - y) * U / 94, typeof e[1] === "number" ? 0.021 : e[1][0] === "c" ? 0.018 : 0]; }), thin = p[2] === 0.018 ? 0.0036 : 0.0056, long = p[1] - q[1], bow = 0.075 + Math.min(0.05, long * 0.2) + i % 3 * 0.004;
+      const tube = new T.TubeGeometry(new T.CatmullRomCurve3([[p[0], p[1], p[2] ? 0.03 : -0.02], [p[0], p[1] - long * 0.03, bow * 0.8], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, bow], [q[0], q[1] + long * 0.03, bow * 0.8], [q[0], q[1], 0.03]].map(v => v3(...v))), 16, thin, 6), list = [tube, ...[p, q].filter(e => e[2]).map(e => new T.BoxGeometry(e[2], 0.0145, 0.036).translate(e[0], e[1], 0.018))];
+      for (const g of list) { const f = g.toNonIndexed(), y = f.attributes.position, u = f.attributes.uv; for (let k = 0; k < y.count; k++) { const w = f.type === "TubeGeometry" || g === tube ? u.getX(k) : (y.getY(k) > (p[1] + q[1]) / 2 ? 0 : 1); which.push(ENDS.indexOf(a[0]), ENDS.indexOf(b[0]), Math.min(1, w * 4), w); uv.push(w + i * 0.37, 0); tint.push(...c.set(color).toArray()); } all.push(f); }
+    });
+    const g2 = fuse(all), m = live("#ffffff", "#000000", "#9fd0ff"), own = { off: { value: ENDS.map(() => v3(0, 0, 0)) }, gone: { value: ENDS.map(() => 0) } }, base = m.onBeforeCompile; m.vertexColors = m.transparent = true;
+    g2.setAttribute("which", new T.Float32BufferAttribute(which, 4)); g2.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g2.setAttribute("color", new T.Float32BufferAttribute(tint, 3));
+    // Sideways and forward the lower end leads at once. In height it is shared out along the lead.
+    m.onBeforeCompile = s => { base(s); Object.assign(s.uniforms, own); s.vertexShader = s.vertexShader.replace("#include <common>", "attribute vec4 which;uniform vec3 off[7];uniform float gone[7];varying float vOn;\n#include <common>").replace("#include <begin_vertex>", "#include <begin_vertex>\nvec3 hi=off[int(which.x)],lo=off[int(which.y)];float un=max(gone[int(which.x)],gone[int(which.y)]);transformed+=vec3(mix(hi.x,lo.x,which.w),mix(hi.y,lo.y,which.w),mix(hi.z,lo.z,which.z)+un*.16);vOn=1.-un;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "varying float vOn;\n#include <common>").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a*=vOn;if(vOn<.01)discard;"); };
+    const l = mesh(g2, m); l.castShadow = false; l.frustumCulled = false; g.add(l); return { m, own };
+  })();
   // Things for those who look. The fans of the storage box turn and the drives of a host blink while somebody points at it or has it out, and only if the feed doesn't say that it is down.
   const blades = new T.InstancedMesh(rotor(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 }), 3); at(24).a.add(blades);
   hosts.forEach(u => { u.lamps = parts(DRIVES[u.id].flatMap(i => [9, 20].map(x => [portX(70.5 + i * 36.9 + x), u.h * U / 2 - 0.0168, 0.0035, 0.0085, 0.0075, 0.003, "#ffffff"])), glowing); u.lamps.castShadow = false; u.lamps.visible = false; u.a.add(u.lamps); });
@@ -66,7 +77,7 @@ const rack = (() => {
     hosts.forEach(h => { h.lamps.visible = h === live; if (h !== live) return; for (let i = 0; i < h.lamps.count; i++) h.lamps.setColorAt(i, tint.set("#4dff88").multiplyScalar(i % 2 ? 1 : Math.sin(turned * (9 + i * 1.7) + i * 5) + Math.sin(turned * (23 - i) + i) > -0.2 ? 1 : 0.08)); h.lamps.instanceColor.needsUpdate = true; });
   };
   // The core switch has 24 ports in a row, and a day has 24 hours. So its lights are the day on the honeypot: the last hour is on the right, and a brighter light is more attacks.
-  const ports = parts(Array.from({ length: 24 }, (_, i) => [portX(30 + (i % 6) * 34.3 + Math.floor(i / 6) * 210), 0.0011, 0.004, 0.026, 0.0052, 0.004, "#ffffff"]), glowing); ports.castShadow = false; at(10).a.add(ports);
+  const ports = parts(Array.from({ length: 24 }, (_, i) => [portX(JACKS[10][i][0]), 0.0011, 0.006, 0.026, 0.0026, 0.009, "#ffffff"]), glowing); ports.castShadow = false; at(10).a.add(ports);
   const count = () => { const n = ksw.day.hours.map(sum), most = Math.max(1, ...n); n.forEach((x, i) => ports.setColorAt(i, tint.set("#4dff88").multiplyScalar(0.05 + 1.15 * (x / most) ** 0.7))); ports.instanceColor.needsUpdate = true; poke(); }; count(); addEventListener("ksw:day", count);
   { const p = new T.PlaneGeometry(0.93, 1.4).rotateX(-Math.PI / 2), q = mesh(p, new T.MeshStandardMaterial({ map: paws(), transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 0, U - 0.0035, -0.78); q.castShadow = false; at(43).a.add(q); }
   const floor = shade(s, 6, TOP - 48 * U - 0.17), cam = camera(34, 0.6, 40), where = v3(0, 0, 0), look = v3(0, 0, 0);
@@ -100,7 +111,6 @@ const rack = (() => {
     }
     step.rotation.set(0, 0, 0);
     slides.forEach(([u, side], i) => { step.position.set(side * 0.557, u.y - 0.02, -0.75 + u.pull / 2 * (1 - back)); step.scale.set(0.007, 0.036, 1.4); step.updateMatrix(); middle.setMatrixAt(i, step.matrix); }); middle.instanceMatrix.needsUpdate = true;
-    bunches.forEach(({ n, m }) => { const free = at(n).from, o = smooth(free - 0.05, free, e); m.visible = o < 1; m.position.z = 0.16 * o; m.material.opacity = clamp(2 - o * 2); });
   };
   const shot = (n, dx, dy, dz) => { const u = at(n); return [v3(u.out.x + dx, u.y + u.out.y + dy, u.out.z + dz), v3(u.out.x, u.y + u.out.y, u.out.z)]; };
   const stops = [[v3(0, 0, 0), v3(0, 0, 0)], [v3(4.1, mid + 2.35, 12.3), v3(0.1, mid + 0.68, 0.3)], shot(4, 0.75, 0.42, 2.5), shot(10, -0.4, 0.4, 2.5), [v3(1.5, 2.45, 5.15), v3(0.02, 0.7, 0.86)], [v3(-0.95, 0.76, 3.95), v3(0, -0.72, 0.52)], shot(43, 0.7, 0.4, 2.5)];
@@ -118,18 +128,18 @@ const rack = (() => {
     const dt = Math.min(60, now - then); then = now; let most = 0; cam.getWorldDirection(ahead);
     units.forEach((u, i) => {
       const near = ease(u.near, i === me.hover && me.out < 0 ? 1 : 0, dt / 160), p = ease(u.p, i === me.out ? 1 : 0, dt / 620); if (near !== u.near || p !== u.p) poke(); u.near = near; u.p = p; u.q = smooth(0, 1, p); most = Math.max(most, u.q);
-      const far = cam.position.distanceTo(u.a.position); u.a.position.z += 0.024 * far * smooth(0, 1, near); u.a.scale.setScalar(1); if (!p) return;
+      const far = cam.position.distanceTo(u.a.position); u.a.position.z += 0.024 * far * smooth(0, 1, near); u.a.scale.setScalar(1); const k = ENDS.indexOf(u.n); if (k >= 0) { leads.own.off.value[k].copy(u.a.position).setY(u.a.position.y - u.y); leads.own.gone.value[k] = smooth(0, 0.3, p); } if (!p) return;
       const tall = 2 * DIST * Math.tan(cam.fov * Math.PI / 360), broad = tall * R.w / R.h, cut = me.room / R.h, size = Math.min(0.8 * broad / (1.13 + u.d * 0.39), 0.62 * tall * (0.96 - cut) / (u.h * U * 0.88 + u.d * 0.48)), b = smooth(0.25, 1, p);
       goal.quaternion.copy(cam.quaternion); goal.rotateX(0.5 + me.turn.y); goal.rotateY(-0.4 + me.turn.x);
       to.set(0, 0, u.d / 2 * size).applyQuaternion(goal.quaternion).add(cam.position).addScaledVector(ahead, DIST); to.y += tall * cut / 2;   // the card stands under it
       u.a.position.z += Math.min(u.d + 0.1, far * 0.4) * smooth(0, 0.45, p); u.a.position.lerp(to, b); u.a.quaternion.slerp(goal.quaternion, b); u.a.scale.setScalar(mix(1, size, b));
     });
-    alive(units[me.out < 0 ? me.hover : me.out], dt); veil.visible = most > 0; veil.material.opacity = 0.8 * most; veil.position.copy(cam.position).addScaledVector(ahead, 2.15); veil.quaternion.copy(cam.quaternion);
+    send(leads.m, 1, 1.6, tide.d * 0.7, tide.d * 0.5); alive(units[me.out < 0 ? me.hover : me.out], dt); veil.visible = most > 0; veil.material.opacity = 0.8 * most; veil.position.copy(cam.position).addScaledVector(ahead, 2.15); veil.quaternion.copy(cam.quaternion);
   };
   // Where a unit is in the window, in px.
   const place = u => { u.a.updateWorldMatrix(true, false); const xs = [], ys = []; for (const c of corners(-0.615, -u.h * U / 2, -u.d, 0.615, u.h * U / 2, 0.06)) { c.applyMatrix4(u.a.matrixWorld).project(cam); xs.push((c.x + 1) / 2 * W); ys.push((1 - c.y) / 2 * H); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
   // What the tests read: how far each unit is out, and how far its screws are.
-  ksw.rack = () => ({ e: me.e, fans: turned, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
+  ksw.rack = () => ({ e: me.e, fans: turned, plugs: ENDS.map((n, i) => [n, leads.own.off.value[i].z]), hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
   const me = {
     s, cam, units, mid, place, e: 0, hover: -1, out: -1, room: 90, turn: { x: 0, y: 0 },
     // One rack, start to finish. The black edge coming up the page is what sets it off.
