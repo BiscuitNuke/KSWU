@@ -1,6 +1,6 @@
 // The scenes on the home page. Each one draws into its own box and nowhere else.
 import { T, ORANGE, RED, WARM, still, $, $$, clamp, smooth, mix, v3, W, H, wide, lazy, mouse, gl, world, shade, hot, mesh, box, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, block, decal, comb, grab, orbit, run } from "./stage.js";
-import { U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
+import { deep, fuse, holes, host, railed, screw, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { sum } from "./day.js";
@@ -20,22 +20,21 @@ const rack = (() => {
   const s = world(true), g = new T.Group(), frame = new T.Group(), units = [], cache = {}; s.add(g); g.add(frame);
   const wires = () => new T.LineBasicMaterial({ color: ORANGE, transparent: true, opacity: 0 }), rims = [[-7, 2, -4], [6, -1, -6]].map(p => { const l = new T.DirectionalLight("#ffa238", 0); l.position.set(...p); s.add(l); return l; });
   const mid = TOP - 24 * U;
-  for (const k of [-1, 1]) { frame.add(box(0.07, 5, 0.09, coat, k * 0.61, mid, 0.02), box(0.05, 5, DEEP + 0.2, coat, k * 0.68, mid, -DEEP / 2)); }
+  for (const k of [-1, 1]) { frame.add(box(0.07, 5, 0.09, coat, k * 0.61, mid, -0.053), box(0.05, 5, DEEP + 0.2, coat, k * 0.68, mid, -DEEP / 2)); }
   frame.add(box(1.42, 0.09, DEEP + 0.3, coat, 0, TOP + 0.1, -DEEP / 2), box(1.42, 0.12, DEEP + 0.3, coat, 0, TOP - 48 * U - 0.1, -DEEP / 2));
   frame.add(box(1.36, 5, 0.03, coat, 0, mid, -DEEP - 0.08));
+  { const l = []; for (let n = 0; n < 48; n++) for (const y of [0.024, 0.076]) for (const k of [-1, 1]) l.push([k * 0.588, TOP - n * U - y, -0.008, 0.02, 0.02, 0.002, "#060506"]); const m = parts(l); m.castShadow = false; frame.add(m); }   // the holes in the posts, as in his drawing
   frame.add(box(1.09, 0.035, 1.1, coat, 0, TOP - 14 * U + 0.03, -0.55));   // the empty shelf
-  // The open units, with his words from the first drawing.
-  const free = (() => { const w = paint(512, 80, c => { c.clearRect(0, 0, 512, 80); c.font = "700 58px Txt,sans-serif"; c.textAlign = "center"; c.fillStyle = "#c6b9ab"; c.fillText("room to grow", 256, 58); }), q = mesh(new T.PlaneGeometry(0.96, 0.15), new T.MeshBasicMaterial({ map: w, transparent: true, depthWrite: false, toneMapped: false }), 0, TOP - 31.5 * U, -0.02); q.castShadow = q.receiveShadow = false; frame.add(q); return q; })();
   // Where each unit goes in the blast. The four hosts come out as a staircase, so you can see into each one.
   const spots = { 15: [0, 1.4, 0.1], 17: [0, 1.02, 0.5], 19: [0, 0.64, 0.9], 21: [0, 0.26, 1.3], 24: [0, -0.72, 0.9] };
   const tub = new T.MeshStandardMaterial({ color: "#5c5d61", metalness: 0.4, roughness: 0.42, side: 2, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });   // the outline always wins over the face behind it
   data.units.forEach(([n, h, kind, name], i) => { const wire = wires();
-    const pe = kind === "dell" || kind === "parked", id = pe ? +name.at(-1) : n, open = pe || kind === "hl15", d = DEEP * (h > 1 ? 0.92 : 0.5), a = new T.Group(), side = open ? tub : coat, lidOff = tub.clone();
-    const m = box(WIDE, h * U - 0.008, d, [side, side, open ? lidOff : coat, side, skin(face(kind, h, id), kind === "parked" ? 0 : 1.5), side], 0, 0, -d / 2); a.add(m); m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), wire));
+    const pe = host(kind), id = pe ? +name.at(-1) : n, open = pe || kind === "hl15", d = deep(kind, h), a = new T.Group(), side = open ? tub : coat, lidOff = tub.clone();
+    const m = box(WIDE, h * U - 0.008, d, [side, side, open ? lidOff : coat, side, kind === "tiny" ? coat : skin(face(kind, h, id), kind === "parked" ? 0 : 1.5), side], 0, 0, -d / 2); a.add(m); m.visible = kind !== "tiny"; { const q = m.geometry; q.clearGroups(); for (const [from, n, k] of open ? [[0, 12, 0], [12, 6, 2], [18, 6, 0], [24, 6, 4], [30, 6, 0]] : [[0, 24, 0], [24, 6, 4], [30, 6, 0]]) q.addGroup(from, n, k); } m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), wire));
     const y = TOP - (n - 1) * U - h * U / 2, ears = trim(kind, h, id); a.position.y = y; g.add(a); m.userData.i = i; a.add(ears);
     let guts = null, lid = null, bez = null; if (pe) { bez = bezel(id, kind === "dell"); a.add(bez); } if (kind === "hl15") a.add(facePlate());
-    if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub, 0, 0, 0); lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wire)); a.add(guts, lid); }
-    const at = spots[n]; units.push({ a, m, d, ears, line: wire, id, guts, lid, lidOff, bez, y, n, h, kind, name, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at ? 0 : ((i * 3 % 5) - 2) * 0.012 });
+    if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub.clone(), 0, 0, 0); lid.material.transparent = true; lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wires())); a.add(guts, lid); }
+    const at = spots[n]; units.push({ near: 0, p: 0, q: 0, a, m, d, ears, line: wire, id, guts, lid, lidOff, bez, y, n, h, kind, name, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at ? 0 : ((i * 3 % 5) - 2) * 0.012 });
   });
   // The feed says which hosts run. A parked host and a dead one are both dark, and their lid stays on. Each look is made once.
   const looks = new Map(), hosts = units.filter(u => u.bez), wear = (u, on) => {
@@ -44,44 +43,76 @@ const rack = (() => {
     u.a.remove(u.ears, u.bez); [u.m.material[4], u.ears, u.bez] = looks.get(key); u.a.add(u.ears, u.bez); u.kind = kind;
   }, dress = list => { hosts.forEach((u, i) => wear(u, list[i] === "on")); poke(); };
   if (ksw.hosts) dress(ksw.hosts); addEventListener("ksw:lab", () => dress(ksw.hosts));
-  const at = n => units.find(u => u.n === n), tubes = [];
-  const Y = n => at(n).y, dye = c => new T.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0 }), white = dye("#eceae4"), orange = dye("#ff8a14");
-  const wireUp = (pts, m, r = 0.0068, n = 26) => { const t = mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => v3(...p))), n, r, 7), m); g.add(t); tubes.push(t); }, plug = (x, y, m) => { const q = box(0.02, 0.018, 0.034, m, x, y, 0.017); g.add(q); tubes.push(q); };
-  const lead = (x, top, bottom, m) => { plug(x, top, m); plug(x, bottom, m); wireUp([[x, top, 0.03], [x, top + 0.004, 0.066], [x, (top + bottom) / 2, 0.088], [x, bottom - 0.004, 0.066], [x, bottom, 0.03]], m, 0.0062, 20); };
-  for (let i = 0; i < 6; i++) lead(portX(92 + i * 33), Y(6) - 0.012, Y(7) + 0.004, white);
-  for (let i = 0; i < 12; i++) lead(portX(451 + i * 34.3 + (i > 5 ? 4 : 0)), Y(9) - 0.002, Y(10) + 0.014, i ? white : orange);
+  const at = n => units.find(u => u.n === n), Y = n => at(n).y;
+  // The patch leads: each end sits in its own jack. A bunch is one mesh, and it comes out before the unit under it does.
+  const lead = (x0, x1, top, bottom) => [[x0, top], [x1, bottom]].map(([x, y]) => new T.BoxGeometry(0.02, 0.018, 0.034).translate(x, y, 0.017)).concat(new T.TubeGeometry(new T.CatmullRomCurve3([[x0, top, 0.03], [x0, top + 0.004, 0.066], [(x0 + x1) / 2, (top + bottom) / 2, 0.088], [x1, bottom - 0.004, 0.066], [x1, bottom, 0.03]].map(p => v3(...p))), 20, 0.0062, 7));
+  const upper = i => lead(portX(91.5 + i * 33), portX(34.5 + i * 37), Y(6) - 0.011, Y(7) - 0.006), lower = i => lead(portX(28 + (i + 9) * 42.2), portX(450 + i * 34.3 + (i > 5 ? 4.2 : 0)), Y(9) + 0.002, Y(10) + 0.016);
+  const bunches = [[7, "#eceae4", [0, 1, 2, 3, 4, 5].map(upper)], [10, "#ff8a14", [lower(0)]], [10, "#eceae4", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(lower)]]
+    .map(([n, color, l]) => { const m = mesh(fuse(l.flat()), new T.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0, transparent: true })); g.add(m); return { n, m }; });
   const floor = shade(s, 6, TOP - 48 * U - 0.17), cam = camera(34, 0.6, 40), where = v3(0, 0, 0), look = v3(0, 0, 0);
-  // Taking it apart: 0 is a working rack, 1 is every unit on its own. Each unit slides out on its rails first, bottom to top, right behind the
-  // black edge coming up the page. Its outline lights up while it moves. Then the whole stack opens up at once, so nothing ever passes through anything.
+  // Taking it apart: 0 is a working rack, 1 is every unit on its own, and all of it hangs on the scroll. From the bottom to the top, each unit lets go
+  // of its screws and then slides straight out on its rails. Its outline lights up while it moves. When the last one is out, the frame goes back,
+  // and only then the stack opens up. So nothing ever passes through anything.
+  const FREE = 0.075, last = units.length - 1, begin = i => (1 - i / last) * 0.47, step = new T.Group(), bolts = [], slides = [];
+  units.forEach((u, i) => { u.from = begin(i); const all = holes(u.h).flatMap(y => [-0.588, 0.588].map(x => [x, y])); all.forEach(([x, y], q) => bolts.push({ u, x, y, z: host(u.kind) ? 0.0615 : 0.0115, from: begin(i) + q / all.length * 0.03 })); if (railed(u.kind)) for (const k of [-1, 1]) slides.push([u, k]); });
+  const steel = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.36, transparent: true }), screws = new T.InstancedMesh(screw(), steel, bolts.length), seen = new T.InstancedBufferAttribute(new Float32Array(bolts.length), 1); screws.frustumCulled = false; g.add(screws);
+  // Each screw fades on its own, once it is out.
+  screws.geometry.setAttribute("seen", seen); steel.onBeforeCompile = m => { m.vertexShader = m.vertexShader.replace("#include <common>", "attribute float seen;varying float vSeen;\n#include <common>").replace("#include <begin_vertex>", "vSeen=seen;\n#include <begin_vertex>"); m.fragmentShader = m.fragmentShader.replace("#include <common>", "varying float vSeen;\n#include <common>").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a*=vSeen;"); };
+  // Two more parts to each rail: one stays in the frame, one goes half the way.
+  const rail = x => { const m = parts(slides.map(([u, k]) => [k * x, u.y - 0.02, -0.75, 0.007, 0.036, 1.4, x > 0.56 ? "#6d6b70" : "#a3a0a6"])); frame.add(m); return m; }, middle = rail(0.557); rail(0.5655);
   const pose = e => {
-    const k = smooth(0.34, 1, e);
-    units.forEach((u, i) => { const from = (1 - i / (units.length - 1)) * 0.3, pull = smooth(from, from + 0.3, e); u.line.opacity = Math.max(pull * (1 - pull) * 4, k * 0.5); u.a.position.set(u.out.x * k, u.y + u.out.y * k, u.out.z * pull); u.a.rotation.set(u.tip * k, u.turn * k, 0);   // three degrees at most, so the gear stays easy to read
-      if (u.lid) { const o = u.kind === "parked" ? 0 : smooth(0.45, 1, k), tall = u.kind === "hl15"; u.guts.visible = o > 0.01; u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
-    free.material.opacity = clamp(1 - e * 3); free.visible = e < 0.33;   // once the HL15 comes out it stands in front of half the words
-    frame.position.z = -2.2 * e; frame.scale.setScalar(1 + e * 0.25);
-    tubes.forEach(t => { t.visible = e < 0.4; t.geometry.setDrawRange(0, Math.floor(t.geometry.index.count * clamp(1 - e * 2.6) / 3) * 3); });
+    const back = smooth(0.655, 0.83, e), k = smooth(0.8, 1, e);
+    units.forEach((u, i) => { const from = begin(i) + FREE, go = smooth(from + 0.012, from + 0.11, e), pull = 0.025 * smooth(from, from + 0.02, e) + (Math.max(0.4, u.out.z) - 0.025) * go; u.pull = pull; u.line.opacity = Math.max(go * (1 - go) * 4, k * 0.5); u.a.position.set(u.out.x * k, u.y + u.out.y * k, mix(pull, u.out.z, k)); u.a.rotation.set(u.tip * k, u.turn * k, 0);   // three degrees at most, so the gear stays easy to read
+      if (u.lid) { const o = u.kind === "parked" ? smooth(0, 0.5, u.q) : smooth(0.45, 1, k), there = 1 - smooth(0, 0.45, u.q), tall = u.kind === "hl15"; u.guts.visible = o > 0.01; u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; u.lid.material.opacity = there; u.lid.children[0].material.opacity = u.line.opacity * there; u.lid.visible = there > 0; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) * (1 - u.q) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
+    frame.position.z = -2.2 * back; frame.scale.setScalar(1 + back * 0.25);
+    if (screws.visible = e < 0.68) { bolts.forEach((b, i) => { const t = b.t = smooth(b.from, b.from + 0.045, e); step.position.set(b.x, b.u.y + b.y, b.u.a.position.z + b.z + t * 0.06); step.rotation.z = b.x * 9 + t * Math.PI * 7; const left = seen.array[i] = 1 - smooth(b.u.from + FREE, b.u.from + FREE + 0.035, e); step.scale.setScalar(left ? 1 : 0); step.updateMatrix(); screws.setMatrixAt(i, step.matrix); }); step.rotation.z = 0; screws.instanceMatrix.needsUpdate = seen.needsUpdate = true; }
+    slides.forEach(([u, side], i) => { step.position.set(side * 0.557, u.y - 0.02, -0.75 + u.pull / 2 * (1 - back)); step.scale.set(0.007, 0.036, 1.4); step.updateMatrix(); middle.setMatrixAt(i, step.matrix); }); middle.instanceMatrix.needsUpdate = true;
+    bunches.forEach(({ n, m }) => { const free = at(n).from, o = smooth(free - 0.07, free, e); m.visible = o < 1; m.position.z = 0.16 * o; m.material.opacity = clamp(2 - o * 2); });
   };
   const shot = (n, dx, dy, dz) => { const u = at(n); return [v3(u.out.x + dx, u.y + u.out.y + dy, u.out.z + dz), v3(u.out.x, u.y + u.out.y, u.out.z)]; };
-  const stops = [[v3(0, 0, 0), v3(0, 0, 0)], [v3(4.1, mid + 2.35, 12.3), v3(0.1, mid + 0.68, 0.3)], shot(4, 0.75, 0.42, 2.5), shot(10, -0.75, 0.4, 2.5), [v3(1.5, 2.45, 5.15), v3(0.02, 0.7, 0.86)], [v3(-0.95, 0.76, 3.95), v3(0, -0.72, 0.52)], shot(43, 0.7, 0.4, 2.5)];
+  const stops = [[v3(0, 0, 0), v3(0, 0, 0)], [v3(4.1, mid + 2.35, 12.3), v3(0.1, mid + 0.68, 0.3)], shot(4, 0.75, 0.42, 2.5), shot(10, -0.4, 0.4, 2.5), [v3(1.5, 2.45, 5.15), v3(0.02, 0.7, 0.86)], [v3(-0.95, 0.76, 3.95), v3(0, -0.72, 0.52)], shot(43, 0.7, 0.4, 2.5)];
   const part = $("#n1"), steps = $$("#n1 [data-step]"), rest = new T.Color("#b9a28c"), night = new T.Color("#4a4038"), onOrange = new T.Color("#3f3e40"), onBlack = new T.Color("#6b6a6d"), away = v3(2.9, 1.1, 8.6), side = v3(0.948, 0, -0.319), ink = floor.material.opacity;
   // Beside the words, or under them? The layout decides, so ask the layout.
-  const beside = R => R.w < W * 0.9;
+  const beside = R => R.w < W * 0.9, close = [v3(0, 0, 0), v3(0, 0, 0)], aside = (R, far) => (W * 0.79 - R.x - R.w / 2) * (2 * far * Math.tan(cam.base * Math.PI / 360)) / R.h;
   // The opening shot: the whole rack, right of the words. On a phone, closer in, with its feet behind the black.
-  const open = R => { const wide = beside(R), far = wide ? 1 : 0.7, [w, l] = stops[0]; l.set(0, wide ? 0 : 0.8, 0); if (wide) l.addScaledVector(side, -(W * 0.79 - R.x - R.w / 2) * (2 * away.length() * Math.tan(cam.base * Math.PI / 360)) / R.h); w.copy(l).addScaledVector(away, far); };
+  const open = R => { const wide = beside(R), far = wide ? 1 : 0.7, [w, l] = stops[0]; l.set(0, wide ? 0 : 0.8, 0); if (wide) l.addScaledVector(side, -aside(R, away.length())); w.copy(l).addScaledVector(away, far); };
+  // A piece that somebody pulls out comes to the front of the picture and turns, so you see its front, its top and what is inside. All the others go dark behind it.
+  // It hangs on the camera, so it looks the same at each step. It comes out of the stack before it turns, and a click moves it, not the scroll.
+  // The veil only makes darker what is there. On empty places it draws nothing, so it can't lie on a word beside the rack.
+  const veil = mesh(new T.PlaneGeometry(9, 9), new T.MeshBasicMaterial({ color: "#070606", transparent: true, depthWrite: false, toneMapped: false, blending: 5, blendSrc: 200, blendDst: 205, blendSrcAlpha: 200, blendDstAlpha: 201 })), to = v3(0, 0, 0), ahead = v3(0, 0, 0), goal = new T.Group(), DIST = 1.6; veil.castShadow = veil.receiveShadow = false; s.add(veil); let then = 0;
+  const ease = (from, want, by) => still || Math.abs(want - from) <= by ? want : from + Math.sign(want - from) * by;
+  const handle = (now, R) => {
+    const dt = Math.min(60, now - then); then = now; let most = 0; cam.getWorldDirection(ahead);
+    units.forEach((u, i) => {
+      const near = ease(u.near, i === me.hover && me.out < 0 ? 1 : 0, dt / 160), p = ease(u.p, i === me.out ? 1 : 0, dt / 620); if (near !== u.near || p !== u.p) poke(); u.near = near; u.p = p; u.q = smooth(0, 1, p); most = Math.max(most, u.q);
+      const far = cam.position.distanceTo(u.a.position); u.a.position.z += 0.024 * far * smooth(0, 1, near); u.a.scale.setScalar(1); if (!p) return;
+      const tall = 2 * DIST * Math.tan(cam.fov * Math.PI / 360), broad = tall * R.w / R.h, cut = me.room / R.h, size = Math.min(0.8 * broad / (1.13 + u.d * 0.39), 0.62 * tall * (0.96 - cut) / (u.h * U * 0.88 + u.d * 0.48)), b = smooth(0.25, 1, p);
+      goal.quaternion.copy(cam.quaternion); goal.rotateX(0.5 + me.turn.y); goal.rotateY(-0.4 + me.turn.x);
+      to.set(0, 0, u.d / 2 * size).applyQuaternion(goal.quaternion).add(cam.position).addScaledVector(ahead, DIST); to.y += tall * cut / 2;   // the card stands under it
+      u.a.position.z += Math.min(u.d + 0.1, far * 0.4) * smooth(0, 0.45, p); u.a.position.lerp(to, b); u.a.quaternion.slerp(goal.quaternion, b); u.a.scale.setScalar(mix(1, size, b));
+    });
+    veil.visible = most > 0; veil.material.opacity = 0.8 * most; veil.position.copy(cam.position).addScaledVector(ahead, 2.15); veil.quaternion.copy(cam.quaternion);
+  };
+  // Where a unit is in the window, in px.
+  const place = u => { u.a.updateWorldMatrix(true, false); const xs = [], ys = []; for (const c of corners(-0.615, -u.h * U / 2, -u.d, 0.615, u.h * U / 2, 0.06)) { c.applyMatrix4(u.a.matrixWorld).project(cam); xs.push((c.x + 1) / 2 * W); ys.push((1 - c.y) / 2 * H); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
+  // What the tests read: how far each unit is out, and how far its screws are.
+  ksw.rack = () => ({ e: me.e, turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1) })) });
   const me = {
-    s, cam, units, mid, e: 0,
+    s, cam, units, mid, place, e: 0, hover: -1, out: -1, room: 90, turn: { x: 0, y: 0 },
     // One rack, start to finish. The black edge coming up the page is what sets it off.
     draw(now, r, R) {
-      const wide = beside(R), edge = part.getBoundingClientRect().top, way = scrollY / Math.max(1, edge + scrollY - R.h), e = me.e = still ? ((wide ? edge < H * 0.55 : way > 0.6) ? 1 : 0) : wide ? smooth(H * 0.96, H * 0.28, edge) : smooth(0.3, 1.05, way); pose(e); open(R);
+      const wide = beside(R), edge = part.getBoundingClientRect().top, way = scrollY / Math.max(1, edge + scrollY - R.h), e = me.e = still ? ((wide ? edge < H * 0.55 : way > 0.6) ? 1 : 0) : wide ? clamp((scrollY / Math.max(1, edge + scrollY) - 0.02) / 0.93) : clamp((way - 0.28) / 0.68); pose(e); open(R);
       let t = e; const line = H * (wide ? 0.5 : 0.66);
       steps.forEach((st, i) => { if (i) t += smooth(line + H * (wide ? 0.38 : 0.22), line - H * 0.05, st.getBoundingClientRect().top); });
-      t = clamp(t, 0, stops.length - 1.001); const i = Math.floor(t), f = still ? Math.round(t - i) : i ? t - i : smooth(0, 0.7, t), dusk = smooth(0, 0.55, e);
+      t = clamp(t, 0, stops.length - 1.001); const i = Math.floor(t), f = still ? Math.round(t - i) : i ? t - i : 0, dusk = smooth(0, 0.55, e);
       where.lerpVectors(stops[i][0], stops[i + 1][0], f); look.lerpVectors(stops[i][1], stops[i + 1][1], f);
+      // While the screws turn, come closer and follow them up. Then step back, as the stack needs the room.
+      if (!i && !still) { const near = smooth(0.01, 0.15, e), far = wide ? clamp(6 * R.h / W, 4.7, 9) : 3.7; close[1].set(0, mix(-1.35, 1.35, clamp((e - 0.13) / 0.46)), 0.2); if (wide) close[1].addScaledVector(side, -aside(R, far)); close[0].copy(close[1]).addScaledVector(away, far / away.length()); [where, look].forEach((v, q) => v.lerp(close[q], near).lerp(stops[1][q], smooth(0.62, 1, e))); }
       // Nothing here moves on its own. The scroll is the only thing that drives the rack, so it stands still when you do.
-      frameBox(cam, where, look, R, 0.86, 0.3); rims.forEach((l, k) => { l.intensity = [2, 1.5][k] * dusk; });
+      frameBox(cam, where, look, R, 0.86, 0.3); handle(now, R); rims.forEach((l, k) => { l.intensity = [2, 1.5][k] * dusk; });
       const lamp = smooth(4.5, 5.6, t);   // the UPS units sit low, so bring a lamp
       s.hemi.groundColor.lerpColors(rest, night, dusk); s.hemi.intensity = mix(1.35, 1.45, dusk) + lamp * 0.8; s.sun.intensity = mix(2.6, 2.6, dusk) + lamp * 1.2; s.sun.color.set("#ffffff"); s.environmentIntensity = mix(0.9, 1.35, dusk); coat.color.lerpColors(onOrange, onBlack, dusk); floor.visible = e < 0.3; floor.material.opacity = ink * (1 - e / 0.3);
-      const all = e > 0.92 && t < 1.45;
+      const all = e > 0.92 && t < 1.45 && me.out < 0;
       units.forEach(u => { if (!tags["u" + u.n]) return; u.a.updateWorldMatrix(true, false); pin("u" + u.n, probe.clone().set(WIDE / 2, 0, 0).applyMatrix4(u.a.matrixWorld), cam, R2(R), all && wide); });
     },
   }; const R2 = R => ({ left: R.x, top: R.y, bottom: R.y + R.h });
@@ -117,7 +148,7 @@ const city = once(() => {
   const L = 13.5, area = $("#attack .box"); let RH, pts;
   const blk = plain("#151211", 0.4, 0.5), front2 = lit(paint(1, 1, () => {}), 1), base = box(1, 1, 1.5, [blk, blk, blk, blk, front2, blk], 0, 0, 0.12); g.add(base); for (const z of [-0.2, 0.2]) g.add(box(L - 0.2, 0.012, 0.025, hot, 0, 0.106, z)).children.at(-1).castShadow = false;
   // Where there is less room, the numbers on the rail are larger and there are fewer of them.
-  const rail = (clock, tight) => { RH = tight ? 0.46 : 0.28; base.scale.set(L, RH, 1); base.position.y = 0.1 - RH / 2; pts = corners(-6.75, 0.1 - RH, 0.86, 6.75, 0.1, 0.86).concat(corners(1.9, 4.75, 0.3, 6.2, 4.75, 0.3)); const RP = RH * 200, step = tight ? 6 : 3; front2.map.dispose(); front2.map = front2.emissiveMap = paint(2700, RP, (c, b) => { b(0, 0, 2700, RP, "#0c0b0a"); c.font = `700 ${RP * 0.71}px Txt,sans-serif`; c.textAlign = "center"; for (let i = 0; i < 24; i++) { const x = (X(i) / L + 0.5) * 2700; b(x - 1.5, 0, 3, i % step ? 9 : 15, ORANGE); if (i % step === 0) { c.fillStyle = WARM; c.fillText(clock[i], Math.max(x, RP * 1.4), RP * 0.9); } } }); };
+  const rail = (clock, tight) => { RH = tight ? 0.46 : 0.28; base.scale.set(L, RH, 1); base.position.y = 0.1 - RH / 2; pts = corners(-6.75, 0.1 - RH, 0.86, 6.75, 0.1, 0.86).concat(corners(1.9, 4.75, 0.3, 6.2, 4.75, 0.3)); const RP = RH * 200, step = tight ? 6 : 3; front2.map.dispose(); const fine = tight ? 1 : 2; front2.map = front2.emissiveMap = paint(2700 * fine, RP * fine, (c, b) => { c.scale(fine, fine); b(0, 0, 2700, RP, "#0c0b0a"); c.font = `700 ${RP * 0.71}px Txt,sans-serif`; c.textAlign = "center"; for (let i = 0; i < 24; i++) { const x = (X(i) / L + 0.5) * 2700; b(x - 1.5, 0, 3, i % step ? 9 : 15, ORANGE); if (i % step === 0) { c.fillStyle = WARM; c.fillText(clock[i], Math.max(x, RP * 1.4), RP * 0.9); } } }); };
   // The live day comes in after the saved one, and the hours move on while the page is open.
   let was = "", printed = "", placed = "", drop = 0; const load = () => { cut(); was = ""; const key = ksw.day.clock.join() + wide; if (key !== printed) { printed = key; rail(ksw.day.clock, !wide); } poke(); }; load(); addEventListener("ksw:day", load);
   let pick = ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); big.full = undefined; poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
@@ -301,10 +332,11 @@ const field = once(() => {
   return { s, cam, draw(now, r, R) { const to = still || mouse.px < 0 ? -4 : mouse.sx * 9; x = Math.abs(to - x) < 0.004 ? to : x + (to - x) * 0.08; m.uniforms.t.value = 2.2 + (still ? 0 : tide.t); m.uniforms.px.value = gl.getPixelRatio() * H / 800; m.uniforms.at.value.set(x, 1.5); frameBox(cam, where, look, R, 0.01, 0.6); } };
 });
 
-$("#hint").textContent = "Hover or tap a piece to scan it.";   // the pictures can't do that, so they don't say it
+$("#hint").textContent = "Click or tap a piece to pull it out, then drag to turn it.";   // the pictures can't do that, so they don't say it
 /* ── The scan card. It names what the mouse is on: a piece of the rack, or a project ── */
 
-const label = $("#scan"), show = (name, lines, state) => { label.classList.toggle("on", !!name); if (name) [["b", name], ["p", lines], ["span", state]].forEach(([tag, text]) => { label.querySelector(tag).textContent = text; }); }, place = (x, y) => { label.style.transform = `translate(${Math.min(x + 18, W - 290)}px,${Math.min(y + 14, H - 190)}px)`; };
+// A piece that has nothing to say gets a small label with its name, not an empty card.
+const label = $("#scan"), show = (name, lines, state) => { label.classList.toggle("on", !!name); label.classList.toggle("bare", !lines && !state); if (name) [["b", name], ["p", lines], ["span", state]].forEach(([tag, text]) => { label.querySelector(tag).textContent = text || ""; }); };
 for (const r of $$(".row[data-scan]")) {
   const [name, state, ...lines] = r.dataset.scan.split("|");
   // Under the number, so it never covers a sentence. A finger has no hover, it opens the project.
@@ -314,14 +346,54 @@ for (const r of $$(".row[data-scan]")) {
 const SAYS = { on: "Online", up: "Online", off: "Down", down: "Down", parked: "Parked on purpose", nodata: "No answer" }, ASKED = { hl15: "Storage", udm: "Edge router", core: "Core switch" };
 // What the feed says about a unit. Nobody asks most of them, and then the card says nothing.
 const stateOf = i => { const u = rack.units[i], own = ksw.lab?.find(s => s?.name === ASKED[u.kind]); return u.bez ? ksw.listed ? SAYS[ksw.hosts[rack.units.filter(x => x.bez).indexOf(u)]] : data.units[i][5] : own ? SAYS[own.state] ?? "" : ""; };
-const ray = new T.Raycaster(), point = new T.Vector2(), n1box = $("#walk .box"); let seen = -1;
-function scan() {
-  let hit = null; const q = n1box.getBoundingClientRect();
-  if (rack.e > 0.9 && mouse.px >= q.left && mouse.py > q.top && mouse.py < q.bottom && !mouse.busy) { point.set(mouse.px / W * 2 - 1, 1 - mouse.py / H * 2); ray.setFromCamera(point, rack.cam); hit = ray.intersectObjects(rack.units.map(u => u.m), false)[0]; }
-  const i = hit ? hit.object.userData.i : -1;
-  if (i !== seen) { seen = i; rack.units.forEach((u, n) => { u.m.material[4].emissiveIntensity = u.kind === "parked" ? 0 : n === i ? 3 : 1.5; u.m.material[4].color.setScalar(n === i ? 1.7 : 1); }); if (i < 0) show(); else show(data.units[i][3], data.units[i][4], stateOf(i)); }
-  if (i >= 0) place(mouse.px, mouse.py);
+/* ── The rack by hand. Point at a piece and it comes forward. A click, a tap or Enter pulls it out, a drag turns it, and a click, Escape or a scroll puts it back ── */
+
+const ray = new T.Raycaster(), point = new T.Vector2(), walk = $("#walk"), n1box = $("#walk .box"), pulls = $("#pulls"), [pull, next] = pulls.children, words = $$("[data-pull]"); let seen = -1, on = null, down = null, from = 0, focus = -1;
+const hit = (x, y) => {
+  const q = n1box.getBoundingClientRect(); if (rack.e < 1 || x < q.left || x > q.right || y < q.top || y > q.bottom) return -1;
+  point.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(point, rack.cam); return ray.intersectObjects(rack.out < 0 ? rack.units.map(u => u.m) : [rack.units[rack.out].m], false)[0]?.object.userData.i ?? -1;
+};
+const take = i => {
+  if (i === rack.out || i >= 0 && rack.e < 1) return; rack.out = i; if (i >= 0) { rack.turn.x = rack.turn.y = 0; from = scrollY; }
+  pull.textContent = i < 0 ? "Pull one out" : "Put it back"; next.hidden = i < 0; words.forEach(w => w.setAttribute("aria-pressed", data.units[i]?.[0] === +w.dataset.pull));
+  $("#pulled").textContent = i < 0 ? "" : [data.units[i][3], data.units[i][4], stateOf(i)].filter(Boolean).join(". "); poke();
+};
+const go = by => take((Math.max(rack.out, by > 0 ? -1 : 0) + by + rack.units.length) % rack.units.length), aside = e => e.target.closest?.("a,button,input,[data-pull]");
+addEventListener("pointermove", e => {
+  on = e.pointerType === "mouse" && e.target.closest?.("#walk") && !e.target.closest("a,button,h2,h3,p") ? [e.clientX, e.clientY] : null; if (!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y; down.x = e.clientX; down.y = e.clientY; down.far += Math.hypot(dx, dy); down.dx += dx; down.dy += dy; if (down.i < 0 || down.far < 7) return;
+  // A finger that goes up or down scrolls the page. Only one that starts sideways turns the piece.
+  if (!down.turns && down.touch && Math.abs(down.dy) > Math.abs(down.dx)) { down.i = -1; return; }
+  down.turns = true; take(down.i); rack.turn.x += dx * 0.009; rack.turn.y = clamp(rack.turn.y + dy * 0.007, -0.9, 0.9); poke();
+}, { passive: true });
+addEventListener("pointerdown", e => { if (e.button || !e.isPrimary || aside(e)) return; const i = e.target.closest?.("#walk") ? hit(e.clientX, e.clientY) : -1; down = { i, x: e.clientX, y: e.clientY, dx: 0, dy: 0, far: 0, touch: e.pointerType !== "mouse" }; if (i >= 0 && !down.touch) e.preventDefault(); });
+addEventListener("pointerup", () => { if (down && down.far < 7) take(down.i === rack.out ? -1 : down.i); down = null; }); addEventListener("pointercancel", () => { down = null; });
+document.addEventListener("pointerleave", () => { on = null; });
+// The same with the keys: two buttons under the words of the rack, and the names in its steps. Up and down go from piece to piece.
+pulls.hidden = false; pull.addEventListener("click", () => rack.out < 0 ? go(1) : take(-1)); next.addEventListener("click", () => go(1));
+pulls.addEventListener("keydown", e => { const by = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); go(by); } });
+for (const w of words) {
+  const i = data.units.findIndex(u => u[0] === +w.dataset.pull), flip = () => take(rack.out === i ? -1 : i); w.setAttribute("role", "button"); w.tabIndex = 0; w.setAttribute("aria-pressed", "false"); w.addEventListener("click", flip); w.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  for (const [t, v] of [["focus", i], ["blur", -1], ["pointerenter", i], ["pointerleave", -1]]) w.addEventListener(t, () => { focus = v; poke(); });
 }
+addEventListener("keydown", e => { if (e.key === "Escape" && rack.out >= 0) { take(-1); e.stopImmediatePropagation(); } });
+function scan() {
+  if (rack.out >= 0 && (rack.e < 1 || Math.abs(scrollY - from) > H * 0.2)) take(-1);   // the visitor goes on, so the piece goes back
+  const over = on ? hit(...on) : -1; rack.hover = rack.out < 0 ? over >= 0 ? over : rack.e < 1 ? -1 : focus : -1; walk.classList.toggle("over", over >= 0); walk.classList.toggle("turns", over >= 0 && rack.out >= 0); walk.classList.toggle("held", !!down?.turns);
+  const i = rack.out >= 0 ? rack.out : rack.hover;
+  if (i !== seen) { seen = i; rack.units.forEach((u, n) => { const m = u.m.material[4]; if (m.emissiveMap) { m.emissiveIntensity = u.kind === "parked" ? 0 : n === rack.hover ? 3 : 1.5; m.color.setScalar(n === rack.hover ? 1.7 : 1); } }); if (i < 0) show(); else show(data.units[i][3], data.units[i][4], stateOf(i)); poke(); }
+  if (i < 0) return;
+  if (rack.out >= 0 && rack.room !== label.offsetHeight + 24) { rack.room = label.offsetHeight + 24; poke(); }
+  // The card stands beside the piece, or under it, or over it. Never on it.
+  const q = n1box.getBoundingClientRect(), a = rack.place(rack.units[i]), w = label.offsetWidth, h = label.offsetHeight, x = clamp((a.l + a.r - w) / 2, Math.max(8, q.left + 8), W - 8 - w), y = clamp((a.t + a.b - h) / 2, 8, q.bottom - 8 - h), side = [[a.l - w - 14, y], [a.r + 14, y]], over2 = [[x, a.b + 12], [x, a.t - h - 12]];
+  const [px, py] = (rack.out >= 0 ? [...over2, ...side] : [...side, ...over2]).find(([x, y]) => x >= Math.max(6, q.left) && x + w <= W - 6 && y >= 6 && y + h <= q.bottom - 6) || over2[0]; label.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
+}
+// The button at the top drives there slowly enough to see the screws turn. A wheel, a finger or a key takes over at once.
+$('#top a[href="#n1"]').addEventListener("click", e => {
+  if (still || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const part = $("#n1"), a = scrollY, b = part.getBoundingClientRect().top + a - (parseFloat(getComputedStyle(part).scrollMarginTop) || 0), start = performance.now(); let stop = false;
+  const end = () => { stop = true; for (const t of ["wheel", "touchstart", "keydown", "pointerdown"]) removeEventListener(t, end); }; for (const t of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(t, end, { passive: true });
+  const move = () => { if (stop) return; const t = clamp((performance.now() - start) / 4200); scrollTo({ top: a + (b - a) * smooth(0, 1, t), behavior: "instant" }); if (t < 1) requestAnimationFrame(move); else { end(); location.hash = "n1"; } }; requestAnimationFrame(move);
+});
 const dial = $(".dial"), hello = $("#top .words");
 run([
   // While the opening words are still on screen, nothing from the rack may fly past them.

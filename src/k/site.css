@@ -153,7 +153,8 @@ h2+.rows{margin-top:1.6rem}
 #cliout{position:fixed;inset:auto 0 var(--bar);z-index:5;background:rgb(7 6 6/.996);color:var(--w);border-top:2px solid var(--o);padding:14px var(--pad);font:400 .9375rem/1.6 Mono,monospace;max-height:70svh;overflow:auto}#cliout p{max-width:none;white-space:pre-wrap;color:var(--w)}
 
 /* The Menu. A sheet over the page, so it can hold 20 pages or 200. Groups fold on a phone. It opens without scripts. */
-#site{position:fixed;inset:0 0 var(--bar);z-index:4;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--o);color:var(--k);overflow:auto;overscroll-behavior:contain}
+#site{position:fixed;inset:0 0 var(--bar);z-index:4;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--k);overflow:clip}
+.wipe,.list{position:absolute;inset:0}.list{background:var(--o);overflow:auto;overscroll-behavior:contain}
 /* A scroll bar that takes up room stays, because taking it away resizes the page behind the sheet. */
 html:not([data-bar]):has(#site:popover-open){overflow:hidden}
 #site summary{display:flex;align-items:baseline;gap:.4em;cursor:pointer;list-style:none;font:italic 900 1.95rem/1 Display,sans-serif;letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap}#site summary::-webkit-details-marker{display:none}#site summary i{font-size:.5em}
@@ -167,26 +168,31 @@ html:not([data-bar]):has(#site:popover-open){overflow:hidden}
  #site details{padding-inline:var(--pad);border-bottom:3px solid var(--k)}.here details{border-color:var(--o)!important}#site summary{padding-block:17px 13px}#site summary{position:relative;padding-right:1.1em}#site summary::before,#site summary::after{content:"";position:absolute;right:0;top:calc(17px + .42em);width:.62em;border-top:.17em solid}#site details:not([open])>summary::before{transform:rotate(100deg)}#site ul{padding-bottom:14px}#site summary:focus-visible{outline:0}#site summary:focus-visible b{box-shadow:0 .16em 0 currentColor}#found{padding:17px var(--pad) 15px}
 }
 @media(min-width:900px){
- #site{grid-template-columns:minmax(250px,25%) minmax(0,1fr)}#site:popover-open{display:grid}
+ .list{display:grid;grid-template-columns:minmax(250px,25%) minmax(0,1fr)}
  .here{position:sticky;top:0;height:calc(100svh - var(--bar));overflow:auto;padding:clamp(24px,5svh,56px) 16% 24px var(--pad);clip-path:polygon(0 0,100% 0,calc(100% - 9svh) 100%,0 100%)}
  .there{padding:clamp(24px,5svh,56px) var(--pad) 24px clamp(20px,2.4vw,48px);columns:15rem;column-gap:clamp(24px,3vw,60px)}.there details{margin-bottom:clamp(20px,4svh,44px);break-inside:avoid}
  #site summary{pointer-events:none;margin-bottom:8px}.here summary i{display:none}
 }
-/* One edge, one move. The sheet wipes up from the bar on the slant of the site and drops back the same way, faster. The words stay where they are.
-   A black slab leads it, with an orange rim, so you see the edge on an orange page and on a black one.
-   It's all in the stylesheet: it works without scripts, a second tap turns it around halfway, and an older browser just shows the Menu. */
+/* One edge, one move. The sheet wipes up from the bar on the slant of the site and drops back the same way. The words stay where they are.
+   A black slab with an orange rim is the edge, so you see it on an orange page and on a black one.
+   Only transforms move, so the graphics chip does all of it. .wipe is a window that slides, .list slides the other way by just as much, so it stands still.
+   The top of .wipe is straight. The slab is thick enough to hide that behind its slant.
+   It works without scripts. With them, data-shut closes it and ui.js takes it off the page at the end, as Firefox takes a closed popover away at once. */
+.edge{display:none}
 @media(prefers-reduced-motion:no-preference){
- #site{--lean:9vw;--down:.26s cubic-bezier(.5,0,.8,.6);--up:.46s cubic-bezier(.32,.72,0,1);clip-path:polygon(0 calc(100% + var(--lean)),100% 100%,100% calc(100% + var(--lean)),0 calc(100% + var(--lean)));pointer-events:none;transition:clip-path var(--down) .05s,display .31s allow-discrete,overlay .31s allow-discrete}
- #site:popover-open{clip-path:polygon(0 0,100% calc(0px - var(--lean)),100% calc(100% + var(--lean)),0 calc(100% + var(--lean)));pointer-events:auto;transition:clip-path var(--up),display .46s allow-discrete,overlay .46s allow-discrete}
- #site::before,#site::after{content:"";position:fixed;inset:0 0 var(--bar);z-index:2;pointer-events:none}
- #site::before{background:var(--k);clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% + var(--lean)));transition:clip-path var(--down)}
- #site::after{background:var(--o);clip-path:polygon(0 0,100% 0,100% calc(100% + 5px),0 calc(100% + var(--lean) + 5px));transition:clip-path var(--down) .05s}
- #site:popover-open::before{clip-path:polygon(0 0,100% 0,100% calc(0px - var(--lean)),0 0);transition:clip-path var(--up) .05s}
- #site:popover-open::after{clip-path:polygon(0 0,100% 0,100% calc(5px - var(--lean)),0 5px);transition:clip-path var(--up),visibility 0s .46s;visibility:hidden}
+ #site{--gap:10.5vw;pointer-events:none;transition:display .36s allow-discrete,overlay .36s allow-discrete}
+ #site[data-shut]{transition:none}
+ #site:popover-open:not([data-shut]){pointer-events:auto}
+ .edge{display:block;position:absolute;inset:calc(var(--gap)*-2) 0 0;pointer-events:none}
+ .edge::before{content:"";position:absolute;inset:5vw -2px auto;height:11vw;background:var(--k) padding-box;border-top:5px solid var(--o);transform:skewY(-5.143deg)}
+ .wipe{top:calc(var(--gap)*-1);overflow:clip}.list{top:var(--gap)}
+ .wipe,.list,.edge{will-change:transform;transition:transform .36s cubic-bezier(.35,.2,.45,1)}
+ .wipe{transform:translateY(calc(100% + var(--gap)))}.list{transform:translateY(calc(-100% - var(--gap)*2))}.edge{transform:translateY(100%)}
+ #site:popover-open:not([data-shut]) :is(.wipe,.list,.edge){transform:translateY(0);transition:transform .46s cubic-bezier(.32,.72,0,1)}
  @starting-style{
-  #site:popover-open{clip-path:polygon(0 calc(100% + var(--lean)),100% 100%,100% calc(100% + var(--lean)),0 calc(100% + var(--lean)))}
-  #site:popover-open::before{clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% + var(--lean)))}
-  #site:popover-open::after{clip-path:polygon(0 0,100% 0,100% calc(100% + 5px),0 calc(100% + var(--lean) + 5px));visibility:visible}
+  #site:popover-open:not([data-shut]) .wipe{transform:translateY(calc(100% + var(--gap)))}
+  #site:popover-open:not([data-shut]) .list{transform:translateY(calc(-100% - var(--gap)*2))}
+  #site:popover-open:not([data-shut]) .edge{transform:translateY(100%)}
  }
 }
 /* A group on a phone unfolds in step with the one that folds, and the plus turns into the minus. */

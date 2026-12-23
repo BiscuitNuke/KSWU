@@ -18,7 +18,7 @@ h1{font-size:min(11.8vw,6.4rem)}
 @media(min-width:700px){
  #walk{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#top{grid-area:1/1/2/-1}#n1{grid-area:2/1/3/-1}#walk .box{grid-area:1/2/3/3;align-self:start;margin:0;height:calc(100svh - var(--bar))}
  #top>.copy{grid-template-rows:auto 1fr;min-height:max(calc(100svh - var(--bar)),560px)}#top .words{align-self:center;width:56%}#top .bar{width:56%}h1{font-size:min(6.5vw,17svh)}
- #walk .box img{object-position:68% 50%}.slab{display:block;position:absolute;inset:0;background:var(--k);clip-path:polygon(var(--from,60%) 100.2%,100% calc(100% - var(--rise,12%)),100% 100.2%)}
+ #walk .box img{object-position:50% 50%}.slab{display:block;position:absolute;inset:0;background:var(--k);clip-path:polygon(var(--from,60%) 100.2%,100% calc(100% - var(--rise,12%)),100% 100.2%)}
  #n1>.copy{width:40%;padding-right:clamp(16px,2vw,40px)}
  #n1 .intro,#n1 .steps>div{min-height:74svh;align-content:center;align-items:center;padding-top:0}#n1 .intro{min-height:96svh;display:grid}#n1 .steps>div:last-child{min-height:96svh}#n1>.copy{padding-top:0}
 }
@@ -63,8 +63,10 @@ h1{font-size:min(11.8vw,6.4rem)}
 
 /* Labels and the scan card on the rack. */
 [data-tag^=u]{color:var(--w);background:linear-gradient(90deg,transparent 24px,var(--k) 24px);padding-right:6px;padding-left:26px;margin-top:-.6em}[data-tag^=u]::before{content:"";position:absolute;left:4px;top:.6em;width:18px;height:1px;background:var(--o)}
-#scan{position:fixed;left:0;top:0;z-index:4;width:270px;background:var(--k);border:1px solid var(--o);padding:12px 14px;pointer-events:none;opacity:0;font:400 .8125rem/1.4 Mono,monospace}
-#scan.on{opacity:1}#scan b{display:block;font:italic 900 1.45rem/1 Display,sans-serif;color:var(--o);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}#scan p{color:var(--w);white-space:pre-line}#scan span{color:var(--o)}
+#scan{position:fixed;left:0;top:0;z-index:4;width:max-content;max-width:270px;background:var(--k);border:1px solid var(--o);padding:12px 14px;pointer-events:none;opacity:0;font:400 .8125rem/1.4 Mono,monospace}
+#scan.on{opacity:1}#scan b{display:block;font:italic 900 1.45rem/1 Display,sans-serif;color:var(--o);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}#scan p{color:var(--w);white-space:pre-line}#scan span{color:var(--o)}#scan :empty{display:none}#scan.bare{padding:7px 10px 5px}#scan.bare b{font-size:1rem;margin:0}
+/* The rack by hand. A finger that goes sideways turns a piece, one that goes up or down scrolls the page. */
+#walk{touch-action:pan-y pinch-zoom}#walk.over{cursor:pointer}#walk.turns{cursor:grab}#walk.held{cursor:grabbing;user-select:none}#pulls{margin-top:1.4rem}#pulled{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}#pulls:not([hidden]) .btn{min-width:9.6rem}[data-pull][role]{color:var(--w);cursor:pointer;border-bottom:2px dashed var(--o)}[data-pull][role]:hover,[data-pull][aria-pressed=true]{border-bottom-style:solid}
 /* Black under black has no edge of its own, so one orange cut parts them, on the slant of the site. */
 :is(#zones,#me){--rise:7vw;--cut:clamp(12px,1.7vw,34px);--air:clamp(14px,2.4vw,44px)}:is(#zones,#me)::before{content:"";display:block;height:calc(var(--air) + var(--rise) + var(--cut));background:var(--o);clip-path:polygon(0 calc(100% - var(--cut)),100% var(--air),100% calc(var(--air) + var(--cut)),0 100%)}:is(#zones,#me)>.sec{padding-top:clamp(32px,4.4vw,76px)}
 /* The rest of me. The desk PC lights its own corner, so the section stays black. */

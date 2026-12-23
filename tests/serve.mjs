@@ -37,6 +37,6 @@ export function serve(port = PORT, root = path.resolve("out")) {
     r.writeHead(status, { ...head, "content-length": body.length }); r.end(body);
   });
   app.feed = "loud";
-  return new Promise(ok => app.listen(port, "127.0.0.1", () => ok(app)));
+  return new Promise((ok, no) => app.on("error", no).listen(port, "127.0.0.1", () => ok(app)));
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) { const app = await serve(); app.feed = process.argv[2] ?? "loud"; console.log(`http://localhost:${PORT}/  with the ${app.feed || "missing"} feed`); }
