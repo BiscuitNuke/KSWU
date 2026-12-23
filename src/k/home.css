@@ -63,8 +63,10 @@ h1{font-size:min(11.8vw,6.4rem)}
 
 /* Labels and the scan card on the rack. */
 [data-tag^=u]{color:var(--w);background:linear-gradient(90deg,transparent 24px,var(--k) 24px);padding-right:6px;padding-left:26px;margin-top:-.6em}[data-tag^=u]::before{content:"";position:absolute;left:4px;top:.6em;width:18px;height:1px;background:var(--o)}
-#scan{position:fixed;left:0;top:0;z-index:4;width:270px;background:var(--k);border:1px solid var(--o);padding:12px 14px;pointer-events:none;opacity:0;font:400 .8125rem/1.4 Mono,monospace}
-#scan.on{opacity:1}#scan b{display:block;font:italic 900 1.45rem/1 Display,sans-serif;color:var(--o);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}#scan p{color:var(--w);white-space:pre-line}#scan span{color:var(--o)}
+#scan{position:fixed;left:0;top:0;z-index:4;width:max-content;max-width:270px;background:var(--k);border:1px solid var(--o);padding:12px 14px;pointer-events:none;opacity:0;font:400 .8125rem/1.4 Mono,monospace}
+#scan.on{opacity:1}#scan b{display:block;font:italic 900 1.45rem/1 Display,sans-serif;color:var(--o);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}#scan p{color:var(--w);white-space:pre-line}#scan span{color:var(--o)}#scan :empty{display:none}#scan.bare{padding:7px 10px 5px}#scan.bare b{font-size:1rem;margin:0}
+/* The rack by hand. A finger that goes sideways turns a piece, one that goes up or down scrolls the page. */
+#walk{touch-action:pan-y pinch-zoom}#walk.over{cursor:pointer}#walk.turns{cursor:grab}#walk.held{cursor:grabbing;user-select:none}#pulls{margin-top:1.4rem}#pulled{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}#pulls:not([hidden]) .btn{min-width:9.6rem}[data-pull][role]{color:var(--w);cursor:pointer;border-bottom:2px dashed var(--o)}[data-pull][role]:hover,[data-pull][aria-pressed=true]{border-bottom-style:solid}
 /* Black under black has no edge of its own, so one orange cut parts them, on the slant of the site. */
 :is(#zones,#me){--rise:7vw;--cut:clamp(12px,1.7vw,34px);--air:clamp(14px,2.4vw,44px)}:is(#zones,#me)::before{content:"";display:block;height:calc(var(--air) + var(--rise) + var(--cut));background:var(--o);clip-path:polygon(0 calc(100% - var(--cut)),100% var(--air),100% calc(var(--air) + var(--cut)),0 100%)}:is(#zones,#me)>.sec{padding-top:clamp(32px,4.4vw,76px)}
 /* The rest of me. The desk PC lights its own corner, so the section stays black. */
