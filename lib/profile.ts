@@ -199,7 +199,7 @@ export const projects: Project[] = [
         groups: ["security", "infrastructure"],
         stack: "ESXi / vCenter / TrueNAS / iSCSI / AD / PKI / Wazuh / Junos",
         facts: [
-            { value: "512 GB", label: "RAM across the cluster" },
+            { value: "512 GB", label: "RAM across four hosts" },
             { value: "100 TB", label: "raw storage" },
             { value: "2-tier", label: "PKI with an offline root" },
         ],
@@ -209,7 +209,7 @@ export const projects: Project[] = [
             "Overall, it's the reason I'm comfortable on a production network at work, as I've already made most of the mistakes at home.",
         ],
         did: [
-            "Built a vSphere HA cluster on Dell PowerEdge EPYC hosts with 512 GB of RAM, backed by TrueNAS over iSCSI with MPIO.",
+            "Built a vSphere HA cluster on Dell PowerEdge EPYC hosts, backed by TrueNAS over iSCSI with MPIO.",
             "Stood up Active Directory and a two-tier PKI (offline root, issuing CA, and working AIA/CDP), so vCenter signs in over LDAPS.",
             "Segmented the network on a Juniper EX4400 core and a UniFi UDM Pro Max, so household Wi-Fi stays away from the lab.",
             "Run FreeRADIUS for 802.1X and Technitium for split-horizon DNS.",

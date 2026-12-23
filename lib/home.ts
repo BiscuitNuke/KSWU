@@ -50,7 +50,7 @@ export const flows: { source: Zone; target: Zone; open: boolean; why: string }[]
 export const builds: { slug: string; num: string; label: string; live?: "attacks" | "heard"; proof?: string }[] = [
     { slug: "honeypot", num: day.attacks.toLocaleString("en-US"), live: "attacks", label: "attacks in the last 24 hours", proof: "See the live map" },
     { slug: "raskal", num: "9", label: "VMs on one small box", proof: "The twelve things that broke on the way" },
-    { slug: "hamlab", num: "512 GB", label: "RAM across the cluster", proof: "Read the build" },
+    { slug: "hamlab", num: "512 GB", label: "RAM across four hosts", proof: "Read the build" },
     { slug: "raskalai", num: "0", label: "frontier calls without my approval", proof: "Read the build" },
     { slug: "hambot", num: "15 min", label: "from push to running", proof: "Read the build" },
     { slug: "flight-wall", num: day.heard.toLocaleString("en-US"), live: "heard", label: "aircraft heard today", proof: "Read the build" },
