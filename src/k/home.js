@@ -320,7 +320,7 @@ const EGGS = [
   ["morse", -0.36, 1.86, "That's K2KSW in Morse. It's my callsign."],
   ["pins", -1.42, 1.13, "Check the pinout again. It's always DNS."],
   ["hex", -1.6, -0.42, "59 4F 55 is Y O U. You can finish it."],
-  ["engine", 1.52, 1.2, "That's the Baja's engine. Closed deck, still a project."],
+  ["engine", 1.52, 1.2, "That's the Baja's engine. Closed deck, still a project. The rest of it is further down."],
   ["plane", 1.72, -0.46, "That's for the Flight Wall. It shows the planes over the house, heard by my own antenna."],
   ["button", 0.76, 0.06, "You pressed it. Nothing happened."],
   ["paws", -0.42, 0.16, "Clover was here. The box is warm."],
@@ -369,22 +369,24 @@ const node = once(() => {
   const lamp = flat("#ffd08a"), bulb = mesh(new T.CylinderGeometry(0.021, 0.021, 0.012, 20), lamp, 0.046, 0.512, 0.706), call = ["-.-", "..---", "-.-", "...", ".--"].flatMap(l => [...[...l].flatMap(q => [...(q === "." ? [1] : [1, 1, 1]), 0]), 0, 0]); bulb.rotation.x = Math.PI / 2; bulb.castShadow = false; rig.add(bulb); while (call.at(-1) === 0) call.pop();
   const LIT = new T.Color("#ffd08a"), DARK = new T.Color("#4a2408"), blink = now => still || lazy || call[Math.floor(now % (call.length * 80 + 4000) / 80)];   // it stays on if the page doesn't draw all the time
   // Clover, who comes out when you find the paw prints. And a ring that marks what you touched.
-  const cat = clover(1.15); cat.visible = false; g.add(cat); const ring = new T.LineLoop(new T.BufferGeometry(), new T.LineBasicMaterial({ color: ORANGE, transparent: true })); { const v = []; for (let i = 0; i < 48; i++) v.push(Math.cos(i / 48 * 6.2832), 0, Math.sin(i / 48 * 6.2832)); ring.geometry.setAttribute("position", new T.Float32BufferAttribute(v, 3)); } ring.visible = false; g.add(ring);
+  const cat = clover(1.15); cat.visible = false; cat.traverse(o => { o.castShadow = true; }); g.add(cat); const ring = new T.LineLoop(new T.BufferGeometry(), new T.LineBasicMaterial({ color: ORANGE, transparent: true })); { const v = []; for (let i = 0; i < 48; i++) v.push(Math.cos(i / 48 * 6.2832), 0, Math.sin(i / 48 * 6.2832)); ring.geometry.setAttribute("position", new T.Float32BufferAttribute(v, 3)); } ring.visible = false; g.add(ring);
   let open = false, k = 0, t0 = -1e9, last = "", catT = -1e9; const got = new Set(), btn = $("#matbtn"), says = $("#matsay"), nest = $("#eggs");
+  // Until two of them are found, a dashed ring says where to try next: first the engine, then the paws.
+  const mark = () => { const next = got.size < 2 && ["engine", "paws"].find(n => !got.has(n)); spots.forEach(({ b }, i) => b.toggleAttribute("data-try", EGGS[i][0] === next)); };
   const spots = EGGS.map(([id, x, z, text], i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Something on the mat, ${i + 1} of ${EGGS.length}`); b.addEventListener("click", () => {
-    got.add(id); b.dataset.got = ""; last = id; t0 = performance.now(); ring.position.set(x, 0.01, z); ring.visible = true; if (id === "paws") { catT = t0; cat.visible = true; } if (id === "button") { const m = rig.children[0]; m.position.y = 0.001; }
-    says.textContent = `${text} ${got.size === EGGS.length ? "That's all seven." : `${got.size} of ${EGGS.length}.`}`; poke(); }); nest.append(b); return { b, at: v3(x, 0, z) }; });
+    got.add(id); b.dataset.got = ""; mark(); last = id; t0 = performance.now(); ring.position.set(x, 0.01, z); ring.visible = true; if (id === "paws") { catT = t0; cat.visible = true; } if (id === "button") { const m = rig.children[0]; m.position.y = 0.001; }
+    says.textContent = `${text} ${got.size === EGGS.length ? "That's all seven." : `${got.size} of ${EGGS.length}.`}`; poke(); }); nest.append(b); return { b, at: v3(x, 0, z) }; }); mark();
   const lift = on => { open = on; btn.setAttribute("aria-pressed", on); btn.textContent = on ? "Put it back" : "Look under it"; says.textContent = on ? (got.size ? `${got.size} of ${EGGS.length} found.` : "There are seven things on this mat. Tap around.") : ""; poke(); };
   btn.addEventListener("click", () => lift(!open)); addEventListener("ksw:mat", () => lift(true)); $("#matctl").hidden = false;
   const cam = camera(26), where = v3(0, 0, 0), look = v3(0, 0, 0), over = v3(MX, 9.6, MZ + 3.4), down = v3(MX, 0, MZ), box1 = corners(-2.09, 0, -1, 2.41, 0, 2.05).concat(corners(-0.5, 1.33, 0.2, 0.5, 1.33, 0.2)), box2 = corners(MX - 2.25, 0, MZ - 1.55, MX + 2.25, 0, MZ + 1.55), pts = box1.map(p => p.clone());
   return { s, cam, draw(now, r, R) {
     lamp.color.copy(blink(now) ? LIT : DARK); k += ((open ? 1 : 0) - k) * (still ? 1 : 0.09); if (Math.abs((open ? 1 : 0) - k) > 0.002) poke(); else k = open ? 1 : 0;
     const p = smooth(0, 0.42, (H - R.y) / (R.h + H)), a = mix(-0.24, -0.06, p), q = smooth(0, 1, k); nest.hidden = !open || k < 0.95; where.set(Math.sin(a) * 10, mix(3.8, 3.6, p), Math.cos(a) * 10); look.set(0, 0.45, 0.3); where.lerp(over, q); look.lerp(down, q);
-    rig.position.set(0, Math.sin(q * Math.PI) * 0.5, -5.5 * q); rig.visible = q < 0.98; box1.forEach((v, i) => pts[i].copy(v).lerp(box2[Math.min(i, box2.length - 1)] || box2[7], q));
+    rig.position.set(0, 0.5 * smooth(0, 0.3, q), -6.5 * q); rig.visible = q < 0.85; box1.forEach((v, i) => pts[i].copy(v).lerp(box2[Math.min(i, box2.length - 1)] || box2[7], q));
     const shake = last === "button" && !still ? Math.max(0, 1 - (now - t0) / 400) : 0; g.position.set(Math.sin(now / 17) * 0.025 * shake, 0, Math.cos(now / 13) * 0.02 * shake); if (shake) poke();
     fit(cam, where, look, pts, { x: R.x + 6, y: R.y + R.h * 0.03, w: R.w - 12, h: R.h * 0.92 }, 0.15 * (1 - q));
     if (ring.visible) { const w = clamp((now - t0) / 900); ring.scale.setScalar(0.1 + w * 0.55); ring.material.opacity = still ? 0.9 : 1 - w; if (w < 1) poke(); }
-    if (cat.visible) { const w = (now - catT) / 1000, up = still ? 1 : smooth(0, 0.4, w) * (1 - smooth(5, 5.6, w)); cat.position.set(-0.3, 0.02 + up * 0.58, -0.35); cat.scale.setScalar(Math.max(0.001, up)); cat.rotation.set(-0.5, still ? 0 : smooth(0, 2.4, w) * Math.PI * 4, 0); if (w < 5.7) poke(); else cat.visible = still; }
+    if (cat.visible) { const w = (now - catT) / 1000, up = still ? 1 : smooth(0, 0.4, w) * (1 - smooth(5, 5.6, w)); const land = still ? 1 : smooth(1.3, 1.75, w); cat.position.set(-0.42, 0.02 + up * mix(1, 0.44, land), -0.12); cat.scale.setScalar(Math.max(0.001, up)); cat.rotation.set(-0.8, still ? 0 : smooth(0, 1.7, w) * Math.PI * 2 + 0.16 * Math.sin(w * 1.6) * land, 0); /* she jumps out, turns once and lands on the mat */ if (w < 5.7) poke(); else cat.visible = still; }
     if (open) spots.forEach(({ b, at }) => { probe.copy(at).project(cam); b.style.transform = `translate(${((probe.x * 0.5 + 0.5) * W - R.x).toFixed(1)}px,${((-probe.y * 0.5 + 0.5) * H - R.y).toFixed(1)}px)`; });
     const hit = [0, 0, 0, 0, 0, 0]; wires.forEach(({ m, long, far, a, b, o }, i) => { const out = tide.d * a / far + o, back = tide.d * b / far + o * 1.7; send(m, long, far, out, back); const x = (back + 0.5) % 1 - 0.5, n = i < 4 ? i : 4 + (i - 4 >> 1); hit[n] = Math.max(hit[n], tide.k * Math.exp(-x * x * 160)); });
     hit.forEach((k, i) => leds.setColorAt(i, hue.lerpColors(RED3, FLASH, k))); leds.instanceColor.needsUpdate = true;
@@ -401,6 +403,7 @@ const seal = once(() => {
   return { s, cam, draw(now, r, R) { from ||= now; const p = clamp((H - R.y) / (R.h + H)) - 0.5; g.rotation.set(tx + p * 0.5, ty + (still ? 0 : (now - from) / 9000), tz + p * 2.4); all.rotation.set(hand.y, hand.x, 0); frameBox(cam, where, look, R, 1, 0.4); } };
 });
 
+for (const e of $$(".tip")) e.hidden = false;   // the pictures can't do any of it, so without the 3D nobody hears about it
 /* ── The scan card. It names what the mouse is on: a piece of the rack, or a project ── */
 
 // A piece that has nothing to say gets a small label with its name, not an empty card.

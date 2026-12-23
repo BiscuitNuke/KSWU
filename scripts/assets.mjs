@@ -13,12 +13,24 @@ const posix = p => p.split(path.sep).join("/"), ships = f => process.env.KSW_KIT
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(TMP, { recursive: true });
 
+// The 3D library comes with every material and with VR. This site draws with the standard, the basic and the shadow material, so the rest stays out.
+// If a new version of the library names something differently, the build stops here and says so.
+const UNUSED = { mats: ["backgroundCube", "cube", "distance", "equirect", "linedashed", "meshlambert", "meshmatcap", "meshnormal", "meshphong", "meshtoon", "points", "sprite"], parts: /^(batching|bumpmap|clearcoat|displacementmap|gradientmap|iridescence|lights_(toon|phong|lambert)|logdepthbuf|matcap|morph|skin|transmission|clipping_planes)\w*$/ };
+const VR = `class WebXRManager { constructor() { this.enabled = this.isPresenting = false; for (const f of ["addEventListener", "removeEventListener", "dispose", "setAnimationLoop"]) this[f] = () => {}; this.hasDepthSensing = () => false; this.getEnvironmentBlendMode = () => "opaque"; } }\n`;
+const lean = { name: "lean", setup(b) { b.onLoad({ filter: /three[\\/]build[\\/]three\.module\.js$/ }, ({ path: file }) => {
+    let code = readFileSync(file, "utf8"), n = 0; const need = (ok, what) => { if (!ok) throw new Error(`scripts/assets.mjs: the 3D library has no ${what} any more. Look at UNUSED and VR.`); };
+    const empty = name => { const was = code; code = code.replace(new RegExp(`^((?:const|var) ${name.replace("$", "\\$")} = )"(?:[^"\\\\]|\\\\.)*";$`, "m"), '$1"";'); need(was !== code, name); n++; };
+    for (const m of UNUSED.mats) for (const end of ["vert", "frag"]) { const name = code.match(new RegExp(`^\\t${m}_${end}: ([\\w$]+),?$`, "m"))?.[1]; need(name, `${m}_${end}`); empty(name); }
+    for (const [, name] of [...code.matchAll(/^(?:const|var) (\w+) = "/gm)]) if (UNUSED.parts.test(name)) empty(name); need(n > 40, "parts of the shaders by these names");
+    const from = code.indexOf("class WebXRManager extends"), to = code.indexOf("\n}\n", from); need(from > 0 && to > from, "WebXRManager"); return { contents: code.slice(0, from) + VR + code.slice(to + 3), loader: "js" };
+}); } };
+
 // A page loads ui.js or its own <page>-ui.js, and later the scene file that calls run([...]). All the others are parts of those.
 const scripts = files(SRC).filter(f => f.endsWith(".js") && (/(^|[/-])ui\.js$/.test(posix(f)) || /^run\(\[/m.test(readFileSync(f, "utf8"))) && ships(f));
 // What a page loads first is one file with all it needs. In parts it is 1 KB more, and most visitors see one page. The scenes share the 3D engine, so those are in parts.
 const first = scripts.filter(f => /ui\.js$/.test(f)), scene = scripts.filter(f => !first.includes(f));
 await build({ entryPoints: first, outdir: TMP, outbase: SRC, bundle: true, format: "esm", minify: true, target: "es2022", legalComments: "none", logLevel: "warning" });
-await build({ entryPoints: scene, outdir: TMP, outbase: SRC, bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", legalComments: "none", chunkNames: "part-[hash]", logLevel: "warning" });
+await build({ entryPoints: scene, outdir: TMP, outbase: SRC, bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", legalComments: "none", chunkNames: "part-[hash]", logLevel: "warning", plugins: [lean] });
 await build({ entryPoints: files(SRC).filter(f => f.endsWith(".css") && ships(f)), outdir: TMP, outbase: SRC, bundle: true, minify: true, external: ["*.woff2", "*.webp"], target: ["chrome120", "safari17", "firefox128"], logLevel: "warning" });
 // A second pass over each script. It takes out 4% more, mostly in the 3D library.
 await swc.loadBindings();

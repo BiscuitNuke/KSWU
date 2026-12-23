@@ -66,14 +66,14 @@ export default function Home() {
             <div className="box"><Pic name="home/still-top" alt="My homelab: a 48U rack with switches, patch panels, servers and storage." phone={700} first /></div>
             <section className="k" id="n1"><div className="copy" id="lab">
                 <div className="intro" data-step=""><div className="stack"><h2><span className="nb">Here's mine,</span> <span className="nb">taken apart.</span></h2>
-                    <p>N1 is my homelab, a 48U rack in my basement, and the house runs on it. Every Ethernet run lands here. Built, racked, and wired by me. <span id="hint" /></p>
+                    <p>N1 is my homelab, a 48U rack in my basement, and the house runs on it. Every Ethernet run lands here. Built, racked, and wired by me. <Hint>Click or tap a piece to pull it out, then drag to turn it.</Hint></p>
                     <div className="acts" id="pulls" hidden><button className="btn two" type="button">Pull one out</button><button className="btn two" type="button" hidden>Next</button></div><p id="pulled" role="status" /></div></div>
                 <div className="steps">
                     <Step title="Everything comes in here"><p>The <Pull slot={4}>UDM Pro Max</Pull> is the edge. Every zone has its own rules, and the honeypot gets one with no route home.</p></Step>
                     <Step title="One switch in the middle"><p>A <Pull slot={10}>Juniper EX4400</Pull> is the core. It also runs 10G fiber up to Raskal, the little box this site lives on.</p></Step>
                     <Step title="Four hosts" id="hosts-h"><p><Pull slot={17}>Dell EPYC hosts</Pull> with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. The middle two are the HamCluster, with vSphere HA. The first one runs vCenter, and it stands alone like the fourth. <span id="hosts-say" /></p><a className="go" href="/projects/hamlab/">Read the HamLab build</a></Step>
                     <Step title="Two paths to every disk"><p>The <Pull slot={24}>HL15</Pull> is TrueNAS, 100 TB raw, shared over iSCSI on two separate paths. I swapped a power supply once and 3 backplane segments went dark.</p></Step>
-                    <Step title="And it stays up"><p>Two <Pull slot={43}>UPS units</Pull> sit at the bottom. When memory, swap or a machine goes, Alertmanager tells me on Discord.</p></Step>
+                    <Step title="And it stays up"><p>Two <Pull slot={43}>UPS units</Pull> sit at the bottom. When memory, swap or a machine goes, Alertmanager tells me on Discord. <Hint>Somebody walked on the top one.</Hint></p></Step>
                 </div></div>{labels.map(([slot, name]) => <Tag key={slot} name={`u${slot}`}>{name}</Tag>)}</section>
         </div>
         <div id="scan" aria-hidden="true"><b /><p /><span /></div>
@@ -86,7 +86,7 @@ export default function Home() {
         </div><Tag name="hour">{null}</Tag></section>
 
         <section className="k" id="zones" aria-labelledby="z-h"><div className="copy sec split">
-            <div className="stack"><h2 id="z-h">OK, you're in. Now what?</h2><div className="lede">Pick something to own and see how far you get.</div><p>These are my real rules. I tested the honeypot's from the box itself. <a href="/matrix/">The ATT&amp;CK matrix</a> shows what each piece stops.</p>
+            <div className="stack"><h2 id="z-h">OK, you're in. Now what?</h2><div className="lede">Pick something to own and see how far you get. <Hint>The boards work as buttons too.</Hint></div><p>These are my real rules. I tested the honeypot's from the box itself. <a href="/matrix/">The ATT&amp;CK matrix</a> shows what each piece stops.</p>
                 <div id="own" className="pick" role="group" aria-label="Pick a zone to own" hidden>{(["honeypot", "internet", "servers"] as const).map((z, i) => <button key={z} type="button" data-z={z} aria-pressed={!i}>{big(zones[z].replace("the ", ""))}</button>)}</div>
                 <div id="flows" aria-live="polite">{(["honeypot", "internet", "servers"] as const).map((z, i) => <ul key={z} data-z={z} className={i ? "mute" : undefined}>{flows.filter(f => f.source === z).map(f => <li key={f.why} className={f.open ? undefined : "no"}><i>{big(zones[f.source].replace("the ", ""))}: </i><b>{`${f.open ? "Gets to" : "Stopped at"} ${zones[f.target]}`}</b> {f.why}</li>)}</ul>)}</div></div>
             <div className="box"><Pic name="home/still-zones" phone={900} /></div>
@@ -98,30 +98,34 @@ export default function Home() {
                     <div><strong>{c.claim}</strong><p>{c.result}</p></div><time dateTime={c.checked}>{`Checked ${date(c.checked)}`}</time>
                     <details><summary>Check it</summary><div className="cmd"><code tabIndex={0}>{c.command}</code><button className="cp" type="button">Copy</button></div></details></div>)}</div></div>
             <div className="box"><img src="/knot.svg" alt="" width="800" height="800" loading="lazy" /></div></div>
-            <p className="knot copy">The knot is tied from this build's commit, <span>{commit}</span>{`, from ${date(built * 1000)}. Change the code and it ties itself differently.`}</p></section>
+            <p className="knot copy">The knot is tied from this build's commit, <span>{commit}</span>{`, from ${date(built * 1000)}. Change the code and it ties itself differently. `}<Hint>Drag it.</Hint></p></section>
 
-        <section className="k" id="work" aria-labelledby="w-h"><div className="copy sec"><h2 id="w-h">Stuff I've built.</h2><p className="why">Some for school, most because I wanted it to exist.</p>
+        <section className="k" id="work" aria-labelledby="w-h"><div className="copy sec"><h2 id="w-h">Stuff I've built.</h2><p className="why">Some for school, most because I wanted it to exist. <Hint>Point at one and it opens. The cat does tricks.</Hint></p>
             <div className="rows">{builds.map(b => { const p = getProject(b.slug)!; return <Row key={b.slug} href={`/projects/${b.slug}/`} name={p.name} object={b.slug} num={b.live ? <span data-feed={b.live}>{b.num}</span> : b.num} label={b.live ? saved[b.live] : b.label}
                 scan={[p.name, p.status, `TYPE   ${p.kind}`, `SINCE  ${to(p.dates)}`, "THREAT low"].join("|")}>{p.hook}</Row>; })}</div>
             <p className="more">Also: {more.map((p, i) => <span key={p.slug}>{i ? i === more.length - 1 ? " and " : ", " : ""}<a href={`/projects/${p.slug}/`}>{p.name}</a></span>)}. <a href="/projects/">{`All ${projects.length} projects`}</a>, including the hardware and the truck.</p></div></section>
 
         <section className="o" id="n2" aria-labelledby="n-h"><div className="copy sec split">
-            <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff.</p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
+            <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff. <Hint>There are seven things hidden under it. One of them purrs.</Hint></p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
                 <div className="acts" id="matctl" hidden><button className="btn" id="matbtn" type="button" aria-pressed="false">Look under it</button></div><p id="matsay" role="status" /></div>
             <div className="box"><Pic name="home/still-n2" alt="N2, the small server that this site runs on." phone={900} /><div id="eggs" hidden /></div></div></section>
 
         <section className="k" id="jobs" aria-labelledby="j-h"><div className="copy sec"><h2 id="j-h">Where I work.</h2><div className="jb">
             {experience.map(j => <div key={j.company}><h3>{j.company}</h3><p>{j.role}<time>{to(j.dates)}{j.role.startsWith(j.team) ? "" : ` · ${j.team}`}{j.note && ` · ${to(j.note).replace(j.team + " ", "").replace(" · ", " ")}`}</time></p><p>{whole(j.points.join(" "))}</p></div>)}
-            <div><h3>School and certs</h3><p>{school}</p></div></div></div><div className="box floor"><Pic name="home/still-dots" phone={900} /></div><p className="dots copy">8,000 dots. There are more access points than that.</p><Tag name="n-net">{null}</Tag></section>
+            <div><h3>School and certs</h3><p>{school}</p></div></div></div><div className="box floor"><Pic name="home/still-dots" phone={900} /></div><p className="dots copy">8,000 dots. There are more access points than that. <Hint>Point at one to see where its cable goes.</Hint></p><Tag name="n-net">{null}</Tag></section>
 
         <section className="k" id="me" aria-labelledby="m-h"><div className="copy sec split">
-            <div className="stack"><h2 id="m-h">The rest of me.</h2><p>This is my desk. Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there.</p>
+            <div className="stack"><h2 id="m-h">The rest of me.</h2><p>This is my desk. Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there. <Hint>Click it. Click any other part to take it out, then drag to turn it.</Hint></p>
                 <div className="acts"><button className="btn" id="power" type="button" hidden>Shut it down</button><button className="btn two" id="apart" type="button" aria-pressed="false" hidden>Take it apart</button></div><p id="mesay" role="status" /></div>
             <div className="box"><Pic name="home/still-desk" alt="My desk PC: two computers in one case, with red water cooling tubes." phone={900} /></div></div>
             {Object.entries(desk).map(([k, [name, note]]) => <Tag key={k} name={`d-${k}`}>{name}<small>{note}</small></Tag>)}
-            <dl className="copy off">{offClock.map(o => <div key={o.label}><dt>{o.label}<svg viewBox="0 0 64 64" aria-hidden="true">{drawings[o.label].map(d => <path key={d} d={d} />)}</svg></dt><dd>{whole(o.text)}{o.href && <> <a href={o.href}>{o.link}</a></>}</dd></div>)}</dl></section>
+            <dl className="copy off">{offClock.map(o => <div key={o.label}><dt>{o.label}{o.href ? <a href={o.href} tabIndex={-1} aria-hidden="true">{sketch(o.label)}</a> : sketch(o.label)}</dt><dd>{whole(o.text)}{o.href && <> <a href={o.href}>{o.link}</a>. <Hint>Its engine is on the mat under N2.</Hint></>}</dd></div>)}</dl></section>
     </Page>;
 }
+
+/** What can be done by hand. Only the 3D can do it, so the 3D shows these lines. */
+function Hint({ children }: { children: string }) { return <span className="tip" hidden>{children}</span>; }
+const sketch = (label: string) => <svg viewBox="0 0 64 64" aria-hidden="true">{drawings[label].map(d => <path key={d} d={d} />)}</svg>;
 
 /** The end of Home is his card, and the footer sits below it. */
 function Contact() {

@@ -38,7 +38,7 @@ function plane() {
 
 const TALL = 1.12, SEAT = 0.53;   // the size of her picture, and how far below its middle her paws are
 function cat() {
-  const g = new T.Group(), c = clover(TALL), sheet = new T.PlaneGeometry(TALL, TALL, 1, 10), flat = sheet.attributes.position.array.slice(); c.children.forEach(p => { p.geometry = sheet; }); c.position.y = SEAT; g.position.y = -SEAT; g.add(c);
+  const g = new T.Group(), c = clover(TALL), sheet = c.children[0].geometry, flat = sheet.attributes.position.array.slice(); c.position.y = SEAT; g.position.y = -SEAT; g.add(c);
   // She is a sheet of card. It turns, leans and bends a little, and her ears come after. Her face keeps its shape.
   g.bend = (back, ears) => { const p = sheet.attributes.position; for (let i = 0; i < p.count; i++) { const y = flat[i * 3 + 1] / TALL + 0.5; p.setZ(i, back * y * y); p.setX(i, flat[i * 3] + ears * smooth(0.6, 1, y)); } p.needsUpdate = true; };
   return g;

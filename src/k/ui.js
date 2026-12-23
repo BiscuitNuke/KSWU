@@ -86,12 +86,13 @@ const boot = () => {
 addEventListener("ksw:boot", boot);
 const jump = (id, line) => () => { if (go(id) && line) say(line); };
 const cmds = {
-  help: () => say("break   attacks   own <zone>   verify   ls   open <page>   n2   mat   clover   desk   jobs   card   resume   whoami   boot   clear", "zones: honeypot, internet, servers"),
+  help: () => say("break   attacks   own <zone>   verify   ls   open <page>   n2   mat   clover   desk   jobs   card   resume   whoami   secrets   boot   clear", "zones: honeypot, internet, servers."),
   break: jump("n1", "taking N1 apart."), fix: jump("top", "back in one piece."), home: () => $("#n1") ? go("top") : visit("/"),
   attacks: () => visit("/attacks/"), n2: jump("n2"), verify: jump("proof"), jobs: jump("jobs"), card: jump("contact"), mat: jump("n2"), clover: jump("work", "Clover runs the place."), desk: jump("me", "two PCs, two loops, one card."), "8": jump("me"), own: jump("zones"),
   ls: () => say($$(".there a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")), whoami: () => say("K. WITTSTRUCK, K2KSW. network tech, RIT NetComm. computing security BS/MS.", "threat: friendly · low"), resume: () => { visit("/resume/"); say("opening the resume."); }, contact: () => visit("/contact/"), boot, clear: shut,
+  secrets: () => say("seven things under N2, a cat that hops, an eight of clubs, paw prints on a UPS, half a Baja.", "try: mat   clover   8"),
   "3d": () => { if (!scene) return say("no 3D on this page."); world(); say("loading the 3D."); },
-  open: n => { const a = n && $$("#site a").find(x => x.href.toLowerCase().includes(`/${n.replaceAll(" ", "-")}/`) || x.firstElementChild.textContent.toLowerCase() === n); if (!a) return say("no page called that. open the Menu and type to search."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit. there's a back button."),
+  open: n => { const a = n && $$("#site a").find(x => x.href.toLowerCase().includes(`/${n.replaceAll(" ", "-")}/`) || x.firstElementChild.textContent.toLowerCase() === n); if (!a) return say("no page called that. open the Menu and type to search."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit."),
 };
 form.addEventListener("submit", e => { e.preventDefault(); const t = input.value.trim().toLowerCase(); if (up()) { const hit = t && seen()[0]; if (!t) return; if (hit) return hit.click(); leave(); } past.push(t); at = past.length; input.value = ""; const [c, ...a] = t.split(/\s+/); if (!c) return; shut(); const rest = a.join(" "); if (Object.hasOwn(ksw.cmds, c)) ksw.cmds[c](rest); else if (Object.hasOwn(cmds, c)) cmds[c](rest); else say(c + ": not found. try: help"); });
 input.addEventListener("keydown", e => { if (up()) { if (e.key === "ArrowDown") { seen()[0]?.focus(); e.preventDefault(); } return; } if (e.key === "ArrowUp" && at > 0) { input.value = past[--at]; e.preventDefault(); } else if (e.key === "ArrowDown") { at = Math.min(past.length, at + 1); input.value = past[at] || ""; } });

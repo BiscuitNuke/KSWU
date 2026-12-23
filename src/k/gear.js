@@ -217,12 +217,14 @@ function insides(kind, h, d) {                // looking down with the lid off. 
 }
 /* ── Clover ──────────────────────────────────────────────── */
 
-// A die-cut standee: the same picture front and back, with a stack of cut-outs between for the edge.
+// A thick die-cut of her. The picture's alpha is also its height: 0.5 is the edge, and from there it swells up to the face, so light and a glint move over it.
 const cutout = (() => { let t; return () => { if (t) return t; const c = document.createElement("canvas"); c.width = c.height = 8; t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const im = new Image(); im.src = new URL("img/gear/clover.webp", import.meta.url).href; im.decode().then(() => { t.dispose(); t.image = im; t.needsUpdate = true; poke(); }, () => {}); return t; }; })();
 function clover(size) {
-  const g = new T.Group(), map = cutout(), face = new T.MeshBasicMaterial({ map, alphaTest: 0.5, side: 2, toneMapped: false }), core = new T.MeshBasicMaterial({ map, alphaTest: 0.5, side: 2, color: "#8a4a08", toneMapped: false }), N = 7, D = size * 0.045;
-  core.onBeforeCompile = m => { m.fragmentShader = m.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb=diffuse;"); };
-  for (let i = 0; i < N; i++) { const p = new T.Mesh(new T.PlaneGeometry(size, size), i === 0 || i === N - 1 ? face : core); p.position.z = (i / (N - 1) - 0.5) * D; g.add(p); } return g;
+  const g = new T.Group(), map = cutout(), N = 9, D = size * 0.09, sheet = new T.PlaneGeometry(size, size, 36, 36), look = (color, back) => { const m = new T.MeshBasicMaterial({ map, alphaTest: 0.5, side: 2, color, toneMapped: false }); m.customProgramCacheKey = () => "cat" + back;
+    m.onBeforeCompile = q => { const f = (at, add) => { q.fragmentShader = q.fragmentShader.replace(at, at + "\n" + add); }; if (!back) return f("#include <map_fragment>", "diffuseColor.rgb=diffuse;");
+      q.vertexShader = q.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed.z+=${(back * size * 0.2).toFixed(4)}*max(0.,texture2D(map,uv).a-.5);`).replace("#include <common>", "#include <common>\nuniform sampler2D map;"); f("#include <common>", "uniform mat3 normalMatrix;");
+      f("#include <map_fragment>", `vec2 e=vec2(.012,0.);vec3 n=normalize(normalMatrix*vec3(texture2D(map,vMapUv-e.xy).a-texture2D(map,vMapUv+e.xy).a,texture2D(map,vMapUv-e.yx).a-texture2D(map,vMapUv+e.yx).a,${(back * 0.12).toFixed(2)}));diffuseColor.rgb=diffuseColor.rgb*(.62+.46*max(0.,dot(n,normalize(vec3(-.45,.6,.75)))))+.3*pow(max(0.,dot(n,normalize(vec3(-.3,.45,1.)))),26.);`); }; return m; };
+  for (let i = 0; i < N; i++) { const end = i === N - 1 ? 1 : i ? 0 : -1, p = new T.Mesh(sheet, look(end ? "#ffffff" : i % 2 ? "#c9b699" : "#e6d6bd", end)); p.position.z = (i / (N - 1) - 0.5) * D; g.add(p); } return g;
 }
 
 /* ── N2, from the real one: gateway, MS-01, name plate, KVM ─ */
