@@ -7,6 +7,7 @@ import { each, sum } from "./day.js";
 import { BLUE, FIBER, KVM } from "./cables.js";
 import { listed } from "./hosts.js";
 import { DUCT, JACKS, LEADS, end } from "./ports.js";
+import { network } from "./net.js";
 import { VIEW, knot } from "./knot.js";
 
 const data = JSON.parse(document.getElementById("data").textContent), ksw = window.ksw, attack = $("#attack");
@@ -14,7 +15,7 @@ const data = JSON.parse(document.getElementById("data").textContent), ksw = wind
 // What flows, flows while the visitor does something: a scroll, the mouse, a tap. It slows down and stops about two seconds after that.
 const tide = { t: 0, d: 0, v: 0, y: 0, k: 0, push: 0, then: 0, step(now) { const gone = now - tide.then, dt = Math.min(60, gone) / 1000; tide.then = now; if (tide.push) poke(); tide.push = Math.max(0, tide.push - Math.min(600, gone) / 2400); tide.k = still ? 0 : smooth(0, 0.6, tide.push); tide.t += dt * tide.k;
   if (dt) { tide.v += (Math.min(4, Math.abs(scrollY - tide.y) / dt / 1000) - tide.v) * 0.15; tide.d += dt * tide.k * (0.6 + tide.v * 1.5); } tide.y = scrollY; } };   // d is the data in the cables: the faster the scroll, the faster it runs
-for (const e of ["scroll", "pointermove", "pointerdown", "keydown", "ksw:own"]) addEventListener(e, () => { tide.push = 1; }, { passive: true });
+for (const e of ["scroll", "pointermove", "pointerdown", "keydown", "ksw:own"]) addEventListener(e, () => { if (!still) tide.push = 1; }, { passive: true });
 
 // Light that runs inside a cable. It is drawn in the material, so it bends with the cable and costs no draw call. One light every `far`, in one direction or both.
 const live = (color, glow, hot) => { const m = new T.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.05, emissive: glow }), u = { run: { value: new T.Vector4(1, 0, 0, 0) }, hot: { value: new T.Color(hot) }, two: { value: 1 } }; m.defines.USE_UV = ""; m.userData = u;
@@ -89,10 +90,10 @@ const rack = (() => {
   // Taking it apart: 0 is a working rack, 1 is every unit on its own, and all of it hangs on the scroll, so it also runs backwards.
   // First, from close by, a driver undoes the lowest unit. Then the others follow in a quick wave to the top: the screws wind out and drop, the unit gives a little and
   // slides straight out on its rails. When the last one is out, the frame goes back, and only then the stack opens up. So nothing ever passes through anything.
-  const last = units.length - 1, step = new T.Group(), bolts = [], slides = [], RUN = 0.052, FIRST = [[0.12, 0.215], [0.262, 0.315]];   // when the two screws that you see turn
+  const last = units.length - 1, step = new T.Group(), bolts = [], slides = [], RUN = 0.052; let first;   // the screw that the driver undoes
   units.forEach((u, i) => {
-    const low = i === last, all = holes(u.h); u.from = low ? 0.06 : 0.345 + (last - 1 - i) / (last - 1) * 0.2; u.free = low ? 0.325 : u.from + 0.07;
-    all.forEach((y, q) => [-1, 1].forEach(k => { const [on, off] = low ? FIRST[1 - q] : [u.from + q / all.length * 0.012, u.from + q / all.length * 0.012 + 0.055]; bolts.push({ u, k, y, on, off, low, big: Math.min(host(u.kind) ? 1.15 : 1.35, 1 + Math.max(0, last - i - 1) * 0.12), z: host(u.kind) ? 0.0615 : 0.0115, spin: 9 + (bolts.length * 7 % 5) }); }));
+    const low = i === last, all = holes(u.h); u.from = low ? 0.03 : 0.215 + (last - 1 - i) / (last - 1) * 0.25; u.free = low ? 0.2 : u.from + 0.07;
+    all.forEach((y, q) => [-1, 1].forEach(k => { const lead = low && q && k < 0, [on, off] = low ? [lead ? 0.07 : 0.1, 0.18] : [u.from + q / all.length * 0.012, u.from + q / all.length * 0.012 + 0.055]; bolts.push({ u, k, y, on, off, low, big: Math.min(host(u.kind) ? 1.15 : 1.35, 1 + Math.max(0, last - i - 1) * 0.12), z: host(u.kind) ? 0.0615 : 0.0115, spin: 9 + (bolts.length * 7 % 5) }); if (lead) first = bolts.at(-1); }));
     if (railed(u.kind)) for (const k of [-1, 1]) slides.push([u, k]);
   });
   const metal = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.36 }), sets = [false, true].map(low => { const l = bolts.filter(b => b.low === low), m = new T.InstancedMesh(screw(low), metal, l.length); m.frustumCulled = false; g.add(m); return [m, l]; }), bit = mesh(driver(), metal); bit.castShadow = bit.receiveShadow = false; g.add(bit);
@@ -104,15 +105,14 @@ const rack = (() => {
   // Two more parts to each rail: one stays in the frame, one goes half the way.
   const rail = x => { const m = parts(slides.map(([u, k]) => [k * x, u.y - 0.02, -0.75, 0.007, 0.036, 1.4, x > 0.56 ? "#6d6b70" : "#a3a0a6"])); frame.add(m); return m; }, middle = rail(0.557); rail(0.5655);
   const pose = e => {
-    const back = smooth(0.71, 0.86, e), k = smooth(0.83, 1, e);
+    const back = smooth(0.63, 0.8, e), k = smooth(0.78, 1, e);
     units.forEach((u, i) => { const give = smooth(u.free, u.free + 0.01, e), go = smooth(u.free + 0.014, u.free + 0.09, e), pull = 0.022 * give + (Math.max(0.4, u.out.z) - 0.022) * go, sag = 0.004 * give * (1 - smooth(u.free + 0.01, u.free + 0.03, e)); u.pull = pull; u.line.opacity = Math.max(go * (1 - go) * 4, k * 0.5); u.a.position.set(u.out.x * k, u.y - sag + u.out.y * k, mix(pull, u.out.z, k)); u.a.rotation.set(u.tip * k + sag * 2.5, u.turn * k, 0);   // three degrees at most, so the gear stays easy to read
       if (u.lid) { const o = u.kind === "parked" ? smooth(0, 0.5, u.q) : smooth(0.45, 1, k), there = 1 - smooth(0, 0.45, u.q), tall = u.kind === "hl15"; u.guts.visible = o > 0.01; u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; u.lid.material.opacity = there; u.lid.children[0].material.opacity = u.line.opacity * there; u.lid.visible = there > 0; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) * (1 - u.q) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
     frame.position.z = -2.2 * back; frame.scale.setScalar(1 + back * 0.25);
-    for (const [m, l] of sets) if (m.visible = e < 0.72) { l.forEach((b, i) => { undo(b, e); m.setMatrixAt(i, step.matrix); }); m.instanceMatrix.needsUpdate = true; }
-    // The driver: up from below, in, a small push into the slot, along with the screw, and out. Then to the one below it, faster.
-    if (bit.visible = e > 0.05 && e < 0.36) {
-      const [one, two] = sets[1][1].filter(b => b.k < 0).sort((a, b) => a.on - b.on), over = smooth(0.222, 0.246, e), b = over < 0.5 ? one : two, low = 1 - smooth(0.07, 0.1, e) + smooth(0.325, 0.36, e), gap = 0.11 * (1 - smooth(0.092, 0.109, e)) + 0.07 * Math.sin(Math.PI * smooth(0.215, 0.26, e)) + 0.11 * smooth(0.316, 0.332, e), push = 0.0022 * smooth(0.106, 0.112, e) * (1 - smooth(0.112, 0.12, e)); undo(b, Math.min(e, b.off));
-      bit.position.set(-0.588, mix(one.u.y + one.y, two.u.y + two.y, over) - 0.6 * low, b.z + mix(one.t, over < 0.5 ? one.t : two.t, over) * RUN + 0.0052 - push + gap); bit.rotation.z = step.rotation.z; b.t = smooth(b.on, b.off, e) && b.t; undo(b, e);
+    for (const [m, l] of sets) if (m.visible = e < 0.64) { l.forEach((b, i) => { undo(b, e); m.setMatrixAt(i, step.matrix); }); m.instanceMatrix.needsUpdate = true; }
+    // The driver: up from below, in, a small push into the slot, along with the screw, and out.
+    if (bit.visible = e > 0.025 && e < 0.24) {
+      undo(first, Math.min(e, first.off)); bit.position.set(-0.588, first.u.y + first.y - 0.6 * (1 - smooth(0.025, 0.055, e) + smooth(0.21, 0.24, e)), first.z + first.t * RUN + 0.0052 - 0.0022 * smooth(0.06, 0.064, e) * (1 - smooth(0.064, 0.07, e)) + 0.11 * (1 - smooth(0.048, 0.064, e) + smooth(0.184, 0.2, e))); bit.rotation.z = step.rotation.z; undo(first, e);
     }
     step.rotation.set(0, 0, 0);
     slides.forEach(([u, side], i) => { step.position.set(side * 0.557, u.y - 0.02, -0.75 + u.pull / 2 * (1 - back)); step.scale.set(0.007, 0.036, 1.4); step.updateMatrix(); middle.setMatrixAt(i, step.matrix); }); middle.instanceMatrix.needsUpdate = true;
@@ -157,10 +157,10 @@ const rack = (() => {
       // First right up to the corner of the lowest unit, where the driver works. Then a step back, and up along the rack with the screws. Then all the way back, as the stack needs the room.
       cam.near = 0.6; let calm = 0.3;
       if (!i && !still) {
-        const down = smooth(0, 0.085, e), up = smooth(0.32, 0.43, e), lowest = units[last].y, far = wide ? clamp(6 * R.h / W, 4.1, 9) : 3.4, near = wide ? 0.82 : 0.62;
-        aim.copy(away).normalize().lerp(corner, down).lerp(tall.copy(away).normalize(), up).normalize(); look.set(0, wide ? 0 : 0.8, 0).lerp(tall.set(-0.555, lowest - 0.012, 0.05), down).lerp(tall.set(0, mix(-1.6, 1.5, clamp((e - 0.35) / 0.29)), 0.2), up);
+        const down = smooth(0, 0.1, e), up = smooth(0.19, 0.3, e), lowest = units[last].y, far = wide ? clamp(6 * R.h / W, 4.1, 9) : 3.4, near = wide ? 1.7 : 1.3;
+        aim.copy(away).normalize().lerp(corner, down).lerp(tall.copy(away).normalize(), up).normalize(); look.set(0, wide ? 0 : 0.8, 0).lerp(tall.set(-0.555, lowest - 0.012, 0.05), down).lerp(tall.set(0, mix(-1.6, 1.5, clamp((e - 0.22) / 0.36)), 0.2), up);
         const d = Math.exp(mix(mix(Math.log(away.length() * (wide ? 1 : 0.7)), Math.log(near), down), Math.log(far), up)); if (wide) look.addScaledVector(tall.set(aim.z, 0, -aim.x).normalize(), -aside(R, d, 0.79 + 0.05 * down * (1 - up))); where.copy(look).addScaledVector(aim, d);
-        const out = smooth(0.69, 1, e); where.lerp(stops[1][0], out); look.lerp(stops[1][1], out); cam.near = clamp(d * 0.3, 0.12, 0.6); calm = 0.3 * Math.min(1, d / 5);
+        const out = smooth(0.61, 1, e); where.lerp(stops[1][0], out); look.lerp(stops[1][1], out); cam.near = clamp(d * 0.3, 0.12, 0.6); calm = 0.3 * Math.min(1, d / 5);
       }
       // Nothing here moves on its own. The scroll is the only thing that drives the rack, so it stands still when you do.
       frameBox(cam, where, look, R, 0.86, calm); handle(now, R); rims.forEach((l, k) => { l.intensity = [2, 1.5][k] * dusk; });
@@ -210,12 +210,13 @@ const city = once(() => {
   // Grab the chart and pull across it to move through the day.
   const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); return at; }, turn = e => { const at = under(e); hover(-1); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
   let pull = false; area.classList.add("grab"); area.addEventListener("pointerdown", e => { pull = true; area.setPointerCapture(e.pointerId); turn(e); }); area.addEventListener("pointermove", e => { if (pull) turn(e); else if (e.pointerType === "mouse") hover(under(e)); }); area.addEventListener("pointerleave", () => hover(-1)); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { pull = false; });
-  const cam = camera(30), A = v3(-5.2, 3.4, 15.5), B2 = v3(4.2, 4, 15.2), where = v3(0, 0, 0), look = v3(0, 1.4, 0);
+  const cam = camera(30), A = v3(-1.6, 3.7, 15.7), B2 = v3(0.6, 3.8, 15.7), where = v3(0, 0, 0), look = v3(0, 1.4, 0);
   return {
     s, cam,
     draw(now, r, B) {
-      const p = clamp((H * 0.4 - r.top) / r.height); where.lerpVectors(A, B2, smooth(0, 1, p));
-      const lay2 = R => { g.scale.y = clamp(R.h / R.w * 2.35, 0.5, 1.45); fit(cam, where, look, pts.map(q => q.clone().setY(q.y * g.scale.y)), R, 0.6, true); }, side = W * 0.03;
+      // It turns a little while it comes in, and then it stands still, so the numbers are easy to read.
+      const p = clamp((H * 0.8 - r.top) / (H * 0.65)); where.lerpVectors(A, B2, smooth(0, 1, p));
+      const lay2 = R => { g.scale.y = clamp(R.h / R.w * 2.35, 0.5, 1.45); fit(cam, where, look, pts.map(q => q.clone().setY(q.y * g.scale.y)), R, 0, true); }, side = W * 0.03;
       let R = wide ? { x: side, y: B.y + B.h * 0.14, w: W - side * 2, h: B.h * 0.86 - 12 } : { x: 10, y: B.y + 40, w: W - 20, h: B.h - 48 }; lay2(R);
       // The words stand on the side where the stacks are low, or above the chart. Lower it until no stack is behind them, from the first view of the scroll to the last.
       // Once for each size and day: worked out in each frame, the chart would jump while the page moves.
@@ -373,15 +374,15 @@ const node = once(() => {
   const spots = EGGS.map(([id, x, z, text], i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Something on the mat, ${i + 1} of ${EGGS.length}`); b.addEventListener("click", () => {
     got.add(id); b.dataset.got = ""; last = id; t0 = performance.now(); ring.position.set(x, 0.01, z); ring.visible = true; if (id === "paws") { catT = t0; cat.visible = true; } if (id === "button") { const m = rig.children[0]; m.position.y = 0.001; }
     says.textContent = `${text} ${got.size === EGGS.length ? "That's all seven." : `${got.size} of ${EGGS.length}.`}`; poke(); }); nest.append(b); return { b, at: v3(x, 0, z) }; });
-  const lift = on => { open = on; btn.setAttribute("aria-pressed", on); btn.textContent = on ? "Put it back" : "Look under it"; nest.hidden = !on; says.textContent = on ? (got.size ? `${got.size} of ${EGGS.length} found.` : "There are seven things on this mat. Tap around.") : ""; poke(); };
+  const lift = on => { open = on; btn.setAttribute("aria-pressed", on); btn.textContent = on ? "Put it back" : "Look under it"; says.textContent = on ? (got.size ? `${got.size} of ${EGGS.length} found.` : "There are seven things on this mat. Tap around.") : ""; poke(); };
   btn.addEventListener("click", () => lift(!open)); addEventListener("ksw:mat", () => lift(true)); $("#matctl").hidden = false;
   const cam = camera(26), where = v3(0, 0, 0), look = v3(0, 0, 0), over = v3(MX, 9.6, MZ + 3.4), down = v3(MX, 0, MZ), box1 = corners(-2.09, 0, -1, 2.41, 0, 2.05).concat(corners(-0.5, 1.33, 0.2, 0.5, 1.33, 0.2)), box2 = corners(MX - 2.25, 0, MZ - 1.55, MX + 2.25, 0, MZ + 1.55), pts = box1.map(p => p.clone());
   return { s, cam, draw(now, r, R) {
     lamp.color.copy(blink(now) ? LIT : DARK); k += ((open ? 1 : 0) - k) * (still ? 1 : 0.09); if (Math.abs((open ? 1 : 0) - k) > 0.002) poke(); else k = open ? 1 : 0;
-    const p = clamp((H - R.y) / (R.h + H)), a = mix(-0.62, 0.5, p), q = smooth(0, 1, k); where.set(Math.sin(a) * 10, mix(4.3, 2.9, p), Math.cos(a) * 10); look.set(0, 0.45, 0.3); where.lerp(over, q); look.lerp(down, q);
+    const p = smooth(0, 0.42, (H - R.y) / (R.h + H)), a = mix(-0.24, -0.06, p), q = smooth(0, 1, k); nest.hidden = !open || k < 0.95; where.set(Math.sin(a) * 10, mix(3.8, 3.6, p), Math.cos(a) * 10); look.set(0, 0.45, 0.3); where.lerp(over, q); look.lerp(down, q);
     rig.position.set(0, Math.sin(q * Math.PI) * 0.5, -5.5 * q); rig.visible = q < 0.98; box1.forEach((v, i) => pts[i].copy(v).lerp(box2[Math.min(i, box2.length - 1)] || box2[7], q));
-    const shake = last === "button" && !still ? Math.max(0, 1 - (now - t0) / 700) : 0; g.position.set(Math.sin(now / 17) * 0.05 * shake, 0, Math.cos(now / 13) * 0.04 * shake); if (shake) poke();
-    fit(cam, where, look, pts, { x: R.x + 6, y: R.y + R.h * 0.03, w: R.w - 12, h: R.h * 0.92 }, 0.6 * (1 - q));
+    const shake = last === "button" && !still ? Math.max(0, 1 - (now - t0) / 400) : 0; g.position.set(Math.sin(now / 17) * 0.025 * shake, 0, Math.cos(now / 13) * 0.02 * shake); if (shake) poke();
+    fit(cam, where, look, pts, { x: R.x + 6, y: R.y + R.h * 0.03, w: R.w - 12, h: R.h * 0.92 }, 0.15 * (1 - q));
     if (ring.visible) { const w = clamp((now - t0) / 900); ring.scale.setScalar(0.1 + w * 0.55); ring.material.opacity = still ? 0.9 : 1 - w; if (w < 1) poke(); }
     if (cat.visible) { const w = (now - catT) / 1000, up = still ? 1 : smooth(0, 0.4, w) * (1 - smooth(5, 5.6, w)); cat.position.set(-0.3, 0.02 + up * 0.58, -0.35); cat.scale.setScalar(Math.max(0.001, up)); cat.rotation.set(-0.5, still ? 0 : smooth(0, 2.4, w) * Math.PI * 4, 0); if (w < 5.7) poke(); else cat.visible = still; }
     if (open) spots.forEach(({ b, at }) => { probe.copy(at).project(cam); b.style.transform = `translate(${((probe.x * 0.5 + 0.5) * W - R.x).toFixed(1)}px,${((-probe.y * 0.5 + 0.5) * H - R.y).toFixed(1)}px)`; });
@@ -400,19 +401,6 @@ const seal = once(() => {
   return { s, cam, draw(now, r, R) { from ||= now; const p = clamp((H - R.y) / (R.h + H)) - 0.5; g.rotation.set(tx + p * 0.5, ty + (still ? 0 : (now - from) / 9000), tz + p * 2.4); all.rotation.set(hand.y, hand.x, 0); frameBox(cam, where, look, R, 1, 0.4); } };
 });
 
-/* ── Jobs: 8,000 access points, one dot each ─────────────── */
-
-const field = once(() => {
-  const s = new T.Scene(), v = new Float32Array(24000), cam = camera(30); for (let i = 0; i < 8000; i++) { v[i * 3] = ((i % 160) - 79.5) * 0.17; v[i * 3 + 2] = (Math.floor(i / 160) - 25) * 0.34; }
-  const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(v, 3));
-  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, px: { value: 1 }, at: { value: new T.Vector2() } },
-    vertexShader: "uniform float t,px;uniform vec2 at;varying float k;void main(){vec3 p=position;float d=distance(p.xz,at),e=distance(p.xz,vec2(6.,-3.));k=pow(max(0.,sin(d*1.6-t*2.2)),10.)*exp(-d*.16)+.75*pow(max(0.,sin(e*1.3-t*1.7)),14.)*exp(-e*.12);p.y+=k*.34;vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=px*(20.+k*34.)/-q.z;}",
-    fragmentShader: "varying float k;void main(){if(length(gl_PointCoord-.5)>.5)discard;gl_FragColor=vec4(mix(vec3(.95,.52,.05),vec3(1.,.957,.9),min(1.,k)),.34+k*.66);}" });
-  const pts = new T.Points(g, m); pts.frustumCulled = false; s.add(pts); const where = v3(0, 2.5, 9.4), look = v3(0, 0.35, 0); let x = -4;   // the rings start under the mouse
-  return { s, cam, draw(now, r, R) { const to = still || mouse.px < 0 ? -4 : mouse.sx * 9; x = Math.abs(to - x) < 0.004 ? to : x + (to - x) * 0.08; m.uniforms.t.value = 2.2 + (still ? 0 : tide.t); m.uniforms.px.value = gl.getPixelRatio() * H / 800; m.uniforms.at.value.set(x, 1.5); frameBox(cam, where, look, R, 0.01, 0.6); } };
-});
-
-$("#hint").textContent = "Click or tap a piece to pull it out, then drag to turn it.";   // the pictures can't do that, so they don't say it
 /* ── The scan card. It names what the mouse is on: a piece of the rack, or a project ── */
 
 // A piece that has nothing to say gets a small label with its name, not an empty card.
@@ -475,9 +463,9 @@ let driving = false; const HANDS = ["wheel", "touchstart", "keydown", "pointerdo
 function drive(ms, done) {
   if (driving) return; const part = $("#n1"), a = scrollY, b = part.getBoundingClientRect().top + a - (parseFloat(getComputedStyle(part).scrollMarginTop) || 0), start = performance.now(), end = () => { driving = false; for (const t of HANDS) removeEventListener(t, stop); }, stop = e => { if (e.timeStamp <= start) return; want = -1; end(); };   // not the key that started it
   driving = true; for (const t of HANDS) addEventListener(t, stop, { passive: true });
-  const move = () => { if (!driving) return; const t = still ? 1 : clamp((performance.now() - start) / ms); scrollTo({ top: a + (b - a) * smooth(0, 1, t), behavior: "instant" }); if (t < 1) requestAnimationFrame(move); else { end(); done?.(); poke(); } }; move();
+  const move = () => { if (!driving) return; const t = still ? 1 : clamp((performance.now() - start) / ms); scrollTo({ top: a + (b - a) * (t < 0.15 ? 3.92 * t * t : t > 0.85 ? 1 - 3.92 * (1 - t) ** 2 : 1.176 * (t - 0.075)), behavior: "instant" }); if (t < 1) requestAnimationFrame(move); else { end(); done?.(); poke(); } }; move();
 }
-$('#top a[href="#n1"]').addEventListener("click", e => { if (still || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); drive(6500, () => { location.hash = "n1"; }); });
+$('#top a[href="#n1"]').addEventListener("click", e => { if (still || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); drive(4600, () => { location.hash = "n1"; }); });
 // Somebody who asked for the 3D by hand gets the longer first view now. What was in the window stays in the window.
 if (!still && !walk.classList.contains("long")) { const n = $("#n1"), was = n.getBoundingClientRect().top; walk.classList.add("long"); if (was < H * 0.5) scrollBy({ top: n.getBoundingClientRect().top - was, behavior: "instant" }); }
 const dial = $(".dial"), hello = $("#top .words");
@@ -485,5 +473,5 @@ run([
   // While the opening words are still on screen, nothing from the rack may fly past them.
   { id: "#walk", scene: () => rack, tag: "u", bleed: q => { const t = hello.getBoundingClientRect(); return [q.width < W * 0.9 && t.bottom > 0 ? Math.min(0, q.left - t.right - 6) : 0, 0, 0, 0]; } },
   { id: "#attack", scene: city, tag: "hour" }, { id: "#zones", scene: zones, tag: "z-" }, { id: "#proof", scene: seal }, { id: "#work", scene: work },
-  { id: "#n2", scene: node, bleed: [0, 0, 0, 400] }, { id: "#jobs", scene: field }, { id: "#me", scene: desk, tag: "d-" }, { id: "#contact", scene: card, bleed: [80, 14, 80, 14] },
+  { id: "#n2", scene: node, bleed: [900, 0, 0, 2000] }, { id: "#jobs", scene: network(tide), tag: "n-" }, { id: "#me", scene: desk, tag: "d-" }, { id: "#contact", scene: card, bleed: [80, 14, 80, 14] },
 ], { frame: now => { tide.step(now); scan(); }, size: () => attack.style.setProperty("--dial", dial.offsetHeight + "px") });

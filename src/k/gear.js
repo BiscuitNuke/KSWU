@@ -72,7 +72,7 @@ function fuse(list, tint) {
 }
 // One screw: a round head with a cross in it, a washer, and a thread. Its middle is the front of the ear. The two that you see from close by are fine ones, with a real thread:
 // a turn to the left brings it out by PITCH, so the thread stands still in the hole while the screw comes out.
-const PITCH = 0.0085, turned = g => g.rotateX(Math.PI / 2), cross = (a, b) => [[a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a], [-a, -b], [a, -b], [a, -a], [b, -a], [b, a]];
+const PITCH = 0.017, turned = g => g.rotateX(Math.PI / 2), cross = (a, b) => [[a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a], [-a, -b], [a, -b], [a, -a], [b, -a], [b, a]];
 function screw(fine) {
   const head = new T.Shape(), x = new T.Shape(); head.absarc(0, 0, 0.0115, 0, Math.PI * 2); cross(fine ? 0.0025 : 0.0032, fine ? 0.0092 : 0.0098).forEach(([u, v], i) => x[i ? "lineTo" : "moveTo"](u, v)); head.holes.push(x);
   const thread = fine ? new T.PlaneGeometry(1, 1, 20, 72) : turned(new T.LatheGeometry(Array.from({ length: 9 }, (_, i) => new T.Vector2(i && i < 8 ? i % 2 ? 0.0066 : 0.0048 : 0, -0.056 + i * 0.007)), 5));
