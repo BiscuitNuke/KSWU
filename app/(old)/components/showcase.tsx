@@ -181,7 +181,7 @@ export function RequestTrace() {
 const layers = [
     { k: "Monitoring", d: "Prometheus, Loki, Grafana. Wazuh agents on every VM." },
     { k: "Identity", d: "Active Directory, two-tier PKI with an offline root, LDAPS, 802.1X." },
-    { k: "Compute", d: "vSphere HA on Dell PowerEdge EPYC hosts. 512 GB RAM." },
+    { k: "Compute", d: "Four Dell PowerEdge EPYC hosts, two of them in vSphere HA. 512 GB RAM across all four." },
     { k: "Storage", d: "TrueNAS on the HL15, iSCSI with MPIO. 100 TB raw." },
     { k: "Network", d: "Juniper EX4400 core, UniFi edge, household Wi-Fi kept apart." },
     { k: "Cable", d: "Every Ethernet run in the house, pulled and terminated by me." },
