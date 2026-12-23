@@ -1,15 +1,24 @@
-import type { ReactNode } from "react";
+import { built, commit } from "../../lib/build";
 import { profile } from "../../lib/profile";
 import { Clock } from "./clock";
 import { A } from "./link";
 
-/** The links and the last line. Home puts them under the card, and all other pages put them in <Footer />. */
-export function Foot({ children }: { children?: ReactNode }) {
-    return <>
-        <div className="foot"><a href="/contact/">Contact me</a><A href={profile.github}>GitHub</A><A href={profile.linkedin}>LinkedIn</A><A href={profile.chipnuke}>Chipnuke</A><Clock /></div>
-        <p className="sign">{profile.name} · {profile.location} · {profile.callsign}</p>
-        <p className="sign">Self-hosted on Raskal. Pushed to GitHub, deployed by a bot.{children && <> {children}</>}</p>
-    </>;
+/* The end of each page is a patch panel, as each cable in the house ends in one. A link is a port. The one to contact me has the cable in it. */
+const ports: [string, string][] = [["Contact me", "/contact/"], ["Projects", "/projects/"], ["Attacks", "/attacks/"], ["Write-ups", "/writeups/"], ["Now", "/now/"], ["Resume", "/resume/"], ["GitHub", profile.github], ["LinkedIn", profile.linkedin], ["Chipnuke", profile.chipnuke]];
+const date = new Date(built * 1000).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" });
+
+/** The panel, the clock and the last lines. Home puts them under the card, and all other pages put them in <Footer />. */
+export function Foot() {
+    return <div className="patch">
+        <svg className="parts-of" aria-hidden="true"><symbol id="jack" viewBox="0 0 34 30"><path d="M0 0H34V30H0Z" /><path className="hole" d="M4 26V9H11V4H23V9H30V26Z" /><path className="pins" d="M8 26V20M11 26V20M14 26V20M17 26V20M20 26V20M23 26V20M26 26V20" /></symbol></svg>
+        <i className="wire" aria-hidden="true" />
+        <nav className="plate" aria-label="More of me">
+            {[1, 2, 3, 4].map(i => <svg className="screw" viewBox="0 0 12 12" aria-hidden="true" key={i}><circle cx="6" cy="6" r="6" /><path d="M2.5 8.5L9.5 3.5" /></svg>)}
+            <ul className="foot">{ports.map(([name, href]) => <li key={name}><A href={href}><svg className="jack" viewBox="0 0 34 30" aria-hidden="true"><use href="#jack" /><path className="plug" d="M7 24V11H12V-2H22V11H27V24Z" /></svg><b>{name}</b></A></li>)}</ul>
+        </nav>
+        <Clock />
+        <p className="sign"><span>{`${profile.name} · ${profile.location}\u00a0· ${profile.callsign}`}</span> <span>Self-hosted on Raskal. Pushed to GitHub, deployed by a bot. <span className="nb">This copy is <code>{commit}</code>, {date}.</span></span></p>
+    </div>;
 }
 
 /** `dark` goes under a page that ends in the slant of its opening, so that the black goes on. */
