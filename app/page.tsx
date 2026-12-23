@@ -93,7 +93,7 @@ export default function Home() {
         <section className="k" id="zones" aria-labelledby="z-h"><div className="copy sec split">
             <div className="stack"><h2 id="z-h">OK, you're in. Now what?</h2><div className="lede">Pick something to own and see how far you get.</div><p>These are my real rules. I tested the honeypot's from the box itself. <a href="/matrix/">The ATT&amp;CK matrix</a> shows what each piece stops.</p>
                 <div id="own" className="pick" role="group" aria-label="Pick a zone to own" hidden>{(["honeypot", "internet", "servers"] as const).map((z, i) => <button key={z} type="button" data-z={z} aria-pressed={!i}>{big(zones[z].replace("the ", ""))}</button>)}</div>
-                <ul id="flows" aria-live="polite">{flows.map(f => <li key={f.why} data-z={f.source} className={[f.open ? "" : "no", f.source === "honeypot" ? "" : "mute"].join(" ").trim() || undefined}><i>{big(zones[f.source].replace("the ", ""))}: </i><b>{`${f.open ? "Gets to" : "Stopped at"} ${zones[f.target]}`}</b> {f.why}</li>)}</ul></div>
+                <div id="flows" aria-live="polite">{(["honeypot", "internet", "servers"] as const).map((z, i) => <ul key={z} data-z={z} className={i ? "mute" : undefined}>{flows.filter(f => f.source === z).map(f => <li key={f.why} className={f.open ? undefined : "no"}><i>{big(zones[f.source].replace("the ", ""))}: </i><b>{`${f.open ? "Gets to" : "Stopped at"} ${zones[f.target]}`}</b> {f.why}</li>)}</ul>)}</div></div>
             <div className="box"><Pic name="home/still-zones" phone={900} /></div>
         </div>{Object.entries(zones).map(([k, name]) => <Tag key={k} name={`z-${k}`}>{name}{k === "internet" ? <small>you, probably</small> : k === "site" ? <small>you are here</small> : null}</Tag>)}</section>
 
