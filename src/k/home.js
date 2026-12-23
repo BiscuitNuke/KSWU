@@ -210,12 +210,12 @@ const city = once(() => {
   // Grab the chart and pull across it to move through the day.
   const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); return at; }, turn = e => { const at = under(e); hover(-1); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
   let pull = false; area.classList.add("grab"); area.addEventListener("pointerdown", e => { pull = true; area.setPointerCapture(e.pointerId); turn(e); }); area.addEventListener("pointermove", e => { if (pull) turn(e); else if (e.pointerType === "mouse") hover(under(e)); }); area.addEventListener("pointerleave", () => hover(-1)); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { pull = false; });
-  const cam = camera(30), A = v3(-1.6, 3.7, 15.7), B2 = v3(0.6, 3.8, 15.7), where = v3(0, 0, 0), look = v3(0, 1.4, 0);
+  const cam = camera(30), A = v3(-2.7, 3.55, 15.5), B2 = v3(1.7, 3.85, 15.5); let glide; const where = v3(0, 0, 0), look = v3(0, 1.4, 0);
   return {
     s, cam,
     draw(now, r, B) {
-      // It turns a little while it comes in, and then it stands still, so the numbers are easy to read.
-      const p = clamp((H * 0.8 - r.top) / (H * 0.65)); where.lerpVectors(A, B2, smooth(0, 1, p));
+      // One slow turn over the whole way through the window. It glides after the scroll, so a step of the wheel is no jerk.
+      const p = clamp((H - r.top) / (r.height + H)); glide = still || glide === undefined || Math.abs(p - glide) < 0.0004 ? p : glide + (p - glide) * 0.07; if (glide !== p) poke(); where.lerpVectors(A, B2, glide);
       const lay2 = R => { g.scale.y = clamp(R.h / R.w * 2.35, 0.5, 1.45); fit(cam, where, look, pts.map(q => q.clone().setY(q.y * g.scale.y)), R, 0, true); }, side = W * 0.03;
       let R = wide ? { x: side, y: B.y + B.h * 0.14, w: W - side * 2, h: B.h * 0.86 - 12 } : { x: 10, y: B.y + 40, w: W - 20, h: B.h - 48 }; lay2(R);
       // The words stand on the side where the stacks are low, or above the chart. Lower it until no stack is behind them, from the first view of the scroll to the last.
