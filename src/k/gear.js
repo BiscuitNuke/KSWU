@@ -1,5 +1,6 @@
 // The real hardware, drawn once and used on many pages: rack faces and insides, N2, Clover and the card.
 import { T, ORANGE, MILK, still, $, clamp, smooth, mix, v3, W, H, wide, mouse, room, world, shade, gloss, mesh, box, paint, camera, frameBox, poke, once, plain, pane, block, decal } from "./stage.js";
+import { PORT, CAGE, SWY, FRONT, KVM, THIN } from "./cables.js";
 
 const U = 0.1, TOP = 2.4, WIDE = 1.09, DEEP = 1.7;
 // Faces and insides, drawn from the real rack. Two layers per face: what it looks like, and what lights up.
@@ -195,7 +196,6 @@ function clover(size) {
 
 /* ── N2, from the real one: gateway, MS-01, name plate, KVM ─ */
 
-const PORT = i => -0.8 + i * 0.132, CAGE = i => 0.585 + i * 0.205, SWY = 0.19, FRONT = 0.75;
 function n2box() {
   const g = new T.Group(), milk = plain(MILK, 0.42, 0.12), ink = plain("#39383a", 0.5, 0.05), glass = plain("#101013", 0.06, 0.2);
   // The gateway. Eight copper ports, two fiber cages, two slots along the top edge.
@@ -225,8 +225,15 @@ function n2box() {
   g.add(box(0.774, 0.516, 0.016, plain("#efe6d6", 0.5), -0.63, y + 0.004, z + 0.038));
   const tag = paint(1024, 680, (c, b) => { b(0, 0, 1024, 680, "#a8121f"); for (let i = 0; i < 170; i++) b(0, i * 4, 1024, 1, i % 2 ? "rgba(255,255,255,.02)" : "rgba(0,0,0,.05)"); c.strokeStyle = "#f3dcc4"; c.lineWidth = 36; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(196, 520); c.lineTo(196, 205); c.lineTo(392, 520); c.lineTo(392, 205); c.stroke(); c.beginPath(); c.moveTo(690, 300); c.bezierCurveTo(690, 170, 868, 170, 868, 302); c.bezierCurveTo(868, 385, 780, 420, 690, 520); c.lineTo(878, 520); c.stroke(); });
   g.add(box(0.766, 0.508, 0.014, [0, 0, 0, 0, 1, 0].map(k => k ? new T.MeshStandardMaterial({ map: tag, roughness: 0.34, metalness: 0.05, emissiveMap: tag, emissive: "#ffffff", emissiveIntensity: 0.12 }) : plain("#a8121f", 0.4)), -0.63, y + 0.004, z + 0.0535));
-  // The KVM on top: rounded glass, screen asleep.
-  const K = [0, y + h / 2 + 0.215, 0.12]; g.add(block(0.88, 0.42, 0.34, 0.15, plain("#3d3d40", 0.35, 0.1), ...K, 0.035)); g.add(block(0.8, 0.345, 0.012, 0.125, plain("#8b8b92", 0.25, 0.5), K[0], K[1], K[2] + 0.17, 0.004)); g.add(block(0.776, 0.321, 0.012, 0.115, glass, K[0], K[1], K[2] + 0.174, 0.004)); g.add(box(0.56, 0.03, 0.26, ink, 0, y + h / 2 + 0.008, 0.1));
+  // The KVM on top: low, wide and black. The ports have the sizes of his drawing, 3 px for a millimeter.
+  const { w: kw, h: kh, d: kd, y: ky, z: kz } = KVM, kf = kz + kd / 2, black = plain("#29292c", 0.5, 0.1), cord = plain("#151515", 0.6, 0.1), blue = plain("#1c56c0", 0.42, 0.05);
+  g.add(block(kw, kh, kd, 0.035, black, 0, ky, kz, 0.012), box(kw * 0.8, 0.012, kd * 0.8, cord, 0, y + h / 2 + 0.006, kz));
+  const holes = paint(960, 208, c => { c.fillStyle = "#29292c"; c.fillRect(0, 0, 960, 208); for (const [x, yy, a, b, q] of [[32, 18, 44, 16, 2], [92, 20, 30, 12, 6], [138, 18, 34, 16, 1]]) for (const [o, f] of [[1.6, "#a9a59d"], [0, "#050505"]]) { c.fillStyle = f; c.beginPath(); c.roundRect((x - o) * 4, (yy - o) * 4, (a + o * 2) * 4, (b + o * 2) * 4, (q + o) * 4); c.fill(); } }); holes.repeat.set(0.94, 0.8); holes.offset.set(0.03, 0.1);
+  g.add(decal(kw * 0.94, kh * 0.8, new T.MeshStandardMaterial({ map: holes, roughness: 0.5, metalness: 0.1 }), 0, ky, kf + 0.0012));
+  const on = mesh(new T.CylinderGeometry(0.014, 0.014, 0.004, 20), new T.MeshBasicMaterial({ color: "#4c9dff", toneMapped: false }), 0.325, ky + kh / 2 + 0.001, kf - 0.09); on.castShadow = false; g.add(on);
+  g.add(box(0.12, 0.04, 0.1, cord, KVM.hdmi, ky, kf + 0.046), box(0.076, 0.028, 0.09, cord, KVM.usb, ky, kf + 0.04), box(0.1, 0.05, 0.09, blue, KVM.net, ky, kf + 0.04));
+  g.add(box(0.1, 0.085, 0.1, blue, PORT(6), SWY - 0.02, FRONT + 0.04), box(0.1, 0.036, 0.1, cord, -0.085, y - 0.105, z + 0.054), box(0.12, 0.04, 0.09, cord, -0.48, y - 0.015, z - 1.91));
+  for (const [k, m] of [["net", blue], ["usb", cord], ["hdmi", cord]]) g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(THIN[k].map(p => v3(...p)), false, "centripetal"), 60, 0.012, 8), m));
   return g;
 }
 

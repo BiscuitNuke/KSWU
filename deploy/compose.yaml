@@ -42,6 +42,7 @@ services:
       # One server in the rack is off on purpose. With PARKED_HOSTS only the servers in it count as parked, and PARKED is not used.
       PARKED: "${KSWU_PARKED:-idrac=1}"
       PARKED_HOSTS: "${KSWU_PARKED_HOSTS:-}"
+      HOST_POWER: "${KSWU_HOST_POWER:-idrac_system_power_on}"
       FLIGHTWALL_URL: "${KSWU_FLIGHTWALL_URL:-}"
       ATTACKS_URL: "${KSWU_ATTACKS_URL:-}"
       INTERVAL: "60"

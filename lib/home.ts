@@ -2,7 +2,7 @@
 import { day } from "./day";
 import { projects } from "./profile";
 
-export type Kind = "blank" | "cable" | "core" | "dell" | "hl15" | "modem" | "parked" | "patch" | "pdu" | "switch" | "tiny" | "udm" | "ups";
+export type Kind = "blank" | "cable" | "core" | "dell" | "hl15" | "modem" | "patch" | "pdu" | "switch" | "tiny" | "udm" | "ups";
 /** One unit in the rack: the slot it starts in, its height, what it looks like, and what the scan card says. No note means that he never said what it does.
  *  The states of the hosts, the HL15, the UDM and the core come from the feed. Nobody asks the others, so they have none. */
 export type Unit = { slot: number; height: number; kind: Kind; name: string; note: string; state: string };
@@ -20,7 +20,7 @@ export const rack: Unit[] = [
     { slot: 15, height: 2, kind: "dell", name: "PowerEdge 1", note: "vSphere HA host", state: "" },
     { slot: 17, height: 2, kind: "dell", name: "PowerEdge 2", note: "vSphere HA host", state: "" },
     { slot: 19, height: 2, kind: "dell", name: "PowerEdge 3", note: "vSphere HA host", state: "" },
-    { slot: 21, height: 2, kind: "parked", name: "PowerEdge 4", note: "", state: "Parked on purpose" },
+    { slot: 21, height: 2, kind: "dell", name: "PowerEdge 4", note: "vSphere HA host", state: "" },
     { slot: 24, height: 5, kind: "hl15", name: "HL15", note: "TrueNAS. Shared storage over iSCSI", state: "" },
     { slot: 39, height: 4, kind: "blank", name: "Blank panel", note: "", state: "" },
     { slot: 43, height: 2, kind: "ups", name: "UPS 1", note: "CyberPower", state: "" },
