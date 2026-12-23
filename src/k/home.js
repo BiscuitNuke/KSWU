@@ -46,7 +46,7 @@ const rack = (() => {
     const m = box(WIDE, h * U - 0.008, d, [side, side, open ? lidOff : coat, side, kind === "tiny" ? coat : skin(face(kind, h, id), kind === "parked" ? 0 : 1.5), side], 0, 0, -d / 2 - (n === DUCT.slot ? DUCT.deep : 0)); a.add(m); m.visible = kind !== "tiny"; { const q = m.geometry; q.clearGroups(); for (const [from, n, k] of open ? [[0, 12, 0], [12, 6, 2], [18, 6, 0], [24, 6, 4], [30, 6, 0]] : [[0, 24, 0], [24, 6, 4], [30, 6, 0]]) q.addGroup(from, n, k); } m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), wire));
     const y = TOP - (n - 1) * U - h * U / 2, ears = trim(kind, h, id); a.position.y = y; g.add(a); m.userData.i = i; a.add(ears);
     let guts = null, lid = null, bez = null; if (pe) { bez = bezel(id, kind === "dell"); a.add(bez); } if (kind === "hl15") a.add(facePlate());
-    if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub.clone(), 0, 0, 0); lid.material.transparent = true; lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wires())); a.add(guts, lid); }
+    if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub.clone(), 0, 0, 0); lid.material.transparent = true; lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wires())); if (pe) lid.add(parts([[0, 0.006, 0.1, 0.05, 0.005, 0.16, "#ffffff"], [0, 0.01, 0.12, 0.03, 0.006, 0.09, "#16161a"], ...[-0.45, 0.45].map(x => [x, 0.005, 0.66, 0.05, 0.004, 0.025, "#4c8dff"])], lid.material)); a.add(guts, lid); }
     const at = spots[n]; units.push({ near: 0, p: 0, q: 0, a, m, d, ears, line: wire, id, guts, lid, lidOff, bez, y, n, h, kind, name, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at || n < 11 ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at || n < 11 ? 0 : ((i * 3 % 5) - 2) * 0.012 });
   });
   // The feed says which hosts run. A parked host and a dead one are both dark, and their lid stays on. A host that nobody knows about is neutral. Each look is made once.
@@ -65,7 +65,7 @@ const rack = (() => {
       const [p, q] = [a, b].map(e => { const [x, y] = end(e), u = at(e[0]); return [portX(x), u.y + (u.h * 47 - y) * U / 94, typeof e[1] === "number" ? 0.021 : e[1][0] === "c" ? 0.018 : 0]; }), thin = p[2] === 0.018 ? 0.0036 : 0.0056, long = p[1] - q[1], bow = 0.075 + Math.min(0.05, long * 0.2) + i % 3 * 0.004;
       const tube = new T.TubeGeometry(new T.CatmullRomCurve3([[p[0], p[1], p[2] ? 0.03 : -DUCT.deep - 0.01], ...(p[2] ? [] : [[p[0], p[1], 0.012]]), [p[0], p[1] - long * (p[2] ? 0.03 : 0.12), bow * (p[2] ? 0.8 : 0.62)], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, bow], [q[0], q[1] + long * 0.03, bow * 0.8], [q[0], q[1], 0.03]].map(v => v3(...v))), 16, thin, 6), list = [tube, ...[p, q].filter(e => e[2]).map(e => new T.BoxGeometry(e[2], 0.0145, 0.036).translate(e[0], e[1], 0.018))];
       [p, q].forEach((e, k) => tips.push([[a, b][k][0], (e[0] / WIDE + 0.5) * 1024, e[1] - at([a, b][k][0]).y, e[2] ? 0 : tube.parameters.path.points[0].z]));
-      for (const g of list) { const f = g.toNonIndexed(), y = f.attributes.position, u = f.attributes.uv; for (let k = 0; k < y.count; k++) { const w = f.type === "TubeGeometry" || g === tube ? u.getX(k) : (y.getY(k) > (p[1] + q[1]) / 2 ? 0 : 1); which.push(ENDS.indexOf(a[0]), ENDS.indexOf(b[0]), Math.min(1, w * 4), w); uv.push(w + i * 0.37, 0); tint.push(...c.set(color).multiplyScalar(p[2] ? 1 : smooth(0.06, 0.24, w)).toArray()); } all.push(f); }
+      for (const g of list) { const f = g.toNonIndexed(), y = f.attributes.position, u = f.attributes.uv; for (let k = 0; k < y.count; k++) { const w = f.type === "TubeGeometry" || g === tube ? u.getX(k) : (y.getY(k) > (p[1] + q[1]) / 2 ? 0 : 1); which.push(ENDS.indexOf(a[0]), ENDS.indexOf(b[0]), Math.min(1, w * 4), w); uv.push(w + i * 0.37, 0); tint.push(...c.set(color).toArray()); } all.push(f); }
     });
     const g2 = fuse(all), m = live("#ffffff", "#000000", "#9fd0ff"), own = { off: { value: ENDS.map(() => v3(0, 0, 0)) }, gone: { value: ENDS.map(() => 0) } }, base = m.onBeforeCompile; m.vertexColors = m.transparent = true;
     g2.setAttribute("which", new T.Float32BufferAttribute(which, 4)); g2.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g2.setAttribute("color", new T.Float32BufferAttribute(tint, 3));
@@ -129,11 +129,15 @@ const rack = (() => {
   // The veil only makes darker what is there. On empty places it draws nothing, so it can't lie on a word beside the rack.
   const veil = mesh(new T.PlaneGeometry(9, 9), new T.MeshBasicMaterial({ color: "#070606", transparent: true, depthWrite: false, toneMapped: false, blending: 5, blendSrc: 200, blendDst: 205, blendSrcAlpha: 200, blendDstAlpha: 201 })), to = v3(0, 0, 0), ahead = v3(0, 0, 0), goal = new T.Group(), DIST = 1.6; veil.castShadow = veil.receiveShadow = false; s.add(veil); let then = 0;
   const ease = (from, want, by) => still || Math.abs(want - from) <= by ? want : from + Math.sign(want - from) * by;
+  // The backs are a script of their own. It comes when somebody pulls out the first piece.
+  let rear, asked; const fetchBacks = () => { asked ??= import("./rears.js").then(m => { rear = m.rear; poke(); }, () => { asked = null; }); };
   const handle = (now, R) => {
     const dt = Math.min(60, now - then); then = now; let most = 0; cam.getWorldDirection(ahead);
     units.forEach((u, i) => {
       const near = ease(u.near, i === me.hover && me.out < 0 ? 1 : 0, dt / 160), p = ease(u.p, i === me.out ? 1 : 0, dt / 620); if (near !== u.near || p !== u.p) poke(); u.near = near; u.p = p; u.q = smooth(0, 1, p); most = Math.max(most, u.q);
-      const far = cam.position.distanceTo(u.a.position); u.a.position.z += 0.024 * far * smooth(0, 1, near); u.a.scale.setScalar(1); const k = ENDS.indexOf(u.n); if (k >= 0) { leads.own.off.value[k].copy(u.a.position).setY(u.a.position.y - u.y); leads.own.gone.value[k] = smooth(0, 0.3, p); } if (!p) return;
+      const far = cam.position.distanceTo(u.a.position); u.a.position.z += 0.024 * far * smooth(0, 1, near); u.a.scale.setScalar(1); const k = ENDS.indexOf(u.n); if (k >= 0) { leads.own.off.value[k].copy(u.a.position).setY(u.a.position.y - u.y); leads.own.gone.value[k] = smooth(0, 0.3, p); }
+      // Its back comes with it. Only a piece that is out has one, as nobody can see the others from behind.
+      if (p && !rear) fetchBacks(); if (p && rear && u.back?.name !== u.kind) { if (u.back) u.a.remove(u.back); u.back = rear(u.kind, u.h, u.id).clone(); u.back.name = u.kind; u.a.add(u.back); } if (u.back) u.back.visible = p > 0; if (!p) return;
       const tall = 2 * DIST * Math.tan(cam.fov * Math.PI / 360), broad = tall * R.w / R.h, cut = me.room / R.h, size = Math.min(0.8 * broad / (1.13 + u.d * 0.39), 0.62 * tall * (0.96 - cut) / (u.h * U * 0.88 + u.d * 0.48)), b = smooth(0.25, 1, p);
       goal.quaternion.copy(cam.quaternion); goal.rotateX(0.5 + me.turn.y); goal.rotateY(-0.4 + me.turn.x);
       to.set(0, 0, u.d / 2 * size).applyQuaternion(goal.quaternion).add(cam.position).addScaledVector(ahead, DIST); to.y += tall * cut / 2;   // the card stands under it
@@ -144,7 +148,7 @@ const rack = (() => {
   // Where a unit is in the window, in px.
   const place = u => { u.a.updateWorldMatrix(true, false); const xs = [], ys = []; for (const c of corners(-0.615, -u.h * U / 2, -u.d, 0.615, u.h * U / 2, 0.06)) { c.applyMatrix4(u.a.matrixWorld).project(cam); xs.push((c.x + 1) / 2 * W); ys.push((1 - c.y) / 2 * H); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
   // What the tests read: how far each unit is out, and how far its screws are.
-  ksw.rack = () => ({ e: me.e, fans: turned, plugs: ENDS.map((n, i) => [n, ...leads.own.off.value[i].toArray()]), tips: leads.tips, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
+  ksw.rack = () => ({ e: me.e, fans: turned, plugs: ENDS.map((n, i) => [n, ...leads.own.off.value[i].toArray()]), tips: leads.tips, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, back: u.back?.visible ? u.back.userData.bits : 0, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
   const me = {
     s, cam, units, mid, place, e: 0, hover: -1, out: -1, room: 90, turn: { x: 0, y: 0 },
     // One rack, start to finish. The black edge coming up the page is what sets it off.
@@ -432,6 +436,7 @@ const take = i => {
 };
 const go = by => take((Math.max(rack.out, by > 0 ? -1 : 0) + by + rack.units.length) % rack.units.length), aside = e => e.target.closest?.("a,button,input,[data-pull]");
 addEventListener("pointermove", e => {
+  if (!e.buttons) down = null;   // the button went up outside the window
   on = e.pointerType === "mouse" && e.target.closest?.("#walk") && !e.target.closest("a,button,h2,h3,p") ? [e.clientX, e.clientY] : null; if (!down) return;
   const dx = e.clientX - down.x, dy = e.clientY - down.y; down.x = e.clientX; down.y = e.clientY; down.far += Math.hypot(dx, dy); down.dx += dx; down.dy += dy; if (down.i < 0 || down.far < 7) return;
   // A finger that goes up or down scrolls the page. Only one that starts sideways turns the piece.

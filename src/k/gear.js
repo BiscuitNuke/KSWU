@@ -1,6 +1,6 @@
 // The real hardware, drawn once and used on many pages: rack faces and insides, N2, Clover and the card.
 import { T, ORANGE, MILK, still, $, clamp, smooth, mix, v3, W, H, wide, mouse, room, world, shade, gloss, mesh, box, paint, camera, frameBox, poke, once, plain, pane, block, decal } from "./stage.js";
-import { CAGES, JACKS, LEADS } from "./ports.js";
+import { CAGES, DUCT, JACKS, LEADS } from "./ports.js";
 import { PORT, CAGE, SWY, FRONT, KVM, SHELL, THIN } from "./cables.js";
 
 const U = 0.1, TOP = 2.4, WIDE = 1.09, DEEP = 1.7;
@@ -14,11 +14,13 @@ const GREEN2 = "#4dff88", ICE = "#8fc7ff", RED2 = "#ff4326";
 const skin = ([map, glow], k = 1.5) => new T.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, map, emissiveMap: glow, emissive: "#ffffff", emissiveIntensity: k, metalness: 0.12, roughness: 0.52 });
 const DRIVES = { 1: [12, 13, 14, 15], 2: [1, 2], 3: [1, 2], 4: [1, 2] };   // which of the 24 bays have a drive
 const SOCKETS = [212, 338, 464, 591, 718, 846];   // six on each power strip, as in his first drawing
+// The dark inside of a jack with its eight contacts. The frame around it is a real one, see jacks().
+const contacts = (b, l) => { for (const [x, y, up] of l) { b(x - 14, y - 11, 28, 22, "#070707"); for (let p = 0; p < 8; p++) b(x - 9.2 + p * 2.5, up ? y + 1 : y - 8, 1.3, 7, "#b08d45"); } };
+// Two rows of bristles that meet in the middle. What goes to the back of the rack goes through them.
+const brush = (b, x, y, w, h) => { b(x, y, w, h, "#050505"); for (let i = 0; i < w * 1.3; i++) { const k = i * 7 % 5; b(x + i / 1.3, i % 2 ? y + h / 2 - k / 2 : y, 1, h / 2 + k / 2 - 1, i * 3 % 5 ? "#262628" : "#59595d"); } };
 function face(kind, h, id = 0) {
   return paint2(1024, 94 * h, (innerWidth > 900 ? 2 : 1) * (CAGES[id] && !host(kind) ? 1.5 : 1), (g, b, led) => {
     const t = 94 * h, speck = (x, y, w, d, n, c) => { for (let i = 0; i < n; i++) { const a = Math.sin(i * 91.7) * 43758.5, q = Math.sin(i * 37.3) * 24634.6; b(x + (a - Math.floor(a)) * w, y + (q - Math.floor(q)) * d, 1.2, 1.2, c); } };
-    // The dark inside of a jack with its eight contacts. The frame around it is a real one, see jacks().
-    const holes = slot => { for (const [x, y, up] of JACKS[slot] || []) { b(x - 14, y - 11, 28, 22, "#070707"); for (let p = 0; p < 8; p++) b(x - 9.2 + p * 2.5, up ? y + 1 : y - 8, 1.3, 7, "#b08d45"); } };
     const steel = () => { const q = g.createLinearGradient(0, 0, 0, t); for (const [k, c] of [[0, "#ffffff"], [0.05, "#efede8"], [0.5, "#dedbd5"], [0.93, "#c3c0ba"], [1, "#8a8782"]]) q.addColorStop(k, c); g.fillStyle = q; g.fillRect(0, 0, 1024, t); for (let i = 0; i < 180; i++) b((i * 379) % 1024 - 200, (i * 0.618 % 1) * t, 300 + i * 53 % 400, 0.5, i % 2 ? "rgba(255,255,255,.16)" : "rgba(90,86,80,.09)"); }, iron = c => { b(0, 0, 1024, t, c); b(0, 0, 1024, 2, "#4a4a4a"); b(0, t - 2, 1024, 2, "#000"); };
     const pit = (x, y, w, h, c = "#cbc8c1") => { b(x - 1, y - 1, w + 2, h + 2, "#9b9790"); b(x, y, w, h, c); b(x, y + h, w, 1.5, "#ffffff"); };   // a pressed-in field
     const lcd = y => { b(0, y - 2, 54, 54, "#8d8a84"); b(1, y - 1, 52, 52, "#111113"); led(4, y + 2, 46, 46, "#17246b"); for (let i = 0; i < 70; i++) { const a = Math.sin(i * 12.9) * 4375.5, q = Math.sin(i * 78.2) * 2463.6; led(5 + (a - Math.floor(a)) * 42, y + 3 + (q - Math.floor(q)) * 42, 2, 2, i % 3 ? "#4d74ff" : "#c8d8ff"); } };
@@ -27,7 +29,7 @@ function face(kind, h, id = 0) {
     // Its port lights are for something else, so there are none on the paint. The uplink module has four cages, two thumb screws and the lights of the switch over it.
     if (kind === "core") { steel(); for (const y of [4, 76]) for (let i = 0; i < 143; i++) for (let r = 0; r < 3; r++) { g.fillStyle = "#4b4842"; g.beginPath(); g.arc(5 + i * 5.9 + (r % 2) * 2.95, y + 2 + r * 5, 1.9, 0, 7); g.fill(); } for (let q = 0; q < 4; q++) pit(12 + q * 210, 18, 208, 56, "#8d8981"); pit(856, 36, 162, 42, "#dcd8cf"); for (let i = 0; i < 4; i++) { led(868 + i * 14, 16, 6, 5, GREEN2); led(868 + i * 14, 25, 6, 5, i ? "#59655c" : GREEN2); } g.fillStyle = "#6d6a64"; g.beginPath(); g.arc(1002, 23, 6, 0, 7); g.fill(); g.fillStyle = "#efede8"; g.beginPath(); g.arc(1002, 22.5, 4.5, 0, 7); g.fill(); }
     if (kind === "patch") { iron("#232323"); if (id === 7) for (let q = 0; q < 4; q++) b(16 + q * 258, 18, 222, 9, "#e8e5de"); else for (let c = 0; c < 24; c += 8) b(10 + c * 42.2, 8, 326, 9, "#a9a59d"); for (const [x] of JACKS[id]) { b(x - 4, id === 7 ? 6 : 74, 8, 6, "#d8d5cd"); } }
-    if (kind === "cable") { iron("#1f1f1f"); if (id === 5) { b(30, 14, 964, 60, "#030303"); b(30, 14, 964, 2, "#3a3a3a"); b(236, 72, 740, 2, "#6a6a6a"); } else { b(20, 26, 984, 44, "#050505"); for (let i = 0; i < 520; i++) b(20 + i * 1.89, 26 + (i * 7 % 5), 1, 42 - (i * 3 % 7), i % 5 ? "#1d1d1d" : "#3b3b3b"); } }
+    if (kind === "cable") { iron("#1f1f1f"); if (id === 5) { brush(b, 26, 10, 972, 68); for (const [[n, end]] of LEADS) if (n === 5) { const x = JACKS[6][+end.slice(4)][0]; g.fillStyle = "#020202"; g.beginPath(); g.ellipse(x, DUCT.y + 1, 9, 17, 0, 0, 7); g.fill(); } } else brush(b, 20, 24, 984, 48); }
     if (kind === "pdu") { iron("#222"); for (const x of SOCKETS) b(x - 31, 16, 62, 62, "#000"); b(958, 14, 50, 66, "#6d6967"); led(962, 18, 42, 58, "#a81f14"); led(976, 34, 14, 26, RED2); }
     if (kind === "modem") { iron("#2f2f2f"); speck(0, 0, 1024, t, 5200, "#4a4a4a"); speck(0, 0, 1024, t, 2600, "#161616"); g.fillStyle = "#5b5b5b"; for (const f of [0, 1]) { g.beginPath(); const y0 = f ? 168 : 22, y1 = f ? 142 : 48; g.moveTo(252, f ? y0 - 6 : y0 + 12); g.quadraticCurveTo(620, f ? 156 : 40, 764, f ? y0 + 6 : y0 - 8); g.lineTo(764, y1); g.lineTo(252, y1); g.fill(); } b(262, 48, 490, 94, "#060606"); led(306, 112, 3, 22, "#cfd6de"); led(336, 112, 3, 22, "#cfd6de"); g.lineWidth = 5; g.strokeStyle = "#a9a9a9"; g.beginPath(); g.arc(680, 92, 17, 0, 7); g.stroke(); b(884, 70, 40, 34, "#dfe3e6"); }
     if (kind === "blank") { iron("#262626"); }
@@ -41,7 +43,7 @@ function face(kind, h, id = 0) {
       }
     }
     if (kind === "hl15") { b(0, 0, 1024, t, "#070707"); for (const x of [183, 512, 842]) { for (let i = 0; i < 9; i++) { const a = i * 0.698; g.beginPath(); g.lineWidth = 34; g.strokeStyle = i % 2 ? "#141414" : "#191919"; g.moveTo(x + Math.cos(a) * 30, t / 2 - 13 + Math.sin(a) * 30); g.quadraticCurveTo(x + Math.cos(a + 0.25) * 80, t / 2 - 13 + Math.sin(a + 0.25) * 80, x + Math.cos(a + 0.65) * 128, t / 2 - 13 + Math.sin(a + 0.65) * 128); g.stroke(); } g.fillStyle = "#202020"; g.beginPath(); g.arc(x, t / 2 - 13, 38, 0, 7); g.fill(); } }
-    if (!host(kind)) holes(id);
+    if (!host(kind)) contacts(b, JACKS[id] || []);
     // Black gear on a black page disappears. Lift the darks to graphite, and leave the lights and the white gear alone.
     const lift = { patch: "#302f30", cable: "#302f30", pdu: "#302f30", modem: "#2b2a2b", blank: "#353435", ups: "#2c2b2b", dell: "#1d1c1b", parked: "#1d1c1b", unsure: "#1d1c1b", hl15: "#141414" }[kind];
     if (lift) { g.save(); g.globalCompositeOperation = "screen"; b(0, 0, 1024, t, lift); g.restore(); }
@@ -49,8 +51,8 @@ function face(kind, h, id = 0) {
 }
 // Many small boxes, one draw call. Each is [x, y, z, w, h, d, colour].
 const chip = new T.MeshStandardMaterial({ color: "#ffffff", metalness: 0.3, roughness: 0.5 }), cube = new T.BoxGeometry(1, 1, 1);
-function parts(list, mat = chip) {
-  const m = new T.InstancedMesh(cube, mat, list.length), d = new T.Group(), c = new T.Color();
+function parts(list, mat = chip, form = cube) {
+  const m = new T.InstancedMesh(form, mat, list.length), d = new T.Group(), c = new T.Color();
   list.forEach(([x, y, z, w, h, dp, col], i) => { d.position.set(x, y, z); d.scale.set(w, h, dp); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(col)); });
   m.castShadow = m.receiveShadow = true; return m;
 }
@@ -64,7 +66,7 @@ const portX = px => (px / 1024 - 0.5) * WIDE, glowing = new T.MeshBasicMaterial(
 // "dell" runs, "parked" is off, and "unsure" is a host that the feed says nothing about: no light and no screen that would say more than anybody knows.
 const host = kind => /dell|parked|unsure/.test(kind), railed = kind => host(kind) || kind === "hl15" || kind === "ups", holes = h => (h > 3 ? [h * U / 2 - 0.024, h % 2 ? 0.026 : 0.024] : [h * U / 2 - 0.024]).flatMap(y => [-y, y]);   // where a unit is screwed to the posts
 // How deep each thing is. Panels are plates, not boxes.
-const deep = (kind, h) => ({ patch: 0.05, cable: 0.04, blank: 0.02, tiny: 0.85 })[kind] ?? DEEP * (h > 1 ? 0.92 : 0.5);
+const deep = (kind, h) => ({ patch: 0.05, cable: 0.04, blank: 0.02, tiny: 0.85, pdu: 0.22 })[kind] ?? DEEP * (h > 1 ? 0.92 : 0.5);
 // Many shapes, one mesh.
 function fuse(list, tint) {
   const g = new T.BufferGeometry(), all = list.map(q => q.index ? q.toNonIndexed() : q); for (const k of ["position", "normal"]) g.setAttribute(k, new T.Float32BufferAttribute(all.flatMap(q => [...q.attributes[k].array]), 3));
@@ -104,9 +106,9 @@ function tinies(l, t) {
   }
 }
 // The frame of a jack, with the notch for the latch cut out, so you look into it. One mesh for all jacks of a unit.
-let mouth; const jacks = slot => {
+let mouth; const jacks = (l, color, mid) => {
   if (!mouth) { mouth = new T.Shape(); const w = 0.0158, h = 0.0128, hole = new T.Shape(); mouth.moveTo(-w, -h); mouth.lineTo(w, -h); mouth.lineTo(w, h); mouth.lineTo(-w, h); [[-0.0125, 0.0095], [0.0125, 0.0095], [0.0125, -0.0055], [0.0058, -0.0055], [0.0058, -0.0102], [-0.0058, -0.0102], [-0.0058, -0.0055], [-0.0125, -0.0055]].forEach(([x, y], i) => hole[i ? "lineTo" : "moveTo"](x, y)); mouth.holes.push(hole); mouth = new T.ExtrudeGeometry(mouth, { depth: 0.008, bevelEnabled: false }); }
-  const l = JACKS[slot], m = new T.InstancedMesh(mouth, chip, l.length), at = new T.Matrix4(), c = new T.Color(({ 7: "#4c4b50", 9: "#c9a873", 10: "#dcd8cf" })[slot] ?? "#c2beb7"), mid = slot === 2 ? 94 : 47;
+  const m = new T.InstancedMesh(mouth, chip, l.length), at = new T.Matrix4(), c = new T.Color(color);
   l.forEach(([x, y, up], i) => { at.makeRotationZ(up ? Math.PI : 0).setPosition(portX(x), (mid - y) * U / 94, 0.0005); m.setMatrixAt(i, at); m.setColorAt(i, c); }); return m;
 };
 function trim(kind, h, id) {                  // what sticks out of the front
@@ -126,12 +128,12 @@ function trim(kind, h, id) {                  // what sticks out of the front
     if (kind === "tiny") tinies(l, t);
     if (kind === "cable" && id === 5) l.push([0, 0.0415, -0.013, 1.09, 0.013, 0.044, "#434144"], [0, -0.0395, -0.013, 1.09, 0.017, 0.044, "#434144"], ...[-1, 1].map(k => [k * 0.53, 0, -0.013, 0.03, 0.09, 0.044, "#434144"]), [0, 0.0335, 0.012, 1.02, 0.004, 0.03, "#5a585c"]);   // a real opening, so the leads go into it
     }
-  if (JACKS[id] && !host(kind)) out.add(jacks(id));
+  if (JACKS[id] && !host(kind)) out.add(jacks(JACKS[id], { 7: "#4c4b50", 9: "#c9a873", 10: "#dcd8cf" }[id] ?? "#c2beb7", h * 47));
   // A cage for fiber: four walls and the dark. A light under each jack that has a lead in it.
   if (CAGES[id] && !host(kind)) { const v = y => (47 - y) * U / 94; if (kind === "core") l.push([portX(937), v(57), 0.003, 0.172, 0.043, 0.006, "#d9d5cc"], ...[862, 1012].map(x => [portX(x), v(57), 0.01, 0.011, 0.02, 0.012, "#8d8a84"]));
     for (const [x, y] of CAGES[id]) l.push([portX(x), v(y), 0.006, 0.029, 0.0225, 0.009, "#a5a29c"], [portX(x), v(y), 0.0066, 0.0245, 0.0175, 0.009, "#0b0b0c"], [portX(x), v(y) + 0.0125, 0.012, 0.012, 0.0025, 0.006, "#d9d6cf"]);
     if (id !== 10) for (const q of LEADS.flat()) if (q[0] === id && typeof q[1] === "number") { const [x, y, up] = JACKS[id][q[1]]; lights.push([portX(x - 9), v(up ? y - 15.5 : y + 15.5), 0.003, 0.007, 0.003, 0.003, q[1] % 5 ? GREEN2 : ORANGE]); } }
-  if (kind === "patch") for (let i = 0; i < 24; i++) l.push([-0.5 + i * 0.0435, -0.004, -0.075, 0.03, 0.04, 0.05, "#77747a"]);   // the backs of the jacks
+  if (kind === "patch") for (const [x] of JACKS[id]) l.push([portX(x), -0.004, -0.075, 0.03, 0.04, 0.05, "#77747a"]);   // the backs of the jacks
   if (railed(kind)) for (const k of [-1, 1]) l.push([k * 0.549, -0.02, -0.74, 0.007, 0.036, 1.4, "#8f8d92"]);   // the part of the rail that is on the unit
   for (const y of holes(h)) for (const k of [-1, 1]) l.push([k * 0.588, y, host(kind) ? 0.0605 : 0.0105, 0.02, 0.02, 0.002, "#060506"]);
   out.add(parts(l)); if (lights.length) { const m = parts(lights, glowing); m.castShadow = false; out.add(m); } return out;
@@ -210,7 +212,7 @@ function insides(kind, h, d) {                // looking down with the lid off. 
     put(c, 0.006, -0.76, 0.17, 0.03, 0.27, "#8b8f94"); for (let q = 0; q < 19; q++) put(c - 0.081 + q * 0.009, 0.034, -0.76, 0.0035, 0.1, 0.265, q % 2 ? "#e6e8ea" : "#b4b8bc"); for (const z of [-0.66, -0.86]) put(c, 0.134, z, 0.03, 0.006, 0.018, "#f5f5f3");
     for (const k of [-1, 1]) for (let i = 0; i < 8; i++) { const x = c + k * (0.099 + i * 0.0195); put(x, 0.006, -0.76, 0.011, 0.026, 0.36, "#0c0d0e"); for (const z of [-0.585, -0.935]) put(x, 0.03, z, 0.009, 0.03, 0.012, "#eceded"); if (i % 2 === 0) { put(x, 0.022, -0.76, 0.0055, 0.09, 0.325, "#1f6b38"); for (let m = 0; m < 5; m++) put(x + 0.0035, 0.05, -0.64 - m * 0.06, 0.003, 0.045, 0.036, "#0e0f10"); } }
   }
-  for (const x of [-0.44, -0.31]) { put(x, 0.006, -1.32, 0.12, 0.13, 0.42, "#54585d"); put(x, 0.136, -1.32, 0.11, 0.003, 0.38, "#8b8f94"); put(x, 0.05, -1.535, 0.06, 0.04, 0.02, "#e8701c"); }
+  for (const y of [0.002, 0.092]) { put(-0.415, y, -1.33, 0.22, 0.085, 0.44, "#54585d"); put(-0.415, y + 0.085, -1.33, 0.2, 0.002, 0.4, "#8b8f94"); }
   put(-0.06, 0.006, -1.1, 0.24, 0.06, 0.16, "#27292c"); put(-0.08, 0.02, -1.36, 0.1, 0.05, 0.14, "#c9ccd0"); for (let i = 0; i < 5; i++) put(-0.12 + i * 0.05, 0.006, -1.24, 0.022, 0.03, 0.022, "#3f7fe0");
   put(0.29, 0.12, -1.26, 0.42, 0.006, 0.46, "#b9bdc1"); for (const x of [0.12, 0.29, 0.46]) put(x, 0.01, -1.26, 0.008, 0.11, 0.46, "#9a9ea3"); put(0.2, 0.05, -1.26, 0.13, 0.008, 0.34, "#1f6b38"); put(0.38, 0.05, -1.26, 0.13, 0.008, 0.34, "#1f6b38"); put(0.2, 0.058, -1.22, 0.07, 0.03, 0.09, tin); put(0.38, 0.058, -1.22, 0.07, 0.03, 0.09, tin);
   put(0, 0, -d + 0.012, 1.05, 0.17, 0.012, "#6f7276"); return parts(l);
@@ -324,4 +326,4 @@ diffuseColor.rgb=mix(mix(vec3(.004)+cop*vec3(.012,.0115,.011),AU*2.6,au),vec3(.5
   } };
 });
 
-export { deep, fuse, holes, host, railed, screw, driver, PITCH, rotor, paws, DRIVES, glowing, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };
+export { brush, contacts, jacks, outlet, deep, fuse, holes, host, railed, screw, driver, PITCH, rotor, paws, DRIVES, glowing, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };
