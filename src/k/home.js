@@ -4,13 +4,20 @@ import { U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { sum } from "./day.js";
+import { BLUE, FIBER } from "./cables.js";
 import { VIEW, knot } from "./knot.js";
 
 const data = JSON.parse(document.getElementById("data").textContent), ksw = window.ksw, attack = $("#attack");
 
 // What flows, flows while the visitor does something: a scroll, the mouse, a tap. It slows down and stops about two seconds after that.
-const tide = { t: 0, push: 0, then: 0, step(now) { const dt = Math.min(60, now - tide.then) / 1000; tide.then = now; tide.push = Math.max(0, tide.push - dt / 2.4); tide.t += dt * smooth(0, 0.6, tide.push); } };
+const tide = { t: 0, d: 0, v: 0, y: 0, k: 0, push: 0, then: 0, step(now) { const gone = now - tide.then, dt = Math.min(60, gone) / 1000; tide.then = now; if (tide.push) poke(); tide.push = Math.max(0, tide.push - Math.min(600, gone) / 2400); tide.k = still ? 0 : smooth(0, 0.6, tide.push); tide.t += dt * tide.k;
+  if (dt) { tide.v += (Math.min(4, Math.abs(scrollY - tide.y) / dt / 1000) - tide.v) * 0.15; tide.d += dt * tide.k * (0.6 + tide.v * 1.5); } tide.y = scrollY; } };   // d is the data in the cables: the faster the scroll, the faster it runs
 for (const e of ["scroll", "pointermove", "pointerdown", "keydown", "ksw:own"]) addEventListener(e, () => { tide.push = 1; }, { passive: true });
+
+// Light that runs inside a cable. It is drawn in the material, so it bends with the cable and costs no draw call. One light every `far`, in one direction or both.
+const live = (color, glow, hot) => { const m = new T.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.05, emissive: glow }), u = { run: { value: new T.Vector4(1, 0, 0, 0) }, hot: { value: new T.Color(hot) }, two: { value: 1 } }; m.defines.USE_UV = ""; m.userData = u;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec4 run;uniform vec3 hot;uniform float two;float dot1(float x){x=fract(x+.5)-.5;return exp(-x*x*420.);}").replace("#include <emissivemap_fragment>", "float core=pow(max(0.,dot(normal,normalize(vViewPosition))),1.4);totalEmissiveRadiance+=hot*core*run.w*(dot1(vUv.x*run.x-run.y)+two*dot1(vUv.x*run.x+run.z));"); }; return m; };
+const send = (m, long, far, out, back = 0) => m.userData.run.value.set(long / far, out % 1, back % 1, tide.k);
 
 /* ── N1: the rack, whole and in pieces ───────────────────── */
 
@@ -117,10 +124,11 @@ const city = once(() => {
   const rail = (clock, tight) => { RH = tight ? 0.46 : 0.28; base.scale.set(L, RH, 1); base.position.y = 0.1 - RH / 2; pts = corners(-6.75, 0.1 - RH, 0.86, 6.75, 0.1, 0.86).concat(corners(1.9, 4.75, 0.3, 6.2, 4.75, 0.3)); const RP = RH * 200, step = tight ? 6 : 3; front2.map.dispose(); front2.map = front2.emissiveMap = paint(2700, RP, (c, b) => { b(0, 0, 2700, RP, "#0c0b0a"); c.font = `700 ${RP * 0.71}px Txt,sans-serif`; c.textAlign = "center"; for (let i = 0; i < 24; i++) { const x = (X(i) / L + 0.5) * 2700; b(x - 1.5, 0, 3, i % step ? 9 : 15, ORANGE); if (i % step === 0) { c.fillStyle = WARM; c.fillText(clock[i], Math.max(x, RP * 1.4), RP * 0.9); } } }); };
   // The live day comes in after the saved one, and the hours move on while the page is open.
   let was = "", printed = "", placed = "", drop = 0; const load = () => { cut(); was = ""; const key = ksw.day.clock.join() + wide; if (key !== printed) { printed = key; rail(ksw.day.clock, !wide); } poke(); }; load(); addEventListener("ksw:day", load);
-  let pick = ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); big.full = undefined; poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
+  // The mouse lifts the stack that it is on and shows its number. The hour that was picked stays picked.
+  let pick = ksw.hour, over = -1; const say = () => { big.textContent = towers[over < 0 ? pick : over].sum.toLocaleString("en-US"); big.full = undefined; poke(); }, hover = i => { if (i !== over) { over = i; say(); } }; addEventListener("ksw:hour", e => { pick = e.detail; say(); }); say();
   // Grab the chart and pull across it to move through the day.
-  const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
-  let pull = false; area.classList.add("grab"); area.addEventListener("pointerdown", e => { pull = true; area.setPointerCapture(e.pointerId); under(e); }); area.addEventListener("pointermove", e => { if (pull) under(e); }); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { pull = false; });
+  const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); return at; }, turn = e => { const at = under(e); hover(-1); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
+  let pull = false; area.classList.add("grab"); area.addEventListener("pointerdown", e => { pull = true; area.setPointerCapture(e.pointerId); turn(e); }); area.addEventListener("pointermove", e => { if (pull) turn(e); else if (e.pointerType === "mouse") hover(under(e)); }); area.addEventListener("pointerleave", () => hover(-1)); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { pull = false; });
   const cam = camera(30), A = v3(-5.2, 3.4, 15.5), B2 = v3(4.2, 4, 15.2), where = v3(0, 0, 0), look = v3(0, 1.4, 0);
   return {
     s, cam,
@@ -137,9 +145,9 @@ const city = once(() => {
         R = down(drop); lay2(R);
       }
       // The stacks grow while the section comes up, and the last one is done before the headline reaches the top of the window. From there on no hour looks smaller than it is.
-      towers.forEach((t, i) => { const goal = i === pick ? 1 : 0; t.k = still ? goal : Math.abs(goal - t.k) < 0.004 ? goal : t.k + (goal - t.k) * 0.16; if (t.k !== goal) poke(); t.g = still ? 1 : smooth(H * (0.8 - i * 0.01), H * (0.36 - i * 0.01), r.top); });
+      towers.forEach((t, i) => { const goal = i === pick ? 1 : i === over ? 0.55 : 0; t.k = still ? goal : Math.abs(goal - t.k) < 0.004 ? goal : t.k + (goal - t.k) * 0.16; if (t.k !== goal) poke(); t.g = still ? 1 : smooth(H * (0.8 - i * 0.01), H * (0.36 - i * 0.01), r.top); });
       const key = towers.map(t => t.k.toFixed(3) + t.g.toFixed(3)).join(); if (key !== was) { was = key; lay(); }
-      const q = towers[pick]; probe.set(X(pick), (q.top + 0.16) * g.scale.y, q.k * 0.42); const spot = probe.clone(), tip = spot.clone().project(cam), x = (tip.x + 1) / 2 * W, w = big.full ??= big.offsetWidth, beside = wide && attack.dataset.words !== "top" && (1 - tip.y) / 2 * H - big.offsetHeight < low;
+      const shown = over < 0 ? pick : over, q = towers[shown]; probe.set(X(shown), (q.top + 0.16) * g.scale.y, q.k * 0.42); const spot = probe.clone(), tip = spot.clone().project(cam), x = (tip.x + 1) / 2 * W, w = big.full ??= big.offsetWidth, beside = wide && attack.dataset.words !== "top" && (1 - tip.y) / 2 * H - big.offsetHeight < low;
       // The number stays off the words: a little to the side of its stack, or away. The slider says it too. At the first and the last hour it stays inside the window.
       const free = beside ? attack.dataset.words === "left" ? Math.max(x, t.right + w / 2 + 6) : Math.min(x, t.left - w / 2 - 6) : x, mid = clamp(free, 8 + w / 2, W - 8 - w / 2);
       big.wide = Math.max(w, 34); big.style.translate = `calc(-50% + ${(mid - Math.min(x, W - 8 - big.wide)).toFixed(1)}px) -100%`; pin("hour", spot, cam, r, (q.g > 0.98 || still) && (!beside || mid === free && Math.abs(free - x) < 70));
@@ -180,26 +188,46 @@ const zones = once(() => {
   // ksw.dev: this page, standing on its own tile.
   { const web = paint2(1024, 680, 1, (c, b, led, c2) => { for (const q of [c, c2]) { const r = (x, y, w, h, f) => { q.fillStyle = f; q.fillRect(x, y, w, h); }; r(0, 0, 1024, 680, "#070606"); r(0, 0, 1024, 64, q === c ? "#2a2623" : "#141210"); ["#ff3b1f", ORANGE, "#7dff8a"].forEach((f, i) => { q.fillStyle = f; q.beginPath(); q.arc(38 + i * 34, 32, 10, 0, 7); q.fill(); }); r(170, 14, 520, 36, "#0c0b0a"); q.fillStyle = WARM; q.font = "400 24px Mono,monospace"; q.fillText("https://ksw.dev", 190, 40); r(0, 64, 1024, 400, ORANGE); q.fillStyle = "#070606"; q.font = "italic 900 118px Display,sans-serif"; q.fillText("I BUILD", 44, 210); q.fillText("NETWORKS.", 44, 320); q.font = "700 30px Txt,sans-serif"; q.fillText("Then I figure out how they break.", 50, 386); q.fillStyle = ORANGE; q.font = "italic 900 52px Display,sans-serif"; q.fillText("THE RACK", 44, 540); r(44, 566, 420, 12, "#6e655b"); r(44, 592, 360, 12, "#6e655b"); for (let i = 0; i < 6; i++) r(640, 492 + i * 28, 320, 21, i % 2 ? "#2d2824" : "#d3cabb"); } });
     const w = new T.Group(); w.add(block(1.3, 0.875, 0.05, 0.03, plain("#6a5e55", 0.5, 0.2), 0, 0.52, 0, 0.008), decal(1.25, 0.83, new T.MeshBasicMaterial({ map: web[0], toneMapped: false }), 0, 0.52, 0.0258), box(0.09, 0.14, 0.05, plain("#2a2622", 0.3, 0.8), 0, 0.06, -0.03), box(0.6, 0.022, 0.32, plain("#2a2622", 0.3, 0.8), 0, 0.011, 0)); w.position.set(0, F, -0.05); w.rotation.x = -0.05; on("site", w); }
-  // Links. Allowed ones carry traffic. Blocked ones die on a firewall.
-  const no = flat(RED), go = flat(ORANGE), brick = new T.MeshStandardMaterial({ color: "#c4220c", emissive: RED, emissiveIntensity: 0.22, roughness: 0.4, metalness: 0.2 }), grid = comb(0.66, 0.66, 0.078, 0.035, 0.03, 0.09);
-  data.flows.forEach(([a, b, ok], i) => {
-    const A = v3(...spots[a]), B = v3(...spots[b]), dir = B.clone().sub(A).setY(0).normalize(), g = new T.Group(), bits = []; A.addScaledVector(dir, 0.55); B.addScaledVector(dir, ok ? -0.55 : -0.3); if (data.flows.some(f => f[0] === a && f[1] === b && !f[2] !== !ok)) { const n = v3(-dir.z, 0, dir.x).multiplyScalar(ok ? 0.3 : -0.3); A.add(n); B.add(n); } A.y = B.y = 0.14; const stop = b === "house" ? 0.36 : b === "servers" ? 0.8 : 0.5, mid = A.clone().lerp(B, 0.5); mid.y += ok ? 0.5 : b === "servers" ? 0.3 : 0.62;
-    const c = new T.QuadraticBezierCurve3(A, mid, B), tube = mesh(new T.TubeGeometry(c, 80, 0.02, 10), ok ? go : no); g.add(tube); tube.castShadow = false;
-    if (!ok) { tube.geometry.setDrawRange(0, Math.floor(tube.geometry.index.count * stop / 3) * 3); const w = new T.Group(), at = c.getPoint(stop), f = mesh(grid, brick, 0, 0, -0.0175); w.add(f, decal(0.62, 0.62, new T.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.2, side: 2, depthWrite: false }), 0, 0, 0), box(0.7, 0.04, 0.09, plain("#2a100b", 0.4, 0.4), 0, -0.345, 0)); w.position.set(at.x, at.y, at.z); w.lookAt(at.x + dir.x, w.position.y, at.z + dir.z); if (b === "servers") w.rotation.y -= 0.75; g.add(w); }
-    for (let k = 0; k < 4; k++) { const d = mesh(new T.CylinderGeometry(0.034, 0.034, 0.13, 12), ok ? flat(WARM) : flat("#ffb3a3")); d.castShadow = false; bits.push(d); g.add(d); }
-    s.add(g); beams.push({ a, b, ok, c, g, bits, i, stop });
+  // Links. Each one starts in a socket on the edge of its board. An allowed one ends in a socket too, a blocked one on a wall around the corner of the board that it wants to get on.
+  const HX = 0.78, HZ = 0.55, WH = 0.44, brick = new T.MeshStandardMaterial({ color: "#c4220c", emissive: RED, emissiveIntensity: 0.22, roughness: 0.4, metalness: 0.2 }), foot = plain("#2a100b", 0.4, 0.4), dark = plain("#2a2622", 0.35, 0.7), brass = plain("#c98b46", 0.35, 0.7), sheets = [0.5, 0.34].map(w => comb(w, WH, 0.07, 0.03, 0.026, 0.09));
+  const plugIn = (g, p, way, m) => { const c = mesh(new T.CylinderGeometry(0.036, 0.042, 0.11, 16), m); c.position.copy(p).addScaledVector(way, 0.03); c.quaternion.setFromUnitVectors(v3(0, 1, 0), way); g.add(box(0.13, 0.06, 0.13, dark, p.x, F + 0.03, p.z), c); };
+  data.flows.forEach(([a, b, ok]) => {
+    const g = new T.Group(), d = v3(...spots[b]).sub(v3(...spots[a])), side = a === "servers" || b === "servers" || Math.abs(d.x) / 0.86 > Math.abs(d.z) / 0.62, right = Math.sign(d.x), m = live("#000000", ok ? ORANGE : RED, ok ? WARM : "#ffb3a3"); m.roughness = 1; m.toneMapped = false; m.userData.two.value = 0;
+    // The place on the edge of a board, and the way out from there.
+    const edge = (k, s) => { const [x, , z] = spots[k], dz = d.z * s; return (side || k === "internet") && k !== "site" ? [v3(x + right * s * HX, F + 0.07, z + (ok ? Math.abs(dz) > 2 ? -0.42 : -0.2 : 0.3)), v3(right * s, 0, 0)] : [v3(x + (k === "site" ? Math.sign(d.x * s) * 0.76 : clamp(d.x * s * 0.3, -0.5, 0.5)), F + 0.07, z + Math.sign(dz) * HZ), v3(0, 0, Math.sign(dz))]; };
+    const [A, na] = edge(a, 1), [B, nb] = edge(b, -1), long = A.distanceTo(B) * 0.36, up = v3(0, 0.3, 0);
+    if (!ok) { const [x, , z] = spots[b], w = new T.Group(), cx = x - right * 0.8, cz = z + 0.57, panel = (geo, wide, px, pz, turn) => { const p = new T.Group(); p.add(mesh(geo, brick, 0, WH / 2 + 0.03, -0.015), box(wide, 0.035, 0.075, foot, 0, 0.0175, 0)); p.position.set(px, F, pz); p.rotation.y = turn; w.add(p); };
+      panel(sheets[0], 0.5, cx, cz - 0.25, Math.PI / 2); panel(sheets[1], 0.34, cx + right * 0.17, cz, 0); w.add(box(0.05, WH + 0.05, 0.05, brick, cx, F + WH / 2 + 0.025, cz)); g.add(w);
+      if (side) B.set(cx - right * 0.02, F + 0.27, cz - 0.25); else B.set(cx + right * 0.17, F + 0.27, cz + 0.02); const ring = mesh(new T.CylinderGeometry(0.05, 0.05, 0.025, 20), foot); ring.position.copy(B); ring.quaternion.setFromUnitVectors(v3(0, 1, 0), nb); g.add(ring); }
+    const c = new T.CubicBezierCurve3(A, A.clone().addScaledVector(na, long).add(up), B.clone().addScaledVector(nb, long).addScaledVector(up, ok ? 1 : 0.5), B), tube = mesh(new T.TubeGeometry(c, 80, 0.02, 10), m); tube.castShadow = false; g.add(tube);
+    plugIn(g, A, c.getTangent(0), ok ? brass : foot); if (ok) plugIn(g, B, c.getTangent(1).negate(), brass);
+    s.add(g); beams.push({ a, g, m, tube, long: c.getLength() });
   });
-  const UP = v3(0, 1, 0), P = v3(0, 0, 0), Q = v3(0, 0, 0);
-  const set = z => { beams.forEach(b => { b.g.visible = b.a === z; }); for (const k in tiles) { const me = k === z; tiles[k].rim.color.copy(dim(ORANGE, me ? 1 : 0.34)); tiles[k].top.emissiveIntensity = me ? 0.12 : 0; tags["z-" + k]?.toggleAttribute("data-on", me); } poke(); };
-  addEventListener("ksw:own", e => set(e.detail)); set(ksw.own);
-  const hand = grab($("#zones .box"), { reach: 1.1, tilt: 0.4 }), A = v3(2.6, 9.4, 12), B = v3(-2.6, 7.6, 13), where = v3(0, 0, 0), look = v3(0, 0.3, 0), pts = corners(-3.05, 0, 1.2, 3.25, 0, 1.2).concat(corners(-0.8, -0.35, 2.6, 0.95, 0, 2.6), corners(-2, 1.15, -2.1, 2, 1.15, -2.1));
+  // Pick a board: with its button in the list, with a click or a tap on the board or its name, or with Enter on it.
+  let born = -1e9, lit2 = ""; const zone = $("#zones .box"), choose = k => $(`#own [data-z=${k}]`)?.click(), keys = {}, solids = [], solid = (k, w, h, d, x, y, z) => { const q = box(w, h, d, dark, spots[k][0] + x, y, spots[k][2] + z); q.zone = k; q.updateMatrixWorld(); solids.push(q); };
+  for (const k in spots) solid(k, 1.72, 0.12, 1.24, 0, 0, 0); solid("internet", 0.9, 1.1, 0.9, 0, 0.6, 0); solid("honeypot", 1.42, 0.12, 0.94, 0, 0.12, 0.02); solid("honeypot", 0.78, 0.6, 0.06, 0, 0.55, -0.12); solid("servers", 1.42, 0.62, 1.2, 0, 0.36, -0.1); solid("house", 1.12, 0.9, 0.76, 0, 0.5, -0.06); solid("site", 1.3, 0.9, 0.1, 0, 0.6, -0.05);
+  const first = (x, y) => { point.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(point, cam); return ray.intersectObjects(solids, false)[0]; };
+  const under = e => Object.keys(spots).find(k => { const t = tags["z-" + k], q = t?.style.opacity === "1" && t.getBoundingClientRect(); return q && e.clientX > q.left && e.clientX < q.right && e.clientY > q.top && e.clientY < q.bottom; }) || first(e.clientX, e.clientY)?.object.zone;
+  document.querySelectorAll("#own [data-z]").forEach(({ dataset: { z } }) => { const b = keys[z] = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Own ${data.names[z]}`); b.addEventListener("click", () => choose(z)); zone.append(b); });
+  const color = () => { for (const k in tiles) tiles[k].rim.color.copy(dim(ORANGE, k === ksw.own ? 1 : k === lit2 ? 0.75 : 0.34)); poke(); }, hover = k => { zone.dataset.over = !k ? "" : keys[k] ? "yes" : "no"; const now = keys[k] ? k : ""; if (now !== lit2) { lit2 = now; color(); } };
+  zone.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !hand.held) hover(under(e)); }); zone.addEventListener("pointerleave", () => hover());
+  const set = z => { born = 0; beams.forEach(b => { b.g.visible = b.a === z; }); for (const k in tiles) { const me = k === z; tiles[k].top.emissiveIntensity = me ? 0.12 : 0; tags["z-" + k]?.toggleAttribute("data-on", me); keys[k]?.setAttribute("aria-pressed", me); } color(); };
+  addEventListener("ksw:own", e => set(e.detail)); set(ksw.own); born = -1e9;
+  const hand = grab(zone, { reach: 0.9, tilt: 0.4, tap: e => { const k = under(e); if (keys[k]) choose(k); } }), A = v3(2.6, 9.4, 12), B = v3(-2.6, 7.6, 13), where = v3(0, 0, 0), look = v3(0, 0.3, 0), pts = Object.values(spots).flatMap(([x, , z]) => corners(x - 0.88, -0.08, z - 0.64, x + 0.88, 0, z + 0.64).concat(corners(x - 0.5, 0.95, z - 0.2, x + 0.5, 0.95, z + 0.2), v3(x, -0.3, z + 0.85)));   // all of it, so nothing is cut off at any angle
   return {
     s, cam,
     draw(now, r, R) {
       const p = clamp((H - r.top) / (r.height + H)); where.lerpVectors(A, B, p); orbit(where, look, hand); fit(cam, where, look, pts, { x: R.x, y: R.y + R.h * 0.02, w: R.w, h: R.h * 0.92 }, 0.8);
       ball.rotation.y = still ? 0.9 : now / 9000; ball.rotation.x = 0.25;
-      beams.forEach(b => { if (!b.g.visible) return; b.bits.forEach((d, k) => { const t = (((still ? 0.3 : tide.t / 2.8) + k / 4) % 1) * (b.ok ? 1 : b.stop - 0.04); b.c.getPoint(t, P); b.c.getPoint(Math.min(1, t + 0.02), Q); d.position.copy(P); d.quaternion.setFromUnitVectors(UP, Q.sub(P).normalize()); }); });
-      for (const k in tiles) pin("z-" + k, probe.clone().set(spots[k][0], -0.08, spots[k][2] + 0.66), cam, r, true);
+      // A new pick runs out from its board. Then the data in it goes with the scroll.
+      born ||= now; const grown = still ? 1 : smooth(0, 750, now - born); if (grown < 1) poke();
+      beams.forEach(({ g, m, tube, long }, i) => { if (!g.visible) return; tube.geometry.setDrawRange(0, Math.floor(tube.geometry.index.count * grown / 60) * 60); send(m, long, 0.8, tide.d * 1.3 + i * 0.37); });
+      for (const k in tiles) {
+        const [x, , z] = spots[k], at = v3(x - (k === "site" && ksw.own === "servers" ? 0.45 : 0), -0.08, z + 0.66), t = tags["z-" + k], b = keys[k]; let clear = true;
+        // A name is away while something in front of its own board covers most of that place. One name steps aside for the link next to it. A name is centered, so only half of it has to fit on the right.
+        if (t) { probe.copy(at).project(cam); t.tall ??= t.offsetHeight; const px = (probe.x + 1) / 2 * W, py = (1 - probe.y) / 2 * H, half = (t.wide ??= t.offsetWidth / 2) - 8, far = cam.position.distanceTo(at) - 0.2; clear = [-half, 0, half].flatMap(o => [4, t.tall - 4].map(v => { const q = first(px + o, py + v); return q && q.object.zone !== k && q.distance < far; })).filter(Boolean).length < 3; }
+        pin("z-" + k, at, cam, r, clear); if (b) { probe.set(x, 0.2, z).project(cam); b.style.transform = `translate(${((probe.x + 1) / 2 * W - R.x).toFixed(1)}px,${((1 - probe.y) / 2 * H - R.y).toFixed(1)}px)`; }
+      }
     },
   };
 });
@@ -243,17 +271,21 @@ const node = once(() => {
   const mat = block(4.5, 3.1, 0.05, 0.12, plain("#1a1a1c", 0.8, 0), MX, -0.03, MZ, 0.012), art = decal(MW, MD, new T.MeshStandardMaterial({ map: print, roughness: 0.85 }), MX, -0.0035, MZ); mat.rotation.x = art.rotation.x = -Math.PI / 2; g.add(mat, art);
   // The box and its cables move as one, so you can slide them off and look under.
   const rig = new T.Group(); rig.add(n2copy()); g.add(rig);
-  const blue = plain("#1c56c0", 0.42, 0.05), yellow = new T.MeshStandardMaterial({ color: "#ffe03a", roughness: 0.42, metalness: 0.05, emissive: "#ffd21c", emissiveIntensity: 0.22 }), lead = plain("#151515", 0.6, 0.1), white = plain("#f2eee6", 0.4), lc = plain("#2d6fc4", 0.35), tube = (pts, r, m) => { const c = new T.CatmullRomCurve3(pts, false, "centripetal"); rig.add(mesh(new T.TubeGeometry(c, 110, r, 10), m)); return c; }, Z = FRONT, PY = SWY - 0.02;
+  const blue = plain("#1c56c0", 0.42, 0.05), lead = plain("#151515", 0.6, 0.1), white = plain("#f2eee6", 0.4), lc = plain("#2d6fc4", 0.35), tube = (pts, r, m) => { const c = new T.CatmullRomCurve3(pts, false, "centripetal"); rig.add(mesh(new T.TubeGeometry(c, 110, r, 10), m)); }, Z = FRONT, PY = SWY - 0.02;
   const rj = (x, m) => { rig.add(box(0.1, 0.085, 0.09, m, x, PY, Z + 0.035)); const b = mesh(new T.CylinderGeometry(0.03, 0.048, 0.13, 14), m, x, PY - 0.012, Z + 0.135); b.rotation.x = Math.PI / 2 + 0.18; rig.add(b); };
-  [4, 5, 7].forEach((p, k) => { const x = PORT(p), r = 0.032, d = 0.42 - k * 0.12; rj(x, blue); tube([v3(x, PY - 0.01, Z + 0.1), v3(x + 0.01, PY - 0.04, Z + 0.24), v3(x + 0.12, r + 0.01, Z + 0.3 + d * 0.7), v3(x + 0.62 - k * 0.05, r, Z + 0.42 + d), v3(1.55, r, Z + 0.34 + d), v3(1.98 - k * 0.075, r, Z - 0.1 + d * 0.6), v3(2.02 - k * 0.08, r, -0.2), v3(1.75 - k * 0.08, r, -0.86 + k * 0.07), v3(1, r, -0.98 + k * 0.07), v3(0.4, r, -0.96 + k * 0.07)], r, blue); });
+  // Data in the three network cables and the four fibers. Each has its own rhythm.
+  const wires = [...BLUE.map(q => [q, "#1c56c0", "#000", "#9fd0ff"]), ...FIBER.map(q => [q, "#ffe03a", "#82690c", "#fff6c4"])].map(([{ x, r, at }, color, glow, hot], i) => { const m = live(color, glow, hot), c = new T.CatmullRomCurve3(at.map(p => v3(...p)), false, "centripetal"), long = c.getLength(); if (i < 3) rj(x, blue); rig.add(mesh(new T.TubeGeometry(c, i < 3 ? 110 : 160, r, 10), m)); return { m, long, far: 1.15 + i * 5 % 7 * 0.13, a: 0.8 + i * 3 % 7 * 0.09, b: 0.75 + i * 4 % 7 * 0.1, o: i * 0.37 }; });
+  // The lights at those ports. They are on, and one flashes when something comes in.
+  const leds = new T.InstancedMesh(cube, flat("#ffffff"), 5), RED3 = new T.Color("#ff4a22"), FLASH = new T.Color("#fff3d0"), hue = new T.Color(); leds.castShadow = false; rig.add(leds);
+  [...[4, 5, 7].map(p => [PORT(p) - 0.034, 0.226, 0.023, 0.0105]), ...[0, 1].map(p => [CAGE(p), 0.2735, 0.027, 0.023])].forEach(([x, y, w, h], i) => leds.setMatrixAt(i, new T.Matrix4().makeScale(w, h, 0.004).setPosition(x, y, Z + 0.002)));
   { const x = PORT(0); rj(x, lead); tube([v3(x, PY - 0.01, Z + 0.1), v3(x - 0.04, PY - 0.05, Z + 0.24), v3(x - 0.3, 0.03, Z + 0.42), v3(-1.5, 0.028, Z + 0.34), v3(-1.78, 0.028, Z - 0.2), v3(-1.74, 0.028, -0.5), v3(-1.3, 0.028, -0.95), v3(-0.6, 0.028, -0.95)], 0.026, lead); }
   // Fiber runs off the front of the desk, toward you.
-  const fiber = []; [0, 1].forEach(i => { const x = CAGE(i); rig.add(box(0.135, 0.075, 0.1, lc, x, PY, Z + 0.04)); [-1, 1].forEach(q => { const u = x + q * 0.032, n = i * 2 + (q > 0 ? 1 : 0), b = mesh(new T.CylinderGeometry(0.017, 0.024, 0.2, 12), white, u, PY - 0.018, Z + 0.18); b.rotation.x = Math.PI / 2 + 0.2; rig.add(b); fiber.push(tube([v3(u, PY - 0.02, Z + 0.22), v3(u - 0.01, PY - 0.08, Z + 0.36), v3(u - 0.12, 0.05, Z + 0.62), v3(0.42 + n * 0.034, 0.02, Z + 0.98), v3(0.3 + n * 0.034, 0.02, Z + 1.25), v3(0.26 + n * 0.034, 0.016, Z + 1.36), v3(0.25 + n * 0.034, -0.05, Z + 1.5), v3(0.24 + n * 0.034, -0.05, Z + 7)], 0.0165, yellow)); }); });
-  rig.add(box(0.19, 0.05, 0.05, plain("#e0ae00", 0.5), 0.4, 0.022, Z + 1.08));
+  for (const i of [0, 1]) rig.add(box(0.135, 0.075, 0.1, lc, CAGE(i), PY, Z + 0.04));
+  for (const { x } of FIBER) { const b = mesh(new T.CylinderGeometry(0.017, 0.024, 0.2, 12), white, x, PY - 0.018, Z + 0.18); b.rotation.x = Math.PI / 2 + 0.2; rig.add(b); }
+  rig.add(box(0.19, 0.05, 0.05, plain("#e0ae00", 0.5), 0.41, 0.026, Z + 1.15));
   // A small light next to the USB ports. It says K2KSW in Morse, 80 ms for a dot, and then it's dark for 4 seconds.
   const lamp = flat("#ffd08a"), bulb = mesh(new T.CylinderGeometry(0.021, 0.021, 0.012, 20), lamp, 0.046, 0.512, 0.706), call = ["-.-", "..---", "-.-", "...", ".--"].flatMap(l => [...[...l].flatMap(q => [...(q === "." ? [1] : [1, 1, 1]), 0]), 0, 0]); bulb.rotation.x = Math.PI / 2; bulb.castShadow = false; rig.add(bulb); while (call.at(-1) === 0) call.pop();
   const LIT = new T.Color("#ffd08a"), DARK = new T.Color("#4a2408"), blink = now => still || lazy || call[Math.floor(now % (call.length * 80 + 4000) / 80)];   // it stays on if the page doesn't draw all the time
-  const light = new T.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), UP = v3(0, 1, 0), P = v3(0, 0, 0), Q = v3(0, 0, 0), bits = Array.from({ length: 8 }, () => { const m = mesh(new T.CylinderGeometry(0.021, 0.021, 0.16, 10), light); m.castShadow = false; rig.add(m); return m; });
   // Clover, who comes out when you find the paw prints. And a ring that marks what you touched.
   const cat = clover(1.15); cat.visible = false; g.add(cat); const ring = new T.LineLoop(new T.BufferGeometry(), new T.LineBasicMaterial({ color: ORANGE, transparent: true })); { const v = []; for (let i = 0; i < 48; i++) v.push(Math.cos(i / 48 * 6.2832), 0, Math.sin(i / 48 * 6.2832)); ring.geometry.setAttribute("position", new T.Float32BufferAttribute(v, 3)); } ring.visible = false; g.add(ring);
   let open = false, k = 0, t0 = -1e9, last = "", catT = -1e9; const got = new Set(), btn = $("#matbtn"), says = $("#matsay"), nest = $("#eggs");
@@ -262,7 +294,7 @@ const node = once(() => {
     says.textContent = `${text} ${got.size === EGGS.length ? "That's all seven." : `${got.size} of ${EGGS.length}.`}`; poke(); }); nest.append(b); return { b, at: v3(x, 0, z) }; });
   const lift = on => { open = on; btn.setAttribute("aria-pressed", on); btn.textContent = on ? "Put it back" : "Look under it"; nest.hidden = !on; says.textContent = on ? (got.size ? `${got.size} of ${EGGS.length} found.` : "There are seven things on this mat. Tap around.") : ""; poke(); };
   btn.addEventListener("click", () => lift(!open)); addEventListener("ksw:mat", () => lift(true)); $("#matctl").hidden = false;
-  const cam = camera(26), where = v3(0, 0, 0), look = v3(0, 0, 0), over = v3(MX, 9.6, MZ + 3.4), down = v3(MX, 0, MZ), box1 = corners(-2.09, 0, -1, 2.41, 0, 2.05).concat(corners(-0.5, 1.3, 0, 0.5, 1.3, 0)), box2 = corners(MX - 2.25, 0, MZ - 1.55, MX + 2.25, 0, MZ + 1.55), pts = box1.map(p => p.clone());
+  const cam = camera(26), where = v3(0, 0, 0), look = v3(0, 0, 0), over = v3(MX, 9.6, MZ + 3.4), down = v3(MX, 0, MZ), box1 = corners(-2.09, 0, -1, 2.41, 0, 2.05).concat(corners(-0.5, 1.08, 0, 0.5, 1.08, 0)), box2 = corners(MX - 2.25, 0, MZ - 1.55, MX + 2.25, 0, MZ + 1.55), pts = box1.map(p => p.clone());
   return { s, cam, draw(now, r, R) {
     lamp.color.copy(blink(now) ? LIT : DARK); k += ((open ? 1 : 0) - k) * (still ? 1 : 0.09); if (Math.abs((open ? 1 : 0) - k) > 0.002) poke(); else k = open ? 1 : 0;
     const p = clamp((H - R.y) / (R.h + H)), a = mix(-0.62, 0.5, p), q = smooth(0, 1, k); where.set(Math.sin(a) * 10, mix(4.3, 2.9, p), Math.cos(a) * 10); look.set(0, 0.45, 0.3); where.lerp(over, q); look.lerp(down, q);
@@ -272,7 +304,8 @@ const node = once(() => {
     if (ring.visible) { const w = clamp((now - t0) / 900); ring.scale.setScalar(0.1 + w * 0.55); ring.material.opacity = still ? 0.9 : 1 - w; if (w < 1) poke(); }
     if (cat.visible) { const w = (now - catT) / 1000, up = still ? 1 : smooth(0, 0.4, w) * (1 - smooth(5, 5.6, w)); cat.position.set(-0.3, 0.02 + up * 0.58, -0.35); cat.scale.setScalar(Math.max(0.001, up)); cat.rotation.set(-0.5, still ? 0 : smooth(0, 2.4, w) * Math.PI * 4, 0); if (w < 5.7) poke(); else cat.visible = still; }
     if (open) spots.forEach(({ b, at }) => { probe.copy(at).project(cam); b.style.transform = `translate(${((probe.x * 0.5 + 0.5) * W - R.x).toFixed(1)}px,${((-probe.y * 0.5 + 0.5) * H - R.y).toFixed(1)}px)`; });
-    bits.forEach((d, i) => { const c = fiber[i % 4], t = ((still ? 0.12 : tide.t / 5.6) + i / 8) % 1 * 0.5; c.getPoint(t, P); c.getPoint(t + 0.004, Q); d.position.copy(P); d.quaternion.setFromUnitVectors(UP, Q.sub(P).normalize()); });
+    const hit = [0, 0, 0, 0, 0]; wires.forEach(({ m, long, far, a, b, o }, i) => { const out = tide.d * a / far + o, back = tide.d * b / far + o * 1.7; send(m, long, far, out, back); const x = (back + 0.5) % 1 - 0.5, n = i < 3 ? i : 3 + (i - 3 >> 1); hit[n] = Math.max(hit[n], tide.k * Math.exp(-x * x * 160)); });
+    hit.forEach((k, i) => leds.setColorAt(i, hue.lerpColors(RED3, FLASH, k))); leds.instanceColor.needsUpdate = true;
   } };
 });
 
