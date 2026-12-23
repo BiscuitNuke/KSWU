@@ -72,7 +72,7 @@ export default function Home() {
                 <div className="steps">
                     <Step title="Everything comes in here"><p>The UDM Pro Max is the edge. Every zone has its own rules, and the <strong>honeypot</strong> gets one with no route home.</p></Step>
                     <Step title="One switch in the middle"><p>A Juniper EX4400 is the core. It also runs 10G fiber up to <strong>Raskal</strong>, the little box this site lives on.</p></Step>
-                    <Step title="Four hosts, one asleep" id="hosts-h"><p>The <strong>HamLab</strong> cluster runs vSphere HA on Dell EPYC hosts with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. <span id="hosts-say">The dark one is parked on purpose.</span></p><a className="go" href="/projects/hamlab/">Read the build</a></Step>
+                    <Step title="Four hosts" id="hosts-h"><p>The <strong>HamLab</strong> cluster runs vSphere HA on Dell EPYC hosts with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. <span id="hosts-say" /></p><a className="go" href="/projects/hamlab/">Read the build</a></Step>
                     <Step title="Two paths to every disk"><p>The HL15 is TrueNAS, 100 TB raw, shared over iSCSI on two separate paths. I swapped a power supply once and 3 backplane segments went dark.</p></Step>
                     <Step title="And it stays up"><p>Two UPS units sit at the bottom. When memory, swap or a machine goes, Alertmanager tells me on Discord.</p></Step>
                 </div></div>{labels.map(([slot, name]) => <Tag key={slot} name={`u${slot}`}>{name}</Tag>)}</section>
