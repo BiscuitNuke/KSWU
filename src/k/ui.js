@@ -16,7 +16,7 @@ const quick = scene && (() => {
 })();
 let asked = false;
 const world = () => { if (asked || !scene) return; asked = true; Promise.all(["900 italic 40px Display", "600 40px Txt", "400 20px Mono"].map(f => document.fonts.load(f))).catch(() => {}).then(() => import(new URL(`${scene}.js`, import.meta.url).href)).catch(e => { asked = false; console.error("The 3D did not start.", e); if (!wanted) say("the 3D can't run here. the pictures stay."); }); };
-const wanted = quick && !navigator.connection?.saveData;
+const wanted = quick && !navigator.connection?.saveData; ksw.wanted = wanted && !calm;
 if (wanted) { const go = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(world, { timeout: 2500 }); document.readyState === "complete" ? go() : addEventListener("load", go); }
 
 /* ── What time it is where I am, and what I'm probably doing ── */

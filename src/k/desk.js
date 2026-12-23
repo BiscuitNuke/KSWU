@@ -24,7 +24,8 @@ const desk = once(() => {
   solid("fans", 6); strokes(Array.from({ length: 210 }, (_, i) => { const r = Math.floor(i / 70), x = 230 + (i % 70) * 10 + (r % 2) * 5; return [x, 62 + r * 14, x + 3, 62 + r * 14]; }), 0.708, L);
   strokes(Array.from({ length: 92 }, (_, k) => [221 + k * 7, 120, 221 + k * 7, 136]), solid("roof", 2), F, 0.014);
   strokes([[220, 196, 252, 196], [220, 231, 252, 231], [220, 266, 252, 266]], solid("rear", 4), L);
-  const wind = solid("side", 4); for (const i of [0, 1, 2]) { const y = 150 + i * 172; frame(884, y, 938, y + 150, 6, wind); strokes([[911, y + 12, 911, y + 138], [892, y + 75, 930, y + 75]], wind, L); }
+  const wind = solid("side", 4); for (const [y0, y1, z, d] of [[150, 150, 0.15, 0.94], [202, 202, 0.15, 0.94], [150, 202, -0.32, 0.018]]) put(new T.Mesh(new T.BoxGeometry(0.018, 0.018 + (y1 - y0) / 100, d), L)).position.set(X(875.5), Y((y0 + y1) / 2), z);   // its end tank, on the side: where the tube to reservoir B starts
+  for (const i of [0, 1, 2]) { const y = 150 + i * 172; frame(884, y, 938, y + 150, 6, wind); strokes([[911, y + 12, 911, y + 138], [892, y + 75, 930, y + 75]], wind, L); }
   strokes([[214, 704, 946, 704]], 0.9, L, 0.026); strokes([[214, 704, 946, 704]], -0.9, F, 0.018); for (const y of [116, 674]) put(new T.Mesh(new T.BoxGeometry(0.018, 0.018, 1.52), F)).position.set(X(877), Y(y), -0.14); strokes(Array.from({ length: 204 }, (_, i) => { const r = Math.floor(i / 68), x = 228 + (i % 68) * 10.6 + (r % 2) * 5; return [x, 717 + r * 14, x + 4, 717 + r * 14]; }), 0.9, L); for (const [x, z, r] of holes) { const o = new T.Mesh(new T.TorusGeometry(r, 0.012, 6, 60), L); o.position.set(X(x), Y(FLOOR), z); o.rotation.x = P / 2; put(o); }
 
   // PC 1: the board, the chrome block, the memory, the graphics card under its clear block.
