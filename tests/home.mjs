@@ -94,7 +94,9 @@ export default async (browser, { app }) => {
     const go = first.map((_, i) => way.findIndex(f => f.units[i].z > 0.1)); if (go.some((g, i) => i && g > go[i - 1])) what(`the units don't come out from the bottom to the top (${go})`); if (new Set(go).size < 6) what("the units come out together");
     for (const i of [31, 17, 8]) if (JSON.stringify((await look(stop * i / N)).units) !== JSON.stringify(way[i].units)) what("going back up it isn't the same");
     if (!way.some(f => f.units.some(u => u.fall.some(x => x > 0.1)))) what("the screws don't drop"); if (way.at(-1).units.some(u => u.screws.some(t => t < 1))) what("a screw is still in at the end");
-    if (way.some(f => f.plugs.some(([n, z]) => Math.abs(z - f.units.find(u => u.n === n).z) > 1e-6))) what("a patch lead stays behind when its unit slides out");
+    // Each end stays in its jack or in the slot of the cable manager, in each state: the ends are right on their unit, and go where it goes.
+    if (way.some(f => f.plugs.some(([n, x, y, z]) => { const u = f.units.find(u => u.n === n); return Math.abs(x) + Math.abs(y - u.y + y0[first.findIndex(v => v.n === n)]) + Math.abs(z - u.z) > 1e-6; }))) what("a patch lead stays behind when its unit moves");
+    for (const [n, x, y, z] of way[0].tips) { const px = 47 * (n === 2 ? 2 : 1) - y * 940; if (![...(JACKS[n] || []), ...(CAGES[n] || [])].some(q => Math.hypot(q[0] - x, q[1] - px) < 1 && z === 0) && !(n === DUCT.slot && x > DUCT.from && x < DUCT.to && px > DUCT.top + 6 && px < DUCT.bottom - 6 && z < -DUCT.deep)) { what(`a patch lead ends in the air on the unit at ${n} (${Math.round(x)}, ${Math.round(px)})`); break; } }
     const a = await look(stop * 0.4); await p.waitForTimeout(900); if (JSON.stringify(a.units) !== JSON.stringify((await p.evaluate(() => window.ksw.rack())).units)) what("it moves while nobody scrolls"); await c.close();
   }
 

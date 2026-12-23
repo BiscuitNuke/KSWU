@@ -13,7 +13,7 @@ export const JACKS = {
 /** The cages for fiber. */
 export const CAGES = { 4: [[966, 19], [966, 46]], 6: [[925, 30.5], [963, 30.5], [925, 57.5], [963, 57.5]], 10: [890, 920, 950, 980].map(x => [x, 57]) };
 /** The duct of the cable manager: leads that go to the back of the rack leave through it. */
-export const DUCT = { slot: 5, from: 30, to: 994, y: 60 };
+export const DUCT = { slot: 5, from: 30, to: 994, y: 50, top: 14, bottom: 74, deep: 0.035 };
 // Each panel jack goes to the nearest free port, so the leads run straight down and none crosses another.
 const near = (a, b, from, max) => { let last = from - 1; return JACKS[a].flatMap(([x], i) => { const all = JACKS[b].slice(from, from + 24).map(([u], k) => [Math.abs(u - x), from + k]).filter(q => q[1] > last), [d, k] = all.sort((p, q) => p[0] - q[0])[0] || [99]; if (d > max) return []; last = k; return [[i, k]]; }); };
 const WHITE = "#eceae4", ORANGE = "#ff8a14", BLUE = "#2f6fe0", FIBER = "#ffd93a";
