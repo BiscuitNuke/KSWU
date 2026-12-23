@@ -116,8 +116,8 @@ const city = once(() => {
   // Where there is less room, the numbers on the rail are larger and there are fewer of them.
   const rail = (clock, tight) => { RH = tight ? 0.46 : 0.28; base.scale.set(L, RH, 1); base.position.y = 0.1 - RH / 2; pts = corners(-6.75, 0.1 - RH, 0.86, 6.75, 0.1, 0.86).concat(corners(1.9, 4.75, 0.3, 6.2, 4.75, 0.3)); const RP = RH * 200, step = tight ? 6 : 3; front2.map.dispose(); front2.map = front2.emissiveMap = paint(2700, RP, (c, b) => { b(0, 0, 2700, RP, "#0c0b0a"); c.font = `700 ${RP * 0.71}px Txt,sans-serif`; c.textAlign = "center"; for (let i = 0; i < 24; i++) { const x = (X(i) / L + 0.5) * 2700; b(x - 1.5, 0, 3, i % step ? 9 : 15, ORANGE); if (i % step === 0) { c.fillStyle = WARM; c.fillText(clock[i], Math.max(x, RP * 1.4), RP * 0.9); } } }); };
   // The live day comes in after the saved one, and the hours move on while the page is open.
-  let was = "", printed = ""; const load = () => { cut(); was = ""; const key = ksw.day.clock.join() + wide; if (key !== printed) { printed = key; rail(ksw.day.clock, !wide); } poke(); }; load(); addEventListener("ksw:day", load);
-  let pick = ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
+  let was = "", printed = "", placed = "", drop = 0; const load = () => { cut(); was = ""; const key = ksw.day.clock.join() + wide; if (key !== printed) { printed = key; rail(ksw.day.clock, !wide); } poke(); }; load(); addEventListener("ksw:day", load);
+  let pick = ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); big.wide = undefined; poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
   // Grab the chart and pull across it to move through the day.
   const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
   let pull = false; area.classList.add("grab"); area.addEventListener("pointerdown", e => { pull = true; area.setPointerCapture(e.pointerId); under(e); }); area.addEventListener("pointermove", e => { if (pull) under(e); }); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { pull = false; });
@@ -128,12 +128,20 @@ const city = once(() => {
       const p = clamp((H * 0.4 - r.top) / r.height); where.lerpVectors(A, B2, smooth(0, 1, p));
       const lay2 = R => { g.scale.y = clamp(R.h / R.w * 2.35, 0.5, 1.45); fit(cam, where, look, pts.map(q => q.clone().setY(q.y * g.scale.y)), R, 0.6, true); }, side = W * 0.03;
       let R = wide ? { x: side, y: B.y + B.h * 0.14, w: W - side * 2, h: B.h * 0.86 - 12 } : { x: 10, y: B.y + 40, w: W - 20, h: B.h - 48 }; lay2(R);
-      // The words stand on the side where the stacks are low, or above the chart. Lower it until no stack is behind them.
-      if (wide) { const t = words.getBoundingClientRect(), low = Math.max(...[...words.children].map(e => e.getBoundingClientRect().bottom)); if (attack.dataset.words === "top") { const y = low + 50; R = { ...R, y, h: B.y + B.h - 12 - y }; lay2(R); } else for (let k = 0; k < 8; k++) {
-        const hits = towers.some((q, i) => { probe.set(X(i) - 0.35, (q.top + 0.16) * g.scale.y, 0).project(cam); const x = (probe.x + 1) / 2 * W, y = (1 - probe.y) / 2 * H; probe.set(X(i) + 0.35, 0, 0.5).project(cam); return x < t.right + 8 && (probe.x + 1) / 2 * W > t.left - 8 && y < low + 14; }); if (!hits) break; R = { ...R, y: R.y + B.h * 0.05, h: R.h - B.h * 0.05 }; lay2(R); } }
+      // The words stand on the side where the stacks are low, or above the chart. Lower it until no stack is behind them, from the first view of the scroll to the last.
+      // Once for each size and day: worked out in each frame, the chart would jump while the page moves.
+      const t = words.getBoundingClientRect(), low = Math.max(...[...words.children].map(e => e.getBoundingClientRect().bottom));
+      if (wide && attack.dataset.words === "top") { const y = low + 50; R = { ...R, y, h: B.y + B.h - 12 - y }; lay2(R); } else if (wide) {
+        const down = k => ({ ...R, y: R.y + B.h * 0.05 * k, h: R.h - B.h * 0.05 * k }), now2 = [W, H, ksw.day.end, attack.dataset.words, Math.round(low - B.y), Math.round(t.left), Math.round(t.right)].join();
+        if (now2 !== placed) { placed = now2; const at = where.clone(); for (drop = 0; drop < 8; drop++) { const clear = [0, 0.5, 1].every(v => { where.lerpVectors(A, B2, v); lay2(down(drop)); return !towers.some((q, i) => { probe.set(X(i) - 0.35, (q.top + 0.16) * g.scale.y, 0).project(cam); const x = (probe.x + 1) / 2 * W, y = (1 - probe.y) / 2 * H; probe.set(X(i) + 0.35, 0, 0.5).project(cam); return x < t.right + 8 && (probe.x + 1) / 2 * W > t.left - 8 && y < low + 14; }); }); if (clear) break; } where.copy(at); }
+        R = down(drop); lay2(R);
+      }
       towers.forEach((t, i) => { const goal = i === pick ? 1 : 0; t.k = still ? goal : Math.abs(goal - t.k) < 0.004 ? goal : t.k + (goal - t.k) * 0.16; t.g = still ? 1 : smooth(H * 0.9 - i * 9, H * 0.3 - i * 9, B.y + (wide ? H * 0.2 : 0)); });
       const key = towers.map(t => t.k.toFixed(3) + t.g.toFixed(3)).join(); if (key !== was) { was = key; lay(); }
-      const t = towers[pick]; pin("hour", probe.clone().set(X(pick), (t.top + 0.16) * g.scale.y, t.k * 0.42), cam, r, t.g > 0.98 || still);
+      const q = towers[pick]; probe.set(X(pick), (q.top + 0.16) * g.scale.y, q.k * 0.42); const spot = probe.clone(), tip = spot.clone().project(cam), x = (tip.x + 1) / 2 * W, half = (big.wide ??= big.offsetWidth) / 2 + 6;
+      // The number stays off the words: a little to the side of its stack, or away. The slider says it too.
+      const near = wide && attack.dataset.words !== "top" && (1 - tip.y) / 2 * H - big.offsetHeight < low, push = near ? attack.dataset.words === "left" ? Math.max(0, t.right + half - x) : Math.min(0, t.left - half - x) : 0;
+      big.style.translate = `calc(-50% + ${push.toFixed(1)}px) -100%`; pin("hour", spot, cam, r, (q.g > 0.98 || still) && Math.abs(push) < 70);
     },
   };
 });
