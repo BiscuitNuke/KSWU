@@ -4,7 +4,7 @@ import { deep, fuse, holes, host, railed, screw, driver, PITCH, rotor, paws, DRI
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { sum } from "./day.js";
-import { BLUE, FIBER } from "./cables.js";
+import { BLUE, FIBER, KVM } from "./cables.js";
 import { VIEW, knot } from "./knot.js";
 
 const data = JSON.parse(document.getElementById("data").textContent), ksw = window.ksw, attack = $("#attack");
@@ -271,7 +271,7 @@ const zones = once(() => {
   });
   // Pick a board: with its button in the list, with a click or a tap on the board or its name, or with Enter on it.
   let born = -1e9, lit2 = ""; const zone = $("#zones .box"), choose = k => $(`#own [data-z=${k}]`)?.click(), keys = {}, solids = [], solid = (k, w, h, d, x, y, z) => { const q = box(w, h, d, dark, spots[k][0] + x, y, spots[k][2] + z); q.zone = k; q.updateMatrixWorld(); solids.push(q); };
-  for (const k in spots) solid(k, 1.72, 0.12, 1.24, 0, 0, 0); solid("internet", 0.9, 1.1, 0.9, 0, 0.6, 0); solid("honeypot", 1.42, 0.12, 0.94, 0, 0.12, 0.02); solid("honeypot", 0.78, 0.6, 0.06, 0, 0.55, -0.12); solid("servers", 1.42, 0.62, 1.2, 0, 0.36, -0.1); solid("house", 1.12, 0.9, 0.76, 0, 0.5, -0.06); solid("site", 1.3, 0.9, 0.1, 0, 0.6, -0.05);
+  for (const k in spots) solid(k, 1.72, 0.12, 1.24, 0, 0, 0); solid("internet", 0.9, 1.1, 0.9, 0, 0.6, 0); solid("honeypot", 1.42, 0.12, 0.94, 0, 0.12, 0.02); solid("honeypot", 0.78, 0.6, 0.06, 0, 0.55, -0.12); solid("servers", 1.42, 0.62, 1.2, 0, 0.36, -0.1); solid("servers", 0.58, 0.32, 0.64, 0, 0.78, -0.03); solid("house", 1.12, 0.9, 0.76, 0, 0.5, -0.06); solid("site", 1.3, 0.9, 0.1, 0, 0.6, -0.05);
   const first = (x, y) => { point.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(point, cam); return ray.intersectObjects(solids, false)[0]; };
   const under = e => Object.keys(spots).find(k => { const t = tags["z-" + k], q = t?.style.opacity === "1" && t.getBoundingClientRect(); return q && e.clientX > q.left && e.clientX < q.right && e.clientY > q.top && e.clientY < q.bottom; }) || first(e.clientX, e.clientY)?.object.zone;
   document.querySelectorAll("#own [data-z]").forEach(({ dataset: { z } }) => { const b = keys[z] = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Own ${data.names[z]}`); b.addEventListener("click", () => choose(z)); zone.append(b); });
@@ -339,11 +339,12 @@ const node = once(() => {
   const rig = new T.Group(); rig.add(n2copy()); g.add(rig);
   const blue = plain("#1c56c0", 0.42, 0.05), lead = plain("#151515", 0.6, 0.1), white = plain("#f2eee6", 0.4), lc = plain("#2d6fc4", 0.35), tube = (pts, r, m) => { const c = new T.CatmullRomCurve3(pts, false, "centripetal"); rig.add(mesh(new T.TubeGeometry(c, 110, r, 10), m)); }, Z = FRONT, PY = SWY - 0.02;
   const rj = (x, m) => { rig.add(box(0.1, 0.085, 0.09, m, x, PY, Z + 0.035)); const b = mesh(new T.CylinderGeometry(0.03, 0.048, 0.13, 14), m, x, PY - 0.012, Z + 0.135); b.rotation.x = Math.PI / 2 + 0.18; rig.add(b); };
-  // Data in the three network cables and the four fibers. Each has its own rhythm.
-  const wires = [...BLUE.map(q => [q, "#1c56c0", "#000", "#9fd0ff"]), ...FIBER.map(q => [q, "#ffe03a", "#82690c", "#fff6c4"])].map(([{ x, r, at }, color, glow, hot], i) => { const m = live(color, glow, hot), c = new T.CatmullRomCurve3(at.map(p => v3(...p)), false, "centripetal"), long = c.getLength(); if (i < 3) rj(x, blue); rig.add(mesh(new T.TubeGeometry(c, i < 3 ? 110 : 160, r, 10), m)); return { m, long, far: 1.15 + i * 5 % 7 * 0.13, a: 0.8 + i * 3 % 7 * 0.09, b: 0.75 + i * 4 % 7 * 0.1, o: i * 0.37 }; });
+  { const [x, y] = KVM.net, z = KVM.back, b = mesh(new T.CylinderGeometry(0.03, 0.048, 0.13, 14), blue, x, y, z - 0.135); b.rotation.x = -Math.PI / 2; rig.add(box(0.1, 0.085, 0.09, blue, x, y, z - 0.035), b); }   // the same plug at the back of the KVM
+  // Data in the four network cables and the four fibers. Each has its own rhythm.
+  const wires = [...BLUE.map(q => [q, "#1c56c0", "#000", "#9fd0ff"]), ...FIBER.map(q => [q, "#ffe03a", "#82690c", "#ffffff", 1.8])].map(([{ x, r, at }, color, glow, hot, k = 1], i) => { const m = live(color, glow, dim(hot, k)), c = new T.CatmullRomCurve3(at.map(p => v3(...p)), false, "centripetal"), long = c.getLength(); if (i < 4) rj(x, blue); rig.add(mesh(new T.TubeGeometry(c, i < 4 ? 130 : 160, r, 10), m)); return { m, long, far: 1.15 + i * 5 % 7 * 0.13, a: 0.8 + i * 3 % 7 * 0.09, b: 0.75 + i * 4 % 7 * 0.1, o: i * 0.37 }; });
   // The lights at those ports. They are on, and one flashes when something comes in.
-  const leds = new T.InstancedMesh(cube, flat("#ffffff"), 5), RED3 = new T.Color("#ff4a22"), FLASH = new T.Color("#fff3d0"), hue = new T.Color(); leds.castShadow = false; rig.add(leds);
-  [...[4, 5, 7].map(p => [PORT(p) - 0.034, 0.226, 0.023, 0.0105]), ...[0, 1].map(p => [CAGE(p), 0.2735, 0.027, 0.023])].forEach(([x, y, w, h], i) => leds.setMatrixAt(i, new T.Matrix4().makeScale(w, h, 0.004).setPosition(x, y, Z + 0.002)));
+  const leds = new T.InstancedMesh(cube, flat("#ffffff"), 6), RED3 = new T.Color("#ff4a22"), FLASH = new T.Color("#fff3d0"), hue = new T.Color(); leds.castShadow = false; rig.add(leds);
+  [...[4, 5, 6, 7].map(p => [PORT(p) - 0.034, 0.226, 0.023, 0.0105]), ...[0, 1].map(p => [CAGE(p), 0.2735, 0.027, 0.023])].forEach(([x, y, w, h], i) => leds.setMatrixAt(i, new T.Matrix4().makeScale(w, h, 0.004).setPosition(x, y, Z + 0.002)));
   { const x = PORT(0); rj(x, lead); tube([v3(x, PY - 0.01, Z + 0.1), v3(x - 0.04, PY - 0.05, Z + 0.24), v3(x - 0.3, 0.03, Z + 0.42), v3(-1.5, 0.028, Z + 0.34), v3(-1.78, 0.028, Z - 0.2), v3(-1.74, 0.028, -0.5), v3(-1.3, 0.028, -0.95), v3(-0.6, 0.028, -0.95)], 0.026, lead); }
   // Fiber runs off the front of the desk, toward you.
   for (const i of [0, 1]) rig.add(box(0.135, 0.075, 0.1, lc, CAGE(i), PY, Z + 0.04));
@@ -360,7 +361,7 @@ const node = once(() => {
     says.textContent = `${text} ${got.size === EGGS.length ? "That's all seven." : `${got.size} of ${EGGS.length}.`}`; poke(); }); nest.append(b); return { b, at: v3(x, 0, z) }; });
   const lift = on => { open = on; btn.setAttribute("aria-pressed", on); btn.textContent = on ? "Put it back" : "Look under it"; nest.hidden = !on; says.textContent = on ? (got.size ? `${got.size} of ${EGGS.length} found.` : "There are seven things on this mat. Tap around.") : ""; poke(); };
   btn.addEventListener("click", () => lift(!open)); addEventListener("ksw:mat", () => lift(true)); $("#matctl").hidden = false;
-  const cam = camera(26), where = v3(0, 0, 0), look = v3(0, 0, 0), over = v3(MX, 9.6, MZ + 3.4), down = v3(MX, 0, MZ), box1 = corners(-2.09, 0, -1, 2.41, 0, 2.05).concat(corners(-0.5, 1.08, 0, 0.5, 1.08, 0)), box2 = corners(MX - 2.25, 0, MZ - 1.55, MX + 2.25, 0, MZ + 1.55), pts = box1.map(p => p.clone());
+  const cam = camera(26), where = v3(0, 0, 0), look = v3(0, 0, 0), over = v3(MX, 9.6, MZ + 3.4), down = v3(MX, 0, MZ), box1 = corners(-2.09, 0, -1, 2.41, 0, 2.05).concat(corners(-0.5, 1.33, 0.2, 0.5, 1.33, 0.2)), box2 = corners(MX - 2.25, 0, MZ - 1.55, MX + 2.25, 0, MZ + 1.55), pts = box1.map(p => p.clone());
   return { s, cam, draw(now, r, R) {
     lamp.color.copy(blink(now) ? LIT : DARK); k += ((open ? 1 : 0) - k) * (still ? 1 : 0.09); if (Math.abs((open ? 1 : 0) - k) > 0.002) poke(); else k = open ? 1 : 0;
     const p = clamp((H - R.y) / (R.h + H)), a = mix(-0.62, 0.5, p), q = smooth(0, 1, k); where.set(Math.sin(a) * 10, mix(4.3, 2.9, p), Math.cos(a) * 10); look.set(0, 0.45, 0.3); where.lerp(over, q); look.lerp(down, q);
@@ -370,7 +371,7 @@ const node = once(() => {
     if (ring.visible) { const w = clamp((now - t0) / 900); ring.scale.setScalar(0.1 + w * 0.55); ring.material.opacity = still ? 0.9 : 1 - w; if (w < 1) poke(); }
     if (cat.visible) { const w = (now - catT) / 1000, up = still ? 1 : smooth(0, 0.4, w) * (1 - smooth(5, 5.6, w)); cat.position.set(-0.3, 0.02 + up * 0.58, -0.35); cat.scale.setScalar(Math.max(0.001, up)); cat.rotation.set(-0.5, still ? 0 : smooth(0, 2.4, w) * Math.PI * 4, 0); if (w < 5.7) poke(); else cat.visible = still; }
     if (open) spots.forEach(({ b, at }) => { probe.copy(at).project(cam); b.style.transform = `translate(${((probe.x * 0.5 + 0.5) * W - R.x).toFixed(1)}px,${((-probe.y * 0.5 + 0.5) * H - R.y).toFixed(1)}px)`; });
-    const hit = [0, 0, 0, 0, 0]; wires.forEach(({ m, long, far, a, b, o }, i) => { const out = tide.d * a / far + o, back = tide.d * b / far + o * 1.7; send(m, long, far, out, back); const x = (back + 0.5) % 1 - 0.5, n = i < 3 ? i : 3 + (i - 3 >> 1); hit[n] = Math.max(hit[n], tide.k * Math.exp(-x * x * 160)); });
+    const hit = [0, 0, 0, 0, 0, 0]; wires.forEach(({ m, long, far, a, b, o }, i) => { const out = tide.d * a / far + o, back = tide.d * b / far + o * 1.7; send(m, long, far, out, back); const x = (back + 0.5) % 1 - 0.5, n = i < 4 ? i : 4 + (i - 4 >> 1); hit[n] = Math.max(hit[n], tide.k * Math.exp(-x * x * 160)); });
     hit.forEach((k, i) => leds.setColorAt(i, hue.lerpColors(RED3, FLASH, k))); leds.instanceColor.needsUpdate = true;
   } };
 });
