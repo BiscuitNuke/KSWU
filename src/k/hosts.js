@@ -6,7 +6,7 @@ const cap = t => t.replace(/^./, c => c.toUpperCase()), are = i => `${word(i)} $
 export const listed = lab => lab?.hosts?.length === 4 && lab.hosts.every(s => /^(on|off|parked|unknown)$/.test(s)) ? lab.hosts : null;
 /** `s` is what the feed says about the servers, `ago` is set when that is old ("2 hours ago"). */
 export function hosts(lab, ago) {
-  const list = listed(lab), s = (Array.isArray(lab?.services) ? lab.services : []).find(s => s?.name === "PowerEdge hosts"), count = x => list.filter(y => y === x).length, whole = x => Number.isInteger(x) && x >= 0, or0 = x => whole(x) ? x : 0;
+  const list = listed(lab), s = lab?.services?.find?.(s => s?.name === "PowerEdge hosts"), count = x => list.filter(y => y === x).length, whole = x => Number.isInteger(x) && x >= 0, or0 = x => whole(x) ? x : 0;
   const c = list ? { on: count("on"), of: 4, parked: count("parked"), lost: count("unknown") } : whole(s?.on) && whole(s.of) && s.of > 0 && s.on <= s.of && { on: s.on, of: s.of, parked: Math.min(or0(s.parked), s.of - s.on), lost: or0(s.unknown) };
   const day = Number.isFinite(s?.uptime24) ? s.uptime24 : null, say = (text, state) => ({ title: `${cap(word(c ? c.of : 4))} hosts${state ? ", " + state : ""}`, text });
   // No number and no share of the day: the monitoring has nothing on them, and that is not the same as off.
