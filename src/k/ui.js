@@ -89,9 +89,9 @@ const cmds = {
   help: () => say("break   attacks   own <zone>   verify   ls   open <page>   n2   mat   clover   desk   jobs   card   resume   whoami   secrets   boot   clear", "zones: honeypot, internet, servers."),
   break: jump("n1", "taking N1 apart."), fix: jump("top", "all back in."), home: () => $("#n1") ? go("top") : visit("/"),
   attacks: () => visit("/attacks/"), n2: jump("n2"), verify: jump("proof"), jobs: jump("jobs"), card: jump("contact"), mat: jump("n2"), clover: jump("work", "Clover runs the place."), desk: jump("me", "two PCs, two loops, one card."), "8": jump("me"), own: jump("zones"),
-  ls: () => say($$(".there a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")), whoami: () => say("K. WITTSTRUCK, K2KSW. network tech, RIT NetComm. computing security BS/MS.", "threat: friendly · low"), resume: () => { visit("/resume/"); say("opening the resume."); }, contact: () => visit("/contact/"), boot, clear: shut,
-  secrets: () => say("seven things under N2, a cat, an eight of clubs, paws, half a Baja.", "try: mat   clover   8"),
-  "3d": () => { if (!scene) return say("no 3D on this page."); world(); say("loading the 3D."); },
+  ls: () => say($$(".there a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")), whoami: () => say("K. WITTSTRUCK, K2KSW. network tech, RIT NetComm. computing security BS/MS.", "threat: friendly · low"), resume: () => { visit("/resume/"); say("opening it."); }, contact: () => visit("/contact/"), boot, clear: shut,
+  secrets: () => say("seven things under N2, a cat, paws, an eight of clubs."),
+  "3d": () => { if (!scene) return say("no 3D on this page."); world(); say("loading."); },
   open: n => { const a = n && $$("#site a").find(x => x.href.toLowerCase().includes(`/${n.replaceAll(" ", "-")}/`) || x.firstElementChild.textContent.toLowerCase() === n); if (!a) return say("no page called that. try the Menu."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit. there's a back button."),
 };
 form.addEventListener("submit", e => { e.preventDefault(); const t = input.value.trim().toLowerCase(); if (up()) { const hit = t && seen()[0]; if (!t) return; if (hit) return hit.click(); leave(); } past.push(t); at = past.length; input.value = ""; const [c, ...a] = t.split(/\s+/); if (!c) return; shut(); const rest = a.join(" "); if (Object.hasOwn(ksw.cmds, c)) ksw.cmds[c](rest); else if (Object.hasOwn(cmds, c)) cmds[c](rest); else say(c + ": not found. try: help"); });
