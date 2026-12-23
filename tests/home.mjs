@@ -37,6 +37,28 @@ export default async (browser, { app }) => {
     } await c.close(); } }
   app.feed = "loud";
 
+  /* Where the link to the attacks lands, the chart is complete. The stacks grow with the scroll, so look with normal motion. With less motion there is only the end state, so that is the picture to compare with. */
+  app.feed = "morning"; for (const s of ["360x740", "390x844", "430x932", "768x1024", "844x390", "905x600", "1280x800", "1920x1080"]) {
+    const what = x => bad(`normal motion, ${s}: ${x}`), pictures = [], seen = [], land = p => p.evaluate(() => { location.hash = ""; location.hash = "attack"; });
+    // On a phone on its side the chart starts below the first view. Then go on until it shows.
+    const look = async p => { await p.evaluate(() => { document.activeElement?.blur(); const b = document.querySelector("#attack .box").getBoundingClientRect(); if (b.bottom > innerHeight && b.top > innerHeight * 0.5) scrollBy({ top: b.top - innerHeight * 0.1, behavior: "instant" }); }); await p.waitForTimeout(1800); };
+    for (const motion of [false, true]) { const { p, c } = await visit(browser, "", { viewport: size(s), motion }); await p.waitForTimeout(400); await land(p); await look(p); pictures.push(await grab(p, "#attack", 0.5));
+      if (motion) {
+        for (const i of [0, 6, 12, 18, 23]) { await p.evaluate(i => { const d = document.getElementById("hour"); d.value = i; d.dispatchEvent(new Event("input")); }, i); await p.waitForTimeout(500); if (await p.evaluate(() => document.querySelector("[data-tag=hour]").style.opacity !== "1")) what(`no number at hour ${i}`); }
+        // Pull the slider, or the chart if the slider is not in view.
+        const q = await p.evaluate(() => { const r = document.getElementById("hour").getBoundingClientRect(), b = document.querySelector("#attack .box").getBoundingClientRect(), bar = document.getElementById("cli").getBoundingClientRect().top, y = r.top + r.height / 2; return y < bar - 4 ? [r.left + 13, r.right - 13, y] : [b.left + 30, b.right - 30, Math.min(b.bottom, bar) - 24]; });
+        await p.mouse.move(q[0], q[2]); await p.mouse.down(); for (let k = 0; k <= 16; k++) { await p.mouse.move(q[0] + (q[1] - q[0]) * k / 16, q[2]); await p.waitForTimeout(90); seen.push(await p.evaluate(() => [+document.getElementById("hour").value, document.querySelector("[data-tag=hour]").style.opacity])); } await p.mouse.up();
+        if (seen[0][0] > 1 || seen.at(-1)[0] < 22) what(`a drag goes from hour ${seen[0][0]} to ${seen.at(-1)[0]}`); const gone = seen.filter(x => x[1] !== "1").length; if (gone) what(`the number is away in ${gone} of ${seen.length} steps of a drag`);
+        // The same after a reload, and when somebody comes back from below.
+        if (s === "390x844" || s === "1280x800") for (const [how, go] of [["a reload", () => p.reload().then(() => p.fill("#cmd", "3d")).then(() => p.keyboard.press("Enter")).then(() => p.keyboard.press("Escape")).then(() => p.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: 60000 }))], ["coming back up", () => p.evaluate(() => scrollTo({ top: 1e6, behavior: "instant" })).then(() => p.waitForTimeout(500)).then(() => land(p))]]) { await p.evaluate(() => { const d = document.getElementById("hour"); d.value = 23; d.dispatchEvent(new Event("input")); }); await go(); await look(p); await p.evaluate(() => { const d = document.getElementById("hour"); d.value = 23; d.dispatchEvent(new Event("input")); }); await p.waitForTimeout(600); if (await p.evaluate(() => document.querySelector("[data-tag=hour]").style.opacity !== "1")) what(`after ${how} the last hour isn't complete`); }
+      } await c.close(); }
+    const [a, b] = pictures; let off = 0, all = 0; for (let k = 3; k < a.d.length; k += 4) { if (a.d[k] > 200) { all++; if (b.d[k] < 100) off++; } } if (a.d.length !== b.d.length) what("the pictures don't have the same size"); else if (off / all > 0.01) what(`${(off / all * 100).toFixed(1)}% of the chart is missing where the link lands`);
+  } app.feed = "loud";
+
+  /* The same for the rack: where its link lands on a phone, all of it is in the picture, and it hasn't gone on to the next step yet. */
+  for (const s of ["360x740", "390x844", "430x932"]) { const pictures = []; for (const motion of [false, true]) { const { p, c } = await visit(browser, "", { viewport: size(s), motion }); await p.evaluate(() => { document.activeElement?.blur(); location.hash = "n1"; }); await p.waitForTimeout(1800); pictures.push(await grab(p, "#walk", 0.5)); await c.close(); }
+    const [a, b] = pictures; let off = 0, all = 0; for (let k = 3; k < a.d.length; k += 4) if (a.d[k] > 200) { all++; if (b.d[k] < 100) off++; } if (off / all > 0.01) bad(`normal motion, ${s}: ${(off / all * 100).toFixed(1)}% of the rack is somewhere else where its link lands`); }
+
   /* Without the 3D: a legend for the bars, bars in true colors, and a picture of the dots. */
   { const { p, c } = await visit(browser, "", { world: false }); await p.waitForTimeout(500); const key = await p.locator("#attack .words").innerText(); if (/little server/.test(key) || !/Black is remote desktop/.test(key)) bad("without the 3D the words speak of little servers, and there are only bars"); if (await p.evaluate(() => [...document.querySelectorAll(".bars g, .bars .a, .bars .b")].some(e => getComputedStyle(e).opacity !== "1"))) bad("the bars that aren't picked are brown");
     if (!await p.locator("#jobs .box img").count()) bad("8,000 dots, and no dots"); else { await p.locator("#jobs .box").scrollIntoViewIfNeeded(); if (!await p.locator("#jobs .box img").evaluate(i => i.decode().then(() => i.naturalWidth > 0, () => false))) bad("the picture of the dots doesn't load"); }
