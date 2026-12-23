@@ -14,6 +14,6 @@ export function Row({ href, name, children, object, num, label, status, scan }: 
     return <A className="row" href={href} data-scan={scan}>
         <span className="ob" data-ob={object}>{object && <Pic name={`objects/${object}`} />}</span>
         <h3>{name}</h3><p>{children}</p>
-        <div>{num != null && <b>{num}</b>}{label && <i>{label}</i>}{status && <b className="word">{status}</b>}</div>
+        <div>{num != null && <b>{num}</b>} {label && <i>{label}</i>}{status && <b className="word">{status}</b>}</div>
     </A>;
 }
