@@ -35,9 +35,12 @@ const take = ([id, limit]) => new Promise(done => { dispatchEvent(new Event("scr
   // The page puts the picture in the middle of the box. If the shot is not in the middle, give the picture some empty space on the other side.
   const middle = f => { const dx = f.x + f.w / 2 - r.width / 2, dy = f.y + f.h / 2 - r.height / 2; return { x: f.x - Math.max(0, dx * 2), y: f.y - Math.max(0, dy * 2), w: f.w + Math.abs(dx * 2), h: f.h + Math.abs(dy * 2) }; };
   const src = document.getElementById("world"), k = src.width / document.documentElement.clientWidth, r = document.querySelector(id + " .box").getBoundingClientRect(), f = middle(window.ksw.stats().scenes.find(s => s.id === id).frame || { x: 0, y: 0, w: r.width, h: r.height }), paper = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
-  const a = paper(Math.round(f.w * k), Math.round(f.h * k)), g = a.getContext("2d"), w = a.width, h = a.height, s = Math.min(1, 900 / w, 1100 / h);
+  const names = id === "#me" ? [...document.querySelectorAll('[data-tag^="d-"]')].filter(e => e.style.opacity === "1") : [];
+  const a = paper(Math.round(f.w * k), Math.round(f.h * k)), g = a.getContext("2d"), w = a.width, h = a.height, s = Math.min(1, (names.length ? 1300 : 900) / w, 1100 / h);
   // Only from inside the box. The part under it can have something of the next scene.
   const l = Math.max(0, r.left), t = Math.max(0, r.top), e = Math.min(innerWidth, r.right), m = Math.min(innerHeight, r.bottom); g.drawImage(src, l * k, t * k, (e - l) * k, (m - t) * k, (l - r.left - f.x) * k, (t - r.top - f.y) * k, (e - l) * k, (m - t) * k);
+  // The names on the desk PC are words over the 3D. Without the 3D nobody puts them there, so they go into the picture.
+  for (const e of names) for (const part of [e.firstChild, e.querySelector("small")].filter(Boolean)) { const own = part.nodeType === 3 ? e : part, css = getComputedStyle(own), n = document.createRange(); n.selectNodeContents(part); const q = n.getBoundingClientRect(), size = parseFloat(css.fontSize) * k; g.font = `${css.fontWeight} ${size}px ${css.fontFamily}`; g.letterSpacing = `${(parseFloat(css.letterSpacing) || 0) * k}px`; g.fillStyle = css.color; g.textBaseline = "alphabetic"; g.fillText(part.textContent, Math.max(2, Math.min(w - 2 - g.measureText(part.textContent).width, (q.left - r.left - f.x) * k)), (q.top + q.height / 2 - r.top - f.y) * k + size * 0.35); }
   if (!g.getImageData(0, 0, w, h).data.some((v, i) => i % 4 === 3 && v > 8)) return done({ w: 0 });
   // webp keeps the see-through part of a picture without loss, so thin lines on nothing get heavy. Fewer steps of it cost a lot less, and you can't see it.
   for (const levels of [256, 16, 8, 4]) {
