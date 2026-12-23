@@ -4,7 +4,7 @@ import { KINDS as kinds, clock, story } from "../src/k/day.js";
 // One loud day, kept on file. A page shows it with its date when the live feed has nothing to say.
 // `end` is when it was read, in seconds. The words about a day, and the rule for a loud one, are in src/k/day.js.
 export const KINDS: readonly string[] = kinds;   // the order of the five numbers in each hour
-export const day = saved as { snapshot: string; end: number; lastHour: number; attacks: number; sources: number; remoteDesktop: number; hourly: number[][] };
+export const day = saved as { snapshot: string; end: number; lastHour: number; attacks: number; sources: number; remoteDesktop: number; heard: number; hourly: number[][] };
 export const savedDay = { hours: day.hourly, end: day.end, attacks: day.attacks, desktop: day.remoteDesktop };
 export const savedClock: string[] = clock(day.end), savedStory = story(savedDay, "live");
 if (day.hourly.length !== 24 || day.hourly.some(h => h.length !== KINDS.length)) throw new Error("content/busy-day.json needs 24 hours of five numbers");

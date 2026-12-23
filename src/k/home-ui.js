@@ -1,6 +1,6 @@
 // What Home does without the 3D: the rack's backdrop, the day on the honeypot, the zone picker, the switch of the desk PC and the live numbers.
 import { $, $$, data, ksw, tell, say, go, night } from "./ui.js";
-import { KINDS, bars, beside, clock, each, hour, n, peak, story, word } from "./day.js";
+import { bars, clock, each, good, hour, n, peak, read, room, step as bar, story, word } from "./day.js";
 import { ago, follow, late } from "./feed.js";
 import "./walk.js";
 
@@ -24,49 +24,52 @@ const swap = (box, name) => { const img = box.querySelector("img"), phone = box.
 }
 
 /* ── One day on the honeypot. The words, the plain bars, the slider and the 3D all read ksw.day. ── */
-const dial = $("#hour"), drawn = $$(".bars g"); let picked = false;
-const point = () => { const i = ksw.hour = +dial.value, text = hour(ksw.day.hours[i], ksw.day.clock[i]); $("#hourout").textContent = text; dial.setAttribute("aria-valuetext", text); drawn.forEach((b, k) => b.classList.toggle("on", k !== i)); tell("hour", i); };
-dial.addEventListener("input", () => { picked = true; point(); });
+const dial = $("#hour"), drawn = $$(".bars g"); let picked;
+const point = () => { const i = ksw.hour = +dial.value, text = hour(ksw.day.hours[i], ksw.day.clock[i]); $("#hourout").textContent = text; dial.setAttribute("aria-valuetext", text); drawn.forEach((b, k) => b.classList.toggle("on", k === i)); tell("hour", i); };
+dial.addEventListener("input", () => { picked = ksw.day.end - (23 - dial.value) * 3600; point(); });
+// The chart goes from side to side. The words stand where its bars are low, or above it if there is no such place.
+const place = () => { const [side, many] = room(ksw.day.hours), wide = many / 24 * innerWidth, e = $("#attack"); e.dataset.words = wide < 300 ? "top" : side; e.style.setProperty("--room", (many / 24 * 92 - 2).toFixed(1) + "vw"); };
 const show = (day, is, age) => {
-  const was = ksw.day, { title, text } = story(day, is), h = $("#a-h"); $("#attack").toggleAttribute("data-beside", title.length > 40 || beside(day.hours)); ksw.day = { ...day, clock: clock(day.end), each: each(day.hours) };
-  h.textContent = title; h.classList.toggle("long", title.length > 40); $("#a-text").textContent = text; $("#a-age").textContent = age;
+  const { title, text } = story(day, is), h = $("#a-h"); ksw.day = { ...day, clock: clock(day.end), each: each(day.hours) };
+  h.textContent = title; h.classList.toggle("long", title.length > 40); $("#a-text").textContent = text; $("#a-age").textContent = age; place();
   $("label[for=hour]").textContent = is === "live" ? "Drag through the last 24 hours" : "Drag through the 24 hours";
-  bars(day.hours).forEach(([flood, rest], i) => [[flood, 100 - flood], [rest, 100 - flood - rest]].forEach(([tall, y], k) => { const r = drawn[i].children[k]; r.setAttribute("height", tall); r.setAttribute("y", y); }));
+  bars(day.hours).forEach(([flood, rest], i) => [[flood, 100 - flood], [rest, 100 - flood - rest]].forEach(([tall, y], k) => { const r = drawn[i].children[k + 1]; r.setAttribute("height", tall); r.setAttribute("y", y); }));
   // The hours move on while the page is open. Stay on the hour that the visitor picked, or show the worst one.
-  dial.value = picked && was ? +dial.value - Math.round((day.end - was.end) / 3600) : peak(day.hours); tell("day"); point();
+  dial.value = picked ? bar(picked, day.end) : peak(day.hours); tell("day"); point();
 };
-const saved = `A saved day, up to ${data.saved.date}.`; show(data.saved, "live", saved); $("label[for=hour]").textContent = "Drag through the 24 hours";
+addEventListener("resize", place); const saved = `A saved day, up to ${data.saved.date}.`; show(data.saved, "live", saved); $("label[for=hour]").textContent = "Drag through the 24 hours";
 
 /* ── The live numbers. A number that is old says how old, and a saved one says its date. ── */
 const row = (what, num, label) => { const b = $(`[data-feed=${what}]`); b.textContent = n(num); b.closest("div").querySelector("i").textContent = label; };
 let attacks, live;   // the last good answer. When a feed goes away, the numbers stay and get old
 follow("/attacks.json", 60000, d => {
-  attacks = d || attacks; const all = attacks?.attacks_24h, old = attacks && late(attacks.generated), hours = attacks?.hourly_24h;
-  if (all) row("attacks", all, old ? `attacks in 24 hours, as of ${ago(attacks.generated)}` : "attacks in the last 24 hours");
-  if (!all || hours?.length !== 24) return show(data.saved, "gone", saved);
-  show({ hours: hours.map(h => KINDS.map(k => h[k] || 0)), end: attacks.generated, attacks: all, desktop: attacks.honeypots?.find(h => h[0] === "rdphoneypot")?.[1] || 0 }, old ? "stale" : "live",
-    old || `Country level, ${Math.round(attacks.delay_s / 60)} min late. Read ${ago(attacks.generated)}.`);
+  if (read(d)) attacks = d; if (!attacks) return show(data.saved, "gone", saved);
+  const day = read(attacks), old = late(day.end); row("attacks", day.attacks, old ? `attacks in 24 hours, as of ${ago(day.end)}` : "attacks in the last 24 hours");
+  show(day, old ? "stale" : "live", old || `Country level, ${Math.round(attacks.delay_s / 60)} min late. Read ${ago(day.end)}.`);
 });
-const hosts = data.units.filter(u => /dell|parked/.test(u[2])), first = hosts.map(u => u[2] === "parked" ? "parked" : "on");
-const racked = list => {
-  const parked = list.filter(s => s === "parked").length, off = list.filter(s => s === "off").length;
-  $("#hosts-h").textContent = `Four hosts, ${off ? word(off) + " down" : parked ? word(parked) + " asleep" : "all awake"}`;
-  $("#hosts-say").textContent = off && parked ? `The dark ones: ${word(parked)} parked on purpose, ${word(off)} down.` : off ? `${off > 1 ? "The dark ones are" : "The dark one is"} down right now.` : parked ? `${parked > 1 ? "The dark ones are" : "The dark one is"} parked on purpose.` : "None of them is parked right now.";
-  ksw.hosts = list; tell("hosts", list);
+const NORMAL = ["on", "on", "on", "parked"], caps = t => t.replace(/^./, c => c.toUpperCase());
+const racked = (list, all) => {
+  const count = s => list.filter(x => x === s).length, parked = count("parked"), off = count("off"), many = parked + off > 1 ? "The dark ones are" : "The dark one is";
+  let title = `${off ? word(off) + " down" : parked ? word(parked) + " asleep" : "all awake"}`, text = off && parked ? `The dark ones: ${word(parked)} parked on purpose, ${word(off)} down.` : off ? many + " down right now." : parked ? many + " parked on purpose." : "None of them is parked right now.";
+  // Without the list there is only a number, so nobody knows which one is down.
+  if (all) { title = `${word(all.on)} running`; text = `Only ${word(all.on)} of ${word(all.of)} answer right now, so this isn't all on purpose.`; }
+  $("#hosts-h").textContent = `${caps(word(all?.of ?? 4))} hosts, ${title}`; $("#hosts-say").textContent = text;
 };
 follow("/live.json", 60000, d => {
-  live = d || live; const f = live?.flights, l = live?.lab, old = live && late(live.updated);
+  if (good(d?.updated)) live = d; const f = live?.flights, old = live && late(live.updated);
   // stale is set when the feed runs but the machine behind it doesn't answer. Then nobody knows how old the number is.
-  if (f) row("heard", f.heard_today, old ? `aircraft heard, as of ${ago(live.updated)}` : f.stale ? "aircraft heard, last good answer" : "aircraft heard today");
-  // An old answer says nothing about a host now, so the rack goes back to the way it normally is.
-  const list = !old && !l?.stale && l?.hosts?.length === hosts.length && l.hosts.every(s => /^(on|off|parked)$/.test(s)) ? l.hosts : first; if (list.join() !== ksw.hosts?.join()) racked(list);
+  if (good(f?.heard_today)) row("heard", f.heard_today, old ? `aircraft heard, as of ${ago(live.updated)}` : f.stale ? "aircraft heard, last good answer" : "aircraft heard today");
+  // An old answer says nothing about a machine now, so the rack goes back to the way it normally is.
+  const lab = !old && !live?.lab?.stale && live?.lab, all = lab && Array.isArray(lab.services) && lab.services.find(s => s?.name === "PowerEdge hosts");
+  const list = lab?.hosts?.length === 4 && lab.hosts.every(s => /^(on|off|parked)$/.test(s)) && lab.hosts;
+  racked(list || NORMAL, !list && all?.state === "down" && good(all.on) && good(all.of) && all); ksw.hosts = list || NORMAL; ksw.listed = !!list; ksw.lab = lab?.services || []; tell("lab");
 });
 
 /* ── The zone picker ─────────────────────────────────────── */
 const pick = $("#own"), OWN = ["honeypot", "internet", "servers"];
 const own = z => {
   ksw.own = z; for (const b of pick.children) b.setAttribute("aria-pressed", b.dataset.z === z);
-  for (const f of $("#flows").children) f.hidden = f.dataset.z !== z;
+  for (const f of $("#flows").children) f.classList.toggle("mute", f.dataset.z !== z);
   if (!$("#zones .box").classList.contains("live")) swap($("#zones .box"), z === OWN[0] ? "zones" : "zones-" + z); tell("own", z);   // the 3D shows it already, so don't load a picture for nothing
 };
 pick.addEventListener("click", e => { if (e.target.dataset.z) own(e.target.dataset.z); }); pick.hidden = false; ksw.own = OWN[0];

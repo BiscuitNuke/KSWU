@@ -1,29 +1,31 @@
 // What Home says, apart from the facts in lib/profile.ts.
+import { day } from "./day";
 import { projects } from "./profile";
 
 export type Kind = "blank" | "cable" | "core" | "dell" | "hl15" | "mini" | "modem" | "parked" | "patch" | "pdu" | "switch" | "udm" | "ups";
-/** One unit in the rack: the slot it starts in, its height, what it looks like, and what the scan card says. No note means that he never said what it does. */
+/** One unit in the rack: the slot it starts in, its height, what it looks like, and what the scan card says. No note means that he never said what it does.
+ *  The states of the hosts, the HL15, the UDM and the core come from the feed. Nobody asks the others, so they have none. */
 export type Unit = { slot: number; height: number; kind: Kind; name: string; note: string; state: string };
 export const rack: Unit[] = [
-    { slot: 1, height: 1, kind: "pdu", name: "PDU", note: "", state: "Online" },
-    { slot: 2, height: 2, kind: "modem", name: "Modem", note: "Where the internet shows up", state: "Online" },
-    { slot: 4, height: 1, kind: "udm", name: "UDM Pro Max", note: "The edge for everything", state: "Online" },
-    { slot: 5, height: 1, kind: "cable", name: "Cable manager", note: "Keeps me sane", state: "Passive" },
-    { slot: 6, height: 1, kind: "switch", name: "UniFi switch", note: "", state: "Online" },
-    { slot: 7, height: 1, kind: "patch", name: "Patch panel", note: "Every run in the house", state: "Passive" },
-    { slot: 8, height: 1, kind: "cable", name: "Brush panel", note: "Cables go in, dust doesn't", state: "Passive" },
-    { slot: 9, height: 1, kind: "patch", name: "Patch panel", note: "Every run in the house", state: "Passive" },
-    { slot: 10, height: 1, kind: "core", name: "Juniper EX4400", note: "The core switch", state: "Online" },
-    { slot: 11, height: 2, kind: "mini", name: "Mini PC", note: "", state: "Online" },
-    { slot: 15, height: 2, kind: "dell", name: "PowerEdge 1", note: "vSphere HA host", state: "Online" },
-    { slot: 17, height: 2, kind: "dell", name: "PowerEdge 2", note: "vSphere HA host", state: "Online" },
-    { slot: 19, height: 2, kind: "dell", name: "PowerEdge 3", note: "vSphere HA host", state: "Online" },
+    { slot: 1, height: 1, kind: "pdu", name: "PDU", note: "", state: "" },
+    { slot: 2, height: 2, kind: "modem", name: "Modem", note: "Where the internet shows up", state: "" },
+    { slot: 4, height: 1, kind: "udm", name: "UDM Pro Max", note: "The edge for everything", state: "" },
+    { slot: 5, height: 1, kind: "cable", name: "Cable manager", note: "Keeps me sane", state: "" },
+    { slot: 6, height: 1, kind: "switch", name: "UniFi switch", note: "", state: "" },
+    { slot: 7, height: 1, kind: "patch", name: "Patch panel", note: "Every run in the house", state: "" },
+    { slot: 8, height: 1, kind: "cable", name: "Brush panel", note: "Cables go in, dust doesn't", state: "" },
+    { slot: 9, height: 1, kind: "patch", name: "Patch panel", note: "Every run in the house", state: "" },
+    { slot: 10, height: 1, kind: "core", name: "Juniper EX4400", note: "The core switch", state: "" },
+    { slot: 11, height: 2, kind: "mini", name: "Mini PC", note: "", state: "" },
+    { slot: 15, height: 2, kind: "dell", name: "PowerEdge 1", note: "vSphere HA host", state: "" },
+    { slot: 17, height: 2, kind: "dell", name: "PowerEdge 2", note: "vSphere HA host", state: "" },
+    { slot: 19, height: 2, kind: "dell", name: "PowerEdge 3", note: "vSphere HA host", state: "" },
     { slot: 21, height: 2, kind: "parked", name: "PowerEdge 4", note: "", state: "Parked on purpose" },
-    { slot: 24, height: 5, kind: "hl15", name: "HL15", note: "TrueNAS. Shared storage over iSCSI", state: "Online" },
-    { slot: 39, height: 4, kind: "blank", name: "Blank panel", note: "", state: "Empty" },
-    { slot: 43, height: 2, kind: "ups", name: "UPS 1", note: "CyberPower", state: "Online" },
-    { slot: 45, height: 2, kind: "ups", name: "UPS 2", note: "CyberPower", state: "Online" },
-    { slot: 47, height: 1, kind: "pdu", name: "PDU", note: "", state: "Online" },
+    { slot: 24, height: 5, kind: "hl15", name: "HL15", note: "TrueNAS. Shared storage over iSCSI", state: "" },
+    { slot: 39, height: 4, kind: "blank", name: "Blank panel", note: "", state: "" },
+    { slot: 43, height: 2, kind: "ups", name: "UPS 1", note: "CyberPower", state: "" },
+    { slot: 45, height: 2, kind: "ups", name: "UPS 2", note: "CyberPower", state: "" },
+    { slot: 47, height: 1, kind: "pdu", name: "PDU", note: "", state: "" },
 ];
 
 /** Slot, then the label beside it. */
@@ -39,19 +41,19 @@ export const flows: { source: Zone; target: Zone; open: boolean; why: string }[]
     { source: "honeypot", target: "house", open: false, why: "Every internal address times out." },
     { source: "internet", target: "honeypot", open: true, why: "That's the point. Only the ports I forward." },
     { source: "internet", target: "site", open: true, why: "HTTPS only." },
-    { source: "internet", target: "servers", open: false, why: "No direct path." },
+    { source: "internet", target: "servers", open: false, why: "No direct path, except to Minecraft." },
     { source: "servers", target: "honeypot", open: true, why: "Pulls one sample by hash with a read-only account." },
     { source: "servers", target: "site", open: true, why: "Country, type and time, five minutes late." },
 ];
 
-/** The six rows on Home. The sentence in each is the hook from lib/profile.ts. The others are in the line under them. A number with `live` comes from the feed when there is one. */
+/** The six rows on Home. The sentence in each is the hook from lib/profile.ts. The others are in the line under them. A number with `live` comes from the feed when there is one, and from the saved day when there is none. */
 export const builds: { slug: string; num: string; label: string; live?: "attacks" | "heard"; proof?: string }[] = [
-    { slug: "honeypot", num: "22,245", live: "attacks", label: "attacks in the last 24 hours", proof: "See the live map" },
+    { slug: "honeypot", num: day.attacks.toLocaleString("en-US"), live: "attacks", label: "attacks in the last 24 hours", proof: "See the live map" },
     { slug: "raskal", num: "9", label: "VMs on one small box", proof: "The twelve things that broke on the way" },
     { slug: "hamlab", num: "512 GB", label: "RAM across the cluster", proof: "Read the build" },
     { slug: "raskalai", num: "0", label: "frontier calls without my approval", proof: "Read the build" },
     { slug: "hambot", num: "15 min", label: "from push to running", proof: "Read the build" },
-    { slug: "flight-wall", num: "314", live: "heard", label: "aircraft heard today", proof: "Read the build" },
+    { slug: "flight-wall", num: day.heard.toLocaleString("en-US"), live: "heard", label: "aircraft heard today", proof: "Read the build" },
 ];
 
 export const school = "RIT Cybersecurity. BS expected May 2027, MS expected December 2027. Security+ CE. FCC General license, K2KSW. Third place, IRSeC 2024. Education Chair, Pi Kappa Phi.";
