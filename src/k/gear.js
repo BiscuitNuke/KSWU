@@ -11,6 +11,7 @@ function paint2(w, h, k, fn) {
 const GREEN2 = "#4dff88", ICE = "#8fc7ff", RED2 = "#ff4326";
 const skin = ([map, glow], k = 1.5) => new T.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, map, emissiveMap: glow, emissive: "#ffffff", emissiveIntensity: k, metalness: 0.12, roughness: 0.52 });
 const DRIVES = { 1: [12, 13, 14, 15], 2: [1, 2], 3: [1, 2], 4: [1, 2] };   // which of the 24 bays have a drive
+const SOCKETS = [212, 338, 464, 591, 718, 846];   // six on each power strip, as in his first drawing
 function face(kind, h, id = 0) {
   return paint2(1024, 94 * h, innerWidth > 900 ? 2 : 1, (g, b, led) => {
     const t = 94 * h, speck = (x, y, w, d, n, c) => { for (let i = 0; i < n; i++) { const a = Math.sin(i * 91.7) * 43758.5, q = Math.sin(i * 37.3) * 24634.6; b(x + (a - Math.floor(a)) * w, y + (q - Math.floor(q)) * d, 1.2, 1.2, c); } };
@@ -23,9 +24,8 @@ function face(kind, h, id = 0) {
     if (kind === "core") { b(0, 0, 1024, t, "#c9c4ba"); for (const y of [2, 74]) for (let i = 0; i < 300; i++) for (let r = 0; r < 3; r++) b(6 + i * 2.95 + (r % 2) * 1.5, y + r * 5.4, 1.8, 3.4, "#4b4842"); for (let q = 0; q < 4; q++) { b(13 + q * 210, 19, 207, 54, "#8d8981"); for (let c = 0; c < 6; c++) for (const y of [20, 47]) { rj(14 + q * 210 + c * 34.3, y, 32, 25, "#d6d1c7"); if (q > 1 || c > 3) led(17 + q * 210 + c * 34.3, y + 20, 5, 2.5, q === 3 ? ICE : GREEN2); } } b(856, 16, 162, 62, "#dcd8cf"); b(862, 40, 44, 32, "#1a1a1a"); b(912, 40, 98, 34, "#c3c6ca"); for (let i = 0; i < 26; i++) b(916 + i * 3.4, 44, 1.6, 26, "#8b8e92"); led(950, 24, 9, 4, GREEN2); led(950, 31, 9, 4, GREEN2); b(984, 24, 10, 10, "#ffffff"); }
     if (kind === "patch") { iron("#232323"); if (id === 7) for (let q = 0; q < 4; q++) { const x = 16 + q * 258; b(x, 16, 222, 9, "#e8e5de"); for (let c = 0; c < 6; c++) { b(x + 2 + c * 37, 36, 33, 34, "#232323"); b(x + 5 + c * 37, 40, 27, 20, "#050505"); b(x + 12 + c * 37, 60, 13, 6, "#050505"); for (let p = 0; p < 7; p++) b(x + 7 + c * 37 + p * 3.4, 42, 1.4, 7, "#a58a4d"); b(x + 14 + c * 37, 6, 8, 6, "#8b8b8b"); } } else for (let c = 0; c < 24; c++) { const x = 10 + c * 42.2; b(x, 26, 36, 38, "#b99a6a"); b(x + 3, 29, 30, 27, "#0a0a0a"); b(x + 11, 56, 14, 6, "#0a0a0a"); b(x + 14, 72, 7, 7, "#d8d5cd"); if (c % 8 === 0) b(x, 8, 326, 9, "#a9a59d"); } }
     if (kind === "cable") { iron("#1f1f1f"); if (id === 5) { b(30, 14, 964, 60, "#030303"); b(30, 14, 964, 2, "#3a3a3a"); b(236, 72, 740, 2, "#6a6a6a"); } else { b(20, 26, 984, 44, "#050505"); for (let i = 0; i < 520; i++) b(20 + i * 1.89, 26 + (i * 7 % 5), 1, 42 - (i * 3 % 7), i % 5 ? "#1d1d1d" : "#3b3b3b"); } }
-    if (kind === "pdu") { iron("#222"); if (id > 5) for (const x of [212, 338, 464, 591, 718, 846]) { b(x - 31, 16, 62, 62, "#3b3b3b"); b(x - 28, 19, 56, 56, "#2c2c2c"); b(x - 15, 28, 5, 18, "#000"); b(x + 10, 26, 5, 22, "#000"); g.fillStyle = "#000"; g.beginPath(); g.arc(x, 60, 6, 0, 7); g.fill(); } b(958, 14, 50, 66, "#6d6967"); led(962, 18, 42, 58, "#a81f14"); led(976, 34, 14, 26, RED2); }
+    if (kind === "pdu") { iron("#222"); for (const x of SOCKETS) b(x - 31, 16, 62, 62, "#000"); b(958, 14, 50, 66, "#6d6967"); led(962, 18, 42, 58, "#a81f14"); led(976, 34, 14, 26, RED2); }
     if (kind === "modem") { iron("#2f2f2f"); speck(0, 0, 1024, t, 5200, "#4a4a4a"); speck(0, 0, 1024, t, 2600, "#161616"); g.fillStyle = "#5b5b5b"; for (const f of [0, 1]) { g.beginPath(); const y0 = f ? 168 : 22, y1 = f ? 142 : 48; g.moveTo(252, f ? y0 - 6 : y0 + 12); g.quadraticCurveTo(620, f ? 156 : 40, 764, f ? y0 + 6 : y0 - 8); g.lineTo(764, y1); g.lineTo(252, y1); g.fill(); } b(262, 48, 490, 94, "#060606"); led(306, 112, 3, 22, "#cfd6de"); led(336, 112, 3, 22, "#cfd6de"); g.lineWidth = 5; g.strokeStyle = "#a9a9a9"; g.beginPath(); g.arc(680, 92, 17, 0, 7); g.stroke(); b(884, 70, 40, 34, "#dfe3e6"); b(890, 76, 28, 18, "#101010"); }
-    if (kind === "mini") { iron("#262626"); speck(0, 0, 1024, t, 5200, "#3d3d3d"); speck(0, 0, 1024, t, 2600, "#111"); b(292, 43, 446, 107, "#6b6b6b"); b(295, 46, 440, 101, "#1b1b1b"); g.save(); g.beginPath(); g.moveTo(295, 46); g.lineTo(735, 46); g.lineTo(735, 147); g.lineTo(590, 147); g.lineTo(546, 100); g.lineTo(295, 100); g.clip(); g.lineWidth = 4; g.strokeStyle = "#8b8b8b"; for (let x = 180; x < 760; x += 11) { g.beginPath(); g.moveTo(x, 46); g.lineTo(x + 92, 150); g.stroke(); } g.restore(); b(330, 116, 32, 18, "#3a3a3a"); for (const x of [408, 448, 488]) { b(x, 116, 32, 15, "#4a6fb8"); b(x + 3, 122, 26, 6, "#0a0a0a"); } g.fillStyle = "#000"; g.beginPath(); g.arc(388, 124, 7, 0, 7); g.fill(); }
     if (kind === "blank") { iron("#262626"); }
     if (kind === "ups") { iron("#262523"); b(6, 4, 1012, t - 8, "#363431"); b(466, 6, 3, t - 12, "#0b0b0b"); for (let c = 0; c < 12; c++) { if (c === 8) continue; const x = 34 + c * 52 + (c > 8 ? -20 : 0); for (let r = 0; r < 7; r++) { const y = 22 + r * 22 + (c % 2) * 11; if (y < t - 18) { b(x, y, 40, 7, "#050505"); b(x, y + 7, 40, 1, "#3b3834"); } } } b(700, 8, 4, t - 16, "#0b0b0b"); b(738, 18, 180, 160, "#0a0a0a"); const q = g.createLinearGradient(742, 22, 914, 174); q.addColorStop(0, "#5a5346"); q.addColorStop(0.5, "#3b372f"); q.addColorStop(1, "#6a6252"); g.fillStyle = q; g.fillRect(742, 22, 172, 152); b(742, 22, 172, 3, "#8c8270"); b(820, 160, 80, 5, "#a89b82"); b(928, 8, 3, t - 16, "#0b0b0b"); led(956, 42, 18, 18, ICE); b(962, 48, 6, 6, "#1b1a19"); for (const y of [84, 112, 140]) { b(960, y, 9, 6, "#cfccc4"); b(954, y + 10, 21, 3, "#8b8880"); } for (const [x, y] of [[16, 16], [16, t - 26], [1000, 16], [1000, t - 26]]) b(x, y, 9, 9, "#050505"); }
     if (kind === "dell" || kind === "parked") {
@@ -38,7 +38,7 @@ function face(kind, h, id = 0) {
     }
     if (kind === "hl15") { b(0, 0, 1024, t, "#070707"); for (const x of [183, 512, 842]) { for (let i = 0; i < 9; i++) { const a = i * 0.698; g.beginPath(); g.lineWidth = 34; g.strokeStyle = i % 2 ? "#141414" : "#191919"; g.moveTo(x + Math.cos(a) * 30, t / 2 - 13 + Math.sin(a) * 30); g.quadraticCurveTo(x + Math.cos(a + 0.25) * 80, t / 2 - 13 + Math.sin(a + 0.25) * 80, x + Math.cos(a + 0.65) * 128, t / 2 - 13 + Math.sin(a + 0.65) * 128); g.stroke(); } g.fillStyle = "#202020"; g.beginPath(); g.arc(x, t / 2 - 13, 38, 0, 7); g.fill(); } }
     // Black gear on a black page disappears. Lift the darks to graphite, and leave the lights and the white gear alone.
-    const lift = { patch: "#302f30", cable: "#302f30", pdu: "#302f30", modem: "#2b2a2b", mini: "#2b2a2b", blank: "#353435", ups: "#2c2b2b", dell: "#1d1c1b", parked: "#1d1c1b", hl15: "#141414" }[kind];
+    const lift = { patch: "#302f30", cable: "#302f30", pdu: "#302f30", modem: "#2b2a2b", blank: "#353435", ups: "#2c2b2b", dell: "#1d1c1b", parked: "#1d1c1b", hl15: "#141414" }[kind];
     if (lift) { g.save(); g.globalCompositeOperation = "screen"; b(0, 0, 1024, t, lift); g.restore(); }
   });
 }
@@ -49,7 +49,32 @@ function parts(list, mat = chip) {
   list.forEach(([x, y, z, w, h, dp, col], i) => { d.position.set(x, y, z); d.scale.set(w, h, dp); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(col)); });
   m.castShadow = m.receiveShadow = true; return m;
 }
+// A power outlet: a raised plate with the two slots and the round hole really cut through, so you look into the dark behind it.
+let socket; const outlet = () => {
+  if (socket) return socket; const s = pane(0.062, 0.062, 0.008), slot = (x, y, h) => { const o = new T.Shape(); o.moveTo(x - 0.0036, y - h); o.lineTo(x + 0.0036, y - h); o.lineTo(x + 0.0036, y + h); o.lineTo(x - 0.0036, y + h); s.holes.push(o); }, pin = new T.Shape();
+  slot(-0.013, 0.009, 0.0115); slot(0.013, 0.009, 0.0095); pin.absarc(0, -0.0165, 0.0062, 0, Math.PI * 2); s.holes.push(pin);
+  return socket = new T.ExtrudeGeometry(s, { depth: 0.004, bevelThickness: 0.002, bevelSize: 0.0018, bevelSegments: 2, curveSegments: 5 });
+};
 const portX = px => (px / 1024 - 0.5) * WIDE, glowing = new T.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
+const host = kind => kind === "dell" || kind === "parked", holes = h => (h > 3 ? [h * U / 2 - 0.024, h % 2 ? 0.026 : 0.024] : [h * U / 2 - 0.024]).flatMap(y => [-y, y]);   // where a unit is screwed to the posts
+// How deep each thing is. Panels are plates, not boxes.
+const deep = (kind, h) => ({ patch: 0.05, cable: 0.04, blank: 0.02, tiny: 0.85 })[kind] ?? DEEP * (h > 1 ? 0.92 : 0.5);
+// Many shapes, one mesh.
+function fuse(list, tint) {
+  const g = new T.BufferGeometry(), all = list.map(q => q.index ? q.toNonIndexed() : q); for (const k of ["position", "normal"]) g.setAttribute(k, new T.Float32BufferAttribute(all.flatMap(q => [...q.attributes[k].array]), 3));
+  if (tint) { const c = new T.Color(); g.setAttribute("color", new T.Float32BufferAttribute(all.flatMap((q, i) => Array(q.attributes.position.count).fill(c.set(tint[i]).toArray()).flat()), 3)); } return g;
+}
+// The shelf at 11: a tray with his four Lenovo Tinys lying flat, two and two. On edge they are 4U high, and there are only 2U here.
+function tinies(l, t) {
+  const f = -t / 2; l.push([0, f + 0.006, -0.42, 1.08, 0.012, 0.84, "#59575a"], [0, f + 0.013, -0.004, 1.08, 0.026, 0.008, "#6a686b"]); for (const k of [-1, 1]) l.push([k * 0.536, f + 0.03, -0.42, 0.008, 0.06, 0.84, "#4d4b4e"]);
+  for (const x of [-0.235, 0.235]) for (const n of [0, 1]) {
+    const y = f + 0.054 + n * 0.084, put = (u, v, w, h, c, z = 0.001) => l.push([x + u, y + v, -0.022 + z, w, h, 0.006, c]);
+    l.push([x, y, -0.23, 0.403, 0.0776, 0.411, "#4d4b4f"]); put(0, 0, 0.403, 0.0776, "#48464a", -0.001); put(0, 0.0375, 0.403, 0.003, "#8a888b"); put(0, -0.0375, 0.403, 0.0025, "#59575a");
+    for (let i = 0; i < 13; i++) put(-0.168 + i * 0.0128, 0, 0.0058, 0.046, "#050505");   // the vent
+    for (const u of [0.035, 0.07, 0.105]) { put(u, 0, 0.026, 0.013, "#a5a29d"); put(u, -0.0015, 0.021, 0.0065, "#0a0a0a", 0.0025); }
+    put(0.165, 0, 0.028, 0.028, "#9a979b"); put(0.165, 0, 0.021, 0.021, "#19181a", 0.0025); put(0.165, 0.002, 0.0025, 0.011, "#d8d5cf", 0.004);
+  }
+}
 function trim(kind, h, id) {                  // what sticks out of the front
   const t = h * U - 0.008, l = [], lights = [], out = new T.Group();
   if (kind === "dell" || kind === "parked") {
@@ -59,13 +84,17 @@ function trim(kind, h, id) {                  // what sticks out of the front
     l.push([-0.598, -0.028, 0.061, 0.028, 0.004, 0.003, "#d8d5cd"], [0.6, -0.016, 0.061, 0.028, 0.004, 0.003, "#d8d5cd"]);
     l.push([0.562, 0.036, 0.061, 0.013, 0.036, 0.004, "#8d8a84"], [0.562, 0.036, 0.0632, 0.007, 0.028, 0.002, "#050505"], [0.595, 0.038, 0.061, 0.02, 0.046, 0.004, "#77746e"], [0.595, 0.038, 0.0632, 0.013, 0.036, 0.002, "#0b0b0b"], [0.562, -0.018, 0.061, 0.013, 0.036, 0.004, "#8d8a84"], [0.562, -0.018, 0.0632, 0.007, 0.028, 0.002, "#050505"], [0.564, -0.062, 0.061, 0.01, 0.024, 0.004, "#77746e"]);
     lights.push([-0.561, 0.052, 0.062, 0.006, 0.042, 0.003, on ? "#4c8dff" : "#1b1d22"], [0.562, 0.079, 0.062, 0.014, 0.014, 0.004, on ? GREEN2 : "#16231a"]);
-  } else if (kind === "hl15") { for (const k of [-1, 1]) l.push([k * 0.556, -0.04, -0.66, 0.012, 0.032, 1.25, "#77797c"]); }
+  } else if (kind === "hl15") for (const k of [-1, 1]) l.push([k * 0.5775, 0, 0.004, 0.065, t, 0.012, "#434144"]);
   else {
     const white = ["udm", "switch", "core"].includes(kind), c = white ? "#d9d6cf" : "#434144";
-    for (const k of [-1, 1]) { l.push([k * 0.5775, 0, 0.004, 0.065, t, 0.012, c]); for (const y of h > 1 ? [-t / 2 + 0.024, 0, t / 2 - 0.024] : [-0.026, 0.026]) l.push([k * 0.588, y, 0.014, 0.02, 0.02, 0.012, "#0c0c0c"], [k * 0.588, y, 0.021, 0.009, 0.003, 0.003, "#6d6d6d"]); }
+    for (const k of [-1, 1]) { l.push([k * 0.5775, 0, 0.004, 0.065, t, 0.012, c]); }
+    if (kind === "pdu") { const m = new T.InstancedMesh(outlet(), plain("#67656a", 0.55, 0), SOCKETS.length), at = new T.Matrix4(); SOCKETS.forEach((x, i) => { m.setMatrixAt(i, at.makeTranslation(portX(x), 0, 0.0065)); l.push([portX(x), 0, 0.002, 0.074, 0.074, 0.004, "#a19d97"], [portX(x), 0, 0.0025, 0.066, 0.066, 0.0052, "#000000"]); }); out.add(m); }
+    if (kind === "tiny") tinies(l, t);
     if (kind === "cable" && id === 5) l.push([0, 0.036, 0.03, 0.9, 0.006, 0.06, "#1d1d1d"]);
     }
-  if (l.length) out.add(parts(l)); if (lights.length) { const m = parts(lights, glowing); m.castShadow = false; out.add(m); } return out;
+  if (kind === "patch") for (let i = 0; i < 24; i++) l.push([-0.5 + i * 0.0435, -0.004, -0.075, 0.03, 0.04, 0.05, "#77747a"]);   // the backs of the jacks
+  for (const y of holes(h)) for (const k of [-1, 1]) l.push([k * 0.588, y, host(kind) ? 0.0605 : 0.0105, 0.02, 0.02, 0.002, "#060506"]);
+  out.add(parts(l)); if (lights.length) { const m = parts(lights, glowing); m.castShadow = false; out.add(m); } return out;
 }
 // The hexagon bezel: five whole hexagons across, the rows above and below cut off by the edge.
 const bezel = (() => {
@@ -245,4 +274,4 @@ diffuseColor.rgb=mix(mix(vec3(.004)+cop*vec3(.012,.0115,.011),AU*2.6,au),vec3(.5
   } };
 });
 
-export { U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };
+export { deep, fuse, holes, host, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };
