@@ -22,6 +22,8 @@
     "no-hours": [["#a-h", "^No feed right now\\."], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"]],
     "bad-flights": [["#work .row:nth-child(6) div", "^314 aircraft heard, saved Dec 22, 2026$"], ["#hosts-h", "^Four hosts, one down$"]],
     "future": [["#a-h", "^The feed's asleep"], ["#a-age", "^Feed's stale\\."], ["#work .row:nth-child(6) div", "aircraft heard, as of", "today"]],
-    "down": [["#hosts-h", "^Four hosts, two running$"], ["#hosts-say", "^Only two of four answer right now, and I only parked one\\.$", "asleep"]]
+    "down": [["#hosts-h", "^Four hosts, two running$"], ["#hosts-say", "^Only two of four answer right now, and I only parked one\\.$", "asleep"]],
+    "morning": [["#a-h", "^Something found my honeypot\\.$"], ["#a-text", "^It hammered my fake remote desktop for at least four hours\\.$"], ["#hourout", ": 1,655 attacks in an hour, 1,600 on remote desktop"]],
+    "ends": [["#a-h", "^\\d+ [AP]M\\. Something found my honeypot\\.$"], ["#a-text", "about three hours"], ["#hourout", ": 1,985 attacks in an hour"]]
   }
 }
