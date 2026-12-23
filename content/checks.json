@@ -19,7 +19,7 @@
     "id": "attacks",
     "state": "pass",
     "claim": "The attack numbers add up",
-    "result": "13,511 in 24 hours, country level only.",
+    "result": "13,715 in 24 hours, country level only.",
     "command": "curl -s https://ksw.dev/attacks.json",
     "checked": "2026-12-23"
   },
