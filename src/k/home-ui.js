@@ -49,8 +49,8 @@ follow("/attacks.json", 60000, d => {
 });
 const hosts = data.units.filter(u => /dell|parked/.test(u[2])), first = hosts.map(u => u[2] === "parked" ? "parked" : "on");
 const racked = list => {
-  const parked = list.filter(s => s === "parked").length, off = list.filter(s => s === "off").length, many = word(list.length).replace(/^./, c => c.toUpperCase());
-  $("#hosts-h").textContent = `${many} hosts, ${off ? word(off) + " down" : parked ? word(parked) + " asleep" : "all awake"}`;
+  const parked = list.filter(s => s === "parked").length, off = list.filter(s => s === "off").length;
+  $("#hosts-h").textContent = `Four hosts, ${off ? word(off) + " down" : parked ? word(parked) + " asleep" : "all awake"}`;
   $("#hosts-say").textContent = off && parked ? `The dark ones: ${word(parked)} parked on purpose, ${word(off)} down.` : off ? `${off > 1 ? "The dark ones are" : "The dark one is"} down right now.` : parked ? `${parked > 1 ? "The dark ones are" : "The dark one is"} parked on purpose.` : "None of them is parked right now.";
   ksw.hosts = list; tell("hosts", list);
 };
@@ -80,6 +80,5 @@ power.addEventListener("click", () => { flip(!ksw.on); $("#mesay").textContent =
 Object.assign(ksw.cmds, {
   attacks: () => { go("attack"); say(`${n(ksw.day.attacks)} attacks in 24 hours. ${$("#a-age").textContent}`); }, verify: () => { go("proof"); say(data.verdict); }, card: () => { go("contact"); tell("flip"); },
   mat: () => { go("n2"); tell("mat", true); say("there are 7 things on it."); }, "8": () => { go("me"); tell("card8"); },
-  ls: () => { go("work"); say($$("#work a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")); },
   own: z => { if (!OWN.includes(z)) return say("own what? try: own honeypot"); go("zones"); own(z); say("you own: " + data.names[z] + ". good luck."); },
 });
