@@ -81,15 +81,15 @@ export default function Home() {
 
         {/* A saved day, with its date. home-ui.js puts the live one here. */}
         <section className="o" id="attack" aria-labelledby="a-h"><div className="copy">
-            <div className="words"><h2 id="a-h">{savedStory.title}</h2><p id="a-text">{savedStory.text}</p><p id="a-age">{`A saved day, up to ${day.snapshot}.`}</p><a className="go" href="/attacks/">See who's knocking</a></div>
-            <div className="box"><svg className="bars" viewBox="0 0 239 100" preserveAspectRatio="none" aria-hidden="true">{bars(day.hourly).map(([flood, rest], i) => <g key={i}><rect className="a" x={i * 10} y={100 - flood} width="9" height={flood} /><rect className="b" x={i * 10} y={100 - flood - rest} width="9" height={rest} /></g>)}</svg></div>
+            <div className="words"><h2 id="a-h">{savedStory.title}</h2><p><span id="a-text">{savedStory.text}</span> <span id="a-key">Black is remote desktop, file shares and databases. White is everything else.</span></p><p id="a-age">{`A saved day, up to ${day.snapshot}.`}</p><a className="go" href="/attacks/">See who's knocking</a></div>
+            <div className="box"><svg className="bars" viewBox="0 0 239 100" preserveAspectRatio="none" aria-hidden="true">{bars(day.hourly).map(([flood, rest], i) => <g key={i}><rect className="m" x={i * 10} width="9" height="100" /><rect className="a" x={i * 10} y={100 - flood} width="9" height={flood} /><rect className="b" x={i * 10} y={100 - flood - rest} width="9" height={rest} /></g>)}</svg></div>
             <div className="dial"><label htmlFor="hour">Drag through the 24 hours</label><input id="hour" type="range" min="0" max="23" defaultValue={peak(day.hourly)} /><output id="hourout" htmlFor="hour">{hour(day.hourly[peak(day.hourly)], savedClock[peak(day.hourly)])}</output></div>
         </div><Tag name="hour">{null}</Tag></section>
 
         <section className="k" id="zones" aria-labelledby="z-h"><div className="copy sec split">
-            <div className="stack"><h2 id="z-h">OK, you're in. Now what?</h2><p>Pick something to own and see how far you get. These are my real rules. I tested the honeypot's from the box itself. <a href="/matrix/">The ATT&amp;CK matrix</a> shows what each piece stops.</p>
+            <div className="stack"><h2 id="z-h">OK, you're in. Now what?</h2><div className="lede">Pick something to own and see how far you get.</div><p>These are my real rules. I tested the honeypot's from the box itself. <a href="/matrix/">The ATT&amp;CK matrix</a> shows what each piece stops.</p>
                 <div id="own" className="pick" role="group" aria-label="Pick a zone to own" hidden>{(["honeypot", "internet", "servers"] as const).map((z, i) => <button key={z} type="button" data-z={z} aria-pressed={!i}>{big(zones[z].replace("the ", ""))}</button>)}</div>
-                <ul id="flows" aria-live="polite">{flows.map(f => <li key={f.why} data-z={f.source} hidden={f.source !== "honeypot"} className={f.open ? undefined : "no"}><b>{`${f.open ? "Gets to" : "Stopped at"} ${zones[f.target]}`}</b> {f.why}</li>)}</ul></div>
+                <ul id="flows" aria-live="polite">{flows.map(f => <li key={f.why} data-z={f.source} className={[f.open ? "" : "no", f.source === "honeypot" ? "" : "mute"].join(" ").trim() || undefined}><i>{big(zones[f.source].replace("the ", ""))}: </i><b>{`${f.open ? "Gets to" : "Stopped at"} ${zones[f.target]}`}</b> {f.why}</li>)}</ul></div>
             <div className="box"><Pic name="home/still-zones" phone={900} /></div>
         </div>{Object.entries(zones).map(([k, name]) => <Tag key={k} name={`z-${k}`}>{name}{k === "internet" ? <small>you, probably</small> : k === "site" ? <small>you are here</small> : null}</Tag>)}</section>
 
@@ -107,14 +107,13 @@ export default function Home() {
             <p className="more">Also: {more.map((p, i) => <span key={p.slug}>{i ? i === more.length - 1 ? " and " : ", " : ""}<a href={`/projects/${p.slug}/`}>{p.name}</a></span>)}. <a href="/projects/">{`All ${projects.length} projects`}</a>, including the hardware and the truck.</p></div></section>
 
         <section className="o" id="n2" aria-labelledby="n-h"><div className="copy sec split">
-            <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs all nine Raskal VMs, with the gateway, Authentik, GitLab, the game server and the Docker host this site is on. There's a GL.iNet Comet KVM on top for when ESXi won't answer.</p>
-                <p>One passwordless login, a YubiKey, sits in front of the private stuff.</p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
+            <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs all nine Raskal VMs: the gateway, Authentik, GitLab, the game server and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff.</p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
                 <div className="acts" id="matctl" hidden><button className="btn" id="matbtn" type="button" aria-pressed="false">Look under it</button></div><p id="matsay" role="status" /></div>
             <div className="box"><Pic name="home/still-n2" phone={900} /><div id="eggs" hidden /></div></div></section>
 
         <section className="k" id="jobs" aria-labelledby="j-h"><div className="copy sec"><h2 id="j-h">Where I work.</h2><div className="jb">
-            {experience.map(j => <div key={j.company}><h3>{j.company}</h3><p>{j.role}<time>{`${to(j.dates)} · ${j.team}`}</time>{j.note && <time>{to(j.note)}</time>}</p><p>{whole(j.points.join(" "))}</p></div>)}
-            <div><h3>School and certs</h3><p>{school}</p></div></div></div><div className="box floor" /><p className="dots copy">8,000 dots. There are more access points than that.</p></section>
+            {experience.map(j => <div key={j.company}><h3>{j.company}</h3><p>{j.role}<time>{to(j.dates)}{j.role.startsWith(j.team) ? "" : ` · ${j.team}`}{j.note && ` · ${to(j.note).replace(j.team + " ", "").replace(" · ", " ")}`}</time></p><p>{whole(j.points.join(" "))}</p></div>)}
+            <div><h3>School and certs</h3><p>{school}</p></div></div></div><div className="box floor"><Pic name="home/still-dots" phone={900} /></div><p className="dots copy">8,000 dots. There are more access points than that.</p></section>
 
         <section className="k" id="me" aria-labelledby="m-h"><div className="copy sec split">
             <div className="stack"><h2 id="m-h">The rest of me.</h2><p>This is my desk. Two PCs in one case on red hardline, two flow meters, two pump/res combos. Yes, that's an eight of clubs in there.</p>

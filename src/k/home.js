@@ -41,7 +41,7 @@ const rack = (() => {
     if (!looks.has(key)) looks.set(key, [skin(face(kind, u.h, u.id), on ? 1.5 : 0), trim(kind, u.h, u.id), bezel(u.id, on)]);
     u.a.remove(u.ears, u.bez); [u.m.material[4], u.ears, u.bez] = looks.get(key); u.a.add(u.ears, u.bez); u.kind = kind;
   }, dress = list => { hosts.forEach((u, i) => wear(u, list[i] === "on")); poke(); };
-  if (ksw.hosts) dress(ksw.hosts); addEventListener("ksw:hosts", e => dress(e.detail));
+  if (ksw.hosts) dress(ksw.hosts); addEventListener("ksw:lab", () => dress(ksw.hosts));
   const at = n => units.find(u => u.n === n), tubes = [];
   const Y = n => at(n).y, dye = c => new T.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0 }), white = dye("#eceae4"), orange = dye("#ff8a14");
   const wireUp = (pts, m, r = 0.0068, n = 26) => { const t = mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => v3(...p))), n, r, 7), m); g.add(t); tubes.push(t); }, plug = (x, y, m) => { const q = box(0.02, 0.018, 0.034, m, x, y, 0.017); g.add(q); tubes.push(q); };
@@ -87,6 +87,8 @@ const rack = (() => {
 
 /* ── Attack skyline: every slab is 100 attacks ───────────── */
 
+const key = $("#a-key"), plainKey = key.textContent, legend = () => { const k = ksw.day.each; key.textContent = `Each little server is ${k === 1 ? "one attack" : k.toLocaleString("en-US") + " attacks"}. Black ones hit remote desktop, file shares and databases, white ones hit everything else.`; };
+legend(); addEventListener("ksw:day", legend); $("#world").addEventListener("webglcontextlost", () => { removeEventListener("ksw:day", legend); key.textContent = plainKey; });   // the plain bars are back
 const city = once(() => {
   const s = world(true), g = new T.Group(); s.add(g); s.fog = new T.Fog(ORANGE, 17, 38); s.environmentIntensity = 0.9;
   s.sun.position.set(-7, 9, 7.5); s.sun.intensity = 2.5; shade(s, 11, 0, 0.62); s.sun.shadow.camera.far = 40;
@@ -114,7 +116,7 @@ const city = once(() => {
   // Where there is less room, the numbers on the rail are larger and there are fewer of them.
   const rail = (clock, tight) => { RH = tight ? 0.46 : 0.28; base.scale.set(L, RH, 1); base.position.y = 0.1 - RH / 2; pts = corners(-6.75, 0.1 - RH, 0.86, 6.75, 0.1, 0.86).concat(corners(1.9, 4.75, 0.3, 6.2, 4.75, 0.3)); const RP = RH * 200, step = tight ? 6 : 3; front2.map.dispose(); front2.map = front2.emissiveMap = paint(2700, RP, (c, b) => { b(0, 0, 2700, RP, "#0c0b0a"); c.font = `700 ${RP * 0.71}px Txt,sans-serif`; c.textAlign = "center"; for (let i = 0; i < 24; i++) { const x = (X(i) / L + 0.5) * 2700; b(x - 1.5, 0, 3, i % step ? 9 : 15, ORANGE); if (i % step === 0) { c.fillStyle = WARM; c.fillText(clock[i], Math.max(x, RP * 1.4), RP * 0.9); } } }); };
   // The live day comes in after the saved one, and the hours move on while the page is open.
-  let was = "", printed = ""; const print = tight => { const key = ksw.day.clock.join() + tight; if (key !== printed) { printed = key; rail(ksw.day.clock, tight); } }, load = () => { cut(); was = ""; print(!wide || attack.hasAttribute("data-beside")); poke(); }; load(); addEventListener("ksw:day", load);
+  let was = "", printed = ""; const load = () => { cut(); was = ""; const key = ksw.day.clock.join() + wide; if (key !== printed) { printed = key; rail(ksw.day.clock, !wide); } poke(); }; load(); addEventListener("ksw:day", load);
   let pick = ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
   // Grab the chart and pull across it to move through the day.
   const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
@@ -124,10 +126,11 @@ const city = once(() => {
     s, cam,
     draw(now, r, B) {
       const p = clamp((H * 0.4 - r.top) / r.height); where.lerpVectors(A, B2, smooth(0, 1, p));
-      const lay2 = R => { g.scale.y = clamp(R.h / R.w * 2.35, 0.72, 1.45); fit(cam, where, look, pts.map(q => q.clone().setY(q.y * g.scale.y)), R, 0.6, true); }, side = W * 0.03;
+      const lay2 = R => { g.scale.y = clamp(R.h / R.w * 2.35, 0.5, 1.45); fit(cam, where, look, pts.map(q => q.clone().setY(q.y * g.scale.y)), R, 0.6, true); }, side = W * 0.03;
       let R = wide ? { x: side, y: B.y + B.h * 0.14, w: W - side * 2, h: B.h * 0.86 - 12 } : { x: 10, y: B.y + 40, w: W - 20, h: B.h - 48 }; lay2(R);
-      // The tall stacks can sit beside the words, never behind them. If one is on their side, the whole chart moves over.
-      if (wide) { const t = words.getBoundingClientRect(), hits = towers.some((q, i) => { probe.set(X(i) - 0.7, 1, 0).project(cam); if ((probe.x + 1) / 2 * W > t.right + 10) return false; probe.set(X(i), (q.top + 0.16) * g.scale.y, 0).project(cam); return (1 - probe.y) / 2 * H < t.bottom + 56; }); const over = hits || attack.hasAttribute("data-beside"); print(over); if (over) { const x = t.right + 24; R = { ...R, x, w: W - side - x }; lay2(R); } }
+      // The words stand on the side where the stacks are low, or above the chart. Lower it until no stack is behind them.
+      if (wide) { const t = words.getBoundingClientRect(), low = Math.max(...[...words.children].map(e => e.getBoundingClientRect().bottom)); if (attack.dataset.words === "top") { const y = low + 50; R = { ...R, y, h: B.y + B.h - 12 - y }; lay2(R); } else for (let k = 0; k < 8; k++) {
+        const hits = towers.some((q, i) => { probe.set(X(i) - 0.35, (q.top + 0.16) * g.scale.y, 0).project(cam); const x = (probe.x + 1) / 2 * W, y = (1 - probe.y) / 2 * H; probe.set(X(i) + 0.35, 0, 0.5).project(cam); return x < t.right + 8 && (probe.x + 1) / 2 * W > t.left - 8 && y < low + 14; }); if (!hits) break; R = { ...R, y: R.y + B.h * 0.05, h: R.h - B.h * 0.05 }; lay2(R); } }
       towers.forEach((t, i) => { const goal = i === pick ? 1 : 0; t.k = still ? goal : Math.abs(goal - t.k) < 0.004 ? goal : t.k + (goal - t.k) * 0.16; t.g = still ? 1 : smooth(H * 0.9 - i * 9, H * 0.3 - i * 9, B.y + (wide ? H * 0.2 : 0)); });
       const key = towers.map(t => t.k.toFixed(3) + t.g.toFixed(3)).join(); if (key !== was) { was = key; lay(); }
       const t = towers[pick]; pin("hour", probe.clone().set(X(pick), (t.top + 0.16) * g.scale.y, t.k * 0.42), cam, r, t.g > 0.98 || still);
@@ -171,11 +174,11 @@ const zones = once(() => {
   // Links. Allowed ones carry traffic. Blocked ones die on a firewall.
   const no = flat(RED), go = flat(ORANGE), brick = new T.MeshStandardMaterial({ color: "#c4220c", emissive: RED, emissiveIntensity: 0.22, roughness: 0.4, metalness: 0.2 }), grid = comb(0.66, 0.66, 0.078, 0.035, 0.03, 0.09);
   data.flows.forEach(([a, b, ok], i) => {
-    const A = v3(...spots[a]), B = v3(...spots[b]), dir = B.clone().sub(A).setY(0).normalize(), g = new T.Group(), bits = []; A.addScaledVector(dir, 0.55); B.addScaledVector(dir, ok ? -0.55 : -0.3); if (data.flows.some(f => f[0] === a && f[1] === b && !f[2] !== !ok)) { const n = v3(-dir.z, 0, dir.x).multiplyScalar(ok ? 0.3 : -0.3); A.add(n); B.add(n); } A.y = B.y = 0.14; const mid = A.clone().lerp(B, 0.5); mid.y += ok ? 0.5 : 0.62;
+    const A = v3(...spots[a]), B = v3(...spots[b]), dir = B.clone().sub(A).setY(0).normalize(), g = new T.Group(), bits = []; A.addScaledVector(dir, 0.55); B.addScaledVector(dir, ok ? -0.55 : -0.3); if (data.flows.some(f => f[0] === a && f[1] === b && !f[2] !== !ok)) { const n = v3(-dir.z, 0, dir.x).multiplyScalar(ok ? 0.3 : -0.3); A.add(n); B.add(n); } A.y = B.y = 0.14; const stop = b === "house" ? 0.36 : b === "servers" ? 0.8 : 0.5, mid = A.clone().lerp(B, 0.5); mid.y += ok ? 0.5 : b === "servers" ? 0.3 : 0.62;
     const c = new T.QuadraticBezierCurve3(A, mid, B), tube = mesh(new T.TubeGeometry(c, 80, 0.02, 10), ok ? go : no); g.add(tube); tube.castShadow = false;
-    if (!ok) { tube.geometry.setDrawRange(0, Math.floor(tube.geometry.index.count * (b === "house" ? 0.36 : 0.5) / 3) * 3); const w = new T.Group(), at = c.getPoint(b === "house" ? 0.36 : 0.5), f = mesh(grid, brick, 0, 0, -0.0175); w.add(f, decal(0.62, 0.62, new T.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.2, side: 2, depthWrite: false }), 0, 0, 0), box(0.7, 0.04, 0.09, plain("#2a100b", 0.4, 0.4), 0, -0.345, 0)); w.position.set(at.x, at.y, at.z); w.lookAt(at.x + dir.x, w.position.y, at.z + dir.z); g.add(w); }
+    if (!ok) { tube.geometry.setDrawRange(0, Math.floor(tube.geometry.index.count * stop / 3) * 3); const w = new T.Group(), at = c.getPoint(stop), f = mesh(grid, brick, 0, 0, -0.0175); w.add(f, decal(0.62, 0.62, new T.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.2, side: 2, depthWrite: false }), 0, 0, 0), box(0.7, 0.04, 0.09, plain("#2a100b", 0.4, 0.4), 0, -0.345, 0)); w.position.set(at.x, at.y, at.z); w.lookAt(at.x + dir.x, w.position.y, at.z + dir.z); if (b === "servers") w.rotation.y -= 0.75; g.add(w); }
     for (let k = 0; k < 4; k++) { const d = mesh(new T.CylinderGeometry(0.034, 0.034, 0.13, 12), ok ? flat(WARM) : flat("#ffb3a3")); d.castShadow = false; bits.push(d); g.add(d); }
-    s.add(g); beams.push({ a, b, ok, c, g, bits, i });
+    s.add(g); beams.push({ a, b, ok, c, g, bits, i, stop });
   });
   const UP = v3(0, 1, 0), P = v3(0, 0, 0), Q = v3(0, 0, 0);
   const set = z => { beams.forEach(b => { b.g.visible = b.a === z; }); for (const k in tiles) { const me = k === z; tiles[k].rim.color.copy(dim(ORANGE, me ? 1 : 0.34)); tiles[k].top.emissiveIntensity = me ? 0.12 : 0; tags["z-" + k]?.toggleAttribute("data-on", me); } poke(); };
@@ -186,7 +189,7 @@ const zones = once(() => {
     draw(now, r, R) {
       const p = clamp((H - r.top) / (r.height + H)); where.lerpVectors(A, B, p); orbit(where, look, hand); fit(cam, where, look, pts, { x: R.x, y: R.y + R.h * 0.02, w: R.w, h: R.h * 0.92 }, 0.8);
       ball.rotation.y = still ? 0.9 : now / 9000; ball.rotation.x = 0.25;
-      beams.forEach(b => { if (!b.g.visible) return; b.bits.forEach((d, k) => { const t = (((still ? 0.3 : tide.t / 2.8) + k / 4) % 1) * (b.ok ? 1 : b.b === "house" ? 0.32 : 0.46); b.c.getPoint(t, P); b.c.getPoint(Math.min(1, t + 0.02), Q); d.position.copy(P); d.quaternion.setFromUnitVectors(UP, Q.sub(P).normalize()); }); });
+      beams.forEach(b => { if (!b.g.visible) return; b.bits.forEach((d, k) => { const t = (((still ? 0.3 : tide.t / 2.8) + k / 4) % 1) * (b.ok ? 1 : b.stop - 0.04); b.c.getPoint(t, P); b.c.getPoint(Math.min(1, t + 0.02), Q); d.position.copy(P); d.quaternion.setFromUnitVectors(UP, Q.sub(P).normalize()); }); });
       for (const k in tiles) pin("z-" + k, probe.clone().set(spots[k][0], -0.08, spots[k][2] + 0.66), cam, r, true);
     },
   };
@@ -291,17 +294,20 @@ $("#hint").textContent = "Hover or tap a piece to scan it.";   // the pictures c
 
 const label = $("#scan"), show = (name, lines, state) => { label.classList.toggle("on", !!name); if (name) [["b", name], ["p", lines], ["span", state]].forEach(([tag, text]) => { label.querySelector(tag).textContent = text; }); }, place = (x, y) => { label.style.transform = `translate(${Math.min(x + 18, W - 290)}px,${Math.min(y + 14, H - 190)}px)`; };
 for (const r of $$(".row[data-scan]")) {
-  const [name, state, ...lines] = r.dataset.scan.split("|"), mouse2 = f => e => { if (e.pointerType === "mouse") f(e); };   // a finger has no hover, it opens the project
-  r.addEventListener("pointerenter", mouse2(() => show(name, lines.join("\n"), state))); r.addEventListener("pointermove", mouse2(e => place(e.clientX, e.clientY))); r.addEventListener("pointerleave", () => show());
+  const [name, state, ...lines] = r.dataset.scan.split("|");
+  // Under the number, so it never covers a sentence. A finger has no hover, it opens the project.
+  r.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; const q = r.lastElementChild.getBoundingClientRect(); show(name, lines.join("\n"), state); label.style.transform = `translate(${Math.min(q.left, W - 282)}px,${q.bottom + label.offsetHeight + 8 < H - 60 ? q.bottom + 8 : q.top - label.offsetHeight - 8}px)`; }); r.addEventListener("pointerleave", () => show());
 }
 
-const SAYS = { on: "Online", off: "Down", parked: "Parked on purpose" };
+const SAYS = { on: "Online", up: "Online", off: "Down", down: "Down", parked: "Parked on purpose", nodata: "No answer" }, ASKED = { hl15: "Storage", udm: "Edge router", core: "Core switch" };
+// What the feed says about a unit. Nobody asks most of them, and then the card says nothing.
+const stateOf = i => { const u = rack.units[i], own = ksw.lab?.find(s => s?.name === ASKED[u.kind]); return u.bez ? ksw.listed ? SAYS[ksw.hosts[rack.units.filter(x => x.bez).indexOf(u)]] : data.units[i][5] : own ? SAYS[own.state] ?? "" : ""; };
 const ray = new T.Raycaster(), point = new T.Vector2(), n1box = $("#walk .box"); let seen = -1;
 function scan() {
   let hit = null; const q = n1box.getBoundingClientRect();
   if (rack.e > 0.9 && mouse.px >= q.left && mouse.py > q.top && mouse.py < q.bottom && !mouse.busy) { point.set(mouse.px / W * 2 - 1, 1 - mouse.py / H * 2); ray.setFromCamera(point, rack.cam); hit = ray.intersectObjects(rack.units.map(u => u.m), false)[0]; }
   const i = hit ? hit.object.userData.i : -1;
-  if (i !== seen) { seen = i; rack.units.forEach((u, n) => { u.m.material[4].emissiveIntensity = u.kind === "parked" ? 0 : n === i ? 3 : 1.5; u.m.material[4].color.setScalar(n === i ? 1.7 : 1); }); const [, , , name, role, state] = data.units[i] || []; show(name, role, ksw.hosts && rack.units[i]?.bez ? SAYS[ksw.hosts[rack.units.filter(u => u.bez).indexOf(rack.units[i])]] : state); }
+  if (i !== seen) { seen = i; rack.units.forEach((u, n) => { u.m.material[4].emissiveIntensity = u.kind === "parked" ? 0 : n === i ? 3 : 1.5; u.m.material[4].color.setScalar(n === i ? 1.7 : 1); }); if (i < 0) show(); else show(data.units[i][3], data.units[i][4], stateOf(i)); }
   if (i >= 0) place(mouse.px, mouse.py);
 }
 const dial = $(".dial"), hello = $("#top .words");
