@@ -1,10 +1,16 @@
 // The scenes on the home page. Each one draws into its own box and nowhere else.
-import { T, ORANGE, RED, WARM, still, $, $$, clamp, smooth, mix, v3, W, H, wide, mouse, gl, world, shade, hot, mesh, box, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, block, decal, comb, grab, orbit, run } from "./stage.js";
+import { T, ORANGE, RED, WARM, still, $, $$, clamp, smooth, mix, v3, W, H, wide, lazy, mouse, gl, world, shade, hot, mesh, box, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, block, decal, comb, grab, orbit, run } from "./stage.js";
 import { U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
+import { sum } from "./day.js";
+import { VIEW, knot } from "./knot.js";
 
-const data = JSON.parse(document.getElementById("data").textContent);
+const data = JSON.parse(document.getElementById("data").textContent), ksw = window.ksw, attack = $("#attack");
+
+// What flows, flows while the visitor does something: a scroll, the mouse, a tap. It slows down and stops about two seconds after that.
+const tide = { t: 0, push: 0, then: 0, step(now) { const dt = Math.min(60, now - tide.then) / 1000; tide.then = now; tide.push = Math.max(0, tide.push - dt / 2.4); tide.t += dt * smooth(0, 0.6, tide.push); } };
+for (const e of ["scroll", "pointermove", "pointerdown", "keydown", "ksw:own"]) addEventListener(e, () => { tide.push = 1; }, { passive: true });
 
 /* ── N1: the rack, whole and in pieces ───────────────────── */
 
@@ -24,11 +30,18 @@ const rack = (() => {
   data.units.forEach(([n, h, kind, name], i) => { const wire = wires();
     const pe = kind === "dell" || kind === "parked", id = pe ? +name.at(-1) : n, open = pe || kind === "hl15", d = DEEP * (h > 1 ? 0.92 : 0.5), a = new T.Group(), side = open ? tub : coat, lidOff = tub.clone();
     const m = box(WIDE, h * U - 0.008, d, [side, side, open ? lidOff : coat, side, skin(face(kind, h, id), kind === "parked" ? 0 : 1.5), side], 0, 0, -d / 2); a.add(m); m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), wire));
-    const y = TOP - (n - 1) * U - h * U / 2; a.position.y = y; g.add(a); m.userData.i = i; a.add(trim(kind, h, id));
+    const y = TOP - (n - 1) * U - h * U / 2, ears = trim(kind, h, id); a.position.y = y; g.add(a); m.userData.i = i; a.add(ears);
     let guts = null, lid = null, bez = null; if (pe) { bez = bezel(id, kind === "dell"); a.add(bez); } if (kind === "hl15") a.add(facePlate());
     if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub, 0, 0, 0); lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wire)); a.add(guts, lid); }
-    const at = spots[n]; units.push({ a, m, d, line: wire, id, guts, lid, lidOff, bez, y, n, h, kind, name, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at ? 0 : ((i * 3 % 5) - 2) * 0.012 });
+    const at = spots[n]; units.push({ a, m, d, ears, line: wire, id, guts, lid, lidOff, bez, y, n, h, kind, name, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at ? 0 : ((i * 3 % 5) - 2) * 0.012 });
   });
+  // The feed says which hosts run. A parked host and a dead one are both dark, and their lid stays on. Each look is made once.
+  const looks = new Map(), hosts = units.filter(u => u.bez), wear = (u, on) => {
+    const kind = on ? "dell" : "parked"; if (u.kind === kind) return; looks.set(u.id + u.kind, [u.m.material[4], u.ears, u.bez]); const key = u.id + kind;
+    if (!looks.has(key)) looks.set(key, [skin(face(kind, u.h, u.id), on ? 1.5 : 0), trim(kind, u.h, u.id), bezel(u.id, on)]);
+    u.a.remove(u.ears, u.bez); [u.m.material[4], u.ears, u.bez] = looks.get(key); u.a.add(u.ears, u.bez); u.kind = kind;
+  }, dress = list => { hosts.forEach((u, i) => wear(u, list[i] === "on")); poke(); };
+  if (ksw.hosts) dress(ksw.hosts); addEventListener("ksw:hosts", e => dress(e.detail));
   const at = n => units.find(u => u.n === n), tubes = [];
   const Y = n => at(n).y, dye = c => new T.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0 }), white = dye("#eceae4"), orange = dye("#ff8a14");
   const wireUp = (pts, m, r = 0.0068, n = 26) => { const t = mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => v3(...p))), n, r, 7), m); g.add(t); tubes.push(t); }, plug = (x, y, m) => { const q = box(0.02, 0.018, 0.034, m, x, y, 0.017); g.add(q); tubes.push(q); };
@@ -78,7 +91,7 @@ const city = once(() => {
   const s = world(true), g = new T.Group(); s.add(g); s.fog = new T.Fog(ORANGE, 17, 38); s.environmentIntensity = 0.9;
   s.sun.position.set(-7, 9, 7.5); s.sun.intensity = 2.5; shade(s, 11, 0, 0.62); s.sun.shadow.camera.far = 40;
   const rim = new T.DirectionalLight("#ffd9a8", 1.5); rim.position.set(8, 5, -6); s.add(rim);
-  const X = i => (i - 11.5) * 0.55, U1 = 0.123, SW = 0.46, SD = 0.62, gap = 0.012, big = tags.hour, words = $("#attack .words");
+  const X = i => (i - 11.5) * 0.55, TALL = 4.503, SW = 0.46, SD = 0.62, gap = 0.012, big = tags.hour, words = $("#attack .words");
   // Two server fronts: a dark one with a hexagon bezel for remote desktop, a pale one with slots for the rest.
   const front = pale => paint2(256, 64, 3, (c, b, led) => {
     b(0, 0, 256, 64, pale ? "#efe6d8" : "#0f0e0d"); b(0, 0, 256, 2.5, pale ? "#ffffff" : "#57504a"); b(0, 61, 256, 3, pale ? "#a89d8d" : "#000"); for (const x of [0, 240]) { b(x, 0, 16, 64, pale ? "#d9cfbf" : "#1f1c1a"); b(x + 6, 14, 4, 9, pale ? "#6d655a" : "#050505"); b(x + 6, 40, 4, 9, pale ? "#6d655a" : "#050505"); }
@@ -87,31 +100,34 @@ const city = once(() => {
   });
   const side = pale => paint(64, 32, (c, b) => { b(0, 0, 64, 32, pale ? "#e3d9c9" : "#191614"); b(0, 0, 64, 2, pale ? "#fff" : "#4a433d"); for (let i = 0; i < 9; i++) b(8 + i * 5.6, 11, 2.6, 10, pale ? "#a2978a" : "#050404"); });
   const skins = pale => { const f = skin(front(pale), pale ? 0.8 : 1.6), e = new T.MeshStandardMaterial({ map: side(pale), roughness: 0.5, metalness: pale ? 0.05 : 0.35 }), l = plain(pale ? "#f1e8da" : "#24201d", 0.5, pale ? 0.05 : 0.4); return [e, e, l, l, f, l]; };
-  // Cut each hour into slabs. The last slab of each kind is cut to size, so the height is the real count.
-  const list = [[], []], towers = data.hours.map((h, i) => {
-    const wall = h[2], rest = h[0] + h[1] + h[3] + h[4]; let y = 0.1, n = 0;
-    [wall, rest].forEach((q, kind) => { for (let left = q; left > 0; left -= 100) { const t = Math.min(100, left) / 100 * U1; list[kind].push({ i, y: y + t / 2, t: Math.max(0.006, t - gap), n: n++ }); y += t; } });
-    return { top: y, sum: wall + rest, n, k: 0, g: still ? 1 : 0 };
-  });
-  const cells = list.map((l, pale) => { const m = new T.InstancedMesh(cube, skins(pale), l.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m; }), bit = new T.Group(), tone = new T.Color();
-  const lay = () => list.forEach((l, pale) => { l.forEach((c, j) => { const t = towers[c.i], q = smooth(0, 1, clamp((t.g * 1.15 - c.n / t.n) * 9)), out2 = 1 + t.k * 0.12; bit.position.set(X(c.i), c.y + (1 - q) * 0.1, t.k * 0.42); bit.scale.set(SW * out2 * Math.max(0.0001, q), c.t, SD * Math.max(0.0001, q)); bit.updateMatrix(); cells[pale].setMatrixAt(j, bit.matrix); cells[pale].setColorAt(j, tone.setScalar(1 + t.k * (pale ? 0.25 : 1.5))); }); cells[pale].instanceMatrix.needsUpdate = true; cells[pale].instanceColor.needsUpdate = true; });
+  // Cut each hour into slabs. The last slab of each kind is cut to size, so the height is the real count. The worst hour always has the same height.
+  let list, towers, most; const ROOM = 24 * 52, cells = [0, 1].map(pale => { const m = new T.InstancedMesh(cube, skins(pale), ROOM); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.setColorAt(0, new T.Color(1, 1, 1)); g.add(m); return m; }), bit = new T.Group(), tone = new T.Color();
+  const cut = () => { const { hours, each } = ksw.day; most = Math.max(1, ...hours.map(sum)); list = [[], []]; towers = hours.map((h, i) => {
+    let y = 0.1, n = 0;
+    [h[2], sum(h) - h[2]].forEach((q, kind) => { for (let left = q; left > 0; left -= each) { const t = Math.min(each, left) / most * TALL; list[kind].push({ i, y: y + t / 2, t: Math.max(0.006, t - gap), n: n++ }); y += t; } });
+    return { top: y, sum: sum(h), n, k: 0, g: still ? 1 : 0 };
+  }); cells.forEach((m, kind) => { m.count = Math.min(ROOM, list[kind].length); }); };
+  const lay = () => list.forEach((l, pale) => { l.slice(0, ROOM).forEach((c, j) => { const t = towers[c.i], q = smooth(0, 1, clamp((t.g * 1.15 - c.n / t.n) * 9)), out2 = 1 + t.k * 0.12; bit.position.set(X(c.i), c.y + (1 - q) * 0.1, t.k * 0.42); bit.scale.set(SW * out2 * Math.max(0.0001, q), c.t, SD * Math.max(0.0001, q)); bit.updateMatrix(); cells[pale].setMatrixAt(j, bit.matrix); cells[pale].setColorAt(j, tone.setScalar(1 + t.k * (pale ? 0.25 : 1.5))); }); cells[pale].instanceMatrix.needsUpdate = true; cells[pale].instanceColor.needsUpdate = true; });
   // The rail it all stands on, with the hours printed on the front.
-  const L = 13.5, RH = wide ? 0.28 : 0.46, RP = RH * 200, step = wide ? 3 : 6, rail = paint(2700, RP, (c, b) => { b(0, 0, 2700, RP, "#0c0b0a"); c.font = `700 ${RP * 0.71}px Txt,sans-serif`; c.textAlign = "center"; for (let i = 0; i < 24; i++) { const x = (X(i) / L + 0.5) * 2700; b(x - 1.5, 0, 3, i % step ? 9 : 15, ORANGE); if (i % step === 0) { c.fillStyle = WARM; c.fillText(data.clock[i], Math.max(x, RP * 1.4), RP * 0.9); } } });
-  
-  const blk = plain("#151211", 0.4, 0.5); g.add(box(L, RH, 1.5, [blk, blk, blk, blk, lit(rail, 1), blk], 0, 0.1 - RH / 2, 0.12)); for (const z of [-0.2, 0.2]) g.add(box(L - 0.2, 0.012, 0.025, hot, 0, 0.106, z)).children.at(-1).castShadow = false;
-  let pick = window.ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
+  const L = 13.5, area = $("#attack .box"); let RH, pts;
+  const blk = plain("#151211", 0.4, 0.5), front2 = lit(paint(1, 1, () => {}), 1), base = box(1, 1, 1.5, [blk, blk, blk, blk, front2, blk], 0, 0, 0.12); g.add(base); for (const z of [-0.2, 0.2]) g.add(box(L - 0.2, 0.012, 0.025, hot, 0, 0.106, z)).children.at(-1).castShadow = false;
+  // Where there is less room, the numbers on the rail are larger and there are fewer of them.
+  const rail = (clock, tight) => { RH = tight ? 0.46 : 0.28; base.scale.set(L, RH, 1); base.position.y = 0.1 - RH / 2; pts = corners(-6.75, 0.1 - RH, 0.86, 6.75, 0.1, 0.86).concat(corners(1.9, 4.75, 0.3, 6.2, 4.75, 0.3)); const RP = RH * 200, step = tight ? 6 : 3; front2.map.dispose(); front2.map = front2.emissiveMap = paint(2700, RP, (c, b) => { b(0, 0, 2700, RP, "#0c0b0a"); c.font = `700 ${RP * 0.71}px Txt,sans-serif`; c.textAlign = "center"; for (let i = 0; i < 24; i++) { const x = (X(i) / L + 0.5) * 2700; b(x - 1.5, 0, 3, i % step ? 9 : 15, ORANGE); if (i % step === 0) { c.fillStyle = WARM; c.fillText(clock[i], Math.max(x, RP * 1.4), RP * 0.9); } } }); };
+  // The live day comes in after the saved one, and the hours move on while the page is open.
+  let was = "", printed = ""; const print = tight => { const key = ksw.day.clock.join() + tight; if (key !== printed) { printed = key; rail(ksw.day.clock, tight); } }, load = () => { cut(); was = ""; print(!wide || attack.hasAttribute("data-beside")); poke(); }; load(); addEventListener("ksw:day", load);
+  let pick = ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
   // Grab the chart and pull across it to move through the day.
-  const dial = $("#hour"), area = $("#attack .box"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
+  const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
   let pull = false; area.classList.add("grab"); area.addEventListener("pointerdown", e => { pull = true; area.setPointerCapture(e.pointerId); under(e); }); area.addEventListener("pointermove", e => { if (pull) under(e); }); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { pull = false; });
-  const first = towers.findIndex(t => t.sum > 1000), cam = camera(30), A = v3(-5.2, 3.4, 15.5), B2 = v3(4.2, 4, 15.2), where = v3(0, 0, 0), look = v3(0, 1.4, 0), pts = corners(-6.75, 0.1 - RH, 0.86, 6.75, 0.1, 0.86).concat(corners(1.9, 4.75, 0.3, 6.2, 4.75, 0.3)); let was = "";
+  const cam = camera(30), A = v3(-5.2, 3.4, 15.5), B2 = v3(4.2, 4, 15.2), where = v3(0, 0, 0), look = v3(0, 1.4, 0);
   return {
     s, cam,
     draw(now, r, B) {
       const p = clamp((H * 0.4 - r.top) / r.height); where.lerpVectors(A, B2, smooth(0, 1, p));
       const lay2 = R => { g.scale.y = clamp(R.h / R.w * 2.35, 0.72, 1.45); fit(cam, where, look, pts.map(q => q.clone().setY(q.y * g.scale.y)), R, 0.6, true); }, side = W * 0.03;
       let R = wide ? { x: side, y: B.y + B.h * 0.14, w: W - side * 2, h: B.h * 0.86 - 12 } : { x: 10, y: B.y + 40, w: W - 20, h: B.h - 48 }; lay2(R);
-      // The tall stacks can sit beside the words, never behind them.
-      if (wide) { const t = words.getBoundingClientRect(); probe.set(X(first) - 0.7, 1, 0).project(cam); if ((probe.x + 1) / 2 * W < t.right + 10) { const y = Math.max(R.y, t.bottom + 46); R = { ...R, y, h: Math.max(90, B.y + B.h - 12 - y) }; lay2(R); } }
+      // The tall stacks can sit beside the words, never behind them. If one is on their side, the whole chart moves over.
+      if (wide) { const t = words.getBoundingClientRect(), hits = towers.some((q, i) => { probe.set(X(i) - 0.7, 1, 0).project(cam); if ((probe.x + 1) / 2 * W > t.right + 10) return false; probe.set(X(i), (q.top + 0.16) * g.scale.y, 0).project(cam); return (1 - probe.y) / 2 * H < t.bottom + 56; }); const over = hits || attack.hasAttribute("data-beside"); print(over); if (over) { const x = t.right + 24; R = { ...R, x, w: W - side - x }; lay2(R); } }
       towers.forEach((t, i) => { const goal = i === pick ? 1 : 0; t.k = still ? goal : Math.abs(goal - t.k) < 0.004 ? goal : t.k + (goal - t.k) * 0.16; t.g = still ? 1 : smooth(H * 0.9 - i * 9, H * 0.3 - i * 9, B.y + (wide ? H * 0.2 : 0)); });
       const key = towers.map(t => t.k.toFixed(3) + t.g.toFixed(3)).join(); if (key !== was) { was = key; lay(); }
       const t = towers[pick]; pin("hour", probe.clone().set(X(pick), (t.top + 0.16) * g.scale.y, t.k * 0.42), cam, r, t.g > 0.98 || still);
@@ -163,14 +179,14 @@ const zones = once(() => {
   });
   const UP = v3(0, 1, 0), P = v3(0, 0, 0), Q = v3(0, 0, 0);
   const set = z => { beams.forEach(b => { b.g.visible = b.a === z; }); for (const k in tiles) { const me = k === z; tiles[k].rim.color.copy(dim(ORANGE, me ? 1 : 0.34)); tiles[k].top.emissiveIntensity = me ? 0.12 : 0; tags["z-" + k]?.toggleAttribute("data-on", me); } poke(); };
-  addEventListener("ksw:own", e => set(e.detail)); set(window.ksw.own);
+  addEventListener("ksw:own", e => set(e.detail)); set(ksw.own);
   const hand = grab($("#zones .box"), { reach: 1.1, tilt: 0.4 }), A = v3(2.6, 9.4, 12), B = v3(-2.6, 7.6, 13), where = v3(0, 0, 0), look = v3(0, 0.3, 0), pts = corners(-3.05, 0, 1.2, 3.25, 0, 1.2).concat(corners(-0.8, -0.35, 2.6, 0.95, 0, 2.6), corners(-2, 1.15, -2.1, 2, 1.15, -2.1));
   return {
     s, cam,
     draw(now, r, R) {
       const p = clamp((H - r.top) / (r.height + H)); where.lerpVectors(A, B, p); orbit(where, look, hand); fit(cam, where, look, pts, { x: R.x, y: R.y + R.h * 0.02, w: R.w, h: R.h * 0.92 }, 0.8);
       ball.rotation.y = still ? 0.9 : now / 9000; ball.rotation.x = 0.25;
-      beams.forEach(b => { if (!b.g.visible) return; b.bits.forEach((d, k) => { const t = (((still ? 0.3 : now / 2800) + k / 4) % 1) * (b.ok ? 1 : b.b === "house" ? 0.32 : 0.46); b.c.getPoint(t, P); b.c.getPoint(Math.min(1, t + 0.02), Q); d.position.copy(P); d.quaternion.setFromUnitVectors(UP, Q.sub(P).normalize()); }); });
+      beams.forEach(b => { if (!b.g.visible) return; b.bits.forEach((d, k) => { const t = (((still ? 0.3 : tide.t / 2.8) + k / 4) % 1) * (b.ok ? 1 : b.b === "house" ? 0.32 : 0.46); b.c.getPoint(t, P); b.c.getPoint(Math.min(1, t + 0.02), Q); d.position.copy(P); d.quaternion.setFromUnitVectors(UP, Q.sub(P).normalize()); }); });
       for (const k in tiles) pin("z-" + k, probe.clone().set(spots[k][0], -0.08, spots[k][2] + 0.66), cam, r, true);
     },
   };
@@ -184,7 +200,7 @@ const EGGS = [
   ["pins", -1.42, 1.13, "Check the pinout again. It's always DNS."],
   ["hex", -1.6, -0.42, "59 4F 55 is Y O U. You can finish it."],
   ["engine", 1.52, 1.2, "That's the Baja's engine. Closed deck, still a project."],
-  ["plane", 1.72, -0.46, "314 planes overhead today. The Flight Wall saw them all."],
+  ["plane", 1.72, -0.46, "That's for the Flight Wall. It shows the planes over the house, heard by my own antenna."],
   ["button", 0.76, 0.06, "You pressed it. Nothing happened. The logs disagree."],
   ["paws", -0.42, 0.16, "Clover was here. The box is warm."],
 ];
@@ -204,7 +220,7 @@ const node = once(() => {
     // 3. A message for people who read hex.
     code("59 4F 55 20", U2(-1.92), V2(-0.62), 38); code("46 4F 55 4E", U2(-1.92), V2(-0.5), 38); code("44 20 49 54", U2(-1.92), V2(-0.38), 38); say("ROM", U2(-1.92), V2(-0.76), 24);
     // 4. A flat-four, seen from above.
-    { const x = U2(1.52), y = V2(1.2); c.strokeRect(x - 60, y - 150, 120, 300); for (const k of [-1, 1]) for (const [q, o] of [[-78, 0], [62, 18]]) { const cx = x + k * 130, cy = y + q + (k > 0 ? o : 18 - o) - 4; c.beginPath(); c.arc(cx, cy, 52, 0, 7); c.stroke(); c.beginPath(); c.arc(cx, cy, 40, 0, 7); c.stroke(); run2([x + k * 60, cy], [x + k * 78, cy]); pad(cx, cy, 6); } for (let i = 0; i < 5; i++) pad(x, y - 116 + i * 58, 9); say("EJ255 / CLOSED DECK", x, y + 196, 28, "center"); }
+    { const x = U2(1.52), y = V2(1.2); c.strokeRect(x - 60, y - 150, 120, 300); for (const k of [-1, 1]) for (const [q, o] of [[-78, 0], [62, 18]]) { const cx = x + k * 130, cy = y + q + (k > 0 ? o : 18 - o) - 4; c.beginPath(); c.arc(cx, cy, 52, 0, 7); c.stroke(); c.beginPath(); c.arc(cx, cy, 40, 0, 7); c.stroke(); run2([x + k * 60, cy], [x + k * 78, cy]); pad(cx, cy, 6); } for (let i = 0; i < 5; i++) pad(x, y - 116 + i * 58, 9); say("CLOSED DECK", x, y + 196, 28, "center"); }
     // 5. What's overhead.
     { const x = U2(1.72), y = V2(-0.46); c.save(); c.translate(x, y); c.rotate(0.7); c.beginPath(); [[0, -78], [11, -52], [12, -20], [82, 26], [82, 42], [12, 20], [9, 58], [30, 76], [30, 86], [0, 78], [-30, 86], [-30, 76], [-9, 58], [-12, 20], [-82, 42], [-82, 26], [-12, -20], [-11, -52]].forEach(([p, q], i) => c[i ? "lineTo" : "moveTo"](p, q)); c.closePath(); c.fill(); c.restore(); say("NO STEP", x, y + 122, 26, "center"); }
     // 6. A button you shouldn't press. Hidden under the box.
@@ -222,6 +238,9 @@ const node = once(() => {
   // Fiber runs off the front of the desk, toward you.
   const fiber = []; [0, 1].forEach(i => { const x = CAGE(i); rig.add(box(0.135, 0.075, 0.1, lc, x, PY, Z + 0.04)); [-1, 1].forEach(q => { const u = x + q * 0.032, n = i * 2 + (q > 0 ? 1 : 0), b = mesh(new T.CylinderGeometry(0.017, 0.024, 0.2, 12), white, u, PY - 0.018, Z + 0.18); b.rotation.x = Math.PI / 2 + 0.2; rig.add(b); fiber.push(tube([v3(u, PY - 0.02, Z + 0.22), v3(u - 0.01, PY - 0.08, Z + 0.36), v3(u - 0.12, 0.05, Z + 0.62), v3(0.42 + n * 0.034, 0.02, Z + 0.98), v3(0.3 + n * 0.034, 0.02, Z + 1.25), v3(0.26 + n * 0.034, 0.016, Z + 1.36), v3(0.25 + n * 0.034, -0.05, Z + 1.5), v3(0.24 + n * 0.034, -0.05, Z + 7)], 0.0165, yellow)); }); });
   rig.add(box(0.19, 0.05, 0.05, plain("#e0ae00", 0.5), 0.4, 0.022, Z + 1.08));
+  // A small light next to the USB ports. It says K2KSW in Morse, 80 ms for a dot, and then it's dark for 4 seconds.
+  const lamp = flat("#ffd08a"), bulb = mesh(new T.CylinderGeometry(0.021, 0.021, 0.012, 20), lamp, 0.046, 0.512, 0.706), call = ["-.-", "..---", "-.-", "...", ".--"].flatMap(l => [...[...l].flatMap(q => [...(q === "." ? [1] : [1, 1, 1]), 0]), 0, 0]); bulb.rotation.x = Math.PI / 2; bulb.castShadow = false; rig.add(bulb); while (call.at(-1) === 0) call.pop();
+  const LIT = new T.Color("#ffd08a"), DARK = new T.Color("#4a2408"), blink = now => still || lazy || call[Math.floor(now % (call.length * 80 + 4000) / 80)];   // it stays on if the page doesn't draw all the time
   const light = new T.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), UP = v3(0, 1, 0), P = v3(0, 0, 0), Q = v3(0, 0, 0), bits = Array.from({ length: 8 }, () => { const m = mesh(new T.CylinderGeometry(0.021, 0.021, 0.16, 10), light); m.castShadow = false; rig.add(m); return m; });
   // Clover, who comes out when you find the paw prints. And a ring that marks what you touched.
   const cat = clover(1.15); cat.visible = false; g.add(cat); const ring = new T.LineLoop(new T.BufferGeometry(), new T.LineBasicMaterial({ color: ORANGE, transparent: true })); { const v = []; for (let i = 0; i < 48; i++) v.push(Math.cos(i / 48 * 6.2832), 0, Math.sin(i / 48 * 6.2832)); ring.geometry.setAttribute("position", new T.Float32BufferAttribute(v, 3)); } ring.visible = false; g.add(ring);
@@ -233,7 +252,7 @@ const node = once(() => {
   btn.addEventListener("click", () => lift(!open)); addEventListener("ksw:mat", () => lift(true)); $("#matctl").hidden = false;
   const cam = camera(26), where = v3(0, 0, 0), look = v3(0, 0, 0), over = v3(MX, 9.6, MZ + 3.4), down = v3(MX, 0, MZ), box1 = corners(-2.09, 0, -1, 2.41, 0, 2.05).concat(corners(-0.5, 1.3, 0, 0.5, 1.3, 0)), box2 = corners(MX - 2.25, 0, MZ - 1.55, MX + 2.25, 0, MZ + 1.55), pts = box1.map(p => p.clone());
   return { s, cam, draw(now, r, R) {
-    k += ((open ? 1 : 0) - k) * (still ? 1 : 0.09); if (Math.abs((open ? 1 : 0) - k) > 0.002) poke(); else k = open ? 1 : 0;
+    lamp.color.copy(blink(now) ? LIT : DARK); k += ((open ? 1 : 0) - k) * (still ? 1 : 0.09); if (Math.abs((open ? 1 : 0) - k) > 0.002) poke(); else k = open ? 1 : 0;
     const p = clamp((H - R.y) / (R.h + H)), a = mix(-0.62, 0.5, p), q = smooth(0, 1, k); where.set(Math.sin(a) * 10, mix(4.3, 2.9, p), Math.cos(a) * 10); look.set(0, 0.45, 0.3); where.lerp(over, q); look.lerp(down, q);
     rig.position.set(0, Math.sin(q * Math.PI) * 0.5, -5.5 * q); rig.visible = q < 0.98; box1.forEach((v, i) => pts[i].copy(v).lerp(box2[Math.min(i, box2.length - 1)] || box2[7], q));
     const shake = last === "button" && !still ? Math.max(0, 1 - (now - t0) / 700) : 0; g.position.set(Math.sin(now / 17) * 0.05 * shake, 0, Math.cos(now / 13) * 0.04 * shake); if (shake) poke();
@@ -241,17 +260,18 @@ const node = once(() => {
     if (ring.visible) { const w = clamp((now - t0) / 900); ring.scale.setScalar(0.1 + w * 0.55); ring.material.opacity = still ? 0.9 : 1 - w; if (w < 1) poke(); }
     if (cat.visible) { const w = (now - catT) / 1000, up = still ? 1 : smooth(0, 0.4, w) * (1 - smooth(5, 5.6, w)); cat.position.set(-0.3, 0.02 + up * 0.58, -0.35); cat.scale.setScalar(Math.max(0.001, up)); cat.rotation.set(-0.5, still ? 0 : smooth(0, 2.4, w) * Math.PI * 4, 0); if (w < 5.7) poke(); else cat.visible = still; }
     if (open) spots.forEach(({ b, at }) => { probe.copy(at).project(cam); b.style.transform = `translate(${((probe.x * 0.5 + 0.5) * W - R.x).toFixed(1)}px,${((-probe.y * 0.5 + 0.5) * H - R.y).toFixed(1)}px)`; });
-    bits.forEach((d, i) => { const c = fiber[i % 4], t = ((still ? 0.12 : now / 5600) + i / 8) % 1 * 0.5; c.getPoint(t, P); c.getPoint(t + 0.004, Q); d.position.copy(P); d.quaternion.setFromUnitVectors(UP, Q.sub(P).normalize()); });
+    bits.forEach((d, i) => { const c = fiber[i % 4], t = ((still ? 0.12 : tide.t / 5.6) + i / 8) % 1 * 0.5; c.getPoint(t, P); c.getPoint(t + 0.004, Q); d.position.copy(P); d.quaternion.setFromUnitVectors(UP, Q.sub(P).normalize()); });
   } };
 });
 
 /* ── Seal: a knot tied from the commit hash ──────────────── */
 
 const seal = once(() => {
-  const s = new T.Scene(), g = new T.Group(); s.add(g); const d = [...(data.sha + data.sha)].map(c => parseInt(c, 16)), ink = new T.LineBasicMaterial({ color: "#0b0705", transparent: true, opacity: 0.85 });
-  [[1.75, 0.34], [1.15, 0.42], [0.62, 0.26]].forEach(([R, amp], n) => { const p = 5 + d[n] % 8, q = 9 + d[n + 3] % 11; for (let k = 0; k < 22; k++) { const v = []; for (let i = 0; i < 240; i++) { const a = i / 240 * Math.PI * 2, r = R + amp * Math.sin(p * a + k * 0.285) + amp * 0.35 * Math.sin(q * a - k * 0.2); v.push(r * Math.cos(a), r * Math.sin(a), amp * 1.5 * Math.cos(p * a + k * 0.285)); } const b = new T.BufferGeometry(); b.setAttribute("position", new T.Float32BufferAttribute(v, 3)); g.add(new T.LineLoop(b, ink)); } });
-  const hand = grab($("#proof .box"), { tilt: 1.3 }), cam = camera(36), where = v3(0, 0, 7.3), look = v3(0, 0, 0), all = new T.Group(); s.add(all); all.add(g);
-  return { s, cam, draw(now, r, R) { const p = clamp((H - R.y) / (R.h + H)); g.rotation.set(-0.35 + p * 0.5, (still ? 0.4 : now / 9000) , p * 2.4); all.rotation.set(hand.y, hand.x, 0); frameBox(cam, where, look, R, 1, 0.4); } };
+  const s = new T.Scene(), g = new T.Group(), all = new T.Group(), ink = new T.LineBasicMaterial({ color: "#0b0705", transparent: true, opacity: 0.85 }); s.add(all); all.add(g);
+  for (const line of knot(data.sha)) { const b = new T.BufferGeometry(); b.setAttribute("position", new T.Float32BufferAttribute(line.flat(), 3)); g.add(new T.LineLoop(b, ink)); }
+  // It starts in the way that the picture shows it, so nothing jumps.
+  const hand = grab($("#proof .box"), { tilt: 1.3 }), cam = camera(VIEW.angle), where = v3(0, 0, VIEW.far), look = v3(0, 0, 0), [tx, ty, tz] = VIEW.turn; let from = 0;
+  return { s, cam, draw(now, r, R) { from ||= now; const p = clamp((H - R.y) / (R.h + H)) - 0.5; g.rotation.set(tx + p * 0.5, ty + (still ? 0 : (now - from) / 9000), tz + p * 2.4); all.rotation.set(hand.y, hand.x, 0); frameBox(cam, where, look, R, 1, 0.4); } };
 });
 
 /* ── Jobs: 8,000 access points, one dot each ─────────────── */
@@ -262,24 +282,32 @@ const field = once(() => {
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, px: { value: 1 }, at: { value: new T.Vector2() } },
     vertexShader: "uniform float t,px;uniform vec2 at;varying float k;void main(){vec3 p=position;float d=distance(p.xz,at),e=distance(p.xz,vec2(6.,-3.));k=pow(max(0.,sin(d*1.6-t*2.2)),10.)*exp(-d*.16)+.75*pow(max(0.,sin(e*1.3-t*1.7)),14.)*exp(-e*.12);p.y+=k*.34;vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=px*(20.+k*34.)/-q.z;}",
     fragmentShader: "varying float k;void main(){if(length(gl_PointCoord-.5)>.5)discard;gl_FragColor=vec4(mix(vec3(.95,.52,.05),vec3(1.,.957,.9),min(1.,k)),.34+k*.66);}" });
-  const pts = new T.Points(g, m); pts.frustumCulled = false; s.add(pts); const where = v3(0, 2.5, 9.4), look = v3(0, 0.35, 0);
-  return { s, cam, draw(now, r, R) { m.uniforms.t.value = still ? 2.2 : now / 1000; m.uniforms.px.value = gl.getPixelRatio() * H / 800; m.uniforms.at.value.set(-4 + mouse.sx * 2, 1.5); frameBox(cam, where, look, R, 0.01, 0.6); } };
+  const pts = new T.Points(g, m); pts.frustumCulled = false; s.add(pts); const where = v3(0, 2.5, 9.4), look = v3(0, 0.35, 0); let x = -4;   // the rings start under the mouse
+  return { s, cam, draw(now, r, R) { const to = still || mouse.px < 0 ? -4 : mouse.sx * 9; x = Math.abs(to - x) < 0.004 ? to : x + (to - x) * 0.08; m.uniforms.t.value = 2.2 + (still ? 0 : tide.t); m.uniforms.px.value = gl.getPixelRatio() * H / 800; m.uniforms.at.value.set(x, 1.5); frameBox(cam, where, look, R, 0.01, 0.6); } };
 });
 
-/* ── Hover a piece of the rack to scan it ────────────────── */
+$("#hint").textContent = "Hover or tap a piece to scan it.";   // the pictures can't do that, so they don't say it
+/* ── The scan card. It names what the mouse is on: a piece of the rack, or a project ── */
 
-const ray = new T.Raycaster(), prof = $("#scan"), point = new T.Vector2(), n1box = $("#walk .box"); let seen = -1;
+const label = $("#scan"), show = (name, lines, state) => { label.classList.toggle("on", !!name); if (name) [["b", name], ["p", lines], ["span", state]].forEach(([tag, text]) => { label.querySelector(tag).textContent = text; }); }, place = (x, y) => { label.style.transform = `translate(${Math.min(x + 18, W - 290)}px,${Math.min(y + 14, H - 190)}px)`; };
+for (const r of $$(".row[data-scan]")) {
+  const [name, state, ...lines] = r.dataset.scan.split("|"), mouse2 = f => e => { if (e.pointerType === "mouse") f(e); };   // a finger has no hover, it opens the project
+  r.addEventListener("pointerenter", mouse2(() => show(name, lines.join("\n"), state))); r.addEventListener("pointermove", mouse2(e => place(e.clientX, e.clientY))); r.addEventListener("pointerleave", () => show());
+}
+
+const SAYS = { on: "Online", off: "Down", parked: "Parked on purpose" };
+const ray = new T.Raycaster(), point = new T.Vector2(), n1box = $("#walk .box"); let seen = -1;
 function scan() {
   let hit = null; const q = n1box.getBoundingClientRect();
   if (rack.e > 0.9 && mouse.px >= q.left && mouse.py > q.top && mouse.py < q.bottom && !mouse.busy) { point.set(mouse.px / W * 2 - 1, 1 - mouse.py / H * 2); ray.setFromCamera(point, rack.cam); hit = ray.intersectObjects(rack.units.map(u => u.m), false)[0]; }
   const i = hit ? hit.object.userData.i : -1;
-  if (i !== seen) { seen = i; rack.units.forEach((u, n) => { u.m.material[4].emissiveIntensity = u.kind === "parked" ? 0 : n === i ? 3 : 1.5; u.m.material[4].color.setScalar(n === i ? 1.7 : 1); }); if (i >= 0) { const [, , , name, role, state] = data.units[i]; prof.querySelector("b").textContent = name; prof.querySelector("p").textContent = role; prof.querySelector("span").textContent = state; } prof.classList.toggle("on", i >= 0); }
-  if (i >= 0) prof.style.transform = `translate(${Math.min(mouse.px + 18, W - 290)}px,${Math.min(mouse.py + 14, H - 170)}px)`;
+  if (i !== seen) { seen = i; rack.units.forEach((u, n) => { u.m.material[4].emissiveIntensity = u.kind === "parked" ? 0 : n === i ? 3 : 1.5; u.m.material[4].color.setScalar(n === i ? 1.7 : 1); }); const [, , , name, role, state] = data.units[i] || []; show(name, role, ksw.hosts && rack.units[i]?.bez ? SAYS[ksw.hosts[rack.units.filter(u => u.bez).indexOf(rack.units[i])]] : state); }
+  if (i >= 0) place(mouse.px, mouse.py);
 }
-const dial = $(".dial"), attack = $("#attack"), hello = $("#top .words");
+const dial = $(".dial"), hello = $("#top .words");
 run([
   // While the opening words are still on screen, nothing from the rack may fly past them.
   { id: "#walk", scene: () => rack, tag: "u", bleed: q => { const t = hello.getBoundingClientRect(); return [q.width < W * 0.9 && t.bottom > 0 ? Math.min(0, q.left - t.right - 6) : 0, 0, 0, 0]; } },
   { id: "#attack", scene: city, tag: "hour" }, { id: "#zones", scene: zones, tag: "z-" }, { id: "#proof", scene: seal }, { id: "#work", scene: work },
   { id: "#n2", scene: node, bleed: [0, 0, 0, 400] }, { id: "#jobs", scene: field }, { id: "#me", scene: desk, tag: "d-" }, { id: "#contact", scene: card, bleed: [80, 14, 80, 14] },
-], { frame: scan, size: () => attack.style.setProperty("--dial", dial.offsetHeight + "px") });
+], { frame: now => { tide.step(now); scan(); }, size: () => attack.style.setProperty("--dial", dial.offsetHeight + "px") });

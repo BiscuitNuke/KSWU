@@ -1,15 +1,15 @@
-// What Home does without the 3D: the rack's backdrop, the hour slider and the zone picker.
-import { $, $$, data, ksw, tell, say, go } from "./ui.js";
+// What Home does without the 3D: the rack's backdrop, the day on the honeypot, the zone picker, the switch of the desk PC and the live numbers.
+import { $, $$, data, ksw, tell, say, go, night } from "./ui.js";
+import { KINDS, bars, beside, clock, each, hour, n, peak, story, word } from "./day.js";
+import { ago, follow, late } from "./feed.js";
 import "./walk.js";
 
-ksw.hour = 15; ksw.own = "honeypot";
-const swap = (img, name) => { const to = img.src.replace(/[^/]+$/, name + ".webp"); if (img.src !== to) img.src = to; };
+// A box can have one picture for a phone and one for all other screens.
+const swap = (box, name) => { const img = box.querySelector("img"), phone = box.querySelector("source"), at = img.src.replace(/still-[^/]+$/, "still-" + name); if (img.src === at + ".webp") return; img.src = at + ".webp"; if (phone) phone.srcset = at + "-phone.webp"; };
 
 /* ── The rack's own backdrop. On a phone the black climbs behind it, and without 3D the picture changes over. ── */
-const stand = $("#walk .box");
-if (stand) {
-  const pic = stand.querySelector("img"), part = $("#n1"); let due = false;
-  const slab = $("#top .slab"), words = $$("#top h1, #top .words p, #top .words .btn"), step = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+{
+  const stand = $("#walk .box"), part = $("#n1"), slab = $("#top .slab"), words = $$("#top h1, #top .words p, #top .words .btn"), step = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }; let due = false;
   const paint = () => {
     due = false; const h = innerHeight, under = stand.offsetWidth > innerWidth * 0.9, tall = stand.offsetHeight, edge = part.getBoundingClientRect().top, way = scrollY / Math.max(1, edge + scrollY - tall);
     if (under) stand.style.setProperty("--wipe", (12 + 80 * step(0, 0.5, way) + 8 * step(0.5, 0.95, way)).toFixed(1) + "%"); else {
@@ -18,31 +18,68 @@ if (stand) {
       for (const e of words) { const q = e.getBoundingClientRect(), x = (q.right + 18 - f.left) / f.width, room = 1 - (q.bottom + 16 - f.top) / f.height; if (rise > room) from = Math.max(from, (rise * x - Math.max(0, room)) / (rise - Math.max(0, room))); }
       slab.style.setProperty("--rise", (rise * 100).toFixed(1) + "%"); slab.style.setProperty("--from", (from * 100).toFixed(1) + "%");
     }
-    swap(pic, (under ? way > 0.6 : edge < h * 0.55) ? "still-n1" : "still-top");
+    swap(stand, (under ? way > 0.6 : edge < h * 0.55) ? "n1" : "top");
   };
   const ask = () => { if (!due) { due = true; requestAnimationFrame(paint); } }; addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); document.fonts?.ready.then(ask); paint();
 }
 
-/* ── The hour slider ─────────────────────────────────────── */
-const hour = $("#hour");
-if (hour) {
-  const out = $("#hourout"), bars = $$(".bars g"), n = x => x.toLocaleString("en-US");
-  const say = () => { const i = ksw.hour = +hour.value, h = data.hours[i], sum = h.reduce((a, b) => a + b, 0); out.textContent = sum ? `About ${data.clock[i]}: ${n(sum)} attacks in an hour, ${n(h[2])} on remote desktop and file sharing.` : `About ${data.clock[i]}: nothing recorded.`; hour.setAttribute("aria-valuetext", out.textContent); bars.forEach((b, k) => { b.classList.toggle("on", k !== i); }); tell("hour", i); };
-  hour.addEventListener("input", say); say();
-}
+/* ── One day on the honeypot. The words, the plain bars, the slider and the 3D all read ksw.day. ── */
+const dial = $("#hour"), drawn = $$(".bars g"); let picked = false;
+const point = () => { const i = ksw.hour = +dial.value, text = hour(ksw.day.hours[i], ksw.day.clock[i]); $("#hourout").textContent = text; dial.setAttribute("aria-valuetext", text); drawn.forEach((b, k) => b.classList.toggle("on", k !== i)); tell("hour", i); };
+dial.addEventListener("input", () => { picked = true; point(); });
+const show = (day, is, age) => {
+  const was = ksw.day, { title, text } = story(day, is), h = $("#a-h"); $("#attack").toggleAttribute("data-beside", title.length > 40 || beside(day.hours)); ksw.day = { ...day, clock: clock(day.end), each: each(day.hours) };
+  h.textContent = title; h.classList.toggle("long", title.length > 40); $("#a-text").textContent = text; $("#a-age").textContent = age;
+  $("label[for=hour]").textContent = is === "live" ? "Drag through the last 24 hours" : "Drag through the 24 hours";
+  bars(day.hours).forEach(([flood, rest], i) => [[flood, 100 - flood], [rest, 100 - flood - rest]].forEach(([tall, y], k) => { const r = drawn[i].children[k]; r.setAttribute("height", tall); r.setAttribute("y", y); }));
+  // The hours move on while the page is open. Stay on the hour that the visitor picked, or show the worst one.
+  dial.value = picked && was ? +dial.value - Math.round((day.end - was.end) / 3600) : peak(day.hours); tell("day"); point();
+};
+const saved = `A saved day, up to ${data.saved.date}.`; show(data.saved, "live", saved); $("label[for=hour]").textContent = "Drag through the 24 hours";
+
+/* ── The live numbers. A number that is old says how old, and a saved one says its date. ── */
+const row = (what, num, label) => { const b = $(`[data-feed=${what}]`); b.textContent = n(num); b.closest("div").querySelector("i").textContent = label; };
+let attacks, live;   // the last good answer. When a feed goes away, the numbers stay and get old
+follow("/attacks.json", 60000, d => {
+  attacks = d || attacks; const all = attacks?.attacks_24h, old = attacks && late(attacks.generated), hours = attacks?.hourly_24h;
+  if (all) row("attacks", all, old ? `attacks in 24 hours, as of ${ago(attacks.generated)}` : "attacks in the last 24 hours");
+  if (!all || hours?.length !== 24) return show(data.saved, "gone", saved);
+  show({ hours: hours.map(h => KINDS.map(k => h[k] || 0)), end: attacks.generated, attacks: all, desktop: attacks.honeypots?.find(h => h[0] === "rdphoneypot")?.[1] || 0 }, old ? "stale" : "live",
+    old || `Country level, ${Math.round(attacks.delay_s / 60)} min late. Read ${ago(attacks.generated)}.`);
+});
+const hosts = data.units.filter(u => /dell|parked/.test(u[2])), first = hosts.map(u => u[2] === "parked" ? "parked" : "on");
+const racked = list => {
+  const parked = list.filter(s => s === "parked").length, off = list.filter(s => s === "off").length, many = word(list.length).replace(/^./, c => c.toUpperCase());
+  $("#hosts-h").textContent = `${many} hosts, ${off ? word(off) + " down" : parked ? word(parked) + " asleep" : "all awake"}`;
+  $("#hosts-say").textContent = off && parked ? `The dark ones: ${word(parked)} parked on purpose, ${word(off)} down.` : off ? `${off > 1 ? "The dark ones are" : "The dark one is"} down right now.` : parked ? `${parked > 1 ? "The dark ones are" : "The dark one is"} parked on purpose.` : "None of them is parked right now.";
+  ksw.hosts = list; tell("hosts", list);
+};
+follow("/live.json", 60000, d => {
+  live = d || live; const f = live?.flights, l = live?.lab, old = live && late(live.updated);
+  // stale is set when the feed runs but the machine behind it doesn't answer. Then nobody knows how old the number is.
+  if (f) row("heard", f.heard_today, old ? `aircraft heard, as of ${ago(live.updated)}` : f.stale ? "aircraft heard, last good answer" : "aircraft heard today");
+  // An old answer says nothing about a host now, so the rack goes back to the way it normally is.
+  const list = !old && !l?.stale && l?.hosts?.length === hosts.length && l.hosts.every(s => /^(on|off|parked)$/.test(s)) ? l.hosts : first; if (list.join() !== ksw.hosts?.join()) racked(list);
+});
 
 /* ── The zone picker ─────────────────────────────────────── */
-const pick = $("#own"), list = $("#flows");
+const pick = $("#own"), OWN = ["honeypot", "internet", "servers"];
 const own = z => {
   ksw.own = z; for (const b of pick.children) b.setAttribute("aria-pressed", b.dataset.z === z);
-  list.replaceChildren(...data.flows.filter(f => f[0] === z).map(f => { const li = document.createElement("li"), b = document.createElement("b"); if (!f[2]) li.className = "no"; b.textContent = (f[2] ? "Gets to " : "Stopped at ") + data.names[f[1]]; li.append(b, " ", f[3]); return li; }));
-  if (!$("#zones .box").classList.contains("live")) swap($("#zones .box img"), `still-zones${z === "honeypot" ? "" : "-" + z}`); tell("own", z);
+  for (const f of $("#flows").children) f.hidden = f.dataset.z !== z;
+  if (!$("#zones .box").classList.contains("live")) swap($("#zones .box"), z === OWN[0] ? "zones" : "zones-" + z); tell("own", z);   // the 3D shows it already, so don't load a picture for nothing
 };
-if (pick) { for (const z of ["honeypot", "internet", "servers"]) { const b = document.createElement("button"); b.type = "button"; b.dataset.z = z; b.setAttribute("aria-pressed", z === "honeypot"); b.textContent = data.names[z].replace(/^the /, "").replace(/^./, c => c.toUpperCase()); b.addEventListener("click", () => own(z)); pick.append(b); } pick.hidden = false; }
+pick.addEventListener("click", e => { if (e.target.dataset.z) own(e.target.dataset.z); }); pick.hidden = false; ksw.own = OWN[0];
+
+/* ── The desk PC. It sleeps when I do: from 11 PM to 7 AM it starts shut down. The switch also works without the 3D. ── */
+const power = $("#power"), flip = on => { ksw.on = on; power.textContent = on ? "Shut it down" : "Boot it"; if (!$("#me .box").classList.contains("live")) swap($("#me .box"), on ? "desk" : "desk-off"); tell("power", on); };
+flip(!night()); if (!ksw.on) $("#mesay").textContent = "Should be asleep."; power.hidden = false;
+power.addEventListener("click", () => { flip(!ksw.on); $("#mesay").textContent = ""; if (ksw.on) tell("boot"); });
 
 /* ── Commands that only Home can answer ──────────────────── */
 Object.assign(ksw.cmds, {
-  attacks: () => { go("attack"); say(data.live); }, verify: () => { go("proof"); say(data.verdict); }, card: () => { go("contact"); tell("flip"); },
-  mat: () => { go("n2"); tell("mat", true); say("there are 7 things on it."); }, "8": () => { go("me"); tell("card8"); }, ls: () => { go("work"); say(data.builds.map(b => b[0]).join("   ")); },
-  own: z => { if (!["honeypot", "internet", "servers"].includes(z)) return say("own what? try: own honeypot"); go("zones"); own(z); say("you own: " + data.names[z] + ". good luck."); },
+  attacks: () => { go("attack"); say(`${n(ksw.day.attacks)} attacks in 24 hours. ${$("#a-age").textContent}`); }, verify: () => { go("proof"); say(data.verdict); }, card: () => { go("contact"); tell("flip"); },
+  mat: () => { go("n2"); tell("mat", true); say("there are 7 things on it."); }, "8": () => { go("me"); tell("card8"); },
+  ls: () => { go("work"); say($$("#work a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")); },
+  own: z => { if (!OWN.includes(z)) return say("own what? try: own honeypot"); go("zones"); own(z); say("you own: " + data.names[z] + ". good luck."); },
 });

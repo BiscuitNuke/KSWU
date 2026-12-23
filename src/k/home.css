@@ -1,5 +1,5 @@
 /* Home. Everything here is layout for one page. Colors and type live in site.css. */
-#top>.copy{display:grid;gap:26px;padding-block:0 14px}
+#top>.copy{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding-block:0 14px}
 #top .bar{grid-column:1/-1}
 h1{font-size:min(11.8vw,6.4rem)}
 .then{font-size:clamp(1.45rem,1rem + 1.7vw,2.5rem);line-height:1.15;font-weight:700!important;letter-spacing:-.02em;margin-top:.7rem;max-width:none}
@@ -10,30 +10,30 @@ h1{font-size:min(11.8vw,6.4rem)}
 /* One rack for the whole walk. It stands in the opening, then stays put while the page turns black under it and it comes apart. */
 /* The black comes up on the same slant as the buttons, and it gets behind the rack before the rack moves. */
 #top .copy{position:relative}.slab{display:none}
-#walk .box{margin:0;pointer-events:none;background:none}#walk .box>img{object-position:50% 100%}
+#walk .box{margin:0;pointer-events:none;background:none}#walk .box img{object-position:50% 100%}
 @media(max-width:699px){
  #walk .box{background:linear-gradient(-9deg,var(--k) var(--wipe,0%),var(--o) calc(var(--wipe,0%) + 1px))}html:not([data-js]) #walk .box{background:var(--k)}
- #n1 .intro{padding-top:26px;min-height:calc(100svh - var(--pic) - var(--bar))}
+ #n1{scroll-margin-top:calc(var(--pic) - 1px)}#n1 .intro{padding-top:26px;min-height:calc(100svh - var(--pic) - var(--bar))}
 }
 @media(min-width:700px){
  #walk{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#top{grid-area:1/1/2/-1}#n1{grid-area:2/1/3/-1}#walk .box{grid-area:1/2/3/3;align-self:start;margin:0;height:calc(100svh - var(--bar))}
  #top>.copy{grid-template-rows:auto 1fr;min-height:max(calc(100svh - var(--bar)),560px)}#top .words{align-self:center;width:56%}#top .bar{width:56%}h1{font-size:min(6.5vw,17svh)}
- #walk .box>img{object-position:68% 50%}.slab{display:block;position:absolute;inset:0;background:var(--k);clip-path:polygon(var(--from,60%) 100.2%,100% calc(100% - var(--rise,12%)),100% 100.2%)}
+ #walk .box img{object-position:68% 50%}.slab{display:block;position:absolute;inset:0;background:var(--k);clip-path:polygon(var(--from,60%) 100.2%,100% calc(100% - var(--rise,12%)),100% 100.2%)}
  #n1>.copy{width:40%;padding-right:clamp(16px,2vw,40px)}
  #n1 .intro,#n1 .steps>div{min-height:74svh;align-content:center;align-items:center;padding-top:0}#n1 .intro{min-height:96svh;display:grid}#n1 .steps>div:last-child{min-height:96svh}#n1>.copy{padding-top:0}
 }
 /* The attack chart. Plain bars first, 3D on top when it's ready. */
-#attack .words{padding-block:clamp(40px,6vw,72px) 20px;position:relative;z-index:1}#attack .words p{margin-block:16px 8px;max-width:44ch}#attack h2{max-width:12ch}
+#attack .words{padding-block:clamp(40px,6vw,72px) 20px;position:relative;z-index:1}#attack .words p{margin-block:16px 8px;max-width:44ch}#attack h2{max-width:12ch}#attack h2.long{max-width:none;font-size:clamp(1.9rem,1rem + 2.6vw,3.2rem)}#attack #a-age{font-weight:400;margin-block:0 6px}
 #attack .box{height:min(64vw,46svh);margin-inline:calc(var(--pad)*-1)}
 #attack .bars{position:absolute;inset:0 var(--pad);width:calc(100% - var(--pad)*2);height:100%}.bars .on{opacity:.6}.box.live .bars{opacity:0}
-.dial{position:relative;z-index:3;margin-inline:calc(var(--pad)*-1);padding:18px var(--pad) 22px;background:var(--k);color:var(--o);display:grid;gap:4px 28px;align-items:center}.dial label{font-weight:700}.dial output{color:var(--w);font-weight:500;min-height:3.1em;max-width:52ch}
-@media(min-width:900px){#attack>.copy{position:relative;min-height:calc(100svh - var(--bar));display:flex;flex-direction:column}#attack .words{width:min(46%,34rem);padding-bottom:max(13.5vw,24svh)}#attack h2{font-size:min(4.7vw,9.4svh)}#attack .box{position:absolute;inset:0;height:auto;bottom:var(--dial,130px);margin:0}#attack .bars{inset:22% 4% 0;width:92%;height:78%}.dial{margin-top:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.dial label{grid-column:1/-1}}
+.dial{--ink:var(--w);position:relative;z-index:3;margin-inline:calc(var(--pad)*-1);padding:18px var(--pad) 22px;background:var(--k);color:var(--o);display:grid;gap:4px 28px;align-items:center}.dial label{font-weight:700}.dial output{color:var(--w);font-weight:500;min-height:3.1em;max-width:52ch}
+@media(min-width:900px){#attack>.copy{position:relative;min-height:calc(100svh - var(--bar));display:flex;flex-direction:column}#attack .words{width:min(46%,40rem);padding-bottom:max(13.5vw,24svh)}#attack h2{font-size:min(4.7vw,9.4svh,4.9rem)}#attack .box{position:absolute;inset:0;height:auto;bottom:var(--dial,130px);margin:0}#attack .bars{inset:22% 4% 0;width:92%;height:78%}#attack[data-beside] .bars{left:50%;width:46%}.dial{margin-top:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.dial label{grid-column:1/-1}}
 [data-tag=hour]{font:italic 900 clamp(1.5rem,1rem + 1.6vw,2.5rem)/1 Display,sans-serif;color:var(--k);translate:-50% -100%;letter-spacing:-.03em;background:var(--o);padding:.06em .16em .02em .1em}
 #zones .box{height:min(68vw,56svh);margin-inline:calc(var(--pad)*-.6)}#flows li{padding-block:11px;border-top:1px solid var(--rule);color:var(--dim)}#flows b{color:var(--o)}#flows .no b{color:var(--red)}
 @media(max-width:899px){#zones .box{order:-1}#zones .split{gap:8px}#zones .stack{display:contents}#zones h2{order:-3}#zones .stack>p{order:-2;margin-top:12px}#flows{margin-top:16px}}
 [data-tag^=z-]{color:var(--w);translate:-50% 0;background:var(--k);padding:3px 7px}[data-tag^=z-][data-on]{background:var(--o);color:var(--k)}
 #proof .box{height:min(64vw,34svh)}@media(max-width:899px){#proof .split{gap:14px}#proof .stack{display:contents}#proof .box{order:1}#proof .checks{order:2}}.chk{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:4px 14px;padding-block:14px;border-top:3px solid var(--k)}.chk>b{font:italic 900 1.35rem/1.1 Display,sans-serif;letter-spacing:-.03em}.chk strong{display:block;font-size:1.08em;line-height:1.25}.chk p{line-height:1.4}
-.fail>b{background:var(--k);color:var(--o);align-self:start;padding:.18em .3em .22em;justify-self:start}.chk details{grid-column:1/-1}.chk summary{cursor:pointer;font-weight:700;padding-block:8px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;width:max-content}
+.fail>b{background:var(--k);color:var(--o);align-self:start;padding:.18em .3em .22em;justify-self:start}.dial ::selection,.fail>b::selection{background:var(--o);color:var(--k)}.chk details{grid-area:2/1/3/-1}.chk time{grid-area:2/1/3/-1;justify-self:end;align-self:start;padding-block:8px;font-size:.95rem}.chk summary{cursor:pointer;font-weight:700;padding-block:8px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;width:max-content}
 .knot{max-width:none;padding-bottom:40px}.knot span{font-family:Mono,monospace}#proof .sec{padding-bottom:24px}
 @media(min-width:900px){#proof .box{order:0;height:min(76svh,44vw);position:sticky;top:8svh;align-self:start}#proof .split{align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
 #n2 .box{height:min(66vw,54svh);margin-inline:calc(var(--pad)*-.8)}#n2 .acts{padding-top:6px}#matsay{min-height:3.1em;font-weight:700!important}#eggs button{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;background:none;border:0;border-radius:50%;cursor:help;z-index:3;color:var(--w)}#eggs button[data-got]{box-shadow:0 0 0 2px var(--o)}
@@ -53,12 +53,17 @@ h1{font-size:min(11.8vw,6.4rem)}
 /* Labels and the scan card on the rack. */
 [data-tag^=u]{color:var(--w);background:linear-gradient(90deg,transparent 24px,var(--k) 24px);padding-right:6px;padding-left:26px;margin-top:-.6em}[data-tag^=u]::before{content:"";position:absolute;left:4px;top:.6em;width:18px;height:1px;background:var(--o)}
 #scan{position:fixed;left:0;top:0;z-index:4;width:270px;background:var(--k);border:1px solid var(--o);padding:12px 14px;pointer-events:none;opacity:0;font:400 .8125rem/1.4 Mono,monospace}
-#scan.on{opacity:1}#scan b{display:block;font:italic 900 1.45rem/1 Display,sans-serif;color:var(--o);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}#scan p{color:var(--w)}#scan span{color:var(--o)}
+#scan.on{opacity:1}#scan b{display:block;font:italic 900 1.45rem/1 Display,sans-serif;color:var(--o);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}#scan p{color:var(--w);white-space:pre-line}#scan span{color:var(--o)}
 /* The rest of me. The desk PC lights its own corner, so the section stays black. */
 #me .box{height:min(92vw,56svh);margin-inline:calc(var(--pad)*-.5)}#mesay{min-height:1.6em;font-weight:700;color:var(--w)}#me .sec{padding-bottom:12px}
-.off{margin:0;font-size:1rem;line-height:1.45;padding-bottom:clamp(56px,8vw,110px);display:grid;gap:22px clamp(24px,3vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,9.6rem),1fr))}.off>div{border-top:2px solid var(--o);padding-top:14px}.off dt{font:italic 900 1.7rem/1 Display,sans-serif;letter-spacing:-.03em;text-transform:uppercase;color:var(--w);margin-bottom:8px}.off dd{margin:0;color:var(--dim)}.off a{color:var(--w);font-weight:700;display:inline-block;padding-block:.3em}
+.off{margin:0;font-size:1rem;line-height:1.45;padding-bottom:clamp(56px,8vw,110px);display:grid;gap:22px clamp(24px,3vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,9.6rem),1fr))}.off>div{border-top:2px solid var(--o);padding-top:14px}.off dt{font:italic 900 1.7rem/1 Display,sans-serif;letter-spacing:-.03em;text-transform:uppercase;color:var(--w);margin-bottom:8px}.off dt{display:flex;justify-content:space-between;align-items:end;gap:8px}.off svg{width:3.5rem;height:3.5rem;flex:none;margin-top:-6px}.off path{fill:none;stroke:var(--w);stroke-width:2px;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.off path:first-child{stroke:var(--o)}.off dd{margin:0;color:var(--dim)}.off a{color:var(--w);font-weight:700;display:inline-block;padding-block:.3em}
 @media(max-width:899px){#me .split{gap:10px}#me .stack{display:contents}#me .box{order:1}#me .stack>:is(.acts,#mesay){order:2}#me .stack>p:not(#mesay){margin-top:12px}}
 @media(min-width:900px){#me .box{height:min(82svh,56vw);margin-inline:0 calc(var(--pad)*-.75)}#me .split{grid-template-columns:minmax(0,.78fr) minmax(0,1.7fr);column-gap:12px}}
 .why{margin:.7rem 0 1.6rem}.k .why{color:var(--w)}[data-tag^=z-] small{display:block;font-size:inherit;color:var(--o)}[data-tag^=z-][data-on] small{color:var(--k)}
 /* The desk PC's labels, as the drawing had them: the name, then a small note. */
 [data-tag^=d-]{font:500 1rem/1.2 Txt,sans-serif;color:var(--w);translate:0 -50%}[data-tag^=d-] small{display:block;font:400 .8125rem/1.3 Mono,monospace;color:var(--dim);letter-spacing:-.02em}:is([data-tag=d-roof],[data-tag=d-pc1],[data-tag=d-gpu],[data-tag=d-flow],[data-tag=d-pc2]){translate:-100% -50%;text-align:right}
+/* A phone gets a little less air, so that Home stays as short as the first ksw.dev was. */
+@media(max-width:599px){.sec{padding-block:44px}#attack .words{padding-top:36px}.row{padding-block:16px}.jb{gap:28px}.floor{height:195px}.off{padding-bottom:44px}#proof .box{height:28svh}#attack .box{height:min(60vw,46svh)}#me .sec{padding-bottom:14px}.chk{padding-block:12px}#me .box{height:86vw}.off dt{font-size:1.3rem;gap:0}.off svg{width:2.75rem;height:2.75rem;margin-top:-10px}}
+@media(max-width:359px){#attack h2{font-size:2.1rem}}
+/* Without scripts nothing comes apart, so the steps are a plain list. */
+@media(scripting:none){#n1 .intro,#n1 .steps>div{min-height:0!important;padding-block:18px!important}#n1 .steps>div::after{display:none}#walk .steps .stack{position:static!important}#n1>.copy{width:auto!important;padding-block:44px!important}@media(min-width:700px){#n1 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:12px 40px}#n1 .steps>div{align-items:start!important}#walk .box{grid-row:1}}}
