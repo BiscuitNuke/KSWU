@@ -12,6 +12,8 @@ node node_modules/esbuild/install.js
 npm run dev
 ```
 
+Open http://localhost:4300. The page has a sample day of attacks. Refresh it when the terminal says `ready`.
+
 ## Two looks at one time
 
 The site changes page by page to a new look. `lib/done.ts` lists the pages that are finished.
@@ -46,6 +48,8 @@ To finish a page, move it out of `app/(old)/`, add its address to `lib/done.ts`,
 
 | Command | What it does |
 |---|---|
+| `npm run dev` | Builds the site, serves it as the live site does, and builds again when a file changes. `next dev` cannot show the finished pages, because React stays in them |
+| `npm run live` | The same, and it also gets new commits of the branch from GitHub each minute |
 | `npm run build` | Bundles `src/k`, builds the pages, takes React out of the finished ones |
 | `npm test` | Builds, then runs all tests in a browser. It takes some minutes, because the 3D runs on the processor |
 | `node tests/run.mjs header menu --pages=/` | Runs a few tests on one page, on the last build |

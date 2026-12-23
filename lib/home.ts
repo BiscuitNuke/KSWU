@@ -2,7 +2,7 @@
 import { day } from "./day";
 import { projects } from "./profile";
 
-export type Kind = "blank" | "cable" | "core" | "dell" | "hl15" | "mini" | "modem" | "parked" | "patch" | "pdu" | "switch" | "udm" | "ups";
+export type Kind = "blank" | "cable" | "core" | "dell" | "hl15" | "modem" | "parked" | "patch" | "pdu" | "switch" | "tiny" | "udm" | "ups";
 /** One unit in the rack: the slot it starts in, its height, what it looks like, and what the scan card says. No note means that he never said what it does.
  *  The states of the hosts, the HL15, the UDM and the core come from the feed. Nobody asks the others, so they have none. */
 export type Unit = { slot: number; height: number; kind: Kind; name: string; note: string; state: string };
@@ -16,7 +16,7 @@ export const rack: Unit[] = [
     { slot: 8, height: 1, kind: "cable", name: "Brush panel", note: "Cables go in, dust doesn't", state: "" },
     { slot: 9, height: 1, kind: "patch", name: "Patch panel", note: "Every run in the house", state: "" },
     { slot: 10, height: 1, kind: "core", name: "Juniper EX4400", note: "The core switch", state: "" },
-    { slot: 11, height: 2, kind: "mini", name: "Mini PC", note: "", state: "" },
+    { slot: 11, height: 2, kind: "tiny", name: "Lenovo Tiny x4", note: "", state: "" },
     { slot: 15, height: 2, kind: "dell", name: "PowerEdge 1", note: "vSphere HA host", state: "" },
     { slot: 17, height: 2, kind: "dell", name: "PowerEdge 2", note: "vSphere HA host", state: "" },
     { slot: 19, height: 2, kind: "dell", name: "PowerEdge 3", note: "vSphere HA host", state: "" },
