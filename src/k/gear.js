@@ -56,13 +56,20 @@ let socket; const outlet = () => {
   return socket = new T.ExtrudeGeometry(s, { depth: 0.004, bevelThickness: 0.002, bevelSize: 0.0018, bevelSegments: 2, curveSegments: 5 });
 };
 const portX = px => (px / 1024 - 0.5) * WIDE, glowing = new T.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
-const host = kind => kind === "dell" || kind === "parked", holes = h => (h > 3 ? [h * U / 2 - 0.024, h % 2 ? 0.026 : 0.024] : [h * U / 2 - 0.024]).flatMap(y => [-y, y]);   // where a unit is screwed to the posts
+const host = kind => kind === "dell" || kind === "parked", railed = kind => host(kind) || kind === "hl15" || kind === "ups", holes = h => (h > 3 ? [h * U / 2 - 0.024, h % 2 ? 0.026 : 0.024] : [h * U / 2 - 0.024]).flatMap(y => [-y, y]);   // where a unit is screwed to the posts
 // How deep each thing is. Panels are plates, not boxes.
 const deep = (kind, h) => ({ patch: 0.05, cable: 0.04, blank: 0.02, tiny: 0.85 })[kind] ?? DEEP * (h > 1 ? 0.92 : 0.5);
 // Many shapes, one mesh.
 function fuse(list, tint) {
   const g = new T.BufferGeometry(), all = list.map(q => q.index ? q.toNonIndexed() : q); for (const k of ["position", "normal"]) g.setAttribute(k, new T.Float32BufferAttribute(all.flatMap(q => [...q.attributes[k].array]), 3));
   if (tint) { const c = new T.Color(); g.setAttribute("color", new T.Float32BufferAttribute(all.flatMap((q, i) => Array(q.attributes.position.count).fill(c.set(tint[i]).toArray()).flat()), 3)); } return g;
+}
+// One screw: a round head with a cross in it, a washer, and a thread that shows when it comes out. Its middle is the front of the ear.
+function screw() {
+  const head = new T.Shape(), x = new T.Shape(), a = 0.0027, b = 0.0092, turn = g => g.rotateX(Math.PI / 2); head.absarc(0, 0, 0.0115, 0, Math.PI * 2);
+  [[a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a], [-a, -b], [a, -b], [a, -a], [b, -a], [b, a]].forEach(([u, v], i) => x[i ? "lineTo" : "moveTo"](u, v)); head.holes.push(x);
+  const thread = Array.from({ length: 9 }, (_, i) => new T.Vector2(i && i < 8 ? i % 2 ? 0.0066 : 0.0048 : 0, -0.056 + i * 0.007));
+  return fuse([new T.ExtrudeGeometry(head, { depth: 0.0025, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, 0.005), new T.CircleGeometry(0.0115, 10).translate(0, 0, 0.0078), turn(new T.CylinderGeometry(0.0165, 0.0165, 0.002, 11)).translate(0, 0, 0.001), turn(new T.LatheGeometry(thread, 5))], ["#c4c0ba", "#0a0909", "#8d8a86", "#b5b1aa"]);
 }
 // The shelf at 11: a tray with his four Lenovo Tinys lying flat, two and two. On edge they are 4U high, and there are only 2U here.
 function tinies(l, t) {
@@ -93,6 +100,7 @@ function trim(kind, h, id) {                  // what sticks out of the front
     if (kind === "cable" && id === 5) l.push([0, 0.036, 0.03, 0.9, 0.006, 0.06, "#1d1d1d"]);
     }
   if (kind === "patch") for (let i = 0; i < 24; i++) l.push([-0.5 + i * 0.0435, -0.004, -0.075, 0.03, 0.04, 0.05, "#77747a"]);   // the backs of the jacks
+  if (railed(kind)) for (const k of [-1, 1]) l.push([k * 0.549, -0.02, -0.74, 0.007, 0.036, 1.4, "#8f8d92"]);   // the part of the rail that is on the unit
   for (const y of holes(h)) for (const k of [-1, 1]) l.push([k * 0.588, y, host(kind) ? 0.0605 : 0.0105, 0.02, 0.02, 0.002, "#060506"]);
   out.add(parts(l)); if (lights.length) { const m = parts(lights, glowing); m.castShadow = false; out.add(m); } return out;
 }
@@ -274,4 +282,4 @@ diffuseColor.rgb=mix(mix(vec3(.004)+cop*vec3(.012,.0115,.011),AU*2.6,au),vec3(.5
   } };
 });
 
-export { deep, fuse, holes, host, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };
+export { deep, fuse, holes, host, railed, screw, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };
