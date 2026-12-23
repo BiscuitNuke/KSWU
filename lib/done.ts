@@ -1,3 +1,3 @@
 // The pages that are finished in the new look. The strip step, the strict policy and the tests read this list.
 // Add a page when its brief is done. When every page is here, this list goes away.
-export const done: readonly string[] = ["/404.html"];
+export const done: readonly string[] = ["/", "/404.html"];
