@@ -10,7 +10,7 @@ export function hosts(lab, ago) {
   const c = list ? { on: count("on"), of: 4, parked: count("parked"), lost: count("unknown") } : whole(s?.on) && whole(s.of) && s.of > 0 && s.on <= s.of ? { on: s.on, of: s.of, parked: Math.min(whole(s.parked) ? s.parked : 0, s.of - s.on), lost: whole(s.unknown) ? s.unknown : 0 } : null;
   const day = Number.isFinite(s?.uptime24) ? s.uptime24 : null, title = `${cap(word(c?.of ?? 4))} hosts`;
   // No number and no share of the day: the monitoring has nothing on them, and that is not the same as off.
-  if (!lab || (!c && (typeof s?.up !== "boolean" || day === null) && !lab.stale)) return { title, text: "" };
+  if (!lab || s?.state === "nodata" || (!c && (typeof s?.up !== "boolean" || day === null) && !lab.stale)) return { title, text: "" };
   // stale: the feed runs, but the monitoring behind it doesn't answer, so nobody knows how old this is.
   if (lab.stale) return { title, text: "My monitoring doesn't answer right now, so I can't say which ones are on." };
   if (ago) return { title, text: `${c ? c.on ? `${cap(word(c.on))} of ${word(c.of)} ${c.on === 1 ? "was" : "were"} on` : "None of them was on" : s.up ? "All of them answered" : "Not all of them answered"} ${ago}. I've heard nothing since.` };

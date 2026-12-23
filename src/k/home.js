@@ -12,7 +12,7 @@ const data = JSON.parse(document.getElementById("data").textContent), ksw = wind
 // What flows, flows while the visitor does something: a scroll, the mouse, a tap. It slows down and stops about two seconds after that.
 const tide = { t: 0, d: 0, v: 0, y: 0, k: 0, push: 0, then: 0, step(now) { const gone = now - tide.then, dt = Math.min(60, gone) / 1000; tide.then = now; if (tide.push) poke(); tide.push = Math.max(0, tide.push - Math.min(600, gone) / 2400); tide.k = still ? 0 : smooth(0, 0.6, tide.push); tide.t += dt * tide.k;
   if (dt) { tide.v += (Math.min(4, Math.abs(scrollY - tide.y) / dt / 1000) - tide.v) * 0.15; tide.d += dt * tide.k * (0.6 + tide.v * 1.5); } tide.y = scrollY; } };   // d is the data in the cables: the faster the scroll, the faster it runs
-for (const e of ["scroll", "pointermove", "pointerdown", "keydown", "ksw:own"]) addEventListener(e, () => { tide.push = 1; }, { passive: true });
+for (const e of ["scroll", "pointermove", "pointerdown", "keydown", "ksw:own"]) addEventListener(e, () => { if (!still) tide.push = 1; }, { passive: true });
 
 // Light that runs inside a cable. It is drawn in the material, so it bends with the cable and costs no draw call. One light every `far`, in one direction or both.
 const live = (color, glow, hot) => { const m = new T.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.05, emissive: glow }), u = { run: { value: new T.Vector4(1, 0, 0, 0) }, hot: { value: new T.Color(hot) }, two: { value: 1 } }; m.defines.USE_UV = ""; m.userData = u;
