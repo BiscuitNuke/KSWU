@@ -76,7 +76,7 @@ export default function Home() {
                 <div className="steps">
                     <Step title="Everything comes in here"><p>The <Pull slot={4}>UDM Pro Max</Pull> is the edge. Every zone has its own rules, and the honeypot gets one with no route home.</p></Step>
                     <Step title="One switch in the middle"><p>A <Pull slot={10}>Juniper EX4400</Pull> is the core. It also runs 10G fiber up to Raskal, the little box this site lives on.</p></Step>
-                    <Step title="Four hosts" id="hosts-h"><p>The HamLab cluster runs vSphere HA on <Pull slot={17}>Dell EPYC hosts</Pull> with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. <span id="hosts-say" /></p><a className="go" href="/projects/hamlab/">Read the build</a></Step>
+                    <Step title="Four hosts" id="hosts-h"><p><Pull slot={17}>Dell EPYC hosts</Pull> with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. The middle two are the HamCluster, with vSphere HA. The first one runs vCenter, and it stands alone like the fourth. <span id="hosts-say" /></p><a className="go" href="/projects/hamlab/">Read the build</a></Step>
                     <Step title="Two paths to every disk"><p>The <Pull slot={24}>HL15</Pull> is TrueNAS, 100 TB raw, shared over iSCSI on two separate paths. I swapped a power supply once and 3 backplane segments went dark.</p></Step>
                     <Step title="And it stays up"><p>Two <Pull slot={43}>UPS units</Pull> sit at the bottom. When memory, swap or a machine goes, Alertmanager tells me on Discord.</p></Step>
                 </div></div>{labels.map(([slot, name]) => <Tag key={slot} name={`u${slot}`}>{name}</Tag>)}</section>

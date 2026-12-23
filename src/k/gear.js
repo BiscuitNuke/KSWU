@@ -1,6 +1,6 @@
 // The real hardware, drawn once and used on many pages: rack faces and insides, N2, Clover and the card.
 import { T, ORANGE, MILK, still, $, clamp, smooth, mix, v3, W, H, wide, mouse, room, world, shade, gloss, mesh, box, paint, camera, frameBox, poke, once, plain, pane, block, decal } from "./stage.js";
-import { PORT, CAGE, SWY, FRONT, KVM, THIN } from "./cables.js";
+import { PORT, CAGE, SWY, FRONT, KVM, SHELL, THIN } from "./cables.js";
 
 const U = 0.1, TOP = 2.4, WIDE = 1.09, DEEP = 1.7;
 // Faces and insides, drawn from the real rack. Two layers per face: what it looks like, and what lights up.
@@ -22,7 +22,7 @@ function face(kind, h, id = 0) {
     const lcd = y => { b(1, y - 1, 52, 52, "#2a2a2c"); led(3, y + 1, 48, 48, "#17246b"); for (let i = 0; i < 70; i++) { const a = Math.sin(i * 12.9) * 4375.5, q = Math.sin(i * 78.2) * 2463.6; led(5 + (a - Math.floor(a)) * 42, y + 3 + (q - Math.floor(q)) * 42, 2, 2, i % 3 ? "#4d74ff" : "#c8d8ff"); } };
     if (kind === "udm") { steel(); lcd(21); for (const x of [76, 332]) { b(x, 12, 253, 64, "#8d8a84"); b(x + 1.5, 13.5, 250, 61, "#e6e3dd"); } for (let c = 0; c < 4; c++) for (const y of [8, 34]) rj(717 + c * 35.5, y, 33, 24); rj(900, 26, 36, 30); sfp(948, 6); sfp(948, 34); led(722, 62, 5, 3, GREEN2); }
     if (kind === "switch") { steel(); lcd(22); for (let q = 0; q < 3; q++) { b(74 + q * 275, 16, 266, 56, "#c4c1ba"); for (let c = 0; c < 8; c++) for (const y of [18, 45]) { rj(76 + q * 275 + c * 33, y, 31, 25); if ((c * 7 + q + y) % 3) led(79 + q * 275 + c * 33, y + 20, 4, 2.5, c % 4 ? GREEN2 : ORANGE); } } for (const x of [908, 946]) for (const y of [18, 45]) sfp(x, y); }
-    if (kind === "core") { b(0, 0, 1024, t, "#c9c4ba"); for (const y of [2, 74]) for (let i = 0; i < 300; i++) for (let r = 0; r < 3; r++) b(6 + i * 2.95 + (r % 2) * 1.5, y + r * 5.4, 1.8, 3.4, "#4b4842"); for (let q = 0; q < 4; q++) { b(13 + q * 210, 19, 207, 54, "#8d8981"); for (let c = 0; c < 6; c++) for (const y of [20, 47]) { rj(14 + q * 210 + c * 34.3, y, 32, 25, "#d6d1c7"); if (q > 1 || c > 3) led(17 + q * 210 + c * 34.3, y + 20, 5, 2.5, q === 3 ? ICE : GREEN2); } } b(856, 16, 162, 62, "#dcd8cf"); b(862, 40, 44, 32, "#1a1a1a"); b(912, 40, 98, 34, "#c3c6ca"); for (let i = 0; i < 26; i++) b(916 + i * 3.4, 44, 1.6, 26, "#8b8e92"); led(950, 24, 9, 4, GREEN2); led(950, 31, 9, 4, GREEN2); b(984, 24, 10, 10, "#ffffff"); }
+    if (kind === "core") { b(0, 0, 1024, t, "#c9c4ba"); for (const y of [2, 74]) for (let i = 0; i < 300; i++) for (let r = 0; r < 3; r++) b(6 + i * 2.95 + (r % 2) * 1.5, y + r * 5.4, 1.8, 3.4, "#4b4842"); for (let q = 0; q < 4; q++) { b(13 + q * 210, 19, 207, 54, "#8d8981"); for (let c = 0; c < 6; c++) for (const y of [20, 47]) { rj(14 + q * 210 + c * 34.3, y, 32, 25, "#d6d1c7"); } } b(856, 16, 162, 62, "#dcd8cf"); b(862, 40, 44, 32, "#1a1a1a"); b(912, 40, 98, 34, "#c3c6ca"); for (let i = 0; i < 26; i++) b(916 + i * 3.4, 44, 1.6, 26, "#8b8e92"); led(950, 24, 9, 4, GREEN2); led(950, 31, 9, 4, GREEN2); b(984, 24, 10, 10, "#ffffff"); }
     if (kind === "patch") { iron("#232323"); if (id === 7) for (let q = 0; q < 4; q++) { const x = 16 + q * 258; b(x, 16, 222, 9, "#e8e5de"); for (let c = 0; c < 6; c++) { b(x + 2 + c * 37, 36, 33, 34, "#232323"); b(x + 5 + c * 37, 40, 27, 20, "#050505"); b(x + 12 + c * 37, 60, 13, 6, "#050505"); for (let p = 0; p < 7; p++) b(x + 7 + c * 37 + p * 3.4, 42, 1.4, 7, "#a58a4d"); b(x + 14 + c * 37, 6, 8, 6, "#8b8b8b"); } } else for (let c = 0; c < 24; c++) { const x = 10 + c * 42.2; b(x, 26, 36, 38, "#b99a6a"); b(x + 3, 29, 30, 27, "#0a0a0a"); b(x + 11, 56, 14, 6, "#0a0a0a"); b(x + 14, 72, 7, 7, "#d8d5cd"); if (c % 8 === 0) b(x, 8, 326, 9, "#a9a59d"); } }
     if (kind === "cable") { iron("#1f1f1f"); if (id === 5) { b(30, 14, 964, 60, "#030303"); b(30, 14, 964, 2, "#3a3a3a"); b(236, 72, 740, 2, "#6a6a6a"); } else { b(20, 26, 984, 44, "#050505"); for (let i = 0; i < 520; i++) b(20 + i * 1.89, 26 + (i * 7 % 5), 1, 42 - (i * 3 % 7), i % 5 ? "#1d1d1d" : "#3b3b3b"); } }
     if (kind === "pdu") { iron("#222"); for (const x of SOCKETS) b(x - 31, 16, 62, 62, "#000"); b(958, 14, 50, 66, "#6d6967"); led(962, 18, 42, 58, "#a81f14"); led(976, 34, 14, 26, RED2); }
@@ -65,13 +65,28 @@ function fuse(list, tint) {
   const g = new T.BufferGeometry(), all = list.map(q => q.index ? q.toNonIndexed() : q); for (const k of ["position", "normal"]) g.setAttribute(k, new T.Float32BufferAttribute(all.flatMap(q => [...q.attributes[k].array]), 3));
   if (tint) { const c = new T.Color(); g.setAttribute("color", new T.Float32BufferAttribute(all.flatMap((q, i) => Array(q.attributes.position.count).fill(c.set(tint[i]).toArray()).flat()), 3)); } return g;
 }
-// One screw: a round head with a cross in it, a washer, and a thread that shows when it comes out. Its middle is the front of the ear.
-function screw() {
-  const head = new T.Shape(), x = new T.Shape(), a = 0.0027, b = 0.0092, turn = g => g.rotateX(Math.PI / 2); head.absarc(0, 0, 0.0115, 0, Math.PI * 2);
-  [[a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a], [-a, -b], [a, -b], [a, -a], [b, -a], [b, a]].forEach(([u, v], i) => x[i ? "lineTo" : "moveTo"](u, v)); head.holes.push(x);
-  const thread = Array.from({ length: 9 }, (_, i) => new T.Vector2(i && i < 8 ? i % 2 ? 0.0066 : 0.0048 : 0, -0.056 + i * 0.007));
-  return fuse([new T.ExtrudeGeometry(head, { depth: 0.0025, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, 0.005), new T.CircleGeometry(0.0115, 10).translate(0, 0, 0.0078), turn(new T.CylinderGeometry(0.0165, 0.0165, 0.002, 11)).translate(0, 0, 0.001), turn(new T.LatheGeometry(thread, 5))], ["#c4c0ba", "#0a0909", "#8d8a86", "#b5b1aa"]);
+// One screw: a round head with a cross in it, a washer, and a thread. Its middle is the front of the ear. The two that you see from close by are fine ones, with a real thread:
+// a turn to the left brings it out by PITCH, so the thread stands still in the hole while the screw comes out.
+const PITCH = 0.0085, turned = g => g.rotateX(Math.PI / 2), cross = (a, b) => [[a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a], [-a, -b], [a, -b], [a, -a], [b, -a], [b, a]];
+function screw(fine) {
+  const head = new T.Shape(), x = new T.Shape(); head.absarc(0, 0, 0.0115, 0, Math.PI * 2); cross(fine ? 0.0025 : 0.0032, fine ? 0.0092 : 0.0098).forEach(([u, v], i) => x[i ? "lineTo" : "moveTo"](u, v)); head.holes.push(x);
+  const thread = fine ? new T.PlaneGeometry(1, 1, 20, 72) : turned(new T.LatheGeometry(Array.from({ length: 9 }, (_, i) => new T.Vector2(i && i < 8 ? i % 2 ? 0.0066 : 0.0048 : 0, -0.056 + i * 0.007)), 5));
+  if (fine) { const p = thread.attributes.position; for (let i = 0; i < p.count; i++) { const a = (p.getX(i) + 0.5) * Math.PI * 2, z = (p.getY(i) - 0.5) * 0.058, k = ((z / PITCH - a / Math.PI / 2) % 1 + 1) % 1, r = (0.0052 + 0.0022 * Math.max(0, 1 - Math.abs(k - 0.5) * 3)) * Math.min(1, (z + 0.058) / 0.008 + 0.25); p.setXYZ(i, Math.cos(a) * r, Math.sin(a) * r, z); } thread.computeVertexNormals(); }
+  return fuse([new T.ExtrudeGeometry(head, { depth: 0.0025, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: fine ? 5 : 1, curveSegments: fine ? 20 : 6 }).translate(0, 0, 0.005), new T.CircleGeometry(0.0115, fine ? 24 : 10).translate(0, 0, fine ? 0.0045 : 0.0078), turned(new T.CylinderGeometry(0.0165, 0.0165, 0.002, fine ? 40 : 11)).translate(0, 0, 0.001), thread], ["#c4c0ba", "#0a0909", "#8d8a86", "#b5b1aa"]);
 }
+// The driver bit that undoes them: a cross that fits the slot, a shaft, a hex and the holder. Its tip is at zero, and it comes from the front.
+function driver() {
+  const tip = new T.Shape(); cross(0.0018, 0.0078).forEach(([u, v], i) => tip[i ? "lineTo" : "moveTo"](u, v));
+  const rod = (a, b, len, from, n) => turned(new T.CylinderGeometry(b, a, len, n)).translate(0, 0, from + len / 2);
+  return fuse([new T.ExtrudeGeometry(tip, { depth: 0.01, bevelEnabled: false }), rod(0.0082, 0.0088, 0.05, 0.009, 20), rod(0.009, 0.0135, 0.008, 0.058, 6), rod(0.0135, 0.0135, 0.06, 0.066, 6), rod(0.021, 0.021, 0.014, 0.118, 28), rod(0.0185, 0.0215, 0.02, 0.132, 28), rod(0.0215, 0.0215, 0.05, 0.152, 10), rod(0.0215, 0.012, 0.012, 0.202, 28)], ["#a9a6a2", "#a9a6a2", "#8b8884", "#8b8884", "#f2850d", "#4a484b", "#4a484b", "#4a484b"]);
+}
+// The three fans of the storage box, behind its grilles. Each is a dark plate with nine blades, so that you see it turn.
+function rotor() {
+  const blade = i => { const o = new T.Shape(), a = i * Math.PI * 2 / 9, at = (r, d) => [Math.cos(a + d) * r, Math.sin(a + d) * r]; o.moveTo(...at(0.03, 0)); o.quadraticCurveTo(...at(0.09, 0.12), ...at(0.136, 0.42)); o.lineTo(...at(0.136, 0.78)); o.quadraticCurveTo(...at(0.09, 0.5), ...at(0.03, 0.5)); return new T.ShapeGeometry(o, 5).translate(0, 0, 0.003); };
+  return fuse([new T.CircleGeometry(0.142, 40), ...Array.from({ length: 9 }, (_, i) => blade(i)), new T.CircleGeometry(0.036, 24).translate(0, 0, 0.005)], ["#101011", ...Array(9).fill("#4c4b4f"), "#2a2a2c"]);
+}
+// Somebody with four feet walked over this one. It is warm up there.
+const paws = () => paint(512, 768, g => { g.clearRect(0, 0, 512, 768); g.fillStyle = "rgba(236,226,212,.34)"; [[150, 700, 0.1], [235, 590, -0.05], [170, 470, 0.12], [262, 360, 0.02], [205, 240, 0.18], [306, 140, 0.1]].forEach(([x, y, a]) => { g.save(); g.translate(x, y); g.rotate(a); for (const [u, v, w, h] of [[0, 12, 21, 17], [-25, -13, 8, 11], [-9, -27, 8, 12], [10, -27, 8, 12], [26, -13, 8, 11]]) { g.beginPath(); g.ellipse(u, v, w, h, 0, 0, 7); g.fill(); } g.restore(); }); });
 // The shelf at 11: a tray with his four Lenovo Tinys lying flat, two and two. On edge they are 4U high, and there are only 2U here.
 function tinies(l, t) {
   const f = -t / 2; l.push([0, f + 0.006, -0.42, 1.1, 0.012, 0.84, "#59575a"], [0, f + 0.013, -0.004, 1.1, 0.026, 0.008, "#6a686b"]); for (const k of [-1, 1]) l.push([k * 0.536, f + 0.03, -0.42, 0.008, 0.06, 0.84, "#4d4b4e"]);
@@ -225,15 +240,17 @@ function n2box() {
   g.add(box(0.774, 0.516, 0.016, plain("#efe6d6", 0.5), -0.63, y + 0.004, z + 0.038));
   const tag = paint(1024, 680, (c, b) => { b(0, 0, 1024, 680, "#a8121f"); for (let i = 0; i < 170; i++) b(0, i * 4, 1024, 1, i % 2 ? "rgba(255,255,255,.02)" : "rgba(0,0,0,.05)"); c.strokeStyle = "#f3dcc4"; c.lineWidth = 36; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(196, 520); c.lineTo(196, 205); c.lineTo(392, 520); c.lineTo(392, 205); c.stroke(); c.beginPath(); c.moveTo(690, 300); c.bezierCurveTo(690, 170, 868, 170, 868, 302); c.bezierCurveTo(868, 385, 780, 420, 690, 520); c.lineTo(878, 520); c.stroke(); });
   g.add(box(0.766, 0.508, 0.014, [0, 0, 0, 0, 1, 0].map(k => k ? new T.MeshStandardMaterial({ map: tag, roughness: 0.34, metalness: 0.05, emissiveMap: tag, emissive: "#ffffff", emissiveIntensity: 0.12 }) : plain("#a8121f", 0.4)), -0.63, y + 0.004, z + 0.0535));
-  // The KVM on top: low, wide and black. The ports have the sizes of his drawing, 3 px for a millimeter.
-  const { w: kw, h: kh, d: kd, y: ky, z: kz } = KVM, kf = kz + kd / 2, black = plain("#29292c", 0.5, 0.1), cord = plain("#151515", 0.6, 0.1), blue = plain("#1c56c0", 0.42, 0.05);
-  g.add(block(kw, kh, kd, 0.035, black, 0, ky, kz, 0.012), box(kw * 0.8, 0.012, kd * 0.8, cord, 0, y + h / 2 + 0.006, kz));
-  const holes = paint(960, 208, c => { c.fillStyle = "#29292c"; c.fillRect(0, 0, 960, 208); for (const [x, yy, a, b, q] of [[32, 18, 44, 16, 2], [92, 20, 30, 12, 6], [138, 18, 34, 16, 1]]) for (const [o, f] of [[1.6, "#a9a59d"], [0, "#050505"]]) { c.fillStyle = f; c.beginPath(); c.roundRect((x - o) * 4, (yy - o) * 4, (a + o * 2) * 4, (b + o * 2) * 4, (q + o) * 4); c.fill(); } }); holes.repeat.set(0.94, 0.8); holes.offset.set(0.03, 0.1);
-  g.add(decal(kw * 0.94, kh * 0.8, new T.MeshStandardMaterial({ map: holes, roughness: 0.5, metalness: 0.1 }), 0, ky, kf + 0.0012));
-  const on = mesh(new T.CylinderGeometry(0.014, 0.014, 0.004, 20), new T.MeshBasicMaterial({ color: "#4c9dff", toneMapped: false }), 0.325, ky + kh / 2 + 0.001, kf - 0.09); on.castShadow = false; g.add(on);
-  g.add(box(0.12, 0.04, 0.1, cord, KVM.hdmi, ky, kf + 0.046), box(0.076, 0.028, 0.09, cord, KVM.usb, ky, kf + 0.04), box(0.1, 0.05, 0.09, blue, KVM.net, ky, kf + 0.04));
-  g.add(box(0.1, 0.085, 0.1, blue, PORT(6), SWY - 0.02, FRONT + 0.04), box(0.1, 0.036, 0.1, cord, -0.085, y - 0.105, z + 0.054), box(0.12, 0.04, 0.09, cord, -0.48, y - 0.015, z - 1.91));
-  for (const [k, m] of [["net", blue], ["usb", cord], ["hdmi", cord]]) g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(THIN[k].map(p => v3(...p)), false, "centripetal"), 60, 0.012, 8), m));
+  // The KVM on top. A soft dark box whose front bends up, with the screen on it. All its ports are at the back.
+  const { mm, y: ky, back } = KVM, { rings, face: glassAt } = SHELL, cord = plain("#151515", 0.6, 0.1), hull = plain("#3b3c41", 0.48, 0.12), n = rings[0].length, body = new T.BufferGeometry();
+  body.setAttribute("position", new T.Float32BufferAttribute([...rings.flat(2), ...rings[0].flat()], 3)); { const at = [], last = rings.length * n; for (let r = 0; r + 1 < rings.length; r++) for (let q = 0; q < n; q++) { const a = r * n + q, b2 = r * n + (q + 1) % n; at.push(a, b2, a + n, b2, b2 + n, a + n); } for (let q = 1; q + 1 < n; q++) at.push(last, last + q + 1, last + q); body.setIndex(at); } body.computeVertexNormals(); g.add(mesh(body, hull));
+  g.add(parts([[0, ky + mm, back + 38 * mm, 60 * mm, 3 * mm, 66 * mm, "#101012"], ...Array.from({ length: 26 }, (_, i) => [(i % 2 ? 1 : -1) * 42 * mm, ky + 17 * mm, back + (8 + (i >> 1) * 4.6) * mm, 0.004, 5 * mm, 2 * mm, "#0b0b0c"]), ...[[KVM.net, 15, 12.5], [KVM.hdmi, 15.5, 6], [[0, KVM.hdmi[1]], 15.5, 6], [KVM.usb, 10, 4], [[KVM.hdmi[0], KVM.usb[1]], 10, 4], [[KVM.net[0], KVM.usb[1] + 0.01], 14, 6]].map(([[x, yy], a, b]) => [x, yy, back - 0.001, a * mm, b * mm, 0.006, "#8d8a84"])]));
+  // The screen: locked by day, black while I sleep. It says nothing that it doesn't know.
+  const { w: gw, h: gh, r: gr, at: ga, tilt } = glassAt, pad = new T.Mesh(new T.ShapeGeometry(pane(gw, gh, gr), 8), plain("#060607", 0.12, 0.2)), lock = paint(512, 230, c => { c.fillStyle = "#060607"; c.fillRect(0, 0, 512, 230); c.lineWidth = 11; c.strokeStyle = c.fillStyle = "#e8f1ff"; c.beginPath(); c.arc(256, 74, 25, Math.PI, 0); c.lineTo(281, 98); c.moveTo(231, 74); c.lineTo(231, 98); c.stroke(); c.beginPath(); c.roundRect(214, 94, 84, 62, 10); c.fill(); c.fillStyle = "#060607"; c.beginPath(); c.arc(256, 124, 9, 0, 7); c.fill(); c.fillStyle = "#9fc2ff"; c.font = "700 34px Txt,sans-serif"; c.textAlign = "center"; c.fillText("Locked", 256, 200); });
+  const shown = decal(gw * 0.74, gw * 0.74 * 230 / 512, new T.MeshBasicMaterial({ map: lock, toneMapped: false }), 0, 0, 0.0015), front2 = new T.Group(); front2.add(pad, shown); front2.position.set(ga[0], ga[1], ga[2]); front2.rotation.x = tilt; pad.receiveShadow = true; g.add(front2);
+  const doze = () => { const h = +new Date().toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }), up = h >= 7 && h < 23; if (up !== lock.up) { lock.up = up; shown.material.color.setScalar(up ? 1 : 0); poke(); } }; doze(); setInterval(doze, 60000);
+  g.add(box(0.13, 0.05, 0.1, cord, KVM.hdmi[0], KVM.hdmi[1], back - 0.05), box(0.08, 0.034, 0.08, cord, KVM.usb[0], KVM.usb[1], back - 0.04));
+  g.add(box(0.12, 0.04, 0.09, cord, KVM.usb[0], y - 0.015, z - 1.91), box(0.12, 0.04, 0.09, cord, KVM.hdmi[0], y - 0.015, z - 1.91));
+  for (const at of Object.values(THIN)) g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(at.map(p => v3(...p)), false, "centripetal"), 50, 0.012, 8), cord));
   return g;
 }
 
@@ -289,4 +306,4 @@ diffuseColor.rgb=mix(mix(vec3(.004)+cop*vec3(.012,.0115,.011),AU*2.6,au),vec3(.5
   } };
 });
 
-export { deep, fuse, holes, host, railed, screw, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };
+export { deep, fuse, holes, host, railed, screw, driver, PITCH, rotor, paws, DRIVES, glowing, U, TOP, WIDE, DEEP, paint2, skin, face, parts, trim, portX, cube, bezel, facePlate, insides, clover, PORT, CAGE, SWY, FRONT, n2box, n2copy, card };

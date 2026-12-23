@@ -18,7 +18,7 @@ const nodes: Node[] = [
     { x: 700, y: 70, w: 200, h: 50, title: "GitLab", d: 1 },
     { x: 700, y: 135, w: 200, h: 50, title: "Guacamole", d: 1.05 },
     { x: 700, y: 200, w: 200, h: 50, title: "Game server", d: 1.1 },
-    { x: 480, y: 450, w: 190, h: 64, title: "vSphere HA", sub: "EPYC · 512 GB", d: 0.9 },
+    { x: 480, y: 450, w: 190, h: 64, title: "vSphere HA", sub: "EPYC hosts", d: 0.9 },
     { x: 480, y: 540, w: 190, h: 64, title: "TrueNAS", sub: "iSCSI · MPIO", d: 1 },
     { x: 700, y: 450, w: 190, h: 64, title: "AD + PKI", sub: "LDAPS · 802.1X", d: 1.1 },
     { x: 700, y: 540, w: 190, h: 64, title: "Wazuh", sub: "SIEM · Grafana", d: 1.2 },

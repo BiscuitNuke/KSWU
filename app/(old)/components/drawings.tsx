@@ -197,7 +197,7 @@ export function Rack() {
             { tx: 675, ty: c(8, 1), x: 760, y: c(8, 1) + 60, elbow: 705, t: "Patch panels", s: "Cat6 + Cat6A" },
             { tx: 675, ty: c(10, 1), x: 760, y: c(10, 1) + 92, elbow: 690, t: "Juniper EX4400", s: "the core", hot: true },
             { tx: 325, ty: c(11, 2), x: 240, t: "Mini PC" },
-            { tx: 325, ty: c(17, 8), x: 240, t: "4× PowerEdge", s: "vSphere HA", hot: true },
+            { tx: 325, ty: c(17, 8), x: 240, t: "4× PowerEdge", s: "2 in vSphere HA", hot: true },
             { tx: 325, ty: c(24, 5), x: 240, t: "HL15 BEAST", s: "5U · TrueNAS", hot: true },
             { tx: 325, ty: c(43, 4), x: 240, t: "2× UPS", s: "CyberPower" },
             { tx: 675, ty: c(47, 1), x: 760, t: "PDU" },
