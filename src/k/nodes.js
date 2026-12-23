@@ -5,7 +5,7 @@ export const TURN = 0.46, KINDS = ["lab", "sw", "ap", "tower"];
 const C = Math.cos(TURN), S = Math.sin(TURN), turned = ([u, v]) => [u * C - v * S, u * S + v * C];
 // Each switch has its access points beside it. The towers stand far back.
 const WIDE = { towers: [[-8.6, -5.6], [9, -5.8]], groups: [[[-4.4, 1.7], [[-6.9, 3], [-7.3, 0.2]]], [[4.5, 2.1], [[7.1, 2.6], [7.6, 0.4]]], [[3.6, -3.4], [[6.2, -3.3], [1.9, -6]]]] };
-const PHONE = { towers: [[-3.2, -5.4]], groups: [[[-2.5, 1.7], [[-3.2, -0.9], [-1.3, 3.7]]], [[2.5, 1.5], [[3.2, -1.2], [2.6, 3.6]]]] };
+const PHONE = { towers: [[-3.2, -5.4]], groups: [[[-2.4, 0.3], [[-3.5, -1.7], [-3, 2]]], [[2.4, 0.1], [[3.4, -2], [3, 1.9]]]] };
 export const LOW = 0.05;   // how high the cables lie
 /** A cable runs along the streets with one bend of 45 degrees. */
 const bend = ([ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, d = Math.min(Math.abs(dx), Math.abs(dz)), mid = [ax + Math.sign(dx) * d, az + Math.sign(dz) * d]; return [[ax, az], mid, [bx, bz]].filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 0.01); };

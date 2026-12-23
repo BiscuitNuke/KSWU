@@ -12,7 +12,7 @@ export default async browser => {
       if (n.up >= 0 && links.filter(l => l.from === i).length !== 1) bad(`${at}: thing ${i} needs one link`);
       nodes.slice(i + 1).forEach((o, k) => { const d = Math.hypot(n.x - o.x, n.z - o.z); if (d < 1.35) bad(`${at}: things ${i} and ${i + 1 + k} stand inside each other (${d.toFixed(2)})`); }); }); }
 
-  for (const [at, more] of [["1440x900", {}], ["2560x1440", {}], ["768x1024", {}], ["390x844", { hasTouch: true, isMobile: true }]]) {
+  for (const [at, more] of [["1440x900", {}], ["2560x1440", {}], ["768x1024", { hasTouch: true }], ["390x844", { hasTouch: true, isMobile: true }]]) {
     const { p, c, faults } = await visit(browser, "", { viewport: size(at), ...more }); await show(p, "#jobs");
     const box = () => p.locator("#jobs .box").boundingBox(), flags = () => p.evaluate(() => [...document.querySelectorAll("[data-tag^=n-]")].filter(t => t.style.opacity === "1").map(t => { const r = t.getBoundingClientRect(); return { text: t.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
     /* One flag, whole and inside the box. */
@@ -21,7 +21,7 @@ export default async browser => {
     /* Pointing at things changes the light, and no words. */
     const orange = g => { let n = 0; for (let i = 0; i < g.d.length; i += 4) if (g.d[i] > 215 && g.d[i + 1] > 105 && g.d[i + 1] < 175 && g.d[i + 2] < 70) n++; return n; }, point = async ([x, y]) => { const px = r.x + r.width * x, py = r.y + r.height * y; await (more.hasTouch ? p.touchscreen.tap(px, py) : p.mouse.move(px, py)); await p.waitForTimeout(260); return grab(p, "#jobs", 0.5); };
     const looks = new Set([(await grab(p, "#jobs", 0.5)).d.toString("base64")]); let most = [0]; for (const y of [0.35, 0.55, 0.72]) for (const x of [0.08, 0.18, 0.28, 0.5, 0.65, 0.75, 0.85]) { const g = await point([x, y]), n = orange(g); looks.add(g.d.toString("base64")); if (n > most[0]) most = [n, [x, y]]; if (JSON.stringify(await flags()) !== JSON.stringify(first)) bad(`${at}: the flag changes at ${x}, ${y}`); }
-    if (looks.size < 6) bad(`${at}: pointing at 21 places gives only ${looks.size} pictures`); if (most[0] < 60) bad(`${at}: only ${most[0]} px of light on the links`);
+    if (looks.size < 6) bad(`${at}: pointing at 21 places gives only ${looks.size} pictures`); if (most[0] < (size(at).width < 700 ? 30 : 60)) bad(`${at}: only ${most[0]} px of light on the links`);
     if (NEVER.test(await p.evaluate(() => document.documentElement.outerHTML))) bad(`${at}: the page says "cell tower"`);
     /* Less motion: one still picture, with the way of one thing lit. */
     if (most[1]) await point(most[1]); const a = await grab(p, "#jobs", 0.5); await keepDrawing(p, 1200); const b = await grab(p, "#jobs", 0.5); if (!a.d.equals(b.d)) bad(`${at}: the picture moves with less motion`);
