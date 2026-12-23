@@ -120,7 +120,7 @@ const city = once(() => {
   const rail = (clock, tight) => { RH = tight ? 0.46 : 0.28; base.scale.set(L, RH, 1); base.position.y = 0.1 - RH / 2; pts = corners(-6.75, 0.1 - RH, 0.86, 6.75, 0.1, 0.86).concat(corners(1.9, 4.75, 0.3, 6.2, 4.75, 0.3)); const RP = RH * 200, step = tight ? 6 : 3; front2.map.dispose(); front2.map = front2.emissiveMap = paint(2700, RP, (c, b) => { b(0, 0, 2700, RP, "#0c0b0a"); c.font = `700 ${RP * 0.71}px Txt,sans-serif`; c.textAlign = "center"; for (let i = 0; i < 24; i++) { const x = (X(i) / L + 0.5) * 2700; b(x - 1.5, 0, 3, i % step ? 9 : 15, ORANGE); if (i % step === 0) { c.fillStyle = WARM; c.fillText(clock[i], Math.max(x, RP * 1.4), RP * 0.9); } } }); };
   // The live day comes in after the saved one, and the hours move on while the page is open.
   let was = "", printed = "", placed = "", drop = 0; const load = () => { cut(); was = ""; const key = ksw.day.clock.join() + wide; if (key !== printed) { printed = key; rail(ksw.day.clock, !wide); } poke(); }; load(); addEventListener("ksw:day", load);
-  let pick = ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); big.wide = undefined; poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
+  let pick = ksw.hour; const say = i => { pick = i; big.textContent = towers[i].sum.toLocaleString("en-US"); big.full = undefined; poke(); }; addEventListener("ksw:hour", e => say(e.detail)); say(pick);
   // Grab the chart and pull across it to move through the day.
   const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
   let pull = false; area.classList.add("grab"); area.addEventListener("pointerdown", e => { pull = true; area.setPointerCapture(e.pointerId); under(e); }); area.addEventListener("pointermove", e => { if (pull) under(e); }); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { pull = false; });
@@ -141,10 +141,10 @@ const city = once(() => {
       }
       towers.forEach((t, i) => { const goal = i === pick ? 1 : 0; t.k = still ? goal : Math.abs(goal - t.k) < 0.004 ? goal : t.k + (goal - t.k) * 0.16; t.g = still ? 1 : smooth(H * 0.9 - i * 9, H * 0.3 - i * 9, B.y + (wide ? H * 0.2 : 0)); });
       const key = towers.map(t => t.k.toFixed(3) + t.g.toFixed(3)).join(); if (key !== was) { was = key; lay(); }
-      const q = towers[pick]; probe.set(X(pick), (q.top + 0.16) * g.scale.y, q.k * 0.42); const spot = probe.clone(), tip = spot.clone().project(cam), x = (tip.x + 1) / 2 * W, half = (big.wide ??= big.offsetWidth) / 2 + 6;
-      // The number stays off the words: a little to the side of its stack, or away. The slider says it too.
-      const near = wide && attack.dataset.words !== "top" && (1 - tip.y) / 2 * H - big.offsetHeight < low, push = near ? attack.dataset.words === "left" ? Math.max(0, t.right + half - x) : Math.min(0, t.left - half - x) : 0;
-      big.style.translate = `calc(-50% + ${push.toFixed(1)}px) -100%`; pin("hour", spot, cam, r, (q.g > 0.98 || still) && Math.abs(push) < 70);
+      const q = towers[pick]; probe.set(X(pick), (q.top + 0.16) * g.scale.y, q.k * 0.42); const spot = probe.clone(), tip = spot.clone().project(cam), x = (tip.x + 1) / 2 * W, w = big.full ??= big.offsetWidth, beside = wide && attack.dataset.words !== "top" && (1 - tip.y) / 2 * H - big.offsetHeight < low;
+      // The number stays off the words: a little to the side of its stack, or away. The slider says it too. At the first and the last hour it stays inside the window.
+      const free = beside ? attack.dataset.words === "left" ? Math.max(x, t.right + w / 2 + 6) : Math.min(x, t.left - w / 2 - 6) : x, mid = clamp(free, 8 + w / 2, W - 8 - w / 2);
+      big.wide = Math.max(w, 34); big.style.translate = `calc(-50% + ${(mid - Math.min(x, W - 8 - big.wide)).toFixed(1)}px) -100%`; pin("hour", spot, cam, r, (q.g > 0.98 || still) && (!beside || mid === free && Math.abs(free - x) < 70));
     },
   };
 });

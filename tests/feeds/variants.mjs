@@ -3,6 +3,7 @@ const attacks = change => (d, f) => { if (f === "attacks.json") change(d); }, li
 const quiet = i => ({ ssh: 40 + i, web: 6, smb: 110, ics: 3, other: 20 });
 /** A day from made-up numbers: remote desktop and the like, then SSH, for each hour. */
 const made = (smb, ssh, desktop) => attacks(d => { d.hourly_24h = smb.map((n, i) => ({ smb: n, ssh: ssh[i], other: 12, web: 3 })); d.attacks_24h = d.hourly_24h.reduce((n, h) => n + Object.values(h).reduce((a, b) => a + b, 0), 0); d.honeypots = [["rdphoneypot", desktop], ["cowrie", 4000]]; });
+const times = (n, list) => list.map(x => x * n);
 const low = [30, 45, 20, 60, 25, 40, 35, 50, 20, 30, 55, 40, 25, 35, 45, 30, 20, 50];
 /** The same day, seen `n` hours later: the flood lies further to the left. */
 const later = n => attacks(d => { d.hourly_24h = [...d.hourly_24h.slice(n), ...d.hourly_24h.slice(0, n)]; });
@@ -12,6 +13,8 @@ export const VARIANTS = {
   "morning": made([1600, 1500, 1200, 900, 25, ...low, 30], [40, 80, 70, 100, 45, ...low.map(n => n * 5), 1720], 5400),
   // A flood at both ends, and the tallest hour is not in the heavier one, so there is no low side for the words.
   "ends": made([1950, 1400, 1300, ...low, 1400, 1900, 1650], [50, 60, 40, ...low.map(n => n * 3), 60, 70, 50], 9000),
+  // The same as morning, with six digits in an hour.
+  "huge": made(times(400, [1600, 1500, 1200, 900, 25, ...low, 30]), times(400, [40, 80, 70, 100, 45, ...low.map(n => n * 5), 1720]), 2160000),
   // Two loud hours on SSH, and a normal day of remote desktop around them.
   "ssh": attacks(d => { d.hourly_24h = Array.from({ length: 24 }, (_, i) => i === 12 ? { ssh: 1180, smb: 40 } : i === 13 ? { ssh: 1090, smb: 30 } : quiet(i)); d.attacks_24h = d.hourly_24h.reduce((n, h) => n + Object.values(h).reduce((a, b) => a + b, 0), 0); d.honeypots = [["cowrie", 3400], ["rdphoneypot", 2300]]; }),
   // The feed runs, but one thing in it is wrong.
