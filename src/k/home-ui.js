@@ -70,7 +70,7 @@ const own = z => {
 };
 pick.addEventListener("click", e => { if (e.target.dataset.z) own(e.target.dataset.z); }); pick.hidden = false; ksw.own = OWN[0];
 // The list is as high as its longest set of rules, so the buttons and the rest of the page stay where they are.
-{ const list = $("#flows"); let was = 0; const keep = () => { was = innerWidth; list.style.minHeight = ""; const tall = OWN.map(z => { for (const f of list.children) f.classList.toggle("mute", f.dataset.z !== z); return list.offsetHeight; }); for (const f of list.children) f.classList.toggle("mute", f.dataset.z !== ksw.own); list.style.minHeight = Math.max(...tall) + "px"; }; keep(); document.fonts.ready.then(keep); addEventListener("resize", () => { if (innerWidth !== was) keep(); }); }
+{ const list = $("#flows"); let was = 0; const keep = () => { was = innerWidth; list.style.minHeight = ""; const tall = OWN.map(z => { for (const f of list.children) f.classList.toggle("mute", f.dataset.z !== z); return list.getBoundingClientRect().height; }); for (const f of list.children) f.classList.toggle("mute", f.dataset.z !== ksw.own); list.style.minHeight = Math.ceil(Math.max(...tall)) + "px"; }; keep(); document.fonts.ready.then(keep); addEventListener("resize", () => { if (innerWidth !== was) keep(); }); }
 
 /* ── The desk PC. It sleeps when I do: from 11 PM to 7 AM it starts shut down. The switch also works without the 3D. ── */
 const power = $("#power"), flip = on => { ksw.on = on; power.textContent = on ? "Shut it down" : "Boot it"; if (!$("#me .box").classList.contains("live")) swap($("#me .box"), on ? "desk" : "desk-off"); tell("power", on); };
