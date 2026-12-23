@@ -28,7 +28,8 @@ const dial = $("#hour"), drawn = $$(".bars g"); let picked;
 const point = () => { const i = ksw.hour = +dial.value, text = hour(ksw.day.hours[i], ksw.day.clock[i]); $("#hourout").textContent = text; dial.setAttribute("aria-valuetext", text); drawn.forEach((b, k) => b.classList.toggle("on", k === i)); tell("hour", i); };
 dial.addEventListener("input", () => { picked = ksw.day.end - (23 - dial.value) * 3600; point(); });
 // The chart goes from side to side. The words stand where its bars are low, or above it if there is no such place.
-const place = () => { const [side, many] = room(ksw.day.hours), wide = many / 24 * innerWidth, e = $("#attack"); e.dataset.words = wide < 300 ? "top" : side; e.style.setProperty("--room", (many / 24 * 92 - 2).toFixed(1) + "vw"); };
+// Above the chart, the words take as many lines as they need, so the bars start below the last one. This is measured once for each day and size.
+const place = () => { const [side, many] = room(ksw.day.hours), wide = many / 24 * innerWidth, e = $("#attack"); e.dataset.words = wide < 300 ? "top" : side; e.style.setProperty("--room", (many / 24 * 92 - 2).toFixed(1) + "vw"); const w = $("#attack .words"); e.style.setProperty("--words", w.offsetTop + w.offsetHeight + "px"); };
 const show = (day, is, age) => {
   const { title, text } = story(day, is), h = $("#a-h"); ksw.day = { ...day, clock: clock(day.end), each: each(day.hours) };
   h.textContent = title; h.classList.toggle("long", title.length > 40); $("#a-text").textContent = text; $("#a-age").textContent = age; place();
@@ -37,7 +38,7 @@ const show = (day, is, age) => {
   // The hours move on while the page is open. Stay on the hour that the visitor picked, or show the worst one.
   dial.value = picked ? bar(picked, day.end) : peak(day.hours); tell("day"); point();
 };
-addEventListener("resize", place); const saved = `A saved day, up to ${data.saved.date}.`; show(data.saved, "live", saved); $("label[for=hour]").textContent = "Drag through the 24 hours";
+addEventListener("resize", place); document.fonts.ready.then(place); const saved = `A saved day, up to ${data.saved.date}.`; show(data.saved, "live", saved); $("label[for=hour]").textContent = "Drag through the 24 hours";
 
 /* ── The live numbers. A number that is old says how old, and a saved one says its date. ── */
 const row = (what, num, label) => { const b = $(`[data-feed=${what}]`); b.textContent = n(num); b.closest("div").querySelector("i").textContent = label; };

@@ -39,5 +39,6 @@ const hour = (h, name) => sum(h) ? `About ${name}: ${n(sum(h))} attack${sum(h) =
 const bars = hours => { const most = Math.max(1, ...hours.map(sum)); return hours.map(h => [Math.max(h[2] / most * 100, 0.4), (sum(h) - h[2]) / most * 100].map(v => +v.toFixed(2))); };
 /** On a wide screen the words stand on the chart, on the side where the bars are low. Which side, and how many bars wide it is. */
 const room = hours => { const all = hours.map(sum), most = Math.max(...all), tall = all.map(x => x > most * 0.3), left = tall.indexOf(true), right = 23 - tall.lastIndexOf(true); return left < right ? ["right", right] : ["left", left]; };
-const peak = hours => { const all = hours.map(sum); return all.indexOf(Math.max(...all)); };
+/** The worst hour of the flood that the words are about, or of the day if there is no flood. */
+const peak = hours => { const f = flood(hours), all = hours.map((h, i) => !f || i >= f.from && i < f.to ? sum(h) : -1); return all.indexOf(Math.max(...all)); };
 export { KINDS, FLOOD, QUIET, n, sum, word, clock, each, flood, story, step, good, read, hour, bars, room, peak };
