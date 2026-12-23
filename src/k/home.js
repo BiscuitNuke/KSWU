@@ -24,8 +24,6 @@ const rack = (() => {
   frame.add(box(1.42, 0.09, DEEP + 0.3, coat, 0, TOP + 0.1, -DEEP / 2), box(1.42, 0.12, DEEP + 0.3, coat, 0, TOP - 48 * U - 0.1, -DEEP / 2));
   frame.add(box(1.36, 5, 0.03, coat, 0, mid, -DEEP - 0.08));
   frame.add(box(1.09, 0.035, 1.1, coat, 0, TOP - 14 * U + 0.03, -0.55));   // the empty shelf
-  // The open units, with his words from the first drawing.
-  const free = (() => { const w = paint(512, 80, c => { c.clearRect(0, 0, 512, 80); c.font = "700 58px Txt,sans-serif"; c.textAlign = "center"; c.fillStyle = "#c6b9ab"; c.fillText("room to grow", 256, 58); }), q = mesh(new T.PlaneGeometry(0.96, 0.15), new T.MeshBasicMaterial({ map: w, transparent: true, depthWrite: false, toneMapped: false }), 0, TOP - 31.5 * U, -0.02); q.castShadow = q.receiveShadow = false; frame.add(q); return q; })();
   // Where each unit goes in the blast. The four hosts come out as a staircase, so you can see into each one.
   const spots = { 15: [0, 1.4, 0.1], 17: [0, 1.02, 0.5], 19: [0, 0.64, 0.9], 21: [0, 0.26, 1.3], 24: [0, -0.72, 0.9] };
   const tub = new T.MeshStandardMaterial({ color: "#5c5d61", metalness: 0.4, roughness: 0.42, side: 2, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });   // the outline always wins over the face behind it
@@ -57,7 +55,6 @@ const rack = (() => {
     const k = smooth(0.34, 1, e);
     units.forEach((u, i) => { const from = (1 - i / (units.length - 1)) * 0.3, pull = smooth(from, from + 0.3, e); u.line.opacity = Math.max(pull * (1 - pull) * 4, k * 0.5); u.a.position.set(u.out.x * k, u.y + u.out.y * k, u.out.z * pull); u.a.rotation.set(u.tip * k, u.turn * k, 0);   // three degrees at most, so the gear stays easy to read
       if (u.lid) { const o = u.kind === "parked" ? 0 : smooth(0.45, 1, k), tall = u.kind === "hl15"; u.guts.visible = o > 0.01; u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
-    free.material.opacity = clamp(1 - e * 3); free.visible = e < 0.33;   // once the HL15 comes out it stands in front of half the words
     frame.position.z = -2.2 * e; frame.scale.setScalar(1 + e * 0.25);
     tubes.forEach(t => { t.visible = e < 0.4; t.geometry.setDrawRange(0, Math.floor(t.geometry.index.count * clamp(1 - e * 2.6) / 3) * 3); });
   };
