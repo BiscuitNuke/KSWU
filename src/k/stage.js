@@ -143,7 +143,18 @@ function shelf(id, make, move, orange = false) {
 // can only paint inside its box, plus any bleed it asks for. Until it is ready, the box shows a still picture.
 let held = false, off = 0, views = [], before = 0, lost = false, stopped = 0, draws = 0; const hooks = [], pace = pacer(), ksw = window.ksw ??= {};
 const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 200);
-function build(v) { if (v.ok || v.busy) return; v.busy = true; const sc = v.scene(), go = () => { v.ok = true; dirty = true; pace.rest(); }; pace.rest(); if (gl.compileAsync && !lazy) gl.compileAsync(sc.s, sc.cam).then(go, go); else go(); }
+const parallel = gl.extensions.has("KHR_parallel_shader_compile");
+// Gets a scene ready in small pieces while the page has nothing else to do: one texture or one material at a time. Firefox compiles while
+// the page waits, so all of it in the first frame of a scene is felt as a stop in the scroll. Chrome and Safari compile beside the page.
+function warm({ s, cam }, done) {
+  const jobs = [], looks = new Set(), maps = new Set();
+  s.traverse(o => { for (const m of [o.material].flat()) { if (!m) continue; const look = [m.uuid, o.receiveShadow, !!o.isInstancedMesh].join(); if (!looks.has(look)) { looks.add(look); if (!parallel) jobs.push(() => gl.compile(o, cam, s)); } for (const t of Object.values(m)) if (t?.isTexture && t.image && !t.isRenderTargetTexture && !maps.has(t)) { maps.add(t); jobs.push(() => gl.initTexture(t)); } } });
+  // Asking a program for its parts makes the browser finish it.
+  if (!parallel) jobs.push(() => { gl.compile(s, cam); for (const p of gl.info.programs) jobs.push(() => p.getUniforms()); });
+  const next = d => { try { do jobs.shift()?.(); while (jobs.length && d?.timeRemaining?.() > 6); } catch (e) { console.error(e); jobs.length = 0; } if (jobs.length) later(next); else parallel ? gl.compileAsync(s, cam).then(done, done) : done(); }, later = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 100 }) : f => setTimeout(f, 8);
+  later(next);
+}
+function build(v) { if (v.ok || v.busy) return; v.busy = true; const sc = v.scene(), go = () => { v.ok = true; dirty = true; pace.rest(); }; pace.rest(); if (lazy) go(); else warm(sc, go); }
 function drip() { const v = views.find(v => !v.ok && !v.busy); if (!v || lazy) return; idle(() => { build(v); setTimeout(drip, 350); }); }
 function size() { W = document.documentElement.clientWidth; H = innerHeight; wide = W >= 900; pace.fit(devicePixelRatio, W, H); pace.rest(); sharpen(); canvas.style.height = H + "px"; dirty = true; hooks.forEach(f => f.size?.()); }
 // Without a graphics chip the 3D stays at one pixel per pixel. With less motion a frame is drawn once and then stands, so it can always be sharp.
