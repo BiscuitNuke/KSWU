@@ -124,7 +124,7 @@ function trim(kind, h, id) {                  // what sticks out of the front
     for (const k of [-1, 1]) { l.push([k * 0.5775, 0, 0.004, 0.065, t, 0.012, c]); }
     if (kind === "pdu") { const m = new T.InstancedMesh(outlet(), plain("#67656a", 0.55, 0), SOCKETS.length), at = new T.Matrix4(); SOCKETS.forEach((x, i) => { m.setMatrixAt(i, at.makeTranslation(portX(x), 0, 0.0065)); l.push([portX(x), 0, 0.002, 0.074, 0.074, 0.004, "#a19d97"], [portX(x), 0, 0.0025, 0.066, 0.066, 0.0052, "#000000"]); }); out.add(m); }
     if (kind === "tiny") tinies(l, t);
-    if (kind === "cable" && id === 5) l.push([0, 0.036, 0.03, 0.9, 0.006, 0.06, "#1d1d1d"]);
+    if (kind === "cable" && id === 5) l.push([0, 0.0415, -0.013, 1.09, 0.013, 0.044, "#434144"], [0, -0.0395, -0.013, 1.09, 0.017, 0.044, "#434144"], ...[-1, 1].map(k => [k * 0.53, 0, -0.013, 0.03, 0.09, 0.044, "#434144"]), [0, 0.0335, 0.012, 1.02, 0.004, 0.03, "#5a585c"]);   // a real opening, so the leads go into it
     }
   if (JACKS[id] && !host(kind)) out.add(jacks(id));
   // A cage for fiber: four walls and the dark. A light under each jack that has a lead in it.

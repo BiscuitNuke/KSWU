@@ -5,8 +5,8 @@ import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { each, sum } from "./day.js";
 import { BLUE, FIBER, KVM } from "./cables.js";
-import { JACKS, LEADS, end } from "./ports.js";
 import { listed } from "./hosts.js";
+import { DUCT, JACKS, LEADS, end } from "./ports.js";
 import { VIEW, knot } from "./knot.js";
 
 const data = JSON.parse(document.getElementById("data").textContent), ksw = window.ksw, attack = $("#attack");
@@ -42,7 +42,7 @@ const rack = (() => {
   const tub = new T.MeshStandardMaterial({ color: "#5c5d61", metalness: 0.4, roughness: 0.42, side: 2, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });   // the outline always wins over the face behind it
   data.units.forEach(([n, h, kind, name], i) => { const wire = wires();
     const pe = host(kind), id = pe ? +name.at(-1) : n, open = pe || kind === "hl15", d = deep(kind, h), a = new T.Group(), side = open ? tub : coat, lidOff = tub.clone();
-    const m = box(WIDE, h * U - 0.008, d, [side, side, open ? lidOff : coat, side, kind === "tiny" ? coat : skin(face(kind, h, id), kind === "parked" ? 0 : 1.5), side], 0, 0, -d / 2); a.add(m); m.visible = kind !== "tiny"; { const q = m.geometry; q.clearGroups(); for (const [from, n, k] of open ? [[0, 12, 0], [12, 6, 2], [18, 6, 0], [24, 6, 4], [30, 6, 0]] : [[0, 24, 0], [24, 6, 4], [30, 6, 0]]) q.addGroup(from, n, k); } m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), wire));
+    const m = box(WIDE, h * U - 0.008, d, [side, side, open ? lidOff : coat, side, kind === "tiny" ? coat : skin(face(kind, h, id), kind === "parked" ? 0 : 1.5), side], 0, 0, -d / 2 - (n === DUCT.slot ? DUCT.deep : 0)); a.add(m); m.visible = kind !== "tiny"; { const q = m.geometry; q.clearGroups(); for (const [from, n, k] of open ? [[0, 12, 0], [12, 6, 2], [18, 6, 0], [24, 6, 4], [30, 6, 0]] : [[0, 24, 0], [24, 6, 4], [30, 6, 0]]) q.addGroup(from, n, k); } m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), wire));
     const y = TOP - (n - 1) * U - h * U / 2, ears = trim(kind, h, id); a.position.y = y; g.add(a); m.userData.i = i; a.add(ears);
     let guts = null, lid = null, bez = null; if (pe) { bez = bezel(id, kind === "dell"); a.add(bez); } if (kind === "hl15") a.add(facePlate());
     if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub.clone(), 0, 0, 0); lid.material.transparent = true; lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wires())); a.add(guts, lid); }
@@ -59,17 +59,18 @@ const rack = (() => {
   // The patch leads, all in one mesh. Each end knows its unit and goes where the unit goes, so nothing hangs in the air. The lower unit slides first: the lead follows it
   // at once and bows over its front. Only when a piece is pulled out by hand, its leads come off. The light in them runs while the visitor moves, as in the cables of N2.
   const ENDS = [2, 4, 5, 6, 7, 9, 10], leads = (() => {
-    const all = [], which = [], tint = [], uv = [], c = new T.Color();
+    const tips = [], all = [], which = [], tint = [], uv = [], c = new T.Color();
     LEADS.forEach(([a, b, color], i) => {
       const [p, q] = [a, b].map(e => { const [x, y] = end(e), u = at(e[0]); return [portX(x), u.y + (u.h * 47 - y) * U / 94, typeof e[1] === "number" ? 0.021 : e[1][0] === "c" ? 0.018 : 0]; }), thin = p[2] === 0.018 ? 0.0036 : 0.0056, long = p[1] - q[1], bow = 0.075 + Math.min(0.05, long * 0.2) + i % 3 * 0.004;
-      const tube = new T.TubeGeometry(new T.CatmullRomCurve3([[p[0], p[1], p[2] ? 0.03 : -0.02], [p[0], p[1] - long * 0.03, bow * 0.8], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, bow], [q[0], q[1] + long * 0.03, bow * 0.8], [q[0], q[1], 0.03]].map(v => v3(...v))), 16, thin, 6), list = [tube, ...[p, q].filter(e => e[2]).map(e => new T.BoxGeometry(e[2], 0.0145, 0.036).translate(e[0], e[1], 0.018))];
-      for (const g of list) { const f = g.toNonIndexed(), y = f.attributes.position, u = f.attributes.uv; for (let k = 0; k < y.count; k++) { const w = f.type === "TubeGeometry" || g === tube ? u.getX(k) : (y.getY(k) > (p[1] + q[1]) / 2 ? 0 : 1); which.push(ENDS.indexOf(a[0]), ENDS.indexOf(b[0]), Math.min(1, w * 4), w); uv.push(w + i * 0.37, 0); tint.push(...c.set(color).toArray()); } all.push(f); }
+      const tube = new T.TubeGeometry(new T.CatmullRomCurve3([[p[0], p[1], p[2] ? 0.03 : -DUCT.deep - 0.01], ...(p[2] ? [] : [[p[0], p[1], 0.012]]), [p[0], p[1] - long * (p[2] ? 0.03 : 0.12), bow * (p[2] ? 0.8 : 0.62)], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, bow], [q[0], q[1] + long * 0.03, bow * 0.8], [q[0], q[1], 0.03]].map(v => v3(...v))), 16, thin, 6), list = [tube, ...[p, q].filter(e => e[2]).map(e => new T.BoxGeometry(e[2], 0.0145, 0.036).translate(e[0], e[1], 0.018))];
+      [p, q].forEach((e, k) => tips.push([[a, b][k][0], (e[0] / WIDE + 0.5) * 1024, e[1] - at([a, b][k][0]).y, e[2] ? 0 : tube.parameters.path.points[0].z]));
+      for (const g of list) { const f = g.toNonIndexed(), y = f.attributes.position, u = f.attributes.uv; for (let k = 0; k < y.count; k++) { const w = f.type === "TubeGeometry" || g === tube ? u.getX(k) : (y.getY(k) > (p[1] + q[1]) / 2 ? 0 : 1); which.push(ENDS.indexOf(a[0]), ENDS.indexOf(b[0]), Math.min(1, w * 4), w); uv.push(w + i * 0.37, 0); tint.push(...c.set(color).multiplyScalar(p[2] ? 1 : smooth(0.06, 0.24, w)).toArray()); } all.push(f); }
     });
     const g2 = fuse(all), m = live("#ffffff", "#000000", "#9fd0ff"), own = { off: { value: ENDS.map(() => v3(0, 0, 0)) }, gone: { value: ENDS.map(() => 0) } }, base = m.onBeforeCompile; m.vertexColors = m.transparent = true;
     g2.setAttribute("which", new T.Float32BufferAttribute(which, 4)); g2.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g2.setAttribute("color", new T.Float32BufferAttribute(tint, 3));
     // Sideways and forward the lower end leads at once. In height it is shared out along the lead.
     m.onBeforeCompile = s => { base(s); Object.assign(s.uniforms, own); s.vertexShader = s.vertexShader.replace("#include <common>", "attribute vec4 which;uniform vec3 off[7];uniform float gone[7];varying float vOn;\n#include <common>").replace("#include <begin_vertex>", "#include <begin_vertex>\nvec3 hi=off[int(which.x)],lo=off[int(which.y)];float un=max(gone[int(which.x)],gone[int(which.y)]);transformed+=vec3(mix(hi.x,lo.x,which.w),mix(hi.y,lo.y,which.w),mix(hi.z,lo.z,which.z)+un*.16);vOn=1.-un;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "varying float vOn;\n#include <common>").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a*=vOn;if(vOn<.01)discard;"); };
-    const l = mesh(g2, m); l.castShadow = false; l.frustumCulled = false; g.add(l); return { m, own };
+    const l = mesh(g2, m); l.castShadow = false; l.frustumCulled = false; g.add(l); return { m, own, tips };
   })();
   // Things for those who look. The fans of the storage box turn and the drives of a host blink while somebody points at it or has it out, and only if the feed doesn't say that it is down.
   const blades = new T.InstancedMesh(rotor(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 }), 3); at(24).a.add(blades);
@@ -143,7 +144,7 @@ const rack = (() => {
   // Where a unit is in the window, in px.
   const place = u => { u.a.updateWorldMatrix(true, false); const xs = [], ys = []; for (const c of corners(-0.615, -u.h * U / 2, -u.d, 0.615, u.h * U / 2, 0.06)) { c.applyMatrix4(u.a.matrixWorld).project(cam); xs.push((c.x + 1) / 2 * W); ys.push((1 - c.y) / 2 * H); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
   // What the tests read: how far each unit is out, and how far its screws are.
-  ksw.rack = () => ({ e: me.e, fans: turned, plugs: ENDS.map((n, i) => [n, leads.own.off.value[i].z]), hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
+  ksw.rack = () => ({ e: me.e, fans: turned, plugs: ENDS.map((n, i) => [n, ...leads.own.off.value[i].toArray()]), tips: leads.tips, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
   const me = {
     s, cam, units, mid, place, e: 0, hover: -1, out: -1, room: 90, turn: { x: 0, y: 0 },
     // One rack, start to finish. The black edge coming up the page is what sets it off.
