@@ -73,7 +73,7 @@ function screw() {
 }
 // The shelf at 11: a tray with his four Lenovo Tinys lying flat, two and two. On edge they are 4U high, and there are only 2U here.
 function tinies(l, t) {
-  const f = -t / 2; l.push([0, f + 0.006, -0.42, 1.08, 0.012, 0.84, "#59575a"], [0, f + 0.013, -0.004, 1.08, 0.026, 0.008, "#6a686b"]); for (const k of [-1, 1]) l.push([k * 0.536, f + 0.03, -0.42, 0.008, 0.06, 0.84, "#4d4b4e"]);
+  const f = -t / 2; l.push([0, f + 0.006, -0.42, 1.1, 0.012, 0.84, "#59575a"], [0, f + 0.013, -0.004, 1.1, 0.026, 0.008, "#6a686b"]); for (const k of [-1, 1]) l.push([k * 0.536, f + 0.03, -0.42, 0.008, 0.06, 0.84, "#4d4b4e"]);
   for (const x of [-0.235, 0.235]) for (const n of [0, 1]) {
     const y = f + 0.054 + n * 0.084, put = (u, v, w, h, c, z = 0.001) => l.push([x + u, y + v, -0.022 + z, w, h, 0.006, c]);
     l.push([x, y, -0.23, 0.403, 0.0776, 0.411, "#4d4b4f"]); put(0, 0, 0.403, 0.0776, "#48464a", -0.001); put(0, 0.0375, 0.403, 0.003, "#8a888b"); put(0, -0.0375, 0.403, 0.0025, "#59575a");

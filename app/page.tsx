@@ -39,6 +39,8 @@ const drawings: Record<string, [string, string]> = {
 const whole = (text: string) => text.split(/(\b(?:ADS-B|I-90|5-inch|Wi-Fi 7)\b)/).map((t, i) => i % 2 ? <span className="nb" key={i}>{t}</span> : t);
 
 const Step = ({ title, id, children }: { title: string; id?: string; children: ReactNode }) => <div data-step=""><div className="stack"><h3 id={id}>{title}</h3>{children}</div></div>;
+/** The name of a piece of the rack. With the 3D it is a button that pulls the piece out, and without it these are just words. */
+const Pull = ({ slot, children }: { slot: number; children: ReactNode }) => <span data-pull={slot}>{children}</span>;
 const Tag = ({ name, children }: { name: string; children: ReactNode }) => <span data-tag={name} aria-hidden="true">{children}</span>;
 
 const data = {
@@ -68,13 +70,14 @@ export default function Home() {
             <div className="box"><Pic name="home/still-top" phone={700} first /></div>
             <section className="k" id="n1"><div className="copy" id="lab">
                 <div className="intro" data-step=""><div className="stack"><h2><span className="nb">Here's mine,</span> <span className="nb">taken apart.</span></h2>
-                    <p>N1 is the 48U rack in my basement, and the house runs on it. Every Ethernet run lands here. Built, racked, and wired by me. <span id="hint" /></p></div></div>
+                    <p>N1 is the 48U rack in my basement, and the house runs on it. Every Ethernet run lands here. Built, racked, and wired by me. <span id="hint" /></p>
+                    <div className="acts" id="pulls" hidden><button className="btn two" type="button">Pull one out</button><button className="btn two" type="button" hidden>Next</button></div><p id="pulled" role="status" /></div></div>
                 <div className="steps">
-                    <Step title="Everything comes in here"><p>The UDM Pro Max is the edge. Every zone has its own rules, and the <strong>honeypot</strong> gets one with no route home.</p></Step>
-                    <Step title="One switch in the middle"><p>A Juniper EX4400 is the core. It also runs 10G fiber up to <strong>Raskal</strong>, the little box this site lives on.</p></Step>
-                    <Step title="Four hosts, one asleep" id="hosts-h"><p>The <strong>HamLab</strong> cluster runs vSphere HA on Dell EPYC hosts with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. <span id="hosts-say">The dark one is parked on purpose.</span></p><a className="go" href="/projects/hamlab/">Read the build</a></Step>
-                    <Step title="Two paths to every disk"><p>The HL15 is TrueNAS, 100 TB raw, shared over iSCSI on two separate paths. I swapped a power supply once and 3 backplane segments went dark.</p></Step>
-                    <Step title="And it stays up"><p>Two UPS units sit at the bottom. When memory, swap or a machine goes, Alertmanager tells me on Discord.</p></Step>
+                    <Step title="Everything comes in here"><p>The <Pull slot={4}>UDM Pro Max</Pull> is the edge. Every zone has its own rules, and the honeypot gets one with no route home.</p></Step>
+                    <Step title="One switch in the middle"><p>A <Pull slot={10}>Juniper EX4400</Pull> is the core. It also runs 10G fiber up to Raskal, the little box this site lives on.</p></Step>
+                    <Step title="Four hosts, one asleep" id="hosts-h"><p>The HamLab cluster runs vSphere HA on <Pull slot={17}>Dell EPYC hosts</Pull> with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. <span id="hosts-say">The dark one is parked on purpose.</span></p><a className="go" href="/projects/hamlab/">Read the build</a></Step>
+                    <Step title="Two paths to every disk"><p>The <Pull slot={24}>HL15</Pull> is TrueNAS, 100 TB raw, shared over iSCSI on two separate paths. I swapped a power supply once and 3 backplane segments went dark.</p></Step>
+                    <Step title="And it stays up"><p>Two <Pull slot={43}>UPS units</Pull> sit at the bottom. When memory, swap or a machine goes, Alertmanager tells me on Discord.</p></Step>
                 </div></div>{labels.map(([slot, name]) => <Tag key={slot} name={`u${slot}`}>{name}</Tag>)}</section>
         </div>
         <div id="scan" aria-hidden="true"><b /><p /><span /></div>
