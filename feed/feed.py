@@ -11,7 +11,10 @@ Env:
                   Only jobs listed here are published, under the public name.
   PARKED          job=count pairs for machines that are off on purpose, e.g. "idrac=1". Not used with PARKED_HOSTS.
   HOST_JOB        the job whose targets are the rack's servers (default idrac). Its targets are
-                  published as a plain list of on, off or parked, in a fixed order, with no names.
+                  published as a plain list of on, off, parked or unknown, in a fixed order, with no names.
+  HOST_POWER      the metric of HOST_JOB that is 1 while a server is on (default idrac_system_power_on).
+                  A management card also answers when its server is off, so `up` can't tell. Without
+                  this metric, nothing is said about how many servers are on.
   PARKED_HOSTS    comma list of targets of HOST_JOB that are off on purpose (optional). With it, only these
                   count as parked, so another server that is off is down. Without it, nobody knows which
                   one is parked, and the list of servers is not published.
@@ -35,6 +38,7 @@ OUT = os.environ.get("OUT", "/live/live.json")
 OUT_ATTACKS = os.path.join(os.path.dirname(OUT) or ".", "attacks.json")
 INTERVAL = max(30, int(os.environ.get("INTERVAL", "120")))
 HOST_JOB = os.environ.get("HOST_JOB", "idrac").strip()
+HOST_POWER = os.environ.get("HOST_POWER", "idrac_system_power_on").strip()
 PARKED_HOSTS = {h.strip() for h in os.environ.get("PARKED_HOSTS", "").split(",") if h.strip()}
 
 
@@ -80,26 +84,53 @@ def lab():
         return None
     on, of = prom("sum by (job) (up)"), prom("count by (job) (up)")
     day = prom("avg by (job) (avg_over_time(up[24h]))")
-    rack = hosts() if PARKED_HOSTS and HOST_JOB in LABELS and of.get(HOST_JOB) else None
+    rack = hosts() if HOST_JOB in LABELS and of.get(HOST_JOB) else None
     services = []
     for job, name in LABELS.items():
         n, m = int(on.get(job, 0)), int(of.get(job, 0))
-        # A name beats a number. A number can't tell the parked server from one that just failed.
-        off = PARKED.get(job, 0) if not PARKED_HOSTS else rack.count("parked") if rack and job == HOST_JOB else 0
+        if job == HOST_JOB and m:
+            services.append(servers(name, rack, m, n, day.get(job)))
+            continue
+        off = PARKED.get(job, 0)
         s = state(n, m, off)
         services.append({"name": name, "up": s in ("up", "parked"), "state": s, "on": n, "of": m,
                          "parked": min(m - n, off),
                          "uptime24": round(day[job] * 100, 2) if job in day else None})
     out = {"services": services, "up": sum(s["up"] for s in services), "total": len(services)}
-    if rack:
+    if rack and PARKED_HOSTS:   # without the names nobody knows which one is parked
         out["hosts"] = rack
     return out
 
 
+def servers(name, rack, of, answers, day):
+    """The rack's servers as one line. Counted by their power, not by their management cards."""
+    if not rack:
+        return {"name": name, "up": answers == of, "uptime24": round(day * 100, 2) if day is not None else None}
+    on, unknown = rack.count("on"), rack.count("unknown")
+    # A name beats a number. A number can't tell the parked server from one that just failed.
+    parked = rack.count("parked") if PARKED_HOSTS else min(rack.count("off"), PARKED.get(HOST_JOB, 0))
+    # A card that doesn't answer is no outage: nobody knows if its server is on.
+    s = "nodata" if unknown == of else "down" if on + parked + unknown < of else "unknown" if unknown else state(on, of, parked)
+    return {"name": name, "up": s in ("up", "parked"), "state": s, "on": on, "of": of, "parked": parked,
+            "unknown": unknown, "uptime24": power_day()}
+
+
+def power_day():
+    """The share of the last 24 hours that the servers were on, for all of them together."""
+    job = '{job="%s"}[24h]' % HOST_JOB
+    rows = ask("sum(sum_over_time(%s%s)) / sum(count_over_time(up%s))" % (HOST_POWER, job, job))
+    return round(min(1.0, float(rows[0]["value"][1])) * 100, 2) if rows else None
+
+
 def hosts():
-    """The rack's servers as a list of on, off or parked. The order is fixed, the names stay here."""
-    rows = sorted((r["metric"].get("instance", ""), float(r["value"][1])) for r in ask('up{job="%s"}' % HOST_JOB))
-    return ["on" if v == 1.0 else "parked" if name in PARKED_HOSTS else "off" for name, v in rows[:16]]
+    """The rack's servers as a list of on, off, parked or unknown. The order is fixed, the names stay here.
+    Unknown: its card doesn't answer. For a parked one that is part of the plan, as it may be unplugged."""
+    power = {r["metric"].get("instance", ""): float(r["value"][1]) for r in ask('%s{job="%s"}' % (HOST_POWER, HOST_JOB))}
+    if not power:
+        return None
+    names = sorted(r["metric"].get("instance", "") for r in ask('up{job="%s"}' % HOST_JOB))
+    return ["on" if power.get(name) == 1.0 else "parked" if name in PARKED_HOSTS else "off" if name in power else "unknown"
+            for name in names[:16]]
 
 
 def alt_band(alt):

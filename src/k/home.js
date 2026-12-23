@@ -48,7 +48,7 @@ const rack = (() => {
     const kind = on ? "dell" : "parked"; if (u.kind === kind) return; looks.set(u.id + u.kind, [u.m.material[4], u.ears, u.bez]); const key = u.id + kind;
     if (!looks.has(key)) looks.set(key, [skin(face(kind, u.h, u.id), on ? 1.5 : 0), trim(kind, u.h, u.id), bezel(u.id, on)]);
     u.a.remove(u.ears, u.bez); [u.m.material[4], u.ears, u.bez] = looks.get(key); u.a.add(u.ears, u.bez); u.kind = kind;
-  }, dress = list => { hosts.forEach((u, i) => wear(u, list[i] === "on")); poke(); };
+  }, dress = list => { hosts.forEach((u, i) => wear(u, !/off|parked/.test(list[i]))); poke(); };
   if (ksw.hosts) dress(ksw.hosts); addEventListener("ksw:lab", () => dress(ksw.hosts));
   const at = n => units.find(u => u.n === n), Y = n => at(n).y;
   // The patch leads: each end sits in its own jack. A bunch is one mesh, and it comes out before the unit under it does.
@@ -376,7 +376,7 @@ for (const r of $$(".row[data-scan]")) {
   r.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; const q = r.lastElementChild.getBoundingClientRect(); show(name, lines.join("\n"), state); label.style.transform = `translate(${Math.min(q.left, W - 282)}px,${q.bottom + label.offsetHeight + 8 < H - 60 ? q.bottom + 8 : q.top - label.offsetHeight - 8}px)`; }); r.addEventListener("pointerleave", () => show());
 }
 
-const SAYS = { on: "Online", up: "Online", off: "Down", down: "Down", parked: "Parked on purpose", nodata: "No answer" }, ASKED = { hl15: "Storage", udm: "Edge router", core: "Core switch" };
+const SAYS = { on: "Online", up: "Online", off: "Down", down: "Down", parked: "Parked on purpose", nodata: "No answer", unknown: "Can't reach it" }, ASKED = { hl15: "Storage", udm: "Edge router", core: "Core switch" };
 // What the feed says about a unit. Nobody asks most of them, and then the card says nothing.
 const stateOf = i => { const u = rack.units[i], own = ksw.lab?.find(s => s?.name === ASKED[u.kind]); return u.bez ? ksw.listed ? SAYS[ksw.hosts[rack.units.filter(x => x.bez).indexOf(u)]] : data.units[i][5] : own ? SAYS[own.state] ?? "" : ""; };
 /* ── The rack by hand. Point at a piece and it comes forward. A click, a tap or Enter pulls it out, a drag turns it, and a click, Escape or a scroll puts it back ── */
