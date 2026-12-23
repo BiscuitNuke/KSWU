@@ -6,7 +6,7 @@ const cap = t => t.replace(/^./, c => c.toUpperCase()), are = i => `${word(i)} $
 export const listed = lab => lab?.hosts?.length === 4 && lab.hosts.every(s => /^(on|off|parked|unknown)$/.test(s)) ? lab.hosts : null;
 /** `s` is what the feed says about the servers, `ago` is set when that is old ("2 hours ago"). */
 export function hosts(lab, ago) {
-  const list = listed(lab), s = lab?.services?.find?.(s => s?.name === "PowerEdge hosts"), count = x => list.filter(y => y === x).length, whole = x => Number.isInteger(x) && x >= 0, or0 = x => whole(x) ? x : 0;
+  const list = listed(lab), s = (Array.isArray(lab?.services) ? lab.services : []).find(s => s?.name === "PowerEdge hosts"), count = x => list.filter(y => y === x).length, whole = x => Number.isInteger(x) && x >= 0, or0 = x => whole(x) ? x : 0;
   const c = list ? { on: count("on"), of: 4, parked: count("parked"), lost: count("unknown") } : whole(s?.on) && whole(s.of) && s.of > 0 && s.on <= s.of && { on: s.on, of: s.of, parked: Math.min(or0(s.parked), s.of - s.on), lost: or0(s.unknown) };
   const day = Number.isFinite(s?.uptime24) ? s.uptime24 : null, say = (text, state) => ({ title: `${cap(word(c ? c.of : 4))} hosts${state ? ", " + state : ""}`, text });
   // No number and no share of the day: the monitoring has nothing on them, and that is not the same as off.
@@ -15,7 +15,7 @@ export function hosts(lab, ago) {
   if (lab.stale) return say("My monitoring doesn't answer right now, so I can't say which ones are on.");
   if (ago) return say(`${c ? c.on ? `${cap(word(c.on))} of ${word(c.of)} ${c.on === 1 ? "was" : "were"} on` : "None of them was on" : `${s.up ? "All" : "Not all"} of them answered`} ${ago}. I've heard nothing since.`);
   // The first feed only says if all of them answer. uptime24 is for all of them together, so it can't be turned into a number of hosts.
-  if (!c) return say(s.up ? `All of them answer right now.${day === 100 ? " They did for the last 24 hours too." : ""}` : `Not all of them answer right now. Added up, they were on ${n(Math.round(day))}% of the last 24 hours.`);
+  if (!c) return say(s.up ? `All of them answer right now.${day === 100 ? " They did for the last 24 hours too." : ""}` : `Not all of them answer right now. Added up, they answered ${n(Math.round(day))}% of the last 24 hours.`);
   const { on, of, parked, lost } = c, off = Math.max(0, of - on - parked - lost), kept = parked ? cap(are(parked)) + " parked on purpose" : "";
   if (lost === of) return say("");
   if (on === of) return say(`All ${word(of)} ${day === 100 ? "were on for the last 24 hours" : "are on right now"}.`, "all awake");
