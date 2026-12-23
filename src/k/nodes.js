@@ -10,7 +10,7 @@ const PHONE = { size: 1.35, core: [0, 1.2], towers: [[-3.6, -5], [3.9, -5.6]], g
 const bend = ([ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, d = Math.min(Math.abs(dx), Math.abs(dz)), mid = [ax + Math.sign(dx) * d, az + Math.sign(dz) * d]; return [[ax, az], mid, [bx, bz]].filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 0.01); };
 /** All things and links. `up` is the next one on the way to the core. A link holds [x, y, z] points, from the thing to its `up`. */
 export function net(phone) {
-  const { size, core, towers, groups } = phone ? PHONE : WIDE, nodes = [{ kind: "core", x: core[0], z: core[1], up: -1 }], add = (kind, [x, z], up) => nodes.push({ kind, x, z, up }) - 1, mast = 2.1 * size, Y = 0.05;
+  const { size, core, towers, groups } = phone ? PHONE : WIDE, nodes = [{ kind: "core", x: core[0], z: core[1], up: -1 }], add = (kind, [x, z], up) => nodes.push({ kind, x, z, up }) - 1, mast = 2.75 * size, Y = 0.05;
   for (const [at, aps] of groups) { const sw = add("sw", at, 0); for (const ap of aps) add("ap", ap, sw); }
   // The towers talk to each other over the air. The one that is nearest to the core has the cable.
   const near = towers.reduce((a, t, i) => Math.abs(t[0] - core[0]) < Math.abs(towers[a][0] - core[0]) ? i : a, 0), first = nodes.length; towers.forEach((t, i) => add("tower", t, i === near ? 0 : first + i + Math.sign(near - i)));
