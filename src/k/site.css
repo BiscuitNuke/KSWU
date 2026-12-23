@@ -71,7 +71,7 @@ section,header,footer{position:relative;scroll-margin-top:0}
 .o .pick button{color:var(--k);border-color:var(--k)}.o .pick button[aria-pressed=true],.o .pick button:hover{background:var(--k);color:var(--o)}
 input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--o)}input[type=range]::-moz-range-track{height:6px;background:var(--o)}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:38px;margin-top:-16px;background:var(--w);border:0;clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}input[type=range]::-moz-range-thumb{width:26px;height:38px;background:var(--w);border:0;border-radius:0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:38px;margin-top:-16px;background:var(--w);border:0;clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}input[type=range]::-moz-range-thumb{width:26px;height:38px;border:0;border-radius:0;background:linear-gradient(101.6deg,transparent 7.6px,var(--w) 7.7px 25.4px,transparent 25.5px)}/* The slant is painted here, as Firefox doesn't cut the handle. */
 /* The walk. The picture stays put and the words go by. */
 .walk h2{font-size:clamp(2.1rem,1.1rem + 2.7vw,3.8rem)}.walk .steps>div{display:flex;align-items:center}
 .walk{--pic:46svh;overflow:clip}@media(max-height:700px){.walk{--pic:40svh}}
