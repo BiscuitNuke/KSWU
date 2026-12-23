@@ -59,7 +59,7 @@ h1{font-size:min(11.8vw,6.4rem)}
 #contact .box{height:min(68svh,62vw);min-height:230px;margin-block:20px}#cardctl{margin-top:18px}
 @media(min-width:900px){#contact>.copy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:30px}#contact>.copy>*{grid-column:1/-1}#contact>.copy>h2{grid-area:1/1}#contact>.copy>#cardctl{grid-area:1/2;align-self:end;margin:0}#contact .box{height:min(60svh,50vw)}}
 #spin{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;cursor:grab;touch-action:pan-y}#spin:active{cursor:grabbing}#spin:focus-visible{outline-offset:-6px}
-.patch{margin-top:18px}@media(max-width:599px){#contact .patch{margin-top:12px}#contact .box{margin-block:14px}}
+.patch{margin-top:18px}@media(max-width:599px){#contact .patch{margin-top:12px}#contact>.copy{padding-top:28px}#contact .box{margin-block:14px}}
 [data-near] :is(.swap,.patch,.swap>span){visibility:hidden!important}[data-near] #spin{touch-action:none;inset:-16vh -6vw}[data-near] #cardctl{position:relative;z-index:4}[data-near] #cardctl .two{--face:var(--o)}[data-near] #cardctl .two::before{box-shadow:inset 0 0 0 3px var(--k)}
 
 /* Labels and the scan card on the rack. */
