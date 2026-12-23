@@ -1,6 +1,6 @@
 // node tests/run.mjs all | header menu ... [--motion] [--sizes=390x844,1440x900] [--pages=/,/attacks/]
 import { serve } from "./serve.mjs"; import { open3d } from "./lib.mjs";
-const ALL = ["leaks", "deploy", "words", "links", "glyphs", "facts", "weight", "noscript", "policy", "details", "boot", "chip", "header", "menu", "glide", "a11y", "feeds", "lost", "cost", "rest", "reads", "shot", "flick", "eggs", "desk", "home", "overlap"];
+const ALL = ["leaks", "deploy", "words", "links", "glyphs", "facts", "weight", "noscript", "policy", "details", "boot", "chip", "header", "menu", "glide", "a11y", "feeds", "lost", "cost", "rest", "reads", "shot", "flick", "eggs", "desk", "ends", "home", "overlap"];
 const flag = n => process.argv.find(a => a.startsWith("--" + n)), options = { motion: !!flag("motion"), sizes: flag("sizes")?.split("=")[1].split(",") };
 let names = process.argv.slice(2).filter(a => !a.startsWith("--")); if (names[0] === "all") names = ALL;
 const app = await serve(), browser = await open3d(); let bad = 0;
