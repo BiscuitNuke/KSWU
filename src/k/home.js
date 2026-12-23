@@ -43,13 +43,13 @@ const rack = (() => {
     if (open) { guts = insides(kind, h, d); lid = box(WIDE + 0.004, 0.008, d * 0.99, tub.clone(), 0, 0, 0); lid.material.transparent = true; lid.add(new T.LineSegments(new T.EdgesGeometry(lid.geometry), wires())); a.add(guts, lid); }
     const at = spots[n]; units.push({ near: 0, p: 0, q: 0, a, m, d, ears, line: wire, id, guts, lid, lidOff, bez, y, n, h, kind, name, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at ? 0 : ((i * 3 % 5) - 2) * 0.012 });
   });
-  // The feed says which hosts run. A parked host and a dead one are both dark, and their lid stays on. Each look is made once.
-  const looks = new Map(), hosts = units.filter(u => u.bez), wear = (u, on) => {
-    const kind = on ? "dell" : "parked"; if (u.kind === kind) return; looks.set(u.id + u.kind, [u.m.material[4], u.ears, u.bez]); const key = u.id + kind;
-    if (!looks.has(key)) looks.set(key, [skin(face(kind, u.h, u.id), on ? 1.5 : 0), trim(kind, u.h, u.id), bezel(u.id, on)]);
+  // The feed says which hosts run. A parked host and a dead one are both dark, and their lid stays on. A host that nobody knows about is neutral. Each look is made once.
+  const looks = new Map(), hosts = units.filter(u => u.bez), wear = (u, kind) => {
+    if (u.kind === kind) return; looks.set(u.id + u.kind, [u.m.material[4], u.ears, u.bez]); const key = u.id + kind;
+    if (!looks.has(key)) looks.set(key, [skin(face(kind, u.h, u.id), kind === "dell" ? 1.5 : 0), trim(kind, u.h, u.id), bezel(u.id, { dell: true, parked: false }[kind])]);
     u.a.remove(u.ears, u.bez); [u.m.material[4], u.ears, u.bez] = looks.get(key); u.a.add(u.ears, u.bez); u.kind = kind;
-  }, dress = list => { hosts.forEach((u, i) => wear(u, !/off|parked/.test(list[i]))); poke(); };
-  if (ksw.hosts) dress(ksw.hosts); addEventListener("ksw:lab", () => dress(ksw.hosts));
+  }, dress = () => { hosts.forEach((u, i) => wear(u, ksw.listed && { on: "dell", off: "parked", parked: "parked" }[ksw.hosts[i]] || "unsure")); poke(); };
+  dress(); addEventListener("ksw:lab", dress);
   const at = n => units.find(u => u.n === n), Y = n => at(n).y;
   // The patch leads: each end sits in its own jack. A bunch is one mesh, and it comes out before the unit under it does.
   const lead = (x0, x1, top, bottom) => [[x0, top], [x1, bottom]].map(([x, y]) => new T.BoxGeometry(0.02, 0.018, 0.034).translate(x, y, 0.017)).concat(new T.TubeGeometry(new T.CatmullRomCurve3([[x0, top, 0.03], [x0, top + 0.004, 0.066], [(x0 + x1) / 2, (top + bottom) / 2, 0.088], [x1, bottom - 0.004, 0.066], [x1, bottom, 0.03]].map(p => v3(...p))), 20, 0.0062, 7));
@@ -129,7 +129,7 @@ const rack = (() => {
   // Where a unit is in the window, in px.
   const place = u => { u.a.updateWorldMatrix(true, false); const xs = [], ys = []; for (const c of corners(-0.615, -u.h * U / 2, -u.d, 0.615, u.h * U / 2, 0.06)) { c.applyMatrix4(u.a.matrixWorld).project(cam); xs.push((c.x + 1) / 2 * W); ys.push((1 - c.y) / 2 * H); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
   // What the tests read: how far each unit is out, and how far its screws are.
-  ksw.rack = () => ({ e: me.e, fans: turned, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
+  ksw.rack = () => ({ e: me.e, fans: turned, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
   const me = {
     s, cam, units, mid, place, e: 0, hover: -1, out: -1, room: 90, turn: { x: 0, y: 0 },
     // One rack, start to finish. The black edge coming up the page is what sets it off.
@@ -413,13 +413,14 @@ const SAYS = { on: "Online", up: "Online", off: "Down", down: "Down", parked: "P
 const stateOf = i => { const u = rack.units[i], own = ksw.lab?.find(s => s?.name === ASKED[u.kind]); return u.bez ? ksw.listed ? SAYS[ksw.hosts[rack.units.filter(x => x.bez).indexOf(u)]] : data.units[i][5] : own ? SAYS[own.state] ?? "" : ""; };
 /* ── The rack by hand. Point at a piece and it comes forward. A click, a tap or Enter pulls it out, a drag turns it, and a click, Escape or a scroll puts it back ── */
 
-const ray = new T.Raycaster(), point = new T.Vector2(), walk = $("#walk"), n1box = $("#walk .box"), pulls = $("#pulls"), [pull, next] = pulls.children, words = $$("[data-pull]"); let seen = -1, on = null, down = null, from = 0, focus = -1;
+const ray = new T.Raycaster(), point = new T.Vector2(), walk = $("#walk"), n1box = $("#walk .box"), pulls = $("#pulls"), [pull, next] = pulls.children, words = $$("[data-pull]"); let seen = -1, on = null, down = null, from = 0, focus = -1, want = -1;
 const hit = (x, y) => {
   const q = n1box.getBoundingClientRect(); if (rack.e < 1 || x < q.left || x > q.right || y < q.top || y > q.bottom) return -1;
   point.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(point, rack.cam); return ray.intersectObjects(rack.out < 0 ? rack.units.map(u => u.m) : [rack.units[rack.out].m], false)[0]?.object.userData.i ?? -1;
 };
 const take = i => {
-  if (i === rack.out || i >= 0 && rack.e < 1) return; rack.out = i; if (i >= 0) { rack.turn.x = rack.turn.y = 0; from = scrollY; }
+  if (i >= 0 && rack.e < 1) { want = i; return drive(700); }   // still coming apart: first go to where it is done
+  want = -1; if (i === rack.out) return; rack.out = i; if (i >= 0) { rack.turn.x = rack.turn.y = 0; from = scrollY; }
   pull.textContent = i < 0 ? "Pull one out" : "Put it back"; next.hidden = i < 0; words.forEach(w => w.setAttribute("aria-pressed", data.units[i]?.[0] === +w.dataset.pull));
   $("#pulled").textContent = i < 0 ? "" : [data.units[i][3], data.units[i][4], stateOf(i)].filter(Boolean).join(". "); poke();
 };
@@ -443,22 +444,25 @@ for (const w of words) {
 }
 addEventListener("keydown", e => { if (e.key === "Escape" && rack.out >= 0) { take(-1); e.stopImmediatePropagation(); } });
 function scan() {
+  if (want >= 0 && rack.e >= 1 && !driving) take(want);
   if (rack.out >= 0 && (rack.e < 1 || Math.abs(scrollY - from) > H * 0.2)) take(-1);   // the visitor goes on, so the piece goes back
   const over = on ? hit(...on) : -1; rack.hover = rack.out < 0 ? over >= 0 ? over : rack.e < 1 ? -1 : focus : -1; walk.classList.toggle("over", over >= 0); walk.classList.toggle("turns", over >= 0 && rack.out >= 0); walk.classList.toggle("held", !!down?.turns);
   const i = rack.out >= 0 ? rack.out : rack.hover;
-  if (i !== seen) { seen = i; rack.units.forEach((u, n) => { const m = u.m.material[4]; if (m.emissiveMap) { m.emissiveIntensity = u.kind === "parked" ? 0 : n === rack.hover ? 3 : 1.5; m.color.setScalar(n === rack.hover ? 1.7 : 1); } }); if (i < 0) show(); else show(data.units[i][3], data.units[i][4], stateOf(i)); poke(); }
+  if (i !== seen) { seen = i; rack.units.forEach((u, n) => { const m = u.m.material[4]; if (m.emissiveMap) { m.emissiveIntensity = u.kind === "parked" || u.kind === "unsure" ? 0 : n === rack.hover ? 3 : 1.5; m.color.setScalar(n === rack.hover ? 1.7 : 1); } }); if (i < 0) show(); else show(data.units[i][3], data.units[i][4], stateOf(i)); poke(); }
   if (i < 0) return;
   if (rack.out >= 0 && rack.room !== label.offsetHeight + 24) { rack.room = label.offsetHeight + 24; poke(); }
   // The card stands beside the piece, or under it, or over it. Never on it.
   const q = n1box.getBoundingClientRect(), a = rack.place(rack.units[i]), w = label.offsetWidth, h = label.offsetHeight, x = clamp((a.l + a.r - w) / 2, Math.max(8, q.left + 8), W - 8 - w), y = clamp((a.t + a.b - h) / 2, 8, q.bottom - 8 - h), side = [[a.l - w - 14, y], [a.r + 14, y]], over2 = [[x, a.b + 12], [x, a.t - h - 12]];
   const [px, py] = (rack.out >= 0 ? [...over2, ...side] : [...side, ...over2]).find(([x, y]) => x >= Math.max(6, q.left) && x + w <= W - 6 && y >= 6 && y + h <= q.bottom - 6) || over2[0]; label.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
 }
-// The button at the top drives there slowly enough to see the screws turn. A wheel, a finger or a key takes over at once.
-$('#top a[href="#n1"]').addEventListener("click", e => {
-  if (still || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const part = $("#n1"), a = scrollY, b = part.getBoundingClientRect().top + a - (parseFloat(getComputedStyle(part).scrollMarginTop) || 0), start = performance.now(); let stop = false;
-  const end = () => { stop = true; for (const t of ["wheel", "touchstart", "keydown", "pointerdown"]) removeEventListener(t, end); }; for (const t of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(t, end, { passive: true });
-  const move = () => { if (stop) return; const t = clamp((performance.now() - start) / 6500); scrollTo({ top: a + (b - a) * smooth(0, 1, t), behavior: "instant" }); if (t < 1) requestAnimationFrame(move); else { end(); location.hash = "n1"; } }; requestAnimationFrame(move);
-});
+// Drives to the rack. A wheel, a finger or a key takes over at once. The button at the top does it slowly enough to see the screws turn.
+let driving = false; const HANDS = ["wheel", "touchstart", "keydown", "pointerdown"];
+function drive(ms, done) {
+  if (driving) return; const part = $("#n1"), a = scrollY, b = part.getBoundingClientRect().top + a - (parseFloat(getComputedStyle(part).scrollMarginTop) || 0), start = performance.now(), end = () => { driving = false; for (const t of HANDS) removeEventListener(t, stop); }, stop = e => { if (e.timeStamp <= start) return; want = -1; end(); };   // not the key that started it
+  driving = true; for (const t of HANDS) addEventListener(t, stop, { passive: true });
+  const move = () => { if (!driving) return; const t = still ? 1 : clamp((performance.now() - start) / ms); scrollTo({ top: a + (b - a) * smooth(0, 1, t), behavior: "instant" }); if (t < 1) requestAnimationFrame(move); else { end(); done?.(); poke(); } }; move();
+}
+$('#top a[href="#n1"]').addEventListener("click", e => { if (still || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); drive(6500, () => { location.hash = "n1"; }); });
 // Somebody who asked for the 3D by hand gets the longer first view now. What was in the window stays in the window.
 if (!still && !walk.classList.contains("long")) { const n = $("#n1"), was = n.getBoundingClientRect().top; walk.classList.add("long"); if (was < H * 0.5) scrollBy({ top: n.getBoundingClientRect().top - was, behavior: "instant" }); }
 const dial = $(".dial"), hello = $("#top .words");

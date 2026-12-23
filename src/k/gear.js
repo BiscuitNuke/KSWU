@@ -29,7 +29,7 @@ function face(kind, h, id = 0) {
     if (kind === "modem") { iron("#2f2f2f"); speck(0, 0, 1024, t, 5200, "#4a4a4a"); speck(0, 0, 1024, t, 2600, "#161616"); g.fillStyle = "#5b5b5b"; for (const f of [0, 1]) { g.beginPath(); const y0 = f ? 168 : 22, y1 = f ? 142 : 48; g.moveTo(252, f ? y0 - 6 : y0 + 12); g.quadraticCurveTo(620, f ? 156 : 40, 764, f ? y0 + 6 : y0 - 8); g.lineTo(764, y1); g.lineTo(252, y1); g.fill(); } b(262, 48, 490, 94, "#060606"); led(306, 112, 3, 22, "#cfd6de"); led(336, 112, 3, 22, "#cfd6de"); g.lineWidth = 5; g.strokeStyle = "#a9a9a9"; g.beginPath(); g.arc(680, 92, 17, 0, 7); g.stroke(); b(884, 70, 40, 34, "#dfe3e6"); b(890, 76, 28, 18, "#101010"); }
     if (kind === "blank") { iron("#262626"); }
     if (kind === "ups") { iron("#262523"); b(6, 4, 1012, t - 8, "#363431"); b(466, 6, 3, t - 12, "#0b0b0b"); for (let c = 0; c < 12; c++) { if (c === 8) continue; const x = 34 + c * 52 + (c > 8 ? -20 : 0); for (let r = 0; r < 7; r++) { const y = 22 + r * 22 + (c % 2) * 11; if (y < t - 18) { b(x, y, 40, 7, "#050505"); b(x, y + 7, 40, 1, "#3b3834"); } } } b(700, 8, 4, t - 16, "#0b0b0b"); b(738, 18, 180, 160, "#0a0a0a"); const q = g.createLinearGradient(742, 22, 914, 174); q.addColorStop(0, "#5a5346"); q.addColorStop(0.5, "#3b372f"); q.addColorStop(1, "#6a6252"); g.fillStyle = q; g.fillRect(742, 22, 172, 152); b(742, 22, 172, 3, "#8c8270"); b(820, 160, 80, 5, "#a89b82"); b(928, 8, 3, t - 16, "#0b0b0b"); led(956, 42, 18, 18, ICE); b(962, 48, 6, 6, "#1b1a19"); for (const y of [84, 112, 140]) { b(960, y, 9, 6, "#cfccc4"); b(954, y + 10, 21, 3, "#8b8880"); } for (const [x, y] of [[16, 16], [16, t - 26], [1000, 16], [1000, t - 26]]) b(x, y, 9, 9, "#050505"); }
-    if (kind === "dell" || kind === "parked") {
+    if (host(kind)) {
       const on = kind === "dell"; b(0, 0, 1024, t, "#080808"); b(0, 0, 1024, 3, "#8f8c86");
       for (let i = 0; i < 24; i++) {
         const x = 67 + i * 36.9; b(x, 5, 35, t - 9, "#000");
@@ -39,7 +39,7 @@ function face(kind, h, id = 0) {
     }
     if (kind === "hl15") { b(0, 0, 1024, t, "#070707"); for (const x of [183, 512, 842]) { for (let i = 0; i < 9; i++) { const a = i * 0.698; g.beginPath(); g.lineWidth = 34; g.strokeStyle = i % 2 ? "#141414" : "#191919"; g.moveTo(x + Math.cos(a) * 30, t / 2 - 13 + Math.sin(a) * 30); g.quadraticCurveTo(x + Math.cos(a + 0.25) * 80, t / 2 - 13 + Math.sin(a + 0.25) * 80, x + Math.cos(a + 0.65) * 128, t / 2 - 13 + Math.sin(a + 0.65) * 128); g.stroke(); } g.fillStyle = "#202020"; g.beginPath(); g.arc(x, t / 2 - 13, 38, 0, 7); g.fill(); } }
     // Black gear on a black page disappears. Lift the darks to graphite, and leave the lights and the white gear alone.
-    const lift = { patch: "#302f30", cable: "#302f30", pdu: "#302f30", modem: "#2b2a2b", blank: "#353435", ups: "#2c2b2b", dell: "#1d1c1b", parked: "#1d1c1b", hl15: "#141414" }[kind];
+    const lift = { patch: "#302f30", cable: "#302f30", pdu: "#302f30", modem: "#2b2a2b", blank: "#353435", ups: "#2c2b2b", dell: "#1d1c1b", parked: "#1d1c1b", unsure: "#1d1c1b", hl15: "#141414" }[kind];
     if (lift) { g.save(); g.globalCompositeOperation = "screen"; b(0, 0, 1024, t, lift); g.restore(); }
   });
 }
@@ -57,7 +57,8 @@ let socket; const outlet = () => {
   return socket = new T.ExtrudeGeometry(s, { depth: 0.004, bevelThickness: 0.002, bevelSize: 0.0018, bevelSegments: 2, curveSegments: 5 });
 };
 const portX = px => (px / 1024 - 0.5) * WIDE, glowing = new T.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
-const host = kind => kind === "dell" || kind === "parked", railed = kind => host(kind) || kind === "hl15" || kind === "ups", holes = h => (h > 3 ? [h * U / 2 - 0.024, h % 2 ? 0.026 : 0.024] : [h * U / 2 - 0.024]).flatMap(y => [-y, y]);   // where a unit is screwed to the posts
+// "dell" runs, "parked" is off, and "unsure" is a host that the feed says nothing about: no light and no screen that would say more than anybody knows.
+const host = kind => /dell|parked|unsure/.test(kind), railed = kind => host(kind) || kind === "hl15" || kind === "ups", holes = h => (h > 3 ? [h * U / 2 - 0.024, h % 2 ? 0.026 : 0.024] : [h * U / 2 - 0.024]).flatMap(y => [-y, y]);   // where a unit is screwed to the posts
 // How deep each thing is. Panels are plates, not boxes.
 const deep = (kind, h) => ({ patch: 0.05, cable: 0.04, blank: 0.02, tiny: 0.85 })[kind] ?? DEEP * (h > 1 ? 0.92 : 0.5);
 // Many shapes, one mesh.
@@ -100,7 +101,7 @@ function tinies(l, t) {
 }
 function trim(kind, h, id) {                  // what sticks out of the front
   const t = h * U - 0.008, l = [], lights = [], out = new T.Group();
-  if (kind === "dell" || kind === "parked") {
+  if (host(kind)) {
     const on = kind === "dell", blk = "#363537";
     // No two faces share a plane, or they fight for the same pixels and flash: the ears sit a hair low, the lips a hair proud.
     l.push([-0.584, 0, 0.03, 0.062, t - 0.004, 0.06, blk], [0.584, 0, 0.03, 0.062, t - 0.004, 0.06, blk], [0, t / 2 - 0.0005, 0.02, 1.23, 0.005, 0.045, "#cbc8c1"], [0, -t / 2 + 0.0005, 0.02, 1.23, 0.005, 0.045, "#8d8a84"]);
@@ -136,7 +137,7 @@ const bezel = (() => {
     for (const k of [-1, 1]) g.add(box(0.074, 0.191, 0.03, satin, k * 0.509, 0, 0.006)); g.add(box(0.044, 0.13, 0.004, gloss, -0.509, -0.008, 0.0215));
     const lock = mesh(new T.CylinderGeometry(0.0135, 0.0135, 0.02, 20), satin, -0.422, 0.052, 0.02); lock.rotation.x = Math.PI / 2; g.add(lock);
     // LCD strip, top right: three buttons and a screen. Blue means healthy.
-    const strip = paint2(512, 72, 1, (c, b, led, c2) => { b(0, 0, 512, 72, "#0c0c0d"); c.strokeStyle = "#d8d5cd"; c.lineWidth = 3; for (const [x, p] of [[150, [[11, 0], [0, 7], [11, 14]]], [180, [[0, 7], [5, 13], [15, 1]]], [212, [[0, 0], [11, 7], [0, 14]]]]) { c.beginPath(); p.forEach(([u, v], i) => c[i ? "lineTo" : "moveTo"](x + u, 20 + v)); c.stroke(); } b(248, 14, 104, 25, "#10151d"); if (on) for (const k of [c, c2]) { k.fillStyle = "#1d55b4"; k.fillRect(250, 16, 100, 21); k.fillStyle = "#eaf3ff"; k.font = "700 17px Mono,monospace"; k.fillText(`HOST 0${n}`, 260, 32); } });
+    const strip = paint2(512, 72, 1, (c, b, led, c2) => { b(0, 0, 512, 72, "#0c0c0d"); c.strokeStyle = "#d8d5cd"; c.lineWidth = 3; for (const [x, p] of [[150, [[11, 0], [0, 7], [11, 14]]], [180, [[0, 7], [5, 13], [15, 1]]], [212, [[0, 0], [11, 7], [0, 14]]]]) { c.beginPath(); p.forEach(([u, v], i) => c[i ? "lineTo" : "moveTo"](x + u, 20 + v)); c.stroke(); } b(248, 14, 104, 25, "#10151d"); if (on !== false) for (const k of on ? [c, c2] : [c]) { k.fillStyle = on ? "#1d55b4" : "#2e3034"; k.fillRect(250, 16, 100, 21); k.fillStyle = on ? "#eaf3ff" : "#a9a6a1"; k.font = "700 17px Mono,monospace"; k.fillText(`HOST 0${n}`, 260, 32); } });
     g.add(box(0.315, 0.0505, 0.022, [satin, satin, satin, satin, skin(strip, 1.3), satin], 0.302, 0.0695, 0.013));   // tall enough to hide the whole bar behind it, or half a bar shimmers under its edge
     // The badge sits where the maker's would. This one says whose lab it is.
     const badge = paint(512, 104, c => { c.clearRect(0, 0, 512, 104); c.font = "700 92px Txt,sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; const k = 470 / c.measureText("HAMLAB").width; c.scale(k, 1); c.fillText("HAMLAB", 256 / k, 84); }), b1 = new T.MeshStandardMaterial({ map: badge, color: "#e6e1d8", transparent: true, metalness: 0.3, roughness: 0.4, emissive: "#e6e1d8", emissiveIntensity: 0.12, emissiveMap: badge }), p = mesh(new T.PlaneGeometry(0.212, 0.04), b1, 0, 0, 0.0245); g.add(p);
