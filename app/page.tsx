@@ -61,7 +61,7 @@ export default function Home() {
                 <Header home />
                 <div className="words"><h1>I build networks.</h1>
                     <p className="then">Then I figure out how they <span className="brk">break.</span></p>
-                    <p>I'm {profile.name}, in Rochester, NY. I'm a cybersecurity BS/MS student at RIT and a network tech on the NetComm team. This site runs on a server in my house.</p>
+                    <p>{profile.name}, Rochester, NY. I'm a cybersecurity BS/MS student at RIT and a network tech on the NetComm team. This site runs on a server in my house.</p>
                     <p><strong>Looking for:</strong> infrastructure, security engineering or incident response. <span className="nb">Full-time</span> after I finish my MS in December 2027.</p>
                     <div className="acts"><a className="btn" href="/resume/">Resume</a><a className="btn two" href="#n1">Take my rack apart</a></div></div>
             </div></header>
@@ -73,7 +73,7 @@ export default function Home() {
                     <Step title="Everything comes in here"><p>The UDM Pro Max is the edge. Every zone has its own rules, and the <strong>honeypot</strong> gets one with no route home.</p></Step>
                     <Step title="One switch in the middle"><p>A Juniper EX4400 is the core. It also runs 10G fiber up to <strong>Raskal</strong>, the little box this site lives on.</p></Step>
                     <Step title="Four hosts, one asleep" id="hosts-h"><p>The <strong>HamLab</strong> cluster runs vSphere HA on Dell EPYC hosts with 512 GB of RAM, plus AD, a two-tier PKI and 802.1X. <span id="hosts-say">The dark one is parked on purpose.</span></p><a className="go" href="/projects/hamlab/">Read the build</a></Step>
-                    <Step title="Two paths to every disk"><p>The HL15 holds 100 TB raw and runs TrueNAS over iSCSI on two separate paths. I swapped a power supply once and 3 backplane segments went dark.</p></Step>
+                    <Step title="Two paths to every disk"><p>The HL15 is TrueNAS, 100 TB raw, shared over iSCSI on two separate paths. I swapped a power supply once and 3 backplane segments went dark.</p></Step>
                     <Step title="And it stays up"><p>Two UPS units sit at the bottom. When memory, swap or a machine goes, Alertmanager tells me on Discord.</p></Step>
                 </div></div>{labels.map(([slot, name]) => <Tag key={slot} name={`u${slot}`}>{name}</Tag>)}</section>
         </div>
@@ -107,7 +107,7 @@ export default function Home() {
             <p className="more">Also: {more.map((p, i) => <span key={p.slug}>{i ? i === more.length - 1 ? " and " : ", " : ""}<a href={`/projects/${p.slug}/`}>{p.name}</a></span>)}. <a href="/projects/">{`All ${projects.length} projects`}</a>, including the hardware and the truck.</p></div></section>
 
         <section className="o" id="n2" aria-labelledby="n-h"><div className="copy sec split">
-            <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs all nine Raskal VMs: the gateway, Authentik, GitLab, the game server and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff.</p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
+            <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff.</p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
                 <div className="acts" id="matctl" hidden><button className="btn" id="matbtn" type="button" aria-pressed="false">Look under it</button></div><p id="matsay" role="status" /></div>
             <div className="box"><Pic name="home/still-n2" phone={900} /><div id="eggs" hidden /></div></div></section>
 

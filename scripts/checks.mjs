@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 
-const FILE = "content/checks.json", SITE = "https://ksw.dev", today = new Date().toISOString().slice(0, 10);
+const FILE = "content/checks.json", SITE = "https://ksw.dev", today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/New_York" });
 const before = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : [];
 const run = (cmd, args) => { try { return { code: 0, out: execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1e8 }) }; } catch (e) { if (e.code === "ENOENT") throw new Error(`${cmd} is not installed`); return { code: e.status ?? 1, out: String(e.stdout || "") + String(e.stderr || "") }; } };
 const get = u => fetch(SITE + u, { signal: AbortSignal.timeout(15000), redirect: "manual" });

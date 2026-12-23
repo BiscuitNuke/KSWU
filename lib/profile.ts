@@ -533,7 +533,7 @@ export const offClock: { label: string; text: string; href?: string; link?: stri
     { label: "Photos", text: "Astro, lightning, and storm chasing on a Sony A7R V. Dark skies and supercells are worth the drive." },
     { label: "Subarus", text: "I daily a 2025 WRX tS on E50 and drove it Rochester to Spokane on I-90. The project car is a 2005 Baja Turbo.", href: "/projects/baja/", link: "The Baja build" },
     { label: "Radio", text: "General class, K2KSW. HF, mobile, and digital modes, plus the ADS-B antenna in my window." },
-    { label: "FPV", text: "Building my first FPV quad from scratch. 5-inch. Cinewhoops are the end goal." },
+    { label: "FPV", text: "Building my first 5-inch quad from scratch. Cinewhoops are the end goal." },
 ];
 
 // Baja is a garage project. It has a page but isn't in the work list.

@@ -50,9 +50,9 @@ follow("/attacks.json", 60000, d => {
 const NORMAL = ["on", "on", "on", "parked"], caps = t => t.replace(/^./, c => c.toUpperCase());
 const racked = (list, all) => {
   const count = s => list.filter(x => x === s).length, parked = count("parked"), off = count("off"), many = parked + off > 1 ? "The dark ones are" : "The dark one is";
-  let title = `${off ? word(off) + " down" : parked ? word(parked) + " asleep" : "all awake"}`, text = off && parked ? `The dark ones: ${word(parked)} parked on purpose, ${word(off)} down.` : off ? many + " down right now." : parked ? many + " parked on purpose." : "None of them is parked right now.";
+  let title = `${off ? word(off) + " down" : parked ? word(parked) + " asleep" : "all awake"}`, text = off && parked ? `${caps(word(parked))} of the dark ones ${parked > 1 ? "are" : "is"} parked on purpose. The other ${off > 1 ? word(off) + " are" : "one is"} down.` : off ? many + " down right now." : parked ? many + " parked on purpose." : "All four are on right now.";
   // Without the list there is only a number, so nobody knows which one is down.
-  if (all) { title = `${word(all.on)} running`; text = `Only ${word(all.on)} of ${word(all.of)} answer right now, so this isn't all on purpose.`; }
+  if (all) { title = `${word(all.on)} running`; text = `Only ${word(all.on)} of ${word(all.of)} answer right now, and I ${all.parked ? "only parked " + word(all.parked) : "didn't park any"}.`; }
   $("#hosts-h").textContent = `${caps(word(all?.of ?? 4))} hosts, ${title}`; $("#hosts-say").textContent = text;
 };
 follow("/live.json", 60000, d => {
