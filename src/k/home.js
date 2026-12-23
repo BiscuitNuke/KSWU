@@ -74,7 +74,7 @@ const rack = (() => {
     draw(now, r, R) {
       const wide = beside(R), edge = part.getBoundingClientRect().top, way = scrollY / Math.max(1, edge + scrollY - R.h), e = me.e = still ? ((wide ? edge < H * 0.55 : way > 0.6) ? 1 : 0) : wide ? smooth(H * 0.96, H * 0.28, edge) : smooth(0.3, 1.05, way); pose(e); open(R);
       let t = e; const line = H * (wide ? 0.5 : 0.66);
-      steps.forEach((st, i) => { if (i) t += smooth(line + H * 0.38, line - H * 0.05, st.getBoundingClientRect().top); });
+      steps.forEach((st, i) => { if (i) t += smooth(line + H * (wide ? 0.38 : 0.22), line - H * 0.05, st.getBoundingClientRect().top); });
       t = clamp(t, 0, stops.length - 1.001); const i = Math.floor(t), f = still ? Math.round(t - i) : i ? t - i : smooth(0, 0.7, t), dusk = smooth(0, 0.55, e);
       where.lerpVectors(stops[i][0], stops[i + 1][0], f); look.lerpVectors(stops[i][1], stops[i + 1][1], f);
       // Nothing here moves on its own. The scroll is the only thing that drives the rack, so it stands still when you do.
@@ -139,7 +139,8 @@ const city = once(() => {
         if (now2 !== placed) { placed = now2; const at = where.clone(); for (drop = 0; drop < 8; drop++) { const clear = [0, 0.5, 1].every(v => { where.lerpVectors(A, B2, v); lay2(down(drop)); return !towers.some((q, i) => { probe.set(X(i) - 0.35, (q.top + 0.16) * g.scale.y, 0).project(cam); const x = (probe.x + 1) / 2 * W, y = (1 - probe.y) / 2 * H; probe.set(X(i) + 0.35, 0, 0.5).project(cam); return x < t.right + 8 && (probe.x + 1) / 2 * W > t.left - 8 && y < low + 14; }); }); if (clear) break; } where.copy(at); }
         R = down(drop); lay2(R);
       }
-      towers.forEach((t, i) => { const goal = i === pick ? 1 : 0; t.k = still ? goal : Math.abs(goal - t.k) < 0.004 ? goal : t.k + (goal - t.k) * 0.16; t.g = still ? 1 : smooth(H * 0.9 - i * 9, H * 0.3 - i * 9, B.y + (wide ? H * 0.2 : 0)); });
+      // The stacks grow while the section comes up, and the last one is done before the headline reaches the top of the window. From there on no hour looks smaller than it is.
+      towers.forEach((t, i) => { const goal = i === pick ? 1 : 0; t.k = still ? goal : Math.abs(goal - t.k) < 0.004 ? goal : t.k + (goal - t.k) * 0.16; if (t.k !== goal) poke(); t.g = still ? 1 : smooth(H * (0.8 - i * 0.01), H * (0.36 - i * 0.01), r.top); });
       const key = towers.map(t => t.k.toFixed(3) + t.g.toFixed(3)).join(); if (key !== was) { was = key; lay(); }
       const q = towers[pick]; probe.set(X(pick), (q.top + 0.16) * g.scale.y, q.k * 0.42); const spot = probe.clone(), tip = spot.clone().project(cam), x = (tip.x + 1) / 2 * W, w = big.full ??= big.offsetWidth, beside = wide && attack.dataset.words !== "top" && (1 - tip.y) / 2 * H - big.offsetHeight < low;
       // The number stays off the words: a little to the side of its stack, or away. The slider says it too. At the first and the last hour it stays inside the window.
