@@ -37,7 +37,7 @@ export default async browser => {
     await p.focus("#lap"); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(300); if (!(await now()).turned) bad("3D: the arrow keys don't turn it"); const q = await p.locator("#top .box").boundingBox(); await p.mouse.click(q.x + q.width * 0.6, q.y + q.height * 0.5); if ((await now()).goal !== b.goal + 1) bad("3D: a click on it doesn't start a lap"); problems.push(...faults); await c.close(); }
 
   // Nothing real: no maker, no real street, no real town. The screenshots of the app have those, so they stay off this page.
-  const page = readFileSync("out/projects/roamarc/index.html", "utf8"); for (const no of [/images\/roamarc/, /\bApple Maps\b/i, /Toyota|GR86/i, /Brooklyn|Rochester, NY|Chili/i]) if (no.test(page.split("<footer")[0])) bad(`the page has ${no} on it`);
+  const page = readFileSync("out/projects/roamarc/index.html", "utf8"); for (const no of [/images\/roamarc\/(?!parks|badges|skins)/, /\bApple Maps\b/i, /Toyota|GR86/i, /Brooklyn|Rochester, NY|Chili/i]) if (no.test(page.split("<footer")[0])) bad(`the page has ${no} on it`);
   { const { p, c } = await visit(browser, URL, { viewport: size("390x844"), world: false }), tall = await p.evaluate(() => document.documentElement.scrollHeight / 844); console.log(`     ${tall.toFixed(2)} phone screens`); if (tall > 11) bad(`it is ${tall.toFixed(2)} phone screens. The limit is 11`); await c.close(); }
   return problems;
 };

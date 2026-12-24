@@ -14,7 +14,7 @@ Object.assign(ksw.cmds, { hop: n => { if (!names.includes(n)) return say(names.j
 // Only what the feed says, with its age when it is old. Without a feed there is no line.
 follow("/live.json", 60000, d => {
   const lab = d?.lab, list = Array.isArray(lab?.services) ? lab.services : [], old = !Number.isFinite(d?.updated) || d.updated > Date.now() / 1000 + 300 || lab?.stale, out = $("#lab-say");
-  out.hidden = !(lab?.total > 0) || old; if (out.hidden) return;
+  out.hidden = !(lab?.total > 0) || !Number.isFinite(lab.up) || old; if (out.hidden) return;
   // No data is not the same as down.
   const off = list.filter(s => s?.state === "down").map(s => s.name), mute = list.filter(s => s?.state === "nodata").map(s => s.name), was = late(d.updated);
   out.textContent = `My monitoring ${was ? "had" : "has"} ${lab.up} of ${lab.total} checks up${was ? " " + ago(d.updated) : " right now"}.${off.length ? ` Down: ${off.join(", ")}.` : ""}${mute.length ? ` No data: ${mute.join(", ")}.` : ""}${was ? " I've heard nothing since." : ""}`;

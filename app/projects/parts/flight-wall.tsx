@@ -5,7 +5,7 @@ import { Pic } from "../../ui/pic";
 
 /** What each part of the sign is, for the 3D. A name, then what you can't see. */
 const tags: [string, string, string][] = [
-    ["face", "Face", "black, so the dots show"], ["leds", "LEDs", "two panels, side by side"], ["frame", "Mount", "3D-printed, version 2"], ["frame2", "Mount", "3D-printed, version 2"],
+    ["face", "Face", "so the dots show"], ["leds", "LEDs", "two panels, side by side"], ["frame", "Mount", "3D-printed, v2"], ["frame2", "Mount", "3D-printed, v2"],
     ["pi", "Raspberry Pi 4", "does all of it"], ["hat", "Panel adapter", "one soldered jumper"], ["radio", "SDR and filter", "1090 MHz"], ["power", "Power", "Pi and panels share it"],
 ];
 
@@ -13,13 +13,13 @@ const tags: [string, string, string][] = [
 export function Sign() {
     return <><Pic name="hub/still-flight-wall" alt="A long, low LED sign in a dark frame. Its dots spell an example flight: a callsign, a route, a type, a height and a speed. A white antenna stands behind it, and a cable goes down to a power supply." phone={900} first />
         <div className="signbar" id="signbar" hidden><p id="signsay" aria-live="polite">Example flights</p>
-            <div><button className="btn" id="wake" type="button" hidden>Wake it up</button><button className="btn" id="apart" type="button" aria-pressed="false">Take it apart</button><button className="btn two" id="round" type="button" aria-pressed="false" hidden>Turn it round</button></div></div>
+            <div><button className="btn" id="wake" type="button" hidden>Wake it up</button><button className="btn" id="apart" type="button" aria-pressed="false">Take it apart</button><button className="btn two" id="round" type="button" aria-pressed="false" hidden>Turn it around</button></div></div>
         {tags.map(([id, name, note]) => <span key={id} data-tag={`s-${id}`} aria-hidden="true">{name}<small>{note}</small></span>)}</>;
 }
 
 /** Each stop has a drawing in lines, 48 by 48. `say` is the line under the board while it shows this stop. */
 const stops: { name: string; text: string; say: string; draw: ReactNode }[] = [
-    { name: "The antenna", say: "One message, the way it comes out of the air. Example.", text: "Planes say where they are on 1090 MHz. Mine sits in the window and listens.",
+    { name: "The antenna", say: "One message, the way it comes out of the air. Example.", text: "Planes say where they are on 1090 MHz. My antenna sits in the window and listens.",
         draw: <><path className="f" d="M22 8h4v24h-4z" /><path d="M24 32v9M16 41h16M15 12c-3 5-3 11 0 16M33 12c3 5 3 11 0 16M9 8c-5 7-5 17 0 24M39 8c5 7 5 17 0 24" /></> },
     { name: "Filter and SDR", say: "The same message as bits. The bright ones spell the callsign.", text: "The filter drops most of what isn't 1090. The USB stick turns the rest into ones and zeros.",
         draw: <><path d="M17 17h21v14H17zM38 20h6v8h-6zM17 24h-4" /><path className="f" d="M4 19h9v10H4z" /><path d="M22 24h11" /></> },

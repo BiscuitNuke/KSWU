@@ -83,7 +83,7 @@ export function Hub({ slug, object, own, main, links = [], scene, script = "hub-
         {p.wired && <section className="k" id="wired"><div className="copy sec"><h2>It's wired into</h2><div className="rows">{p.wired.map(([to, line]) => { const w = find(to); return <Row key={to} href={`/projects/${to}/`} name={w.name} object={PICTURES[`objects/${to}`] ? to : undefined} status={w.status} label={w.dates.replace(" — ", " to ")}>{line}</Row>; })}</div>
             <p className="more"><a href="/projects/">All <span data-count="">{projects.length}</span> projects</a></p></div></section>}
 
-        {p.photos && <section className="k" id="photos" aria-label="Photos"><div className="copy sec photos">{p.photos.map(f => <figure key={f.src}><img src={f.src} srcSet={`${f.src.replace("-1200", "-720")} 720w, ${f.src} 1200w`} sizes="(max-width:600px) 90vw, 30vw" width={f.w} height={f.h} alt={f.alt} loading="lazy" decoding="async" /><figcaption>{f.alt}</figcaption></figure>)}</div></section>}
+        {p.photos && <section className="k" id="photos" aria-label="Photos"><div className="copy sec photos">{p.photos.map(f => <figure key={f.src}><img src={f.src} srcSet={f.w < f.h ? `${f.src.replace("-800", "-420")} 420w, ${f.src} 800w` : `${f.src.replace("-1200", "-720")} 720w, ${f.src} 1200w`} sizes={f.w < f.h ? "(max-width:600px) 30vw, 13rem" : "(max-width:600px) 90vw, 30vw"} width={f.w} height={f.h} alt={f.alt} loading="lazy" decoding="async" /><figcaption>{f.alt}</figcaption></figure>)}</div></section>}
 
         <Next href={`/projects/${next.slug}/`} name={next.name} />
     </Page>;

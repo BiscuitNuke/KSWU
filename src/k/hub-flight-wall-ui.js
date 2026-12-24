@@ -8,7 +8,7 @@ const put = (e, t) => { if (e.textContent !== t) e.textContent = t; }, box = $("
 
 /* ── The sign. It knows what time it is here. ── */
 const sign = ksw.sign = { on: true, woken: false, apart: false, at: 0, real: null, draw: null };
-// Off at night, unless somebody woke it here or the feed says that the real one is on. `asleep` is for the test and for the picture of it.
+// Off at night, unless somebody woke it here or the feed names a plane on the real one. `asleep` is for the test and for the picture of it.
 const lit = () => !sign.asleep && (sign.woken || !!sign.awake || !night()), pages = () => [...sign.real ? [sign.real] : [], ...FLIGHTS], show = () => {
   const list = pages(), f = list[sign.at %= list.length]; sign.on = lit(); sign.draw = c => !sign.on ? black(c) : f.type && !f.call ? real(c, f) : flight(c, f);
   put(say, !sign.on ? "It's off. I sleep in there." : f.call ? "Example flights" : "On the real one right now"); wake.hidden = sign.on; apart.classList.toggle("two", !sign.on); apart.ariaPressed = sign.apart; put(apart, sign.apart ? "Put it back" : "Take it apart");
@@ -26,9 +26,9 @@ follow("/live.json", 60000, d => {
   const f = good(d?.updated) && d.updated < Date.now() / 1000 + 300 && d.flights || null, old = f && late(d.updated), num = v => good(v) ? v.toLocaleString("en-US") : "–", up = f?.on_board, plane = up && typeof up.type === "string" && { type: up.type, alt_ft: good(up.alt_ft) ? up.alt_ft : 0 };
   put(cell("in_range"), num(f?.in_range)); put(cell("heard_today"), num(f?.heard_today)); put(cell("farthest_nm"), good(f?.farthest_nm) ? num(f.farthest_nm) + " nm" : "–");
   // The feed knows when the board is off. By day the page doesn't say so, as nobody needs to know when I'm out.
-  put(cell("on_board"), !f ? "–" : plane ? plane.type + (plane.alt_ft ? `, ${num(plane.alt_ft)} ft` : "") : f.board_on === false && night() ? "It's off. I sleep in there." : "No plane right now");
+  put(cell("on_board"), !f ? "–" : plane ? plane.type + (plane.alt_ft ? `, ${num(plane.alt_ft)} ft` : "") : "No plane right now");
   put(cell("when"), !f ? "No feed right now, so no numbers." : old || (f.stale ? "My receiver isn't answering. That was its last good answer." : `Updated ${ago(d.updated)}.`));
-  const fresh = f && !old && !f.stale, was = JSON.stringify([sign.real, sign.awake]); sign.real = fresh && plane || null; sign.awake = fresh && f.board_on === true; if (was !== JSON.stringify([sign.real, sign.awake])) { sign.at = 0; show(); }
+  const fresh = f && !old && !f.stale, was = JSON.stringify([sign.real, sign.awake]); sign.real = fresh && plane || null; sign.awake = !!sign.real; if (was !== JSON.stringify([sign.real, sign.awake])) { sign.at = 0; show(); }
 });
 
 /* ── One message, five stops ── */

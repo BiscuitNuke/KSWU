@@ -128,7 +128,7 @@ const drum = (r, y0, y1) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [y0, y1].map(y
 const ease = (now, k, to, ms) => { if (k.to !== to) { k.from = k.v ?? to; k.to = to; k.at = now; } const t = still || k.v === undefined ? 1 : clamp((now - k.at) / ms); k.v = mix(k.from, k.to, t * t * (3 - 2 * t)); if (t < 1) poke(); return k.v; }, P1 = {}, P2 = {}, P3 = {};
 const LIFT = 0.3; let tall, back = false, shown, drawn = "", since = -1e9, turned = 0, last = 0, pose = -1, sway, then = 0;
 const touch = e => { eye.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(eye, cam); const hit = ray.intersectObject(all, true)[0]; if (!hit) return; let o = hit.object; while (o.parent !== all && o.parent) o = o.parent; o === face || (o === leds && Math.cos(all.rotation.y) > 0) ? ksw.next() : ksw.apart(); };
-round.hidden = false; round.addEventListener("click", () => { back = !back; hand.home(); round.ariaPressed = back; round.textContent = back ? "Show the front" : "Turn it round"; poke(); }); addEventListener("ksw:sign", poke);
+round.hidden = false; round.addEventListener("click", () => { back = !back; hand.home(); round.ariaPressed = back; round.textContent = back ? "Show the front" : "Turn it around"; poke(); }); addEventListener("ksw:sign", poke);
 ksw.wall = () => ({ apart: P1.v, back, yaw: all.rotation.y, lit: [...ink.getImageData(0, 0, WIDE, TALL).data].filter((v, i) => i % 4 < 3 && v > 60).length, calls: ropes.length });   // what the test reads
 // A new plane wipes in, column by column, as the real board does it.
 const page = now => {

@@ -151,8 +151,7 @@ def flights():
         "in_range": int(d.get("aircraft") or 0),
         "heard_today": int(today.get("heard") or 0),
         "farthest_nm": int(today["far_nm"]) if today.get("far_nm") else None,
-        "board_on": bool(d.get("active")),
-        # Only the type and a rounded altitude. No callsign, position, or distance.
+        # Only the type and a rounded altitude. No callsign, position, or distance. Nothing says if the board is on, as it is off when nobody is home.
         "on_board": {"type": sign.get("type_name") or sign.get("type"), "alt_ft": alt_band(sign.get("alt"))}
         if sign and (sign.get("type_name") or sign.get("type")) else None,
     }

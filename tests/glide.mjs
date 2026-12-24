@@ -22,6 +22,7 @@ const sheet = (bad, f, when) => {
 const ways = f => { const on = f.filter(x => x.shown), d = on.slice(1).map((x, k) => x.top - on[k].top).filter(d => Math.abs(d) > 1).map(Math.sign); return d.filter((x, k) => k && x !== d[k - 1]).length; };
 const opening = async (p, bad) => {
   const start = await p.evaluate(() => window.lookSheet()), open = await film(p, 1, 2500); sheet(bad, open, "opens"); same(bad, [start, ...open], PAGE); if (ways(open)) bad("the edge goes back while it opens"); if (open.at(-1).way !== null) bad("still opening after 2.5 s");
+  const long = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".wipe")).transitionDuration)); if (!(long > 0.1 && long <= 0.5)) bad(`the Menu takes ${long} s`);   // a slow machine needs longer for the frames, but the move itself stays short
 };
 const closing = async (p, bad) => {
   const close = await film(p, 1, 900), end = close.at(-1); sheet(bad, close, "closes"); if (ways(close)) bad("the edge goes back while it closes"); if (end.shown) bad("still there 0.9 s after closing"); if (end.covered) bad("the 3D doesn't come back");

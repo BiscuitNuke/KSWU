@@ -14,18 +14,17 @@ npm run dev
 
 Open http://localhost:4300. The page has a sample day of attacks. Refresh it when the terminal says `ready`.
 
-## Two looks at one time
+## How a page works
 
-The site changes page by page to a new look. `lib/done.ts` lists the pages that are finished.
+A page has only server components. The build writes HTML, and `scripts/strip.mjs` takes React out of it. In the browser, a page has its own small modules from `src/k/`. nginx sends one strict content policy for all pages.
 
-| | Finished pages | Pages of the first version |
-|---|---|---|
-| Where | `app/`, `app/ui/`, `src/k/` | `app/(old)/`, `global.css` |
-| Script in the browser | Plain modules from `src/k/` | React, GSAP, Lenis |
-| Content policy | Strict | None |
+To add a page:
 
-A finished page has only server components. `scripts/strip.mjs` takes React out of it after the build.
-To finish a page, move it out of `app/(old)/`, add its address to `lib/done.ts`, and add one line to `deploy/nginx.conf`. The `deploy` test compares the two lists.
+1. Make its folder in `app/`.
+2. Add its address to `lib/done.ts` and to `lib/site.ts`.
+3. Put what it does in the browser in `src/k/<page>-ui.js`.
+
+To add a project, add its facts to `lib/profile.ts`. Then make `app/projects/<slug>/page.tsx` with the parts of `app/projects/hub.tsx`. Its 3D scene goes in `src/k/hub/<slug>.js`.
 
 ## Where things are
 
@@ -40,6 +39,8 @@ To finish a page, move it out of `app/(old)/`, add its address to `lib/done.ts`,
 | `src/k/site.css` | Colors, type and space. No other file sets them |
 | `src/k/ui.js` | The prompt, the Menu, the clock and the copy buttons |
 | `src/k/stage.js` | The 3D engine. `gear.js`, `desk.js` and `objects.js` are the shapes |
+| `src/k/rack.js`, `src/k/n2.js` | The rack and N2. Home and their project pages use the same ones |
+| `src/k/hub/` | One 3D scene for each project page |
 | `app/ui/opening.tsx` | The first section of each page but Home: words, a box, and the slanted black edge |
 | `src/k/*-ui.js` | What one page does without the 3D |
 | `feed/feed.py` | The live feed. See `deploy/README.md` |
@@ -48,13 +49,13 @@ To finish a page, move it out of `app/(old)/`, add its address to `lib/done.ts`,
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Builds the site, serves it as the live site does, and builds again when a file changes. `next dev` cannot show the finished pages, because React stays in them |
+| `npm run dev` | Builds the site, serves it as the live site does, and builds again when a file changes. `next dev` cannot show the pages, because React stays in them |
 | `npm run live` | The same, and it also gets new commits of the branch from GitHub each minute |
-| `npm run build` | Bundles `src/k`, builds the pages, takes React out of the finished ones |
+| `npm run build` | Bundles `src/k`, builds the pages, takes React out of them |
 | `npm test` | Builds, then runs all tests in a browser. It takes some minutes, because the 3D runs on the processor |
 | `node tests/run.mjs header menu --pages=/` | Runs a few tests on one page, on the last build |
 | `npm run stills` | Takes the still picture of each 3D scene. Run it after a change to a scene. See "Still pictures" |
-| `npm run same` | Builds two times, in two folders, and compares all files. The new pages must be equal. The files of the old pages that differ are only counted |
+| `npm run same` | Builds two times, in two folders, and compares all files. They must be equal |
 | `npm run checks` | Runs the checks that Home shows and writes `content/checks.json` |
 | `npm run refresh` | Gets the public activity and the newest ATT&CK data |
 | `npm run leaks` | Looks for private addresses, network numbers, hostnames and keys in the repository |
@@ -80,11 +81,11 @@ If Playwright cannot download a browser, set `CHROME_PATH` to a Chrome or Chromi
 
 ### Still pictures
 
-Each 3D box has a still picture with the name `still-<something>.webp`. The page shows it before the 3D starts, or in place of the 3D.
+Each 3D box has a still picture with the name `still-<something>.webp`. If the box has another shape on a phone, there is also a `still-<something>-phone.webp`. The page shows it before the 3D starts, or in place of the 3D.
 
 1. A new scene has no picture. Copy one of the other pictures to `src/k/img/<page>/still-<name>.webp`. If not, the build stops.
 2. Add the page to `lib/done.ts` and run `KSW_KIT=1 npm run build`.
-3. Run `npm run stills`. It finds the pictures on the pages. A box with more than one picture is in the list `MORE` in `tests/stills.mjs`.
+3. Run `npm run stills`. It finds the pictures on the pages. A box with more than one picture is in the list `MORE` in `tests/stills.mjs`, or in `tests/stills/<slug>.mjs` for a project.
 4. Build again. Then run `node tests/run.mjs shot`.
 
 ### The private list of the leak test

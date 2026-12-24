@@ -162,7 +162,7 @@ export const projects: Project[] = [
         story: [
             "I wanted to reach my stuff from anywhere without opening a pile of ports, so I built it the way a company would. Raskal is the practice run for the bigger HamLab portal, as I'd rather break things here first.",
             "Everything comes in through one gateway running Caddy. The private apps behind it need an Authentik session and a fresh YubiKey tap before they see a single request, and they only ever accept traffic from that gateway.",
-            "It all runs on one Minisforum MS-01 under my monitor. Overall, it's the closest thing I have to a production environment that I fully designed, and this site runs on it.",
+            "It all runs on one Minisforum MS-01 under my monitor, with a GL.iNet Comet KVM on top for when ESXi won't answer. Overall, it's the closest thing I have to a production environment that I fully designed, and this site runs on it.",
         ],
         did: [
             "Set up Authentik as the identity provider with a passwordless flow: identify, then YubiKey. Sensitive apps also need a step-up tap every 5 minutes.",
@@ -505,6 +505,12 @@ export const projects: Project[] = [
             { name: "Census TIGER", what: "Road and town data, no API keys" },
             { name: "Roadbook", what: "Drives, towns, states and badges" },
             { name: "Live Activities", what: "Lock screen and CarPlay" },
+        ],
+        // Real screens, and only the ones without a map: no street and no car maker is on them.
+        photos: [
+            { src: "/images/roamarc/parks-800.webp", alt: "Park emblems, off my phone.", w: 800, h: 1739 },
+            { src: "/images/roamarc/badges-800.webp", alt: "The badges in the Roadbook.", w: 800, h: 1739 },
+            { src: "/images/roamarc/skins-800.webp", alt: "The six skins, and none.", w: 800, h: 1739 },
         ],
         learned: [
             "Location data is personal, so privacy zones and hidden endpoints were built before sharing, not after.",
