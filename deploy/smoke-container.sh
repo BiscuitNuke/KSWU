@@ -39,14 +39,27 @@ if [ "$ready" != true ]; then
 fi
 
 request_limits=(--connect-timeout 2 --max-time 5)
-for route in / /projects/ /projects/raskal/ /projects/hamlab/ /projects/wannacry/ /contact/ /resume/ /attacks/ /matrix/ /activity.json; do
+for route in / /projects/ /projects/raskal/ /projects/hamlab/ /projects/wannacry/ /contact/ /resume/ /attacks/ /matrix/ /activity.json /.well-known/security.txt /humans.txt /pgp.asc /writeups/feed.xml; do
     curl "${request_limits[@]}" --fail --silent --show-error "$origin$route" >/dev/null
 done
 # Next's trailingSlash export creates route/index.html. nginx should redirect the
 # directory URL and serve it, while missing pages/assets retain HTTP 404.
 test "$(curl "${request_limits[@]}" -s -o /dev/null -w '%{http_code}' "$origin/projects")" = 301
-for route in /route-must-not-exist-827491 /projects/does-not-exist/ /_next/static/missing.js; do
+for route in /404 /route-must-not-exist-827491 /projects/does-not-exist/ /_next/static/missing.js; do
     test "$(curl "${request_limits[@]}" -s -o /dev/null -w '%{http_code}' "$origin$route")" = 404
 done
+# A hidden file stays hidden, the pages are compressed, and the page for a wrong address has the strict policy.
+test "$(curl "${request_limits[@]}" -s -o /dev/null -w '%{http_code}' "$origin/.env")" = 403
+header() { curl "${request_limits[@]}" -s -o /dev/null -D - -H 'Accept-Encoding: gzip' "$origin$1" | tr -d '\r' | grep -i "^$2:" || { echo "$1 has no $2 header" >&2; exit 1; }; }
+header / Content-Encoding | grep -qi gzip
+# An address without the last slash goes to the same place with it. No port, no other host.
+header /projects Location | grep -qix 'location: /projects/' || { echo 'the redirect shows a host or a port' >&2; exit 1; }
+header /route-must-not-exist-827491 Cache-Control | grep -qi no-store
+# A share picture still answers at its first address.
+header /projects/raskal/opengraph-image Content-Type | grep -qi image/png
+header / X-Content-Type-Options | grep -qi nosniff
+header /route-must-not-exist-827491 Content-Security-Policy | grep -q "default-src 'none'"
+asset=$(curl "${request_limits[@]}" -s "$origin/route-must-not-exist-827491" | grep -o '/k/[0-9a-f]*/site\.css' | head -1)
+header "$asset" Cache-Control | grep -q immutable
 test "$(docker exec "$name" id -u)" != 0
 docker exec "$name" nginx -t

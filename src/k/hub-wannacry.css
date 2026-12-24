@@ -1,0 +1,17 @@
+@import "./hub.css";
+/* The four tools. Their words lie on one place, so nothing moves on a pick. Without scripts all four are there. */
+.tools-four{display:grid;gap:20px}.tools-four h3{color:var(--o);margin-bottom:.1rem}.tools-four p{font-family:Txt,sans-serif;font-size:1.0625rem}.phase{color:var(--w)!important;font-weight:700}.tools-four .pick+div{margin-top:1.6rem}.tools-four p:has(.tip){margin-top:1.2rem}
+.out{margin-block:1rem;font:400 .9375rem/1.55 Mono,monospace;color:var(--dim)}.out p{font:inherit;max-width:none}.out .found{color:var(--o)!important;overflow-wrap:anywhere}.out :is(ol,ul,dl){margin:0;padding:0;list-style:none}
+.cmdline{padding-left:1.4em;text-indent:-1.4em;margin-bottom:.7rem}.cmdline::before{content:"$ ";color:var(--w)}
+.out dl{display:grid;gap:.9rem}.out dt{color:var(--w)}.out dd{margin:0;padding-left:1.4em}
+.out ol{counter-reset:n}.out ol li{counter-increment:n;padding:.45em 0 .45em 2em;border-top:2px solid var(--rule);position:relative}.out ol li::before{content:counter(n);position:absolute;left:0;color:var(--w)}
+.out pre{margin:0 0 1rem;font:inherit;overflow-x:auto}
+/* The fork: a question on top, and a line down to each answer. */
+.fork>p{border:2px solid var(--o);padding:.55em .8em;text-align:center;max-width:none}.fork ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 14px}.fork li{display:flex;flex-direction:column}.fork b{align-self:center;color:var(--w);padding:.3em .6em;position:relative}.fork li::before,.fork b::after{content:"";width:2px;height:14px;background:var(--dim);align-self:center}.fork b::after{position:absolute;left:50%;top:100%;margin-left:-1px}.fork span{flex:1;margin-top:14px;padding:.55em .8em;border:2px solid var(--rule)}
+.tools-four .box{height:min(100vw,42svh);margin-inline:-.9rem}#top .box .tip{position:absolute;color:var(--w);inset:auto 1rem 1.2rem;text-align:center}
+#top .box.over,#switch .box.over{cursor:pointer}#top .box.turn{cursor:ns-resize}
+@media(scripting:enabled){#said{display:grid;align-items:start}#said>div{grid-area:1/1}#said .mute{visibility:hidden}}
+@media(scripting:none){#said>div+div{margin-top:1.6rem}}
+@media(max-width:899px){.tools-four{display:flex;flex-direction:column}.tools-four>div:first-child{display:contents}.tools-four .pick{order:-3}.tools-four .box{order:-2;margin-block:0}.tools-four .pick+div{margin-top:0}}
+@media(max-width:599px){.tools-four .pick{gap:6px}.tools-four .pick button{flex:1 0 auto;padding-inline:6px}.out{font-size:.875rem;margin-block:.7rem}#top .box .tip{font-size:.9375rem;bottom:.4rem}}
+@media(min-width:900px){.tools-four{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:clamp(20px,3vw,56px)}.tools-four .box{height:min(74svh,46vw);min-height:460px;margin:-1.1rem -1.1rem -1.1rem 0}}

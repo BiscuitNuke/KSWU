@@ -1,0 +1,86 @@
+{
+  "/kit/": {
+    "loud": [["#live", "^\\d+,\\d{3} attacks in the last 24 hours"], ["#age", "^$"]],
+    "quiet": [["#live", "^312 attacks"], ["#age", "^$"]],
+    "stale": [["#live", "^\\d+,\\d{3} attacks"], ["#age", "Feed's stale. These are from 2 hours ago."]],
+    "empty": [["#live", "^Nothing in the last 24 hours", "\\b0\\b"], ["#age", "^$"]],
+    "gone": [["#live", "^No feed right now", "\\d"], ["#age", "^$"]]
+  },
+  "/": {
+    "loud": [["#a-h", "^\\d+ [AP]M\\. Something found my honeypot\\.$"], ["#a-text", "^It hammered my fake remote desktop for about nine hours\\.$"], ["#a-age", "^Country level, 5 min late\\. Read 3 minutes ago\\.$"], ["#hourout", "^About \\d+ [AP]M: 4,121 attacks"], ["#attack .dial", "last 24 hours"], ["#work .row:nth-child(1) div", "^23,676 attacks in the last 24 hours$"], ["#work .row:nth-child(6) div", "^489 aircraft heard today$"], ["#hosts-h", "^Four hosts, one asleep$"], ["#hosts-say", "^One is parked on purpose\\. The other three are on\\.$"]],
+    "quiet": [["#a-h", "^Quiet one\\. Only 312 so far\\.$"], ["#a-text", "^No loud scanner in the last 24 hours\\.", "hammered|nine hours"], ["#a-age", "Read 3 minutes ago"], ["#hourout", "19 attacks"], ["#work .row:nth-child(1) div", "^312 attacks in the last 24 hours$"], ["#work .row:nth-child(6) div", "^41 aircraft heard today$"], ["#hosts-h", "^Four hosts, one down$"], ["#hosts-say", "^One is parked on purpose, but one is down right now\\.$"]],
+    "stale": [["#a-h", "^The feed's asleep\\. This was the last good day\\.$"], ["#a-text", "^23,676 attacks in 24 hours"], ["#a-age", "Feed's stale. These are from 2 hours ago."], ["#attack .dial", "", "last 24 hours"], ["#work .row:nth-child(1) div", "^23,676 attacks in 24 hours, as of 2 hours ago$"], ["#work .row:nth-child(6) div", "^489 aircraft heard, as of 2 hours ago$"], ["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^Three of four were on 2 hours ago\\. I've heard nothing since\\.$", "asleep|parked|down|awake"]],
+    "empty": [["#a-h", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#attack .dial", "3,661 attacks", "last 24 hours"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"], ["#work .row:nth-child(6) div", "^314 aircraft heard, saved Dec 22, 2026$", "today"], ["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^$", "asleep|parked|down|awake"]],
+    "gone": [["#a-h", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], ["#a-text", "^22,245 attacks in 24 hours"], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#attack .dial", "3,661 attacks", "last 24 hours"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#work .row:nth-child(6) div", "saved Dec 22, 2026$", "today"], ["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^$", "asleep|parked|down|awake"]],
+    "ssh": [["#a-h", "Something found my honeypot"], ["#a-text", "^It kept going for about two hours\\.", "remote desktop for"]],
+    "bad-word": [["#a-h", "^No feed right now\\."], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"]],
+    "bad-text": [["#a-h", "^No feed right now\\."], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"]],
+    "bad-hour": [["#a-h", "^No feed right now\\."], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"]],
+    "bad-pots": [["#a-h", "^No feed right now\\."], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"]],
+    "bad-time": [["#a-h", "^No feed right now\\."], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"]],
+    "bad-short": [["#a-h", "^No feed right now\\."], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"]],
+    "no-hours": [["#a-h", "^No feed right now\\."], ["#a-age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#work .row:nth-child(1) div", "^22,245 attacks in 24 hours, saved Dec 22, 2026$"]],
+    "bad-flights": [["#work .row:nth-child(6) div", "^314 aircraft heard, saved Dec 22, 2026$"], ["#hosts-h", "^Four hosts, one down$"], ["#hosts-say", "^One is parked on purpose, but one is down right now\\.$"]],
+    "future": [["#a-h", "^The feed's asleep"], ["#a-age", "^Feed's stale\\."], ["#work .row:nth-child(6) div", "aircraft heard, as of", "today"]],
+    "down": [["#hosts-h", "^Four hosts, one down$"], ["#hosts-say", "^One is parked on purpose, but one is down right now\\.$"]],
+    "morning": [["#a-h", "^Something found my honeypot\\.$"], ["#a-text", "^It hammered my fake remote desktop for at least four hours\\.$"], ["#hourout", ": 1,655 attacks in an hour, 1,600 on remote desktop"]],
+    "ends": [["#a-h", "^\\d+ [AP]M\\. Something found my honeypot\\.$"], ["#a-text", "about three hours"], ["#hourout", ": 1,985 attacks in an hour"]],
+    "first-feed": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^Not all of them answer right now\\. Added up, they answered 75% of the last 24 hours\\.$", "asleep|parked|down|awake"]],
+    "all-on": [["#hosts-h", "^Four hosts, all awake$"], ["#hosts-say", "^All four are on right now\\.$"]],
+    "no-monitoring": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^My monitoring doesn't answer right now, so I can't say which ones are on\\.$", "asleep|parked|down|awake"]]
+  },
+  "/matrix/": {
+    "loud": [["#live", "^13 of them showed up in the last 24 hours\\. Read 3 minutes ago\\.$"], ["#seen", "^Last 24 h 13$"], ["[id='T1133'] i", "^18,381$"], ["[id='T1200'] i", "^$"], ["#TA0001 .hd p", "^18,749 in 24 h$"]],
+    "quiet": [["#live", "^6 of them showed up in the last 24 hours"], ["[id='T1133'] i", "^none$"], ["#TA0001 .hd p", "^4 in 24 h$"]],
+    "stale": [["#live", "^13 of them showed up in 24 hours, as of 2 hours ago\\. Feed's stale. These are from 2 hours ago.$", "last 24"], ["[id='T1133'] i", "^18,381$"]],
+    "empty": [["#live", "^The feed has no counts right now\\.$", "\\d"], ["[id='T1133'] i", "^$"]],
+    "gone": [["#live", "^No feed right now, so no counts\\.$", "\\d"], ["[id='T1133'] i", "^$"]],
+    "bad-time": [["#live", "^The feed has no counts right now\\.$"], ["[id='T1133'] i", "^$"]],
+    "future": [["#live", "Feed's stale\\."]]
+  },
+  "/attacks/": {
+    "loud": [["#top dl", "^attacks in the last 24 hours 23,676 sources 485 countries 60$"], ["#age", "^Country level, 5 min late\\. Read 3 minutes ago\\.$"], ["#f-h", "^One country made most of it\\.$"], ["#f-text", "^Addresses in Germany sent 17,639 of the 23,676\\.$"], ["#f-note", "^Germany is where the addresses are registered\\. It doesn't tell me who's behind them\\.$"], ["#f-more", "^And 52 more countries\\.$"], ["#d-day", "Something found my honeypot\\. It hammered my fake remote desktop for about nine hours\\.$"], ["#doors .row:nth-child(1) div", "^19,297 loudest around"], ["#g-week", "^this week$"], ["#tries", "1234 18 tries"], ["#i-h", "^Some of them get in\\.$"], ["#did", "^782 typing a command into the fake shell T1059.004 Unix Shell 405 guessing a password"]],
+    "quiet": [["#age", "Read 3 minutes ago"], ["#f-h", "^They knock from all over\\.$", "one country"], ["#f-text", "^Addresses in France sent 74 of the 312\\.$"], ["#f-more", "^And 4 more countries\\.$"], ["#d-day", "^Quiet one\\. Only 312 so far\\. No loud scanner in the last 24 hours\\.$", "hammered|found"], ["#doors .row:nth-child(1) div", "^24 loudest"], ["#did", "^13 typing a command"]],
+    "spread": [["#top dl", "47,263"], ["#f-h", "^They knock from all over\\.$"], ["#f-text", "^Addresses in the United States sent 14,022 of the 47,263\\.$"], ["#f-note", "^The United States is where"], ["#d-day", "It kept going for", "remote desktop"], ["#tries", "1234 54 tries"], ["#g-more", "^Also on the list: user, 1234567890"]],
+    "stale": [["#top dl", "attacks in 24 hours", "last 24 hours"], ["#age", "^Feed's stale\\. These are from 2 hours ago\\.$"], ["#f-h", "^One country made most of it\\.$"], ["#g-week", "^in the week up to 2 hours ago$"]],
+    "empty": [["#top dl", "^attacks in 24 hours 22,245 sources 408 countries 59$"], ["#age", "^No feed right now\\. This is a day I saved, up to Dec 22, 2026, 10:54 AM\\.$"], ["#f-text", "17,625 of the 22,245"], ["#g-week", "^in the week up to Dec 22, 2026, 10:54 AM$"], ["#traps", "^$"]],
+    "gone": [["#top dl", "22,245", "last 24 hours"], ["#age", "^No feed right now\\. This is a day I saved, up to Dec 22, 2026, 10:54 AM\\.$"], ["#f-text", "17,625 of the 22,245"]],
+    "bad-text": [["#age", "^No feed right now\\."]], "future": [["#age", "time that isn't here yet"]],
+    "no-lists": [["#top dl", "countries –$", "\\b0\\b"], ["#f-h", "^Where they knock from\\.$"], ["#f-text", "^The feed has no countries right now\\.$"], ["#g-more", "^The list is empty right now\\.$"], ["#i-h", "^If they get in, it's fake\\.$", "some of them"]],
+    "nobody-in": [["#i-h", "^Nobody got in\\.$"], ["#i-text", "^No commands in the fake shell in the last 24 hours\\.", "Some of them"]],
+    "nasty": [["#f-text", "^Addresses in <b>Nowhere</b> sent"], ["#tries", "<img src=x onerror=x\\(\\)> 30 tries </script><b>hi</b> 20 tries __proto__ 9 tries"], ["#traps", "<i>pot</i> 90,000"], ["#did", "", "<u>"]]
+  },
+  "/projects/honeypot/": {
+    "loud": [[".count", "^23,676 ?attacks in the last 24 hours$"], ["#tale", "^\\d+ [AP]M\\. Something found my honeypot\\.$"], ["#tale-more", "^It hammered my fake remote desktop for about nine hours\\.$"], ["#age", "^Country level, 5 min late\\. Read 3 minutes ago\\.$"], ["#hourout", "^About \\d+ [AP]M: 4,121 attacks"], ["#slip-h", "^A real one\\."]],
+    "quiet": [[".count", "^312 ?attacks in the last 24 hours$"], ["#tale", "^Quiet one\\. Only 312 so far\\.$"], ["#tale-more", "^No loud scanner", "hammered|nine hours"], ["#hourout", "19 attacks"]],
+    "stale": [[".count", "^23,676 ?attacks in 24 hours, as of 2 hours ago$"], ["#tale", "^The feed's asleep\\. This was the last good day\\.$"], ["#age", "Feed's stale. These are from 2 hours ago."], ["#day label", "", "last 24 hours"]],
+    "empty": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "gone": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "bad-word": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "bad-text": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "bad-hour": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "bad-pots": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "bad-time": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "bad-short": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "no-hours": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
+    "future": [["#age", "a time that isn't here yet"], ["#day label", "", "last 24 hours"]],
+    "morning": [["#tale", "^Something found my honeypot\\.$"], ["#hourout", ": 1,655 attacks in an hour, 1,600 on remote desktop"]]
+  },
+  "/projects/flight-wall/": {
+    "loud": [["[data-feed=in_range]", "^18$"], ["[data-feed=heard_today]", "^489$"], ["[data-feed=farthest_nm]", "^82 nm$"], ["[data-feed=on_board]", "^No plane right now$"], ["[data-feed=when]", "^Updated 3 minutes ago\\.$"]],
+    "quiet": [["[data-feed=in_range]", "^0$"], ["[data-feed=heard_today]", "^41$"], ["[data-feed=on_board]", "^No plane right now$"]],
+    "stale": [["[data-feed=heard_today]", "^489$"], ["[data-feed=when]", "^Feed's stale\\. These are from 2 hours ago\\.$"]],
+    "empty": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^Example flights(\\. Dimmed, I sleep in there\\.)?$"]],
+    "gone": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^Example flights(\\. Dimmed, I sleep in there\\.)?$"]],
+    "bad-flights": [["[data-feed=heard_today]", "^–$"], ["[data-feed=in_range]", "^18$"]],
+    "future": [["[data-feed=when]", "^No feed right now, so no numbers\\.$"]]
+  },
+  "/projects/raskal/": {
+    "loud": [["#lab-say", "^My monitoring has \\d of \\d checks up right now\\.$", "Down|No data"]],
+    "quiet": [["#lab-say", "^My monitoring has \\d of \\d checks up right now\\. Down: PowerEdge hosts\\. No data: Containers\\.$"]],
+    "stale": [["#lab-say", "^My monitoring had \\d of \\d checks up .* ago\\. I've heard nothing since\\.$", "right now"]],
+    "empty": [["#lab-say", "^$"]],
+    "gone": [["#lab-say", "^$"]],
+    "future": [["#lab-say", "^$"]]
+  }
+}

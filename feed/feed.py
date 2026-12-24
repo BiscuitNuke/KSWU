@@ -6,13 +6,21 @@ that file at https://ksw.dev/live.json. Nothing in the lab is exposed: this job 
 the internet only ever sees the finished file.
 
 Env:
-  PROM_URL        Prometheus base URL, e.g. http://host.docker.internal:9090 (empty = off)
+  PROM_URL        Prometheus base URL (empty = off)
   JOB_LABELS      job=Public name pairs, comma separated, e.g. "caddy=Gateway,authentik=SSO"
                   Only jobs listed here are published, under the public name.
+  PARKED          job=count pairs for machines that are off on purpose, e.g. "idrac=1". Not used with PARKED_HOSTS.
+  HOST_JOB        the job whose targets are the rack's servers (default idrac). Its targets are
+                  published as a plain list of on, off, parked or unknown, in a fixed order, with no names.
+  HOST_POWER      the metric of HOST_JOB that is 1 while a server is on (default idrac_system_power_on).
+                  A management card also answers when its server is off, so `up` can't tell. Without
+                  this metric, nothing is said about how many servers are on.
+  PARKED_HOSTS    comma list of targets of HOST_JOB that are off on purpose (optional). With it, only these
+                  count as parked, so another server that is off is down. Without it, nobody knows which
+                  one is parked, and the list of servers is not published.
   FLIGHTWALL_URL  Flight Wall base URL (empty = off). Uses GET /api/bot/now.
-  ATTACKS_URL     attackfeed public copy (empty = off), e.g.
-                  http://192.168.88.20:8094/public/attacks.json. Written to /live/attacks.json
-                  after a strict allowlist check (country, kind, counts only).
+  ATTACKS_URL     attackfeed public copy, .../public/attacks.json (empty = off). Written to
+                  /live/attacks.json after a strict allowlist check (country, kind, counts only).
   INTERVAL        seconds between runs (default 120)
   OUT             output file (default /live/live.json)
 """
@@ -29,12 +37,23 @@ ATTACKS = os.environ.get("ATTACKS_URL", "").strip()
 OUT = os.environ.get("OUT", "/live/live.json")
 OUT_ATTACKS = os.path.join(os.path.dirname(OUT) or ".", "attacks.json")
 INTERVAL = max(30, int(os.environ.get("INTERVAL", "120")))
-LABELS = {}
-for pair in os.environ.get("JOB_LABELS", "").split(","):
-    if "=" in pair:
-        job, name = pair.split("=", 1)
-        if job.strip() and name.strip():
-            LABELS[job.strip()] = name.strip()
+HOST_JOB = os.environ.get("HOST_JOB", "idrac").strip()
+HOST_POWER = os.environ.get("HOST_POWER", "idrac_system_power_on").strip()
+PARKED_HOSTS = {h.strip() for h in os.environ.get("PARKED_HOSTS", "").split(",") if h.strip()}
+
+
+def pairs(name):
+    out = {}
+    for pair in os.environ.get(name, "").split(","):
+        if "=" in pair:
+            key, value = pair.split("=", 1)
+            if key.strip() and value.strip():
+                out[key.strip()] = value.strip()
+    return out
+
+
+LABELS = pairs("JOB_LABELS")
+PARKED = {job: int(n) for job, n in pairs("PARKED").items() if n.isdigit()}
 
 
 def get(url, timeout=5):
@@ -43,20 +62,75 @@ def get(url, timeout=5):
         return json.loads(r.read().decode("utf-8", "replace"))
 
 
+def ask(query):
+    return get(PROM + "/api/v1/query?" + urllib.parse.urlencode({"query": query}))["data"]["result"]
+
+
 def prom(query):
-    data = get(PROM + "/api/v1/query?" + urllib.parse.urlencode({"query": query}))
-    return {r["metric"].get("job", ""): float(r["value"][1]) for r in data["data"]["result"]}
+    return {r["metric"].get("job", ""): float(r["value"][1]) for r in ask(query)}
+
+
+def state(on, of, parked):
+    """Off on purpose, off, and nobody answered are three different things."""
+    if not of:
+        return "nodata"
+    if on == of:
+        return "up"
+    return "parked" if of - on <= parked else "down"
 
 
 def lab():
     if not PROM or not LABELS:
         return None
-    # A job is up only if every target in it is up.
-    up = prom("min by (job) (up)")
+    on, of = prom("sum by (job) (up)"), prom("count by (job) (up)")
     day = prom("avg by (job) (avg_over_time(up[24h]))")
-    services = [{"name": name, "up": up.get(job) == 1.0, "uptime24": round(day[job] * 100, 2) if job in day else None}
-                for job, name in LABELS.items() if job in up]
-    return {"services": services, "up": sum(s["up"] for s in services), "total": len(services)}
+    rack = hosts() if HOST_JOB in LABELS and of.get(HOST_JOB) else None
+    services = []
+    for job, name in LABELS.items():
+        n, m = int(on.get(job, 0)), int(of.get(job, 0))
+        if job == HOST_JOB and m:
+            services.append(servers(name, rack, m, n, day.get(job)))
+            continue
+        off = PARKED.get(job, 0)
+        s = state(n, m, off)
+        services.append({"name": name, "up": s in ("up", "parked"), "state": s, "on": n, "of": m,
+                         "parked": min(m - n, off),
+                         "uptime24": round(day[job] * 100, 2) if job in day else None})
+    out = {"services": services, "up": sum(s["up"] for s in services), "total": len(services)}
+    if rack and PARKED_HOSTS:   # without the names nobody knows which one is parked
+        out["hosts"] = rack
+    return out
+
+
+def servers(name, rack, of, answers, day):
+    """The rack's servers as one line. Counted by their power, not by their management cards."""
+    if not rack:
+        return {"name": name, "up": answers == of, "uptime24": round(day * 100, 2) if day is not None else None}
+    on, unknown = rack.count("on"), rack.count("unknown")
+    # A name beats a number. A number can't tell the parked server from one that just failed.
+    parked = rack.count("parked") if PARKED_HOSTS else min(rack.count("off"), PARKED.get(HOST_JOB, 0))
+    # A card that doesn't answer is no outage: nobody knows if its server is on.
+    s = "nodata" if unknown == of else "down" if on + parked + unknown < of else "unknown" if unknown else state(on, of, parked)
+    return {"name": name, "up": s in ("up", "parked"), "state": s, "on": on, "of": of, "parked": parked,
+            "unknown": unknown, "uptime24": power_day()}
+
+
+def power_day():
+    """The share of the last 24 hours that the servers were on, for all of them together."""
+    job = '{job="%s"}[24h]' % HOST_JOB
+    rows = ask("sum(sum_over_time(%s%s)) / sum(count_over_time(up%s))" % (HOST_POWER, job, job))
+    return round(min(1.0, float(rows[0]["value"][1])) * 100, 2) if rows else None
+
+
+def hosts():
+    """The rack's servers as a list of on, off, parked or unknown. The order is fixed, the names stay here.
+    Unknown: its card doesn't answer. For a parked one that is part of the plan, as it may be unplugged."""
+    power = {r["metric"].get("instance", ""): float(r["value"][1]) for r in ask('%s{job="%s"}' % (HOST_POWER, HOST_JOB))}
+    if not power:
+        return None
+    names = sorted(r["metric"].get("instance", "") for r in ask('up{job="%s"}' % HOST_JOB))
+    return ["on" if power.get(name) == 1.0 else "parked" if name in PARKED_HOSTS else "off" if name in power else "unknown"
+            for name in names[:16]]
 
 
 def alt_band(alt):
@@ -77,8 +151,7 @@ def flights():
         "in_range": int(d.get("aircraft") or 0),
         "heard_today": int(today.get("heard") or 0),
         "farthest_nm": int(today["far_nm"]) if today.get("far_nm") else None,
-        "board_on": bool(d.get("active")),
-        # Only the type and a rounded altitude. No callsign, position, or distance.
+        # Only the type and a rounded altitude. No callsign, position, or distance. Nothing says if the board is on, as it is off when nobody is home.
         "on_board": {"type": sign.get("type_name") or sign.get("type"), "alt_ft": alt_band(sign.get("alt"))}
         if sign and (sign.get("type_name") or sign.get("type")) else None,
     }
