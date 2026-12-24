@@ -16,7 +16,7 @@ function Message({ from, say }: { from: string; say: Say }) {
  *  Without scripts it is the whole day, one under the other. With them it goes on one plug at a time. */
 export function Channel() {
     return <Fig n={1} title="# house" note="sample day"><div className="day">
-        <ul className="plugs" id="plugs" aria-label="What's plugged in">{day.map(p => <li key={p.id} data-plug={p.id}><b>{p.name}</b>{p.cmd && <code>{p.cmd}</code>}<p>{p.what}</p><i className="lead" aria-hidden="true"><i /></i></li>)}</ul>
+        <ul className="plugs" id="plugs" aria-label="What's plugged in">{day.map(p => <li key={p.id} data-plug={p.id}><b>{p.name}</b>{p.cmd && <code>{p.cmd}</code>}<p>{p.what}</p><i className="cable" aria-hidden="true"><i /></i></li>)}</ul>
         <p id="plugged" hidden />
         <div className="chan"><ol id="log">{day.flatMap(p => p.says.map((s, i) => <Message key={p.id + i} from={p.id} say={s} />))}</ol>
             <p className="send" id="send" hidden><span id="typed" /><button className="btn" type="button" id="then">And then?</button></p></div>

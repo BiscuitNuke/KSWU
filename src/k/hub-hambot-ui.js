@@ -18,7 +18,7 @@ function to(n) {
   glide(news, down()); if (n && n < at) log.scrollTop = log.scrollHeight;
 }
 // First the lead lights up and the message runs through it, then the channel has it.
-const run = n => { clearTimeout(wait); const lead = plugs[n].querySelector(".lead"), dot = lead.firstElementChild; if (calm || n <= at || !lead.offsetWidth) return to(n); dot.animate({ transform: ["translateX(0)", `translateX(${lead.offsetWidth - dot.offsetWidth}px)`], opacity: [1, 1] }, { duration: 240, easing: "ease-in" }); wait = setTimeout(to, 200, n); };
+const run = n => { clearTimeout(wait); const cable = plugs[n].querySelector(".cable"), dot = cable.firstElementChild; if (calm || n <= at || !cable.offsetWidth) return to(n); dot.animate({ transform: ["translateX(0)", `translateX(${cable.offsetWidth - dot.offsetWidth}px)`], opacity: [1, 1] }, { duration: 240, easing: "ease-in" }); wait = setTimeout(to, 200, n); };
 buttons.forEach((b, i) => { b.addEventListener("click", () => run(i)); b.addEventListener("keydown", e => { const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!by) return; e.preventDefault(); const n = (i + by + buttons.length) % buttons.length; buttons[n].focus(); run(n); }); });
 then.addEventListener("click", () => run((at + 1) % names.length));
 for (const b of answers) b.addEventListener("click", () => { answer.textContent = ask.dataset[b.dataset.ask]; answer.hidden = false; ask.hidden = true; answer.tabIndex = -1; answer.focus({ preventScroll: true }); down(); });
