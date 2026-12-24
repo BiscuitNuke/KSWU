@@ -1,18 +1,18 @@
 @import "./hub.css";
 /* The drawing beside the list. A number lights its place on the truck and its line in the list. */
-.sheet{display:grid;gap:18px}.sheet .plan{position:relative;aspect-ratio:1570/1070}.sheet .plan img{position:absolute;left:5.732%;top:12.15%;width:89.172%;height:auto;transition:opacity .2s}
-.sheet svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;--r:31px;--type:32px}.sheet svg *{transition:opacity .2s,fill .12s,stroke .12s}
-.lead,.mark{fill:none;stroke:var(--o);stroke-width:2.6px}.mark{stroke-width:1.6px}.tack{fill:var(--o)}.knob{r:var(--r);fill:var(--k);stroke:var(--o);stroke-width:3px}.hit{r:calc(var(--r)*1.45);fill:transparent}
-.sheet svg text{font:700 var(--type) Mono,monospace;fill:var(--w);text-anchor:middle}.sheet a{cursor:pointer}.sheet a:hover .knob,.sheet a.on .knob{fill:var(--o)}.sheet a:hover text,.sheet a.on text{fill:var(--k)}.sheet a:focus-visible{outline:3px solid var(--w);outline-offset:4px}
-.sheet.picked .plan img{opacity:.42}.sheet.picked svg g>g:not(.on){opacity:.3}.sheet svg .on .mark{stroke:var(--w);stroke-width:5px;fill:#f2850d66}.sheet svg .on .lead{stroke:var(--w);stroke-width:4px}.sheet svg .on .tack{fill:var(--w)}
-.sheet table{width:100%;border-collapse:collapse;font-size:.875rem;line-height:1.45}.sheet :is(td,th){text-align:left;vertical-align:top;padding:8px 12px 8px 0;font-weight:400}.sheet thead th{color:var(--dim);font-size:.8125rem;text-transform:uppercase;border-bottom:2px solid var(--o)}.sheet tbody tr{border-bottom:1px solid var(--rule)}.sheet tbody th{color:var(--w)}.sheet td:first-child{color:var(--o);width:3.4em;padding-left:8px}.sheet td{color:var(--dim)}
-.sheet tr:target,.sheet tr.on{background:var(--o)}.sheet :is(tr:target,tr.on)>*{color:var(--k)}.sheet[data-js] tr:target:not(.on){background:none}.sheet[data-js] tr:target:not(.on) td{color:var(--dim)}.sheet[data-js] tr:target:not(.on) :is(th,td:first-child){color:var(--o)}
-@media(hover:hover){.sheet[data-js] tr[data-n]{cursor:pointer}.sheet[data-js] tr[data-n]:not(.on):hover{background:#241b13}}
+.manual{display:grid;gap:18px}.manual .plan{position:relative;aspect-ratio:1570/1070}.manual .plan img{position:absolute;left:5.732%;top:12.15%;width:89.172%;height:auto;transition:opacity .2s}
+.manual svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;--r:31px;--type:32px}.manual svg *{transition:opacity .2s,fill .12s,stroke .12s}
+.leash,.mark{fill:none;stroke:var(--o);stroke-width:2.6px}.mark{stroke-width:1.6px}.tack{fill:var(--o)}.knob{r:var(--r);fill:var(--k);stroke:var(--o);stroke-width:3px}.hit{r:calc(var(--r)*1.45);fill:transparent}
+.manual svg text{font:700 var(--type) Mono,monospace;fill:var(--w);text-anchor:middle}.manual a{cursor:pointer}.manual a:hover .knob,.manual a.on .knob{fill:var(--o)}.manual a:hover text,.manual a.on text{fill:var(--k)}.manual a:focus-visible{outline:3px solid var(--w);outline-offset:4px}
+.manual.picked .plan img{opacity:.42}.manual.picked svg g>g:not(.on){opacity:.3}.manual svg .on .mark{stroke:var(--w);stroke-width:5px;fill:#f2850d66}.manual svg .on .leash{stroke:var(--w);stroke-width:4px}.manual svg .on .tack{fill:var(--w)}
+.manual table{width:100%;border-collapse:collapse;font-size:.875rem;line-height:1.45}.manual :is(td,th){text-align:left;vertical-align:top;padding:8px 12px 8px 0;font-weight:400}.manual thead th{color:var(--dim);font-size:.8125rem;text-transform:uppercase;border-bottom:2px solid var(--o)}.manual tbody tr{border-bottom:1px solid var(--rule)}.manual tbody th{color:var(--w)}.manual td:first-child{color:var(--o);width:3.4em;padding-left:8px}.manual td{color:var(--dim)}
+.manual tr:target,.manual tr.on{background:var(--o)}.manual :is(tr:target,tr.on)>*{color:var(--k)}.manual[data-js] tr:target:not(.on){background:none}.manual[data-js] tr:target:not(.on) td{color:var(--dim)}.manual[data-js] tr:target:not(.on) :is(th,td:first-child){color:var(--o)}
+@media(hover:hover){.manual[data-js] tr[data-n]{cursor:pointer}.manual[data-js] tr[data-n]:not(.on):hover{background:#241b13}}
 #told{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .block{display:flex;flex-wrap:wrap;gap:4px 1.6rem;margin:14px 0 0;font-size:.8125rem;line-height:1.5}.block dt{color:var(--dim);text-transform:uppercase}.block dd{margin:0;color:var(--w)}
 /* On a phone the drawing stays while the list goes by below it, so a number and its line are both in view. */
-@media(max-width:699px){.sheet svg{--r:74px;--type:76px}.sheet .draw{position:sticky;top:0;z-index:1;background:var(--k);margin:-.9rem -.9rem 0;padding:.9rem .9rem .5rem}.sheet tbody tr{scroll-margin-top:calc((100vw - var(--pad)*2)*.68 + 1.6rem)}.sheet td:first-child{width:2em}.lead{stroke-width:4px}.mark{stroke-width:2.6px}}
-@media(min-width:1100px){.sheet{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;column-gap:clamp(20px,2.4vw,44px)}}
+@media(max-width:699px){.manual svg{--r:74px;--type:76px}.manual .draw{position:sticky;top:0;z-index:1;background:var(--k);margin:-.9rem -.9rem 0;padding:.9rem .9rem .5rem}.manual tbody tr{scroll-margin-top:calc((100vw - var(--pad)*2)*.68 + 1.6rem)}.manual td:first-child{width:2em}.leash{stroke-width:4px}.mark{stroke-width:2.6px}}
+@media(min-width:1100px){.manual{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;column-gap:clamp(20px,2.4vw,44px)}}
 /* The button for the hood lies below the truck, inside its box. */
 .hub .hood{position:absolute;z-index:2;right:var(--pad);bottom:clamp(14px,3vh,34px);display:flex;align-items:center;gap:1rem;color:var(--w);margin:0}.hub .hood .btn{color:var(--w);box-shadow:inset 0 0 0 2px var(--o)}
 /* The truck is long and low, so its nose fits under the slant. */

@@ -1,7 +1,7 @@
 // What the Baja page does without the 3D: a number on the drawing lights its place on the truck and its line in the list.
 import { $, $$, ksw, say } from "./hub-ui.js";
 
-const sheet = $(".sheet"), all = $$(".sheet [data-n]"), lines = $$(".sheet tr[data-n]"), told = $("#told"); sheet.dataset.js = "";
+const sheet = $(".manual"), all = $$(".manual [data-n]"), lines = $$(".manual tr[data-n]"), told = $("#told"); sheet.dataset.js = "";
 const pick = (n, from) => {
   const row = lines.find(r => r.dataset.n === n); if (!row) return; const off = from && row.classList.contains("on");   // the same number again puts it out
   for (const e of all) { const on = !off && e.dataset.n === n; e.classList.toggle("on", on); if (e.matches("a")) on ? e.setAttribute("aria-current", "true") : e.removeAttribute("aria-current"); }

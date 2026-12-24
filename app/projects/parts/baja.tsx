@@ -25,15 +25,15 @@ const marks: Record<number, { d: string; at: [number, number]; to: [number, numb
 /** My drawing of the truck, and what the numbers on it are. Without scripts a number is a link to its line in the list. */
 export function Sheet() {
     const { block, items } = getProject("baja")!.sheet!, balloons = items.filter(i => i.n);
-    return <Fig n={1} title="Subaru Baja Turbo" note="Drawn simple on purpose."><div className="sheet">
+    return <Fig n={1} title="Subaru Baja Turbo" note="Drawn simple on purpose."><div className="manual">
         <div className="draw"><div className="plan">
             <img src="/projects/baja/lines.svg" alt="Line drawing of my 2005 Subaru Baja from the front left, with numbers on the hood scoop, the lights, the tires and the bed." width={1400} height={880} loading="lazy" />
             <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}>
-                <g aria-hidden="true">{balloons.map(({ n }) => { const { at, to, d } = marks[n!]; return <g key={n} data-n={n}><path className="lead" d={`M${at} ${to}`} /><path className="mark" d={d} transform={PHOTO} /><circle className="tack" cx={to[0]} cy={to[1]} r="7" /></g>; })}</g>
+                <g aria-hidden="true">{balloons.map(({ n }) => { const { at, to, d } = marks[n!]; return <g key={n} data-n={n}><path className="leash" d={`M${at} ${to}`} /><path className="mark" d={d} transform={PHOTO} /><circle className="tack" cx={to[0]} cy={to[1]} r="7" /></g>; })}</g>
                 {balloons.map(({ n, name }) => { const [x, y] = marks[n!].at; return <a key={n} href={`#item-${n}`} data-n={n} aria-label={`${n}, ${name}`}><circle className="hit" cx={x} cy={y} /><circle className="knob" cx={x} cy={y} /><text x={x} y={y} dy=".36em">{n}</text></a>; })}
             </svg>
         </div></div>
-        <div className="list"><table><thead><tr><th scope="col">Item</th><th scope="col">Nomenclature</th><th scope="col">Note</th></tr></thead>
+        <div className="items"><table><thead><tr><th scope="col">Item</th><th scope="col">Nomenclature</th><th scope="col">Note</th></tr></thead>
             <tbody>{items.map(i => <tr key={i.name} id={i.n ? `item-${i.n}` : undefined} data-n={i.n}><td>{i.n ?? "–"}</td><th scope="row">{i.name}</th><td>{i.note}</td></tr>)}</tbody></table>
             <p id="told" aria-live="polite" /><dl className="block">{block.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
     </div></Fig>;

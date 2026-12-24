@@ -89,7 +89,7 @@ function shapes() {
   // The opening under it: dark inside, with a ledge and two lights.
   add("void", 12, 3, (u, v) => { const y = mix(0.375, 0.53, v), x = (u * 2 - 1) * 0.44; return [x, y, ahead(x, 0.5) - 0.13]; }); for (const [y, h] of [[0.516, 0], [0.392, 0]]) add("black", 12, 1, (u, v) => { const x = (u * 2 - 1) * mouth(y); return front(x, y + h, mix(0.004, -0.13, v)); }); both("black", 1, 6, (u, v) => { const y = mix(0.39, 0.516, v); return front(mouth(y), y, -0.13 * u); });
   // Behind the grille and the lights: what you see when the hood is up.
-  both("paint", 26, 18, (u, v) => { const t = mix(asin(0.806 / broad(0.8)), P / 2, u), q = edge(t), y = mix(0.716, q[1], v), p = dent(broad(y) * sin(min(t, reach(y))), y), k = smooth(0.6, 1, v); return [mix(p[0], q[0], k), y, mix(p[2], q[2], k)]; });
+  both("paint", 26, 18, (u, v) => { const t = mix(asin(0.806 / broad(0.8)), P / 2, u), q = edge(t), y = mix(0.716, q[1], v), at = y => dent(broad(y) * sin(min(t, reach(y))), y), p = at(y), e = at(q[1]), k = smooth(0.6, 1, v); return [p[0] + (q[0] - e[0]) * k, y, p[2] + (q[2] - e[2]) * k]; });
   both("under", 10, 1, (u, v) => { const y = mix(0.36, 0.8, u), [x, , z] = front(broad(y) * sin(reach(y)), y); return [x - 0.25 * v, y, z]; });
   const lampOut = round([[0.434, 0.722], [0.44, 0.762], [0.462, 0.798], [0.498, 0.838], [0.55, 0.868], [0.62, 0.882], [0.7, 0.888], [0.785, 0.886], [0.812, 0.868], [0.815, 0.81], [0.808, 0.755], [0.796, 0.722], [0.7, 0.714], [0.55, 0.713]], 2);
   for (const m of [q => q, mirror]) {
