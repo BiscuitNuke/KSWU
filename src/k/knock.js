@@ -26,15 +26,15 @@ const rest = (all, shown, one, many) => { const k = all - shown; return k > 0 ? 
 /** The line under the number of a door: when it was at its loudest. */
 function busy(hours, end, k) { const mine = hours.map(h => h[k]), most = Math.max(...mine); return most ? `loudest around ${clock(end)[mine.indexOf(most)]}` : "nobody tried it"; }
 /** 24 blocks for one door, from 0 to 1. The root of the share, so that a loud hour doesn't hide the other 23. @returns {number[]} */
-const strip = (hours, k) => { const mine = hours.map(h => h[k]), most = Math.max(1, ...mine); return mine.map(x => x ? +(0.16 + 0.84 * Math.sqrt(x / most)).toFixed(2) : 0); };
+const strip = (hours, k) => { const mine = hours.map(h => h[k]), most = Math.max(1, ...mine); return mine.map(x => x ? +(0.16 + 0.84 * Math.sqrt(x / most)).toFixed(2) : 0.07); };
 /** What kind of day it was, in the words of Home. An old day only gets a line if something loud was in it. */
 const kind = (day, is) => { if (is !== "live" && !flood(day.hours)) return ""; const s = story(day, "live"); return `${s.title} ${s.text}`.trim(); };
-/** What each ATT&CK label counts, in words. The first two always come first, then the ones with the most hits. */
+/** What each ATT&CK label counts, in words. The ones with the most hits come first. */
 const DID = { "T1110.001": "guessing a password", "T1059.004": "typing a command into the fake shell", T1105: "pulling down more of their tools", T1082: "checking what the box is", T1083: "looking around the files", T1057: "listing what else is running", "T1003.008": "reading the password hashes", "T1564.001": "hiding files in a temp folder", "T1098.004": "leaving their own SSH key", "T1053.003": "adding a cron job, so it comes back", "T1496.001": "mentioning a miner", T1098: "changing the password" };
 /** What they did inside. @returns {{ title: string, text: string, list: [string, string, number][] }} */
 function inside({ seen, family }, is) {
   const when = is === "live" ? "the last 24 hours" : "those 24 hours"; if (!seen) return { title: "If they get in, it's fake.", text: "The feed has no word on what they did in there right now.", list: [] };
-  const ids = Object.keys(DID).filter(id => seen[id]), list = [...ids.slice(0, 2).filter(id => /^T1(110|059)/.test(id)), ...ids.filter(id => !/^T1(110|059)/.test(id)).sort((a, b) => seen[b] - seen[a])].slice(0, 6).map(id => [id, DID[id], seen[id]]);
+  const list = Object.keys(DID).filter(id => seen[id]).sort((a, b) => seen[b] - seen[a]).slice(0, 6).map(id => [id, DID[id], seen[id]]);
   return seen["T1059.004"] ? { title: "Some of them get in.", text: `Into the fake one. The shell answers, the files look right, and none of it goes anywhere.${family ? ` The last malware I got out of it was ${family}.` : ""}`, list } : { title: "Nobody got in.", text: `No commands in the fake shell in ${when}. If they do get in, it answers, the files look right, and none of it goes anywhere.`, list };
 }
 /** The traps by name, with the most hits first. */

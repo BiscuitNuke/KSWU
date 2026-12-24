@@ -14,7 +14,7 @@ export const globe = land => {
   const dots = new T.BufferGeometry(); dots.setAttribute("position", new T.Float32BufferAttribute(spots, 3));
   const ground = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 }, low: { value: 0 } },
     vertexShader: "uniform float px;varying float f,z;void main(){vec4 q=modelViewMatrix*vec4(position,1.);f=smoothstep(-.02,.3,dot(normalize(normalMatrix*position),normalize(-q.xyz)));gl_Position=projectionMatrix*q;z=px*.0165/-q.z*(.5+.5*f);gl_PointSize=z+1.;}",
-    fragmentShader: "uniform float low;varying float f,z;void main(){float d=length(gl_PointCoord-.5)*(z+1.);float a=smoothstep(z*.5+.5,z*.5-.5,d);if(a<.02)discard;gl_FragColor=vec4(vec3(.95,.52,.05)*mix(1.,.42,low),(.3+.7*f)*a);}" }); g.add(new T.Points(dots, ground));
+    fragmentShader: "uniform float low;varying float f,z;void main(){float d=length(gl_PointCoord-.5)*(z+1.);float a=smoothstep(z*.5+.5,z*.5-.5,d);if(a<.02)discard;gl_FragColor=vec4(vec3(.95,.52,.05)*mix(1.,.42,low),(.3+.7*f)*a);}" }); const land3 = new T.Points(dots, ground); land3.renderOrder = 1; g.add(land3);
   // A thin edge, only where the page behind it is black. On orange the dark ball has an edge of its own.
   const rim = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.BackSide, uniforms: { cut: { value: new T.Vector2(0, 0) } }, vertexShader: "varying vec3 n,v;void main(){vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-q.xyz;gl_Position=projectionMatrix*q;}", fragmentShader: "uniform vec2 cut;varying vec3 n,v;void main(){float e=abs(dot(normalize(n),normalize(v)));if(gl_FragCoord.y>cut.x+cut.y*gl_FragCoord.x)discard;gl_FragColor=vec4(.95,.52,.05,smoothstep(0.,.05,e));}" }); g.add(new T.Mesh(new T.SphereGeometry(1.008, 96, 64), rim));
 
@@ -25,16 +25,16 @@ export const globe = land => {
 
   /* The lines and the hits. Each is a ribbon that always faces the eye, drawn in one go for all of them. */
   const SEG = 48, strip = [], idx = []; for (let i = 0; i <= SEG; i++) strip.push(i / SEG, -1, 0, i / SEG, 1, 0); for (let i = 0; i < SEG; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-  const view = { value: new T.Vector2(1, 1) }, bow = "vec3 at(float u){float o=acos(clamp(dot(a,home),-1.,1.));vec3 p=(sin((1.-u)*o)*a+sin(u*o)*home)/max(.001,sin(o));return p*(1.005+(.03+.085*o)*sin(3.14159*u)+.045*smoothstep(.9,1.,u));}";
+  const view = { value: new T.Vector2(1, 1) }, bow = "vec3 at(float u){float o=acos(clamp(dot(a,home),-1.,1.));vec3 p=(sin((1.-u)*o)*a+sin(u*o)*home)/max(.001,sin(o));return p*(1.005+(.03+.06*o)*sin(3.14159*u)+.045*smoothstep(.9,1.,u));}";
   const ribbons = (many, width, more, fragment) => { const q = new T.InstancedBufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(strip, 3)); q.setIndex(idx); q.instanceCount = many; const a = new T.InstancedBufferAttribute(new Float32Array(many * 3).fill(0.6), 3), b = new T.InstancedBufferAttribute(new Float32Array(many * 2), 2); q.setAttribute("a", a); q.setAttribute("b", b);
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, uniforms: { home: { value: home }, view, width: { value: width }, ...more }, fragmentShader: fragment, vertexShader: "attribute vec3 a;attribute vec2 b;uniform float width;uniform vec3 home;uniform vec2 view;varying float s,k,c;" + bow + "void main(){s=position.x;k=b.x;c=b.y;vec4 p=projectionMatrix*modelViewMatrix*vec4(at(s),1.),q=projectionMatrix*modelViewMatrix*vec4(at(s+(s<.5?.02:-.02)),1.);vec2 d=(q.xy/q.w-p.xy/p.w)*view;d=length(d)>1e-4?normalize(d):vec2(1.,0.);p.xy+=vec2(-d.y,d.x)/view*position.y*width*p.w;gl_Position=p;}" });
-    const o = new T.Mesh(q, m); o.frustumCulled = false; g.add(o); return { o, a, b, u: m.uniforms }; };
+    const o = new T.Mesh(q, m); o.frustumCulled = false; o.renderOrder = 2; g.add(o); return { o, a, b, u: m.uniforms }; };
   // One line for each country, stronger the more it sent. Light runs along them while the page scrolls.
   const lines = ribbons(MOST, 1.7, { run: { value: 0 }, glow: { value: 0 }, all: { value: 1 } }, "uniform float run,glow,all;varying float s,k,c;void main(){float d=fract(s-run+c*.618)-.5,p=exp(-d*d*180.)*glow,a=k*mix(.75,1.,s)*all+p*step(.01,k)*all*.7;if(a<.01)discard;gl_FragColor=vec4(1.,.957,.9,min(1.,a));}");
   const FLY = 1150, POOL = 40, hits = ribbons(POOL, 3, { t: { value: 0 } }, `uniform float t;varying float s,k,c;void main(){float h=(t-k)/${FLY}.*1.35,a=step(s,h)*smoothstep(h-.35,h,s);if(a<.01)discard;gl_FragColor=vec4(1.,.957,.9,a);}`); for (let i = 0; i < POOL; i++) hits.b.setX(i, -1e6); let slot = 0, lands = -1;
   // The bars, one for each country, all on one scale. On the first view they are only the dots that the lines start from.
   const M = new T.Matrix4(), d = new T.Group(), color = new T.Color(), cream = new T.Color(WARM), amber = new T.Color(ORANGE), bars = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 14).translate(0, 0.5, 0), flat("#ffffff"), MOST), UP = v3(0, 1, 0); bars.frustumCulled = false; g.add(bars);
-  const one = new T.Mesh(lines.o.geometry.clone(), lines.o.material.clone()); one.geometry.instanceCount = 1; one.frustumCulled = false; one.visible = false; one.material.uniforms.view = view; one.material.uniforms.width.value = 2.4; g.add(one);   // the line of the country that is picked
+  const one = new T.Mesh(lines.o.geometry.clone(), lines.o.material.clone()); one.geometry.instanceCount = 1; one.frustumCulled = false; one.visible = false; one.renderOrder = 3; one.material.uniforms.view = view; one.material.uniforms.width.value = 2.4; g.add(one);   // the line of the country that is picked
 
   let list = [], known = {}, seen = null, time = 0;
   const fill = () => {
