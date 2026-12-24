@@ -10,7 +10,7 @@ export function Hood() {
 }
 
 /* The lines come from my photo, 1200 x 1600. The marks below are in the pixels of that photo, and PHOTO puts them on the lines.
-   The numbers stand on the sheet, which is a little larger than the lines. */
+   A number stands at the end of its line, `at`. The buttons have the same places in hub-baja.css. */
 const VIEW = { x: -90, y: -130, w: 1570, h: 1070 }, PHOTO = "translate(0 -521.07) scale(1.2289)";
 const marks: Record<number, { d: string; at: [number, number]; to: [number, number] }> = {
     1: { at: [290, 130], to: [470, 315], d: "M313 680 345 671 425 667 495 680 503 687 490 692 340 685Z" },
@@ -28,13 +28,13 @@ export function Sheet() {
     return <Fig n={1} title="Subaru Baja Turbo" note="Drawn simple on purpose."><div className="manual">
         <div className="draw"><div className="plan">
             <img src="/projects/baja/lines.svg" alt="Line drawing of my 2005 Subaru Baja from the front left, with numbers on the hood scoop, the lights, the tires and the bed." width={1400} height={880} loading="lazy" />
-            <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}>
-                <g aria-hidden="true">{balloons.map(({ n }) => { const { at, to, d } = marks[n!]; return <g key={n} data-n={n}><path className="leash" d={`M${at} ${to}`} /><path className="mark" d={d} transform={PHOTO} /><circle className="tack" cx={to[0]} cy={to[1]} r="7" /></g>; })}</g>
-                {balloons.map(({ n, name }) => { const [x, y] = marks[n!].at; return <a key={n} href={`#item-${n}`} data-n={n} aria-label={`${n}, ${name}`}><circle className="hit" cx={x} cy={y} /><circle className="knob" cx={x} cy={y} /><text x={x} y={y} dy=".36em">{n}</text></a>; })}
+            <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} aria-hidden="true">
+                {balloons.map(({ n }) => { const { at, to, d } = marks[n!]; return <g key={n} data-n={n}><path className="leash" d={`M${at} ${to}`} /><path className="mark" d={d} transform={PHOTO} /><circle className="tack" cx={to[0]} cy={to[1]} r="7" /></g>; })}
             </svg>
-        </div></div>
+            {balloons.map(({ n, name }) => <a key={n} href={`#item-${n}`} data-n={n} aria-label={`${n}, ${name}`}><span className="knob">{n}</span></a>)}
+        </div><p id="told" aria-live="polite" /></div>
         <div className="items"><table><thead><tr><th scope="col">Item</th><th scope="col">Nomenclature</th><th scope="col">Note</th></tr></thead>
             <tbody>{items.map(i => <tr key={i.name} id={i.n ? `item-${i.n}` : undefined} data-n={i.n}><td>{i.n ?? "–"}</td><th scope="row">{i.name}</th><td>{i.note}</td></tr>)}</tbody></table>
-            <p id="told" aria-live="polite" /><dl className="block">{block.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+            <dl className="block">{block.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
     </div></Fig>;
 }
