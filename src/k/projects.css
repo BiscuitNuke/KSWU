@@ -1,7 +1,7 @@
 /* The list of projects. The rows are the shared ones, so only the filter and the end of a row are here. */
 /* The first word is 8.1 times as wide as the type is high. On a phone and a tablet it fills the line exactly, with the same margin on both sides. */
 #top h1{font-size:min((100vw - 2*var(--pad))/8.12,8rem)}#top .stack>p{max-width:46ch}#top .lead{padding-block:clamp(28px,4vw,64px) calc(var(--rise)*.75 + .6rem)}#work .sec{padding-top:clamp(16px,1.6vw,32px)}
-/* The filter says how many there are, so the headline is only for a screen reader. */#w-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#work .why{margin-top:0;max-width:none}.tip{font-weight:700;color:var(--w)}@media(hover:none){.tip.mouse{display:none}}
+/* The filter says how many there are, so the headline is only for a screen reader. */#w-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#work .why{margin-top:0;max-width:none}.tip{font-weight:700;color:var(--w)}@media(hover:none){.tip.mouse{display:none}}
 .sift{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:1rem}.pick small{font:400 .875rem Mono,monospace;margin-left:.3em}#shown{font:400 .875rem/1.4 Mono,monospace;min-height:1.4em}
 .rows{margin-top:1.2rem}.rows .row:focus-visible{position:relative;z-index:1}
 /* The status leads. What kind of thing it is, and since when, comes after it. */
