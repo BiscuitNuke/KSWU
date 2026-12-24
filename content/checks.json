@@ -19,7 +19,7 @@
     "id": "attacks",
     "state": "pass",
     "claim": "The attack numbers add up",
-    "result": "64,277 in 24 hours, country level only.",
+    "result": "63,869 in 24 hours, country level only.",
     "command": "curl -s https://ksw.dev/attacks.json",
     "checked": "2026-12-24"
   },
@@ -33,11 +33,11 @@
   },
   {
     "id": "same",
-    "state": "fail",
+    "state": "pass",
     "claim": "Same source, same bytes",
-    "result": "Built in two folders. 119 files are the same, 100 files of the old pages aren't.",
+    "result": "Built in two folders, 234 files, no difference.",
     "command": "npm run same",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "id": "signed",
