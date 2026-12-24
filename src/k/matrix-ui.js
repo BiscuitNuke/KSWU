@@ -17,9 +17,9 @@ const fits = c => show === "all" || (show === "seen" ? !!seen[c.id] : KINDS.incl
 const draw = (what, tactic) => {
   show = what; let shown = 0;
   for (const c of cells) { c.li.hidden = !fits(c); if (c.li.hidden) c.box.open = false; else shown++; }
-  for (const t of tacs) { const many = t.querySelectorAll("li:not([hidden])").length, o = pick.querySelector(`[value="${t.id}"]`); o.disabled = !many; t.toggleAttribute("data-off", !many || !!tactic && t.id !== tactic); }
+  for (const t of tacs) { const many = t.querySelectorAll("li:not([hidden])").length, o = pick.querySelector(`[value="${t.id}"]`); o.disabled = !many; t.toggleAttribute("data-off", !many || !!tactic && t.id !== tactic); t.toggleAttribute("data-none", !many); }
   pick.value = tactic; for (const id of KINDS) at(id).ariaPressed = id === show;
-  const name = !KINDS.includes(show) && at(show).querySelector("h4").firstChild.data;
+  at("matrix").toggleAttribute("data-some", show !== "all"); const name = !KINDS.includes(show) && at(show).querySelector("h4").firstChild.data;
   $("#shown").textContent = show === "all" ? "" : `Showing ${shown} of ${cells.length}${name ? `, the ones that ${name} covers` : ""}.`;
 };
 const filter = id => { draw(id, id === "all" ? first : ""); };
@@ -81,7 +81,7 @@ follow("/attacks.json", 60000, d => {
   }
   for (const t of tacs) { const mine = cells.filter(c => c.tac === t && c.panel.querySelector("[data-feed]")), all = mine.reduce((a, c) => a + (seen[c.id] || 0), 0); t.querySelector(".hd p").textContent = !mine.length ? "" : `${all ? n(all) : "none"} in 24 h`; }
   const many = Object.keys(seen).length, b = at("seen"); b.disabled = !many; b.querySelector("small").textContent = many;
-  $("#live").textContent = `${n(many)} of them came in ${when}. ${old || `Read ${ago(last.end)}.`}`; if (show === "seen") draw("seen", pick.value);
+  $("#live").textContent = `${n(many)} of them showed up ${when}. ${old || `Read ${ago(last.end)}.`}`; if (show === "seen") draw("seen", pick.value);
 });
 
 /* ── Commands ────────────────────────────────────────────── */

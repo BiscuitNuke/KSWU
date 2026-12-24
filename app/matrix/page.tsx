@@ -34,14 +34,14 @@ export default function Matrix() {
     return <Page path="/matrix/" script="matrix-ui" css="matrix" sections={[["What they try", "#top"], ["The matrix", "#matrix"], ["What's in the way", "#controls"], ["How to read it", "#read"]]} skip={["Skip to the matrix", "#matrix"]}>
         <Ld data={trail(["ATT&CK matrix", "/matrix/"])} />
         <Opening>
-            <h1><span className="nb">What they try.</span> <span className="nb">What stops it.</span></h1>
+            <h1><span>What they try.</span> <span>What stops it.</span></h1>
             <p>This is my whole setup on one ATT&amp;CK matrix. The counts are real attacks on <a href="/attacks/">my honeypot</a> from the last 24 hours. &quot;Caught&quot; means something raises an alert, and &quot;stopped&quot; means there&apos;s a control in front of my real servers. Tap any technique for the details.</p>
             <dl className="num"><div><dt>With a control in front</dt><dd>{stopped}</dd></div><div><dt>With an alert behind it</dt><dd>{caught}</dd></div><div><dt>Gaps still open</dt><dd>{gaps}</dd></div></dl>
         </Opening>
 
         <section className="k" id="matrix" aria-labelledby="m-h"><div className="copy sec">
             <h2 id="m-h">{`${big(gaps ? word(gaps) : "no")} gap${gaps === 1 ? "" : "s"}.`}</h2>
-            <p className="why">Solid orange is stopped. An orange line is only caught. A gap means MITRE lists a way to stop it, and I haven&apos;t tied one of mine to it yet. <span className="tip" hidden>{`Type ${techniques.find(t => t.id.includes(".") && t.counts)!.id} in the bar below and it opens.`}</span></p>
+            <p className="why">Solid orange is stopped. An orange line is only caught. A gap means MITRE lists a way to stop it, and I haven&apos;t tied one of mine to it yet. <span className="tip" hidden>Type T1110.001 in the bar below and it opens.</span></p>
             {/* These need the script, so they stay hidden without it. The address does the same: /matrix/#gaps */}
             <div className="sift" id="sift" hidden>
                 <div className="pick" role="group" aria-label="Which techniques to show">{filters.map(([id, name, many]) => <button key={id} id={id} type="button" aria-pressed={id === "all"} disabled={many === undefined}>{name}{" "}<small>{many}</small></button>)}</div>
