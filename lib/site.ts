@@ -33,7 +33,7 @@ export const groups: Group[] = [
     },
     {
         name: "Me", pages: [
-            { name: "Resume", href: "/resume/", note: "One page, and a PDF" },
+            { name: "Resume", href: "/resume/", note: "One page, and it prints" },
             { name: "Now", href: "/now/", note: "What I'm on this month" },
             { name: "Contact", href: "/contact/", note: "My card, and how to reach me" },
             { name: "GitHub", href: "https://github.com/BiscuitNuke", note: "The code" },
