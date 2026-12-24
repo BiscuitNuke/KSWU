@@ -24,7 +24,7 @@ const map: [string, string][] = [
 
 export function Hop() {
     return <Fig n={1} title="The system map" note="simplified for the public"><div className="hops">
-        <div><div className="pick" id="pick" role="group" aria-label="Pick a hop" hidden>{hops.map((h, i) => <button key={h.id} type="button" data-hop={h.id} aria-pressed={!i}><i aria-hidden="true" data-count="">{i + 1}</i><span>{h.name}</span></button>)}</div>
+        <div><div className="pick" id="pick" role="group" aria-label="Pick a hop" hidden>{hops.map((h, i) => <button key={h.id} type="button" data-hop={h.id} aria-label={h.name} aria-pressed={!i}><i aria-hidden="true" data-count="">{i + 1}</i><span>{h.name}</span></button>)}</div>
             <ol id="said" aria-live="polite">{hops.map((h, i) => <li key={h.id} data-hop={h.id} className={i ? "mute" : undefined}><h3>{h.name}</h3><p>{h.text}</p></li>)}</ol>
             <div className="on"><button className="btn" id="next" type="button" hidden>Next hop</button><Hint>Or click a machine.</Hint></div></div>
         <div className="box"><Pic name="hub/still-hop-dns" phone={900} alt="A map: a laptop in a coffee shop, my router, the gateway, and behind it Authentik, GitLab, the Docker host with this site on it and the game server. The house hangs off the router." />

@@ -11,7 +11,7 @@
 @media(scripting:none){#said>li+li{margin-top:1.4rem}}
 @media(max-width:899px){.hops{display:flex;flex-direction:column}.hops>div:first-child{display:contents}.hops .pick{order:-3}.hops .box{order:-2;margin-block:0}.hops .on{margin-top:0}}
 /* On a phone the hops are one row of numbers. Their names are still there for a screen reader, and the headline below says the one that is on. */
-@media(max-width:599px){.hops .pick{flex-wrap:nowrap;gap:6px}.hops .pick button{flex:1;padding:0}.hops .pick i{display:inline;font-style:normal}.hops .pick span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;font-size:1px;letter-spacing:0}}
+@media(max-width:599px){.hops .pick{flex-wrap:nowrap;gap:6px}.hops .pick button{flex:1;padding:0}.hops .pick i{display:inline;font-style:normal}.hops .pick span{display:none}}
 @media(min-width:900px){.hops{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);column-gap:clamp(20px,3vw,56px)}.hops .box{height:min(60svh,35vw);min-height:370px;margin:-1.1rem -1.1rem 0 0}.hops .pick+ol{margin-top:1.6rem}}
 @media(max-width:359px){.hops .box{height:430px}}@media(max-width:359px) and (max-height:700px){.hub .box{min-height:330px}}
 /* The rest of the map, in words. */
