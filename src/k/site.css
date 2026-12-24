@@ -24,7 +24,7 @@ ul,ol{margin:0;padding:0;list-style:none}b,strong{font-weight:700}
 [hidden]{display:none!important}.nb{white-space:nowrap}/* Controls that need scripts stay out of the way until the script is here. */
 html:not([data-js]) :is(#cli label,#cli input,.dial label,input[type=range]){display:none}
 /* The 3D sits on top of the page and only ever paints inside a .box, so it can't cover words. */
-#world{position:absolute;left:0;top:0;width:100%;height:100lvh;z-index:2;pointer-events:none}
+/* Chrome would take the canvas as the place to come back to, and it is always at the top. */#world{position:absolute;left:0;top:0;width:100%;height:100lvh;z-index:2;pointer-events:none;overflow-anchor:none}
 /* The canvas and its labels ride along with the page, so nothing slides around during a fast scroll. While a walk is pinned, they hold still with it. */
 .stuck :is(#world,[data-tag]){position:fixed}
 .box{position:relative}.box picture{display:contents}.box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s}.box.live img{opacity:0}
