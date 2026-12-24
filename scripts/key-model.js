@@ -3,7 +3,7 @@
 // a spring under it, one screw for the spring and one for the gap, two contacts, and two terminals with the cable to the radio.
 import * as T from "three";
 
-const W = 1600, H = 1080, WIDE = 214;                    // the size of the picture, and how many mm it shows from left to right
+const W = 1600, H = 1080, WIDE = 224;                    // the size of the picture, and how many mm it shows from left to right
 const YAW = 0.5, PITCH = 0.62, PRESS = 3.1 * Math.PI / 180; // the view, and how far the lever turns
 const PIVOT = [8, 27];
 
@@ -73,7 +73,7 @@ function key() {
     return { still, arm };
 }
 
-const cam = new T.OrthographicCamera(-WIDE / 2, WIDE / 2, WIDE * H / W / 2, -WIDE * H / W / 2, 1, 900), LOOK = new T.Vector3(3, 0, 27);
+const cam = new T.OrthographicCamera(-WIDE / 2, WIDE / 2, WIDE * H / W / 2, -WIDE * H / W / 2, 1, 900), LOOK = new T.Vector3(0.5, 0, 28);
 { const d = new T.Vector3(-Math.sin(YAW) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(YAW) * Math.cos(PITCH)); cam.position.copy(LOOK).addScaledVector(d, 420); cam.lookAt(LOOK); cam.updateMatrixWorld(); }
 const see = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; };
 /** The place on the table, or at another height, that lies behind a place in the picture. */
@@ -94,7 +94,7 @@ function cable(to) {
     // The plug: a boot, a black grip and a brass collar. The rest of it is in the jack.
     const a = lay(190, 940, R), b = lay(190, 1070, R), along = b.clone().sub(a).normalize(), up = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), along), far = a.distanceTo(b);
     const part = (m, pts) => { const o = lathe(to, m, pts, 0, 0, 0); o.position.copy(a); o.quaternion.copy(up); };
-    part("rubber", [[R, 0], [4, 1], [4.6, far * 0.24], [0, far * 0.24]]); part("dark", [[0, far * 0.2], [5.6, far * 0.2], [6.3, far * 0.23], [6.3, far * 0.78], [5.9, far * 0.8], [0, far * 0.8]]); part("brass", [[0, far * 0.79], [5.1, far * 0.79], [5.1, far * 1.2], [0, far * 1.2]]);
+    part("rubber", [[R, 0], [4, 1], [4.6, far * 0.24], [0, far * 0.24]]); part("dark", [[0, far * 0.2], [5.6, far * 0.2], [6.3, far * 0.23], [6.3, far * 0.62], [5.9, far * 0.64], [0, far * 0.64]]); part("brass", [[0, far * 0.6], [3.2, far * 0.6], [3.2, far * 1.2], [0, far * 1.2]]);
     return c;
 }
 
@@ -136,10 +136,12 @@ export async function draw(passes) {
     cam.clearViewOffset(); cam.updateProjectionMatrix();
     const film = x => { x *= 1.02; return Math.min(1, (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)); }, srgb = x => x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055, layers = {};
     const picture = async pixel => { const c = new OffscreenCanvas(W, H), g = c.getContext("2d"), out = g.createImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [r, gr, b, a] = pixel(((H - 1 - y) * W + x) * 4, x, y), k = (y * W + x) * 4; out.data[k] = r * 255 + 0.5; out.data[k + 1] = gr * 255 + 0.5; out.data[k + 2] = b * 255 + 0.5; out.data[k + 3] = a * 255 + 0.5; } g.putImageData(out, 0, 0); const bytes = new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer()); let t = ""; for (let i = 0; i < bytes.length; i += 32768) t += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(t); };
-    const paint = from => i => { const a = from[i + 3] / passes; if (a < 0.002) return [0, 0, 0, 0]; return [0, 1, 2].map(k => srgb(film(from[i + k] / passes / a))).concat(Math.min(1, a)); };
+    // A shadow on the table fades before it reaches the edge of the picture.
+    const fade = (x, y) => { const k = Math.min(1, Math.min(x, W - x, y, H - y) / 70); return k * k * (3 - 2 * k); };
+    const paint = from => (i, x, y) => { const a = from[i + 3] / passes; if (a < 0.002) return [0, 0, 0, 0]; if (from[i] + from[i + 1] + from[i + 2] < 1e-4 * passes) return [0, 0, 0, a * fade(x, y)]; return [0, 1, 2].map(k => srgb(film(from[i + k] / passes / a))).concat(Math.min(1, a)); };
     layers.still = await picture(paint(sum.still)); layers.lever = await picture(paint(sum.lever));
     // How much darker each place gets when the lever is there, as black that you can see through.
-    layers.shade = await picture(i => { const a0 = Math.min(1, sum.still[i + 3] / passes), a1 = Math.min(1, sum.full[i + 3] / passes), lum = (f, n) => 0.3 * f[n] + 0.6 * f[n + 1] + 0.1 * f[n + 2], l0 = lum(sum.still, i) / passes, l1 = lum(sum.full, i) / passes; const solid = l0 > 0.004 ? 1 - srgb(film(l1 / a0)) / srgb(film(l0 / a0)) : 0, table = a0 < 0.998 ? 1 - (1 - a1) / Math.max(0.001, 1 - a0) : 0; const a = Math.max(solid, l0 > 0.004 ? 0 : table); return [0, 0, 0, Math.max(0, Math.min(1, a))]; });
+    layers.shade = await picture((i, x, y) => { const a0 = Math.min(1, sum.still[i + 3] / passes), a1 = Math.min(1, sum.full[i + 3] / passes), lum = (f, n) => 0.3 * f[n] + 0.6 * f[n + 1] + 0.1 * f[n + 2], l0 = lum(sum.still, i) / passes, l1 = lum(sum.full, i) / passes; const solid = l0 > 0.004 ? 1 - srgb(film(l1 / a0)) / srgb(film(l0 / a0)) : 0, table = a0 < 0.998 ? 1 - (1 - a1) / Math.max(0.001, 1 - a0) : 0; const a = Math.max(solid, l0 > 0.004 ? 0 : table); return [0, 0, 0, Math.max(0, Math.min(1, a)) * fade(x, y)]; });
     // The turn of the lever, as the page has to do it on a flat picture.
     const o = see(new T.Vector3(...PIVOT, 0)), px = see(new T.Vector3(PIVOT[0] + 1, PIVOT[1], 0)).map((v, k) => v - o[k]), up = see(new T.Vector3(PIVOT[0], PIVOT[1] + 1, 0)).map((v, k) => v - o[k]), sin = Math.sin(PRESS), cos = Math.cos(PRESS);
     const px2 = px.map((v, k) => v * cos + up[k] * sin), up2 = up.map((v, k) => v * cos - px[k] * sin), det = px[0] * up[1] - px[1] * up[0], inv = [up[1] / det, -px[1] / det, -up[0] / det, px[0] / det];

@@ -10,11 +10,11 @@ export function strokes(text) {
   return out;
 }
 /** Reads what a hand sends. It learns how long a dot is while you go, as nobody starts at the right speed. Give it the length of each press, and ask wait() how long to leave before a letter or a word is over. */
-export function ear(dot = 110) {
+export function ear(dot = 90) {
   return {
     code: "",
     press(ms) { const long = ms > dot * 2; dot = Math.min(220, Math.max(45, dot * 0.7 + (long ? ms / 3 : ms) * 0.3)); this.code += long ? "-" : "."; return this.code; },
     done() { const l = letter(this.code) || "?"; this.code = ""; return l; },
-    wait: () => [Math.max(dot * 2.2, Math.min(520, dot * 5 - 200)), Math.max(dot * 5, 900)],
+    wait: () => [dot * 2.5, Math.max(dot * 5, 900)],
   };
 }

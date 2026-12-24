@@ -16,7 +16,8 @@ const { layers, plan } = await p.evaluate(n => model.draw(n), passes);
 for (const [name, png] of Object.entries(layers)) {
     // The shadow has no edges, so a small picture of it is enough.
     const soft = name === "shade", file = `${OUT}/key-${name}.webp`, img = sharp(Buffer.from(png, "base64"));
-    writeFileSync(file, await (soft ? img.resize(Math.round(plan.width / 3)) : img).webp({ quality: soft ? 60 : 84, alphaQuality: soft ? 70 : 92, effort: 6, smartSubsample: true }).toBuffer());
+    // The best quality that stays below 60 KB, the limit for a still picture.
+    for (const quality of soft ? [60] : [86, 82, 78, 74, 70, 66, 62, 58, 54, 50]) { const data = await (soft ? img.clone().resize(Math.round(plan.width / 3)) : img.clone()).webp({ quality, alphaQuality: quality, effort: 6, smartSubsample: true }).toBuffer(); writeFileSync(file, data); if (data.length < 60 * 1024) { console.log(`quality ${quality}`); break; } }
     console.log(`${file}: ${(statSync(file).size / 1024).toFixed(1)} KB`);
 }
 // Where the cable lies and how the lever turns, for the page.
