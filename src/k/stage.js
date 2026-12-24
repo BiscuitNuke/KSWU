@@ -201,4 +201,9 @@ function run(list, hook) {
   canvas.addEventListener("webglcontextrestored", () => location.reload());
 }
 
+/* ── The cable in the footer ─────────────────────────────── */
+
+// site.css moves it to the port that you point at. Firefox doesn't slide a thing that hangs on an anchor, it jumps. So slide it here, from where it was to the port. The lift starts with each move. The place of the wire itself is one step late then.
+{ const wire = $(".wire"); let was = wire?.offsetLeft; if (wire && CSS.supports("(-moz-appearance:none) and (left:anchor(--in center))")) wire.addEventListener("animationstart", () => { const q = ($$(".foot a").find(a => a.matches(":hover,:focus-visible")) ?? document).querySelector(".patch .jack").getBoundingClientRect(), to = q.x + (q.width - parseFloat(getComputedStyle(wire).getPropertyValue("--cord")) * 16) / 2 - wire.offsetParent.getBoundingClientRect().x; wire.animate([{ left: was + "px" }, { left: to + "px" }], { duration: 260, delay: 70, fill: "backwards", easing: "ease-in-out" }); was = to; }); }
+
 export { T, ORANGE, BLACK, GREEN, RED, WARM, root, canvas, still, $, $$, clamp, smooth, mix, v3, W, H, wide, lazy, soft, mouse, gl, room, studio, world, shade, gloss, cable, hot, bone, mesh, box, edges, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, pane, block, decal, comb, INK, MILK, steel, shelf, grab, orbit, run, idle };
