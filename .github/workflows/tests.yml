@@ -38,6 +38,7 @@ jobs:
       - run: KSW_KIT=1 npm run build && node tests/run.mjs $PART
         env:
           PART: ${{ matrix.part }}
+          FONTCONFIG_FILE: ${{ github.workspace }}/tests/fonts.conf
           SLOW: ${{ matrix.part == 'home' && '3' || '1' }}
           LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
       - if: startsWith(matrix.part, 'all')
