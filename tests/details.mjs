@@ -83,6 +83,8 @@ export default async browser => {
     // Back puts you at the same place.
     const y = await p.evaluate(() => { scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: "instant" }); return scrollY; }); await p.waitForTimeout(200); const away = url === "contact/" ? "/now/" : "/contact/"; await p.evaluate(to => document.querySelector(`.foot a[href="${to}"]`).click(), away); await p.waitForURL("**" + away); await p.waitForTimeout(500); await p.goBack(); await p.waitForTimeout(700); const back = await p.evaluate(() => scrollY); if (Math.abs(back - y) > 2) here(`Back ends at ${Math.round(back)} px, not at ${Math.round(y)}`);
     faults.forEach(here); await c.close();
+    // The same with the 3D on. Chrome used to take the canvas as the place to come back to, and ended at the top. The hints are not there yet on the way back, so it is not the same number.
+    { const { p, c } = await visit(browser, url, { motion: true }); if (await p.locator("#world").count()) { const y = await p.evaluate(() => { scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: "instant" }); return scrollY; }); await p.waitForTimeout(900); const was = await p.evaluate(() => scrollY); await p.evaluate(() => document.querySelector('.foot a[href="/now/"]').click()); await p.waitForURL("**/now/"); await p.waitForTimeout(400); await p.goBack(); let back = -1; for (let k = 0; k < 20 && back < was * 0.8; k++) { await p.waitForTimeout(300); back = await p.evaluate(() => scrollY); } if (back < was * 0.8) here(`with the 3D, Back ends at ${Math.round(back)} px, not at ${Math.round(was)}`); } await c.close(); }
 
     await shape(browser, url, here);
 

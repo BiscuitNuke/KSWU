@@ -9,10 +9,10 @@ const ksw = window.ksw = { cmds: {} }, tell = (type, value) => dispatchEvent(new
 const scene = $("#world")?.dataset.scene;
 const quick = scene && (() => {
   try {
-    const g = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); if (!g) return false;
+    const g = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });   // without one, the next line throws
     const info = g.getExtension("WEBGL_debug_renderer_info"), chip = info ? g.getParameter(info.UNMASKED_RENDERER_WEBGL) : ""; g.getExtension("WEBGL_lose_context")?.loseContext();
     return !/swiftshader|llvmpipe|software|basic render/i.test(chip);   // drawn by the processor, so the still pictures are the better page
-  } catch { return false; }
+  } catch {}
 })();
 let asked = false;
 const world = () => { if (asked || !scene) return; asked = true; Promise.all(["900 italic 40px Display", "600 40px Txt", "400 20px Mono"].map(f => document.fonts.load(f))).catch(() => {}).then(() => import(new URL(`${scene}.js`, import.meta.url).href)).catch(e => { asked = false; console.error("The 3D did not start.", e); if (!wanted) say("the 3D can't run here. the pictures stay."); }); };
@@ -22,7 +22,7 @@ if (wanted) { const go = () => (window.requestIdleCallback || (f => setTimeout(f
 /* ── What time it is where I am, and what I'm probably doing ── */
 const there = o => new Date().toLocaleString("en-US", { timeZone: "America/New_York", ...o }), hourThere = () => +there({ hour: "numeric", hourCycle: "h23" });
 const night = () => { const h = hourThere(); return h >= 23 || h < 7; };
-const doing = () => { const h = hourThere(), off = /^S/.test(there({ weekday: "short" })); return h < 7 ? "Asleep. Probably." : h < 9 ? (off ? "Asleep. Probably." : "Coffee, then class. Probably.") : h < 17 ? (off ? "In the lab, probably." : "Class or NetComm, probably.") : h < 23 ? "In the lab, probably." : "Should be asleep."; };
+const doing = () => { const h = hourThere(), off = /^S/.test(there({ weekday: "short" })); return h < 7 || (off && h < 9) ? "Asleep. Probably." : h < 9 ? "Coffee, then class. Probably." : h < 17 ? (off ? "In the lab, probably." : "Class or NetComm, probably.") : h < 23 ? "In the lab, probably." : "Should be asleep."; };
 const clock = $("#clock");
 if (clock) { const tick = () => { clock.textContent = `It's ${there({ hour: "numeric", minute: "2-digit" })} in Rochester. ${doing()}`; }; tick(); clock.hidden = false; setInterval(tick, 20000); }
 
@@ -42,6 +42,8 @@ const search = q => {
   for (const d of folds) { d.hidden = !!q && !d.querySelector("li:not([hidden])"); if (q) d.open = true; } if (!q) fold();
   const n = entries.filter(e => !e.hidden).length; $("#found").textContent = q ? (n ? `${n} found` : "No page. Enter runs it.") : "";
 };
+/** The page with this name or address. */
+const named = (list, n) => list.find(a => a.textContent.toLowerCase().startsWith(n) || a.href.includes(`/${n}/`));
 const seen = () => $$("#site a").filter(a => a.checkVisibility());
 const face = on => { menu.textContent = on ? "Close" : "Menu"; input.placeholder = on ? "find page" : "type help"; input.value = ""; shut(); };
 // The list is only put back in order when the Menu opens. Doing it on the way out would fold the groups while you still see them.
@@ -92,9 +94,9 @@ const cmds = {
   ls: () => say($$(".there a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")), whoami: () => say("K. WITTSTRUCK, K2KSW. network tech, RIT NetComm. computing security BS/MS.", "threat: friendly · low"), resume: () => { visit("/resume/"); say("opening it."); }, contact: () => visit("/contact/"), boot, clear: shut,
   secrets: () => say("seven things under N2, a cat, paws, an eight of clubs."),
   "3d": () => { if (!scene) return say("no 3D on this page."); world(); say("loading."); },
-  open: n => { const a = n && $$("#site a").find(x => x.href.toLowerCase().includes(`/${n.replaceAll(" ", "-")}/`) || x.firstElementChild.textContent.toLowerCase() === n); if (!a) return say("no page called that. try the Menu."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit. there's a back button."),
+  open: n => { const a = n && named($$("#site a"), n); if (!a) return say("no page called that. try the Menu."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit. there's a back button."),
 };
-form.addEventListener("submit", e => { e.preventDefault(); const t = input.value.trim().toLowerCase(); if (up()) { const hit = t && seen()[0]; if (!t) return; if (hit) return hit.click(); leave(); } past.push(t); at = past.length; input.value = ""; const [c, ...a] = t.split(/\s+/); if (!c) return; shut(); const rest = a.join(" "); if (Object.hasOwn(ksw.cmds, c)) ksw.cmds[c](rest); else if (Object.hasOwn(cmds, c)) cmds[c](rest); else say(c + ": not found. try: help"); });
+form.addEventListener("submit", e => { e.preventDefault(); const t = input.value.trim().toLowerCase(); if (up()) { if (!t) return; const hit = named(seen(), t) || seen()[0]; if (hit) return hit.click(); leave(); } past.push(t); at = past.length; input.value = ""; const [c, ...a] = t.split(/\s+/); if (!c) return; shut(); const rest = a.join(" "); if (Object.hasOwn(ksw.cmds, c)) ksw.cmds[c](rest); else if (Object.hasOwn(cmds, c)) cmds[c](rest); else say(c + ": not found. try: help"); });
 input.addEventListener("keydown", e => { if (up()) { if (e.key === "ArrowDown") { seen()[0]?.focus(); e.preventDefault(); } return; } if (e.key === "ArrowUp" && at > 0) { input.value = past[--at]; e.preventDefault(); } else if (e.key === "ArrowDown") { at = Math.min(past.length, at + 1); input.value = past[at] || ""; } });
 site.addEventListener("keydown", e => { const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!step || !document.activeElement.matches("#site a")) return; const all = seen(), i = all.indexOf(document.activeElement) + step; (i < 0 ? input : all[Math.min(i, all.length - 1)]).focus(); e.preventDefault(); });
 // Escape closes the top thing only. The scenes listen for it too, so it stops here if it was used here.

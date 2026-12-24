@@ -1,5 +1,5 @@
 /* The ATT&CK matrix. One list in the page: a tactic at a time on a phone, seven columns side by side from 1100 px. Colors and type live in site.css. */
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
 /* A cell that opens or closes above you must not pull the page along. matrix-ui.js holds the one you tapped in place. */
 html{overflow-anchor:none}
 #top .stack>p{max-width:60ch}#top h1 span{display:block}@media(min-width:700px){#top h1{font-size:min(8rem,(100vw - var(--pad)*2)/10.7)}}/* Two sentences, a line each. */

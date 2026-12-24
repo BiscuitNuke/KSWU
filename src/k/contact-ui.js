@@ -94,6 +94,10 @@ key.addEventListener("contextmenu", e => e.preventDefault());   // a long press 
 const bar = e => e.key === " " || e.key === "Enter";
 key.addEventListener("keydown", e => { if (!bar(e)) return; e.preventDefault(); if (!e.repeat) take(); });
 key.addEventListener("keyup", e => { if (bar(e)) { e.preventDefault(); leave(); } });
+// The hint says that the space bar works, so it also does before the key has the focus, as long as the key is in view and nothing else wants it.
+const free = e => e.key === " " && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("a,button,input,textarea,select,summary,[popover]") && !document.querySelector(":popover-open") && (r => r.top >= 0 && r.top + r.height / 2 < innerHeight)(key.getBoundingClientRect());
+addEventListener("keydown", e => { if (!free(e)) return; e.preventDefault(); if (!e.repeat) take(); });
+addEventListener("keyup", e => { if (e.key === " " && e.target !== key && down) leave(); });
 key.addEventListener("click", e => { if (!e.detail && !down) { take(); setTimeout(leave, 90); } });   // a screen reader only clicks
 // Nothing goes on where nobody sees it.
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (timer) { stop(); lines(call); code.textContent = idle; } leave(); air?.suspend(); } });

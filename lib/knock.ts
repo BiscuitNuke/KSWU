@@ -26,7 +26,7 @@ export const steps: { name: string; what: string }[] = [
     { name: "Honeypot", what: "T-Pot runs on its own VM in an isolated zone. It can open web connections for updates and talk to the SIEM. Everything else going out is blocked, and upload is capped at 20 Mbps." },
     { name: "SIEM", what: "A Wazuh agent ships every honeypot log to my Wazuh server, which raises findings for things like commands typed into the fake shell or malware downloads." },
     { name: "Feed", what: "A small service reads Wazuh with a read-only account, looks up each source's country, and alerts me on Discord. It writes a public copy every minute." },
-    { name: "This page", what: "The public copy is country level only and at least 5 minutes old. No IP addresses, usernames, commands, URLs or file hashes leave my network." },
+    { name: "This page", what: "The public copy is country level only and at least 5 minutes old. It has no IP addresses, usernames, commands, URLs or file hashes in it." },
 ];
 
 /** The parts of the page, for "This page" in the Menu. */
