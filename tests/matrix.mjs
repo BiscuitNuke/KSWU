@@ -6,9 +6,10 @@ const state = p => p.evaluate(() => { const bar = document.querySelector("#cli")
 export default async browser => {
   if (!PAGES.includes("matrix/")) return null; const problems = [];
   const links = [...new Set(readdirSync("out/projects").flatMap(d => { try { return [...readFileSync(`out/projects/${d}/index.html`, "utf8").matchAll(/href="\/matrix\/#([^"]+)"/g)].map(m => m[1]); } catch { return []; } }))]; if (!links.length) problems.push("no project page links to a technique");
-  for (const s of ["1440x900", "1100x800", "768x1024", "390x844", "320x640", "844x390"]) {
+  for (const s of ["1440x900", "1100x800", "1280x800", "1920x1080", "2560x1440", "768x1024", "390x844", "320x640", "844x390"]) {
     const { p, c, faults } = await visit(browser, "matrix/", { viewport: size(s), world: false }), bad = x => problems.push(`${s}: ${x}`);
     if (await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) bad("the page scrolls sideways");
+    const cut = await p.evaluate(() => [...document.querySelectorAll("h1 span,h2,h3")].filter(e => e.checkVisibility()).filter(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right > innerWidth - 4; }).map(e => e.textContent)); if (cut.length) bad(`the edge of the window cuts "${cut[0]}"`);
     // Every technique by its address, on a page that is already open.
     for (const { id } of techniques) { await p.evaluate(id => { location.hash = id; }, id); await p.waitForTimeout(30); const [a, more] = await state(p); if (a?.id !== id || more || !a.ok) bad(`#${id} doesn't open where you can see it (${a ? a.id + ", " + a.at : "nothing is open"})`); }
     // The largest numbers there can be. No word of a cell lies on another one, and none is cut off.
