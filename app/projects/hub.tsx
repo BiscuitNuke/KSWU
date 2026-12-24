@@ -47,6 +47,8 @@ export function Hub({ slug, object, own, main, links = [], scene, script = "hub-
     // The first sentence of what I learned is the one to remember.
     const [first = "", ...others] = p.learned ?? [], [, point, rest] = first.match(/^(.+?[.!?])(?:\s+(.*))?$/) ?? [];
     const long = Math.max(...p.name.split(" ").map(w => w.length)) > 6;
+    // A long list folds after the first few.
+    const many = stops.length > 12 ? 4 : stops.length, tag = ({ id }: { id: string }) => <li key={id}><a href={`/matrix/#${id}`}><span>{id}</span>{names[id].name}</a></li>;
     const sections: [string, string][] = [["What it is", "#what"], ...own.map(o => [o.name ?? o.title.replace(/\.$/, ""), "#" + o.id] as [string, string]), ...(p.parts ? [["How it fits together", "#fits"] as [string, string]] : []), ["What I did", "#did"], [broke.replace(/\.$/, ""), "#broke"],
         ...(p.learned ? [["What I learned", "#learned"] as [string, string]] : []), ["Where it's at", "#now"], ...(stops.length ? [["What it stops", "#stops"] as [string, string]] : []), ...(p.wired ? [["It's wired into", "#wired"] as [string, string]] : [])];
 
@@ -74,7 +76,8 @@ export function Hub({ slug, object, own, main, links = [], scene, script = "hub-
 
         <section className="k" id="now"><div className="copy sec pair"><h2>Where it's at.</h2><div className="stack"><p>{p.now}</p>{links.map(([words, href]) => <p key={href}><A className="go" href={href}>{words}</A></p>)}</div></div></section>
 
-        {stops.length > 0 && <section className="k" id="stops"><div className="copy sec pair"><h2>What it stops.</h2><div className="stack"><ul className="tags">{stops.map(t => <li key={t.id}><a href={`/matrix/#${t.id}`}><span>{t.id}</span>{names[t.id].name}</a></li>)}</ul>
+        {stops.length > 0 && <section className="k" id="stops"><div className="copy sec pair"><h2>What it stops.</h2><div className="stack"><ul className="tags">{stops.slice(0, many).map(tag)}</ul>
+            {stops.length > many && <details className="others"><summary>All <span data-count="">{stops.length}</span> of them</summary><ul className="tags">{stops.slice(many).map(tag)}</ul></details>}
             <p>Every tag opens on <a href="/matrix/">my ATT&amp;CK matrix</a>, with the control that does it.</p></div></div></section>}
 
         {p.wired && <section className="k" id="wired"><div className="copy sec"><h2>It's wired into</h2><div className="rows">{p.wired.map(([to, line]) => { const w = find(to); return <Row key={to} href={`/projects/${to}/`} name={w.name} object={PICTURES[`objects/${to}`] ? to : undefined} status={w.status} label={w.dates.replace(" — ", " to ")}>{line}</Row>; })}</div>

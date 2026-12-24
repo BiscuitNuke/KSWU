@@ -18,7 +18,6 @@
 /* What they did inside. */
 #did li{display:grid;grid-template-columns:clamp(5.4rem,11vw,9rem) minmax(0,1fr);gap:0 20px;align-items:baseline;border-top:3px solid var(--k);padding-block:13px}#did b{font:italic 900 clamp(1.7rem,1.2rem + 1.7vw,3rem)/.95 Display,sans-serif;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums}#did span{font-weight:700;line-height:1.35}#did small{grid-column:2;font:400 .875rem/1.45 Mono,monospace}#did:empty{display:none}
 #kept .parts{margin-block:2.2rem 2.4rem}#kept p{max-width:70ch}.fine{font-size:1rem}
-/* Hints: what a hand can do here. */.tip{font-weight:700;color:var(--w)}.o .tip{color:inherit}@media(hover:none){.tip.mouse{display:none}}
 @media(max-width:899px){
  #globe .box{margin-top:0}#from{scroll-margin-top:calc(var(--pic) - 1px)}#from .steps>div{padding-bottom:8px}#from .steps>div::after{height:3rem}#top .words{padding-bottom:calc(7vw + 1.6rem)}#guess .split{gap:12px}#guess .stack{display:contents}#guess .box{order:1}#guess .stack>*{order:2}#guess .stack>:is(h2,h2+p){order:0}
 }

@@ -28,9 +28,8 @@ const Rig = () => <div id="rig">
     </div>
     <div className="radio"><svg className="socket" viewBox="0 0 60 24" aria-hidden="true"><path className="far" d="M0 4H15V20L12 24H4L0 20Z" /><path className="near" d="M15 4H45V20L41 24H19L15 20Z" /><path className="side" d="M45 4H60V20L56 24H48L45 20Z" /><path className="near" d="M10 0H50V4H10Z" /></svg>
         <p id="heard">{call}</p><p id="code">Morse, 17 wpm</p><svg id="lamp" viewBox="0 0 24 24" aria-hidden="true"><circle className="ring" cx="12" cy="12" r="12" /><circle cx="12" cy="12" r="8" /><circle className="lit" cx="12" cy="12" r="8" /></svg></div>
-    <div className="acts" id="ctl" hidden><button className="btn" id="send" type="button">Send it</button><button className="btn two" id="mute" type="button">Mute it</button></div>
-    <p id="keysay" role="status" />
-    <p className="tip" id="how" hidden>Or press the key yourself. Short is a dot, long is a dash. <span className="mouse">Space works too.</span></p>
+    <div className="acts" id="ctl" hidden><button className="btn" id="send" type="button">Send it</button><button className="btn two" id="mute" type="button">Mute it</button>
+        <div className="how"><p id="keysay" role="status" /><p className="tip" id="how" hidden>Or press the key yourself. Short is a dot, long is a dash. <span className="mouse">Space works too.</span></p></div></div>
 </div>;
 
 export default function Contact() {

@@ -20,7 +20,7 @@
 #code{grid-area:2/1;font:400 max(.8125rem,2.8cqi)/1.5 Mono,monospace;color:var(--dim);white-space:pre;min-height:1.5em;max-width:none}
 #lamp{grid-area:1/2/3/3;width:6.6cqi}#lamp .ring{fill:#8d8175}#lamp circle{fill:#3a2411}#lamp .lit{fill:var(--w);opacity:0}#lamp .lit.on{opacity:1}
 #ctl{margin-top:1rem}#send,#mute{min-width:8.2rem;text-align:center}
-#keysay{font-weight:700;margin-top:.7rem;min-height:1.55em}#keysay:empty+#how{margin-top:calc(-1.55em)}#keysay:not(:empty)+#how{display:none}
+.how{flex:1 1 16rem;align-self:center;font-size:1rem;line-height:1.35;min-height:2.7em;display:grid;align-items:center}.how p{margin:0!important;font:inherit;font-weight:700;grid-area:1/1}#keysay:not(:empty)+#how{display:none}
 
 /* The other ways: one line each, in the type of a headline. */
 .ways{margin:clamp(24px,3vw,44px) calc(var(--pad)*-1) clamp(40px,5vw,72px)}.ways li{border-top:2px solid var(--o)}.ways li:last-child{border-bottom:2px solid var(--o)}

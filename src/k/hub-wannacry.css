@@ -5,6 +5,7 @@
 .cmdline{padding-left:1.4em;text-indent:-1.4em;margin-bottom:.7rem}.cmdline::before{content:"$ ";color:var(--w)}
 .out dl{display:grid;gap:.9rem}.out dt{color:var(--w)}.out dd{margin:0;padding-left:1.4em}
 .out ol{counter-reset:n}.out ol li{counter-increment:n;padding:.45em 0 .45em 2em;border-top:2px solid var(--rule);position:relative}.out ol li::before{content:counter(n);position:absolute;left:0;color:var(--w)}
+.out pre{margin:0 0 1rem;font:inherit;overflow-x:auto}
 /* The fork: a question on top, and a line down to each answer. */
 .fork>p{border:2px solid var(--o);padding:.55em .8em;text-align:center;max-width:none}.fork ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 14px}.fork li{display:flex;flex-direction:column}.fork b{align-self:center;color:var(--w);padding:.3em .6em;position:relative}.fork li::before,.fork b::after{content:"";width:2px;height:14px;background:var(--dim);align-self:center}.fork b::after{position:absolute;left:50%;top:100%;margin-left:-1px}.fork span{flex:1;margin-top:14px;padding:.55em .8em;border:2px solid var(--rule)}
 .tools-four .box{height:min(100vw,42svh);margin-inline:-.9rem}#top .box .tip{position:absolute;color:var(--w);inset:auto 1rem 1.2rem;text-align:center}

@@ -21,14 +21,14 @@ const lost = techniques.filter(t => !tactics.some(x => x.items.includes(t))); if
 /** A gap is a technique that MITRE lists a way to stop, and that none of my controls is tied to. If MITRE lists none, catching it is all there is. */
 type State = "stopped" | "caught" | "gap";
 const stateOf = (t: Technique): State => t.stops ? "stopped" : MITRE[t.id].mitigations.length ? "gap" : "caught";
-const WORD: Record<State, string> = { stopped: "Stopped", caught: "Caught", gap: "Gap" };
+const WORD: Record<State, string> = { stopped: "Stopped", caught: "Caught", gap: "Caught" };
 const stopped = techniques.filter(t => t.stops).length, caught = techniques.filter(t => t.caught).length, gaps = techniques.filter(t => stateOf(t) === "gap").length;
 const big = (s: string) => s.replace(/^./, c => c.toUpperCase()), small = (s: string) => s.replace(/^./, c => c.toLowerCase());
 const covers = (id: string) => techniques.filter(t => t.stops?.some(([c]) => c === id)).length;
 // The first tactic that has more to show than one technique. On a phone the page starts there.
 const first = tactics.find(t => t.items.length > 1)!;
 
-const filters: [id: string, name: string, many?: number][] = [["all", "All", techniques.length], ["stopped", "Stopped", stopped], ["caught", "Caught", caught], ["gaps", "Gaps", gaps], ["seen", "Last 24 h"]];
+const filters: [id: string, name: string, many?: number][] = [["all", "All", techniques.length], ["stopped", "Stopped", stopped], ["caught", "Caught", caught], ["gaps", "Not tied yet", gaps], ["seen", "Last 24 h"]];
 
 export default function Matrix() {
     return <Page path="/matrix/" script="matrix-ui" css="matrix" sections={[["What they try", "#top"], ["The matrix", "#matrix"], ["What's in the way", "#controls"], ["How to read it", "#read"]]} skip={["Skip to the matrix", "#matrix"]}>
@@ -36,12 +36,12 @@ export default function Matrix() {
         <Opening>
             <h1><span>What they try.</span> <span>What stops it.</span></h1>
             <p>This is my whole setup on one ATT&amp;CK matrix. The counts are real attacks on <a href="/attacks/">my honeypot</a> from the last 24 hours. &quot;Caught&quot; means something raises an alert, and &quot;stopped&quot; means there&apos;s a control in front of my real servers. Tap any technique for the details.</p>
-            <dl className="num"><div><dt>With a control in front</dt><dd>{stopped}</dd></div><div><dt>With an alert behind it</dt><dd>{caught}</dd></div><div><dt>Gaps still open</dt><dd>{gaps}</dd></div></dl>
+            <dl className="num"><div><dt>With a control in front</dt><dd>{stopped}</dd></div><div><dt>With an alert behind it</dt><dd>{caught}</dd></div><div><dt>Not tied yet</dt><dd>{gaps}</dd></div></dl>
         </Opening>
 
         <section className="k" id="matrix" aria-labelledby="m-h"><div className="copy sec">
-            <h2 id="m-h">{`${big(gaps ? word(gaps) : "no")} gap${gaps === 1 ? "" : "s"}.`}</h2>
-            <p className="why">Solid orange is stopped. An orange line is only caught. A gap means MITRE lists a way to stop it, and I haven&apos;t tied one of mine to it yet. <span className="tip" hidden>Type T1110.001 in the bar below and it opens.</span></p>
+            <h2 id="m-h">{gaps ? `${big(word(gaps))} I haven't tied yet.` : "All of them are tied."}</h2>
+            <p className="why">Solid orange is stopped. An orange line is only caught. A dashed line is caught too. MITRE lists a way to stop it, and I haven&apos;t tied one of mine to it yet. <span className="tip" hidden>Type T1110.001 in the bar below and it opens.</span></p>
             {/* These need the script, so they stay hidden without it. The address does the same: /matrix/#gaps */}
             <div className="sift" id="sift" hidden>
                 <div className="pick" role="group" aria-label="Which techniques to show">{filters.map(([id, name, many]) => <button key={id} id={id} type="button" aria-pressed={id === "all"} disabled={many === undefined}>{name}{" "}<small>{many}</small></button>)}</div>
@@ -66,7 +66,7 @@ export default function Matrix() {
             <ul className="broke">
                 <li><h3>It&apos;s not full coverage.</h3><p>ATT&amp;CK {data.version} has {data.total} enterprise techniques, and I only list the {techniques.length} I can point at something real for (sub-techniques and one industrial technique included).</p></li>
                 <li><h3>Seen means tried.</h3><p>The shell on the honeypot is fake, so nothing a bot types there touches a real system. A label comes from what it typed or which trap it hit.</p></li>
-                <li><h3>The counts are safe to share.</h3><p>Only the technique, a number and the hour of the last one leave my network. No addresses, commands or passwords.</p></li>
+                <li><h3>The counts are safe to share.</h3><p>Only the technique, a number and the hour of the last one leave my network. The counts have no addresses, commands or passwords in them.</p></li>
                 <li><h3>The pairs are MITRE&apos;s, not mine.</h3><p>Every control is matched to a mitigation that MITRE lists for that technique. A script checks all of it against MITRE&apos;s data every day, so when they renumber something, I find out.</p></li>
             </ul>
             <p className="legal">© {new Date(built * 1000).getUTCFullYear()} The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation. MITRE ATT&amp;CK and ATT&amp;CK are registered trademarks of The MITRE Corporation.</p>

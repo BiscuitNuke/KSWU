@@ -32,7 +32,7 @@ function story({ hours, end, attacks, desktop }, is) {
 const step = (at, end) => Math.max(0, 23 - Math.round((end - at) / 3600));
 const good = x => Number.isFinite(x) && x >= 0;
 /** The day in a feed, or nothing if one thing in it isn't what it should be. */
-const read = d => { const h = d?.hourly_24h; return good(d?.generated) && good(d.delay_s) && good(d.attacks_24h) && d.attacks_24h && Array.isArray(d.honeypots) && h?.length === 24 && h.every(o => o && Object.values(o).every(good)) ? { hours: h.map(o => KINDS.map(k => o[k] || 0)), end: d.generated, attacks: d.attacks_24h, desktop: d.honeypots.find(p => p[0] === "rdphoneypot")?.[1] || 0 } : null; };
+const read = d => { const h = d?.hourly_24h; return good(d?.generated) && good(d.delay_s) && good(d.attacks_24h) && d.attacks_24h && Array.isArray(d.honeypots) && h?.length === 24 && h.every(o => o && Object.values(o).every(good)) ? { hours: h.map(o => KINDS.map(k => o[k] || 0)), end: d.generated, attacks: d.attacks_24h, desktop: d.honeypots.find(p => p?.[0] === "rdphoneypot")?.[1] || 0 } : null; };
 /** The hour under the slider, in words. */
 const hour = (h, name) => `About ${name}: ${sum(h) ? `${n(sum(h))} attack${sum(h) === 1 ? "" : "s"} in an hour, ${n(h[2])} on remote desktop, file shares and databases` : "nothing recorded"}.`;
 /** The plain bars: for each hour, how high the black part and the white part are, out of 100. @returns {number[][]} */

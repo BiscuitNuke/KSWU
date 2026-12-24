@@ -160,9 +160,8 @@ export const projects: Project[] = [
         ],
         story: [
             "I wanted to reach my stuff from anywhere without opening a pile of ports, so I built it the way a company would. Raskal is the practice run for the bigger HamLab portal, as I'd rather break things here first.",
-            "Everything comes in through one gateway running Caddy. The private apps behind it (a browser VS Code, a remote desktop, GitLab, the game server panel, and my AI portal) need an Authentik session and a fresh YubiKey tap before they see a single request, and they only ever accept traffic from that gateway.",
-            "It all runs on one Minisforum MS-01 under my monitor, split into firewall zones on the UDM: a DMZ for the gateway, an internal zone for the apps, and a games zone that can't talk back in.",
-            "Overall, it's the closest thing I have to a production environment that I fully designed, and this site runs on it.",
+            "Everything comes in through one gateway running Caddy. The private apps behind it need an Authentik session and a fresh YubiKey tap before they see a single request, and they only ever accept traffic from that gateway.",
+            "It all runs on one Minisforum MS-01 under my monitor. Overall, it's the closest thing I have to a production environment that I fully designed, and this site runs on it.",
         ],
         did: [
             "Set up Authentik as the identity provider with a passwordless flow: identify, then YubiKey. Sensitive apps also need a step-up tap every 5 minutes.",
@@ -336,12 +335,12 @@ export const projects: Project[] = [
         ],
         brokeTitles: ["It's right there in the strings", "Only in a sealed box"],
         wired: [["raskalai", "Has a lane for this now."]],
-        // What the tools showed about the kill switch. It explains the analysis: none of the malware's own code is in here, and the domain stays text.
+        // What the tools showed about the kill switch. It explains the analysis: only the four lines of the check are in here, and the domain stays text.
         tools: [
             { name: "Strings", phase: "Basic static", lines: ["strings -n 8 wannacry.exe | grep -i http", "http://www.iuqerfsodp9ifjaposdfjhgosurijfaewrwergwea.com"], note: "One very long, very fake-looking domain. Hold that thought." },
             { name: "Imports", phase: "Basic static", lines: ["WININET.dll: InternetOpenA, InternetOpenUrlA", "ADVAPI32.dll: CreateServiceA, CryptAcquireContextA"] },
-            { name: "IDA", phase: "Advanced static", lines: ["Kill-switch domain answers?", "Yes: Exit quietly.", "No: Encrypt files, drop the ransom note. Scan SMB 445 and spread with EternalBlue."], note: "The famous part." },
-            { name: "x32dbg", phase: "Basic and advanced dynamic", lines: ["Break on InternetOpenUrlA.", "Run. It stops, and the URL is the kill-switch domain.", "Set EAX = 1 (pretend it resolved).", "The process exits. Nothing encrypted. Snapshot restored."], note: "The domain answered, so it quit." },
+            { name: "IDA", phase: "Advanced static", lines: ["Kill-switch domain answers?", "Yes: Exit quietly.", "No: Encrypt files, drop the ransom note. Scan SMB 445 and spread with EternalBlue.", "call    ds:InternetOpenUrlA", "mov     edi, eax", "test    edi, edi", "jnz     short exit_quietly"], note: "The famous part." },
+            { name: "x32dbg", phase: "Basic and advanced dynamic", lines: ["Break on InternetOpenUrlA.", "Run. It stops, and the URL is the kill-switch domain.", "Set EAX = 1 (pretend it resolved).", "The process exits. Nothing encrypted. Snapshot restored."], note: "It thought the domain answered, so it quit." },
         ],
         learned: [
             "Stepping through ransomware in a debugger made the kill switch and the SMB spreading code click in a way reading about it never did.",

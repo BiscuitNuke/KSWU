@@ -231,7 +231,9 @@ function clover(size) {
 
 /* ── N2, from the real one: gateway, MS-01, name plate, KVM ─ */
 
+/** Its parts that come off have a name: shell, lid, kvm, and cord for the two thin cables at the back. */
 function n2box() {
+  const named = (name, o) => { o.name = name; return o; };
   const g = new T.Group(), milk = plain(MILK, 0.42, 0.12), ink = plain("#39383a", 0.5, 0.05), glass = plain("#101013", 0.06, 0.2);
   // The gateway. Eight copper ports, two fiber cages, two slots along the top edge.
   g.add(block(2.14, 0.33, 1.5, 0.055, milk, 0, SWY, 0, 0.022));
@@ -248,29 +250,29 @@ function n2box() {
   const pill = (ax, ay, bx, by) => { const o = new T.Shape(), nx = S * hw, ny = C * hw; o.moveTo(ax + nx, ay + ny); o.lineTo(bx + nx, by + ny); o.lineTo(bx + C * hw, by - S * hw); o.lineTo(bx - nx, by - ny); o.lineTo(ax - nx, ay - ny); o.lineTo(ax - C * hw, ay + S * hw); o.closePath(); face.holes.push(o); };
   for (let i = 0; i < 40; i++) { const x0 = -1.24 + i * 0.056, L = 0.4 / S, N = 40; let a = -1; const stop = 14 + (i * 7) % 13; for (let k = 0; k <= N + 1; k++) { const t = k / N * L, px = x0 + t * C, py = 0.2 - t * S, ok = k <= N && open(px, py) && k !== stop; if (ok && a < 0) a = k; if (!ok && a >= 0) { if (k - 1 - a > 4) { const u = a / N * L, v = (k - 1) / N * L; pill(x0 + u * C, 0.2 - u * S, x0 + v * C, 0.2 - v * S); } a = -1; } } }
   const front = mesh(new T.ExtrudeGeometry(face, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.004, bevelSegments: 2, curveSegments: 6 }), plain("#424143", 0.42, 0.1), 0, y, z - 0.028); g.add(front);
-  g.add(block(w, h, 1.8, 0.055, ink, 0, y, z - 0.97, 0.01));
+  g.add(named("shell", block(w, h, 1.8, 0.055, ink, 0, y, z - 0.97, 0.01)));
   const guts = paint2(980, 240, 1, (c, b, led, c2) => { b(0, 0, 980, 240, "#040404"); for (let i = 0; i < 90; i++) b(20 + i * 10.6, 30, 3, 180, "#161616"); for (const [x, yy, r, k] of [[560, 95, 120, 0.9], [840, 105, 150, 1], [700, 60, 90, 0.4]]) for (const q of [c, c2]) { const e = q.createRadialGradient(x, yy, 4, x, yy, r); e.addColorStop(0, `rgba(70,255,110,${k})`); e.addColorStop(1, "rgba(20,120,40,0)"); q.fillStyle = e; q.fillRect(0, 0, 980, 240); } });
   g.add(decal(w - 0.06, h - 0.04, skin(guts, 1.5), 0, y, z - 0.0615));
   // Vent holes in the lid.
   const lid = paint(1024, 940, (c, b) => { b(0, 0, 1024, 940, "#4a494b"); for (let r = 0; r < 30; r++) for (let q = 0; q < 50; q++) { const x = 70 + q * 18 + (r % 2) * 9, v = 250 + r * 16; c.fillStyle = "#020202"; c.beginPath(); c.arc(x, v, 5, 0, 7); c.fill(); c.fillStyle = "#77757a"; c.fillRect(x - 3, v + 5, 6, 1); } });
-  const top = decal(w - 0.1, 1.68, new T.MeshStandardMaterial({ map: lid, roughness: 0.5, metalness: 0.05 }), 0, y + h / 2 + 0.0015, z - 0.95); top.rotation.x = -Math.PI / 2; g.add(top);
+  const top = decal(w - 0.1, 1.68, new T.MeshStandardMaterial({ map: lid, roughness: 0.5, metalness: 0.05 }), 0, y + h / 2 + 0.0015, z - 0.95); top.rotation.x = -Math.PI / 2; g.add(named("lid", top));
   // Two USB ports, half hidden by the plate.
   for (const x of [-0.235, -0.085]) { g.add(box(0.136, 0.056, 0.008, plain("#6e6b66", 0.35, 0.8), x, y - 0.105, z + 0.004)); g.add(box(0.12, 0.04, 0.009, plain("#050505"), x, y - 0.105, z + 0.0045)); g.add(box(0.1, 0.014, 0.01, plain("#2e6fd6", 0.5), x, y - 0.096, z + 0.0048)); }
   // The engraved plate: red over cream, letters cut through to the cream.
   g.add(box(0.774, 0.516, 0.016, plain("#efe6d6", 0.5), -0.63, y + 0.004, z + 0.038));
   const tag = paint(1024, 680, (c, b) => { b(0, 0, 1024, 680, "#a8121f"); for (let i = 0; i < 170; i++) b(0, i * 4, 1024, 1, i % 2 ? "rgba(255,255,255,.02)" : "rgba(0,0,0,.05)"); c.strokeStyle = "#f3dcc4"; c.lineWidth = 36; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(196, 520); c.lineTo(196, 205); c.lineTo(392, 520); c.lineTo(392, 205); c.stroke(); c.beginPath(); c.moveTo(690, 300); c.bezierCurveTo(690, 170, 868, 170, 868, 302); c.bezierCurveTo(868, 385, 780, 420, 690, 520); c.lineTo(878, 520); c.stroke(); });
   g.add(box(0.766, 0.508, 0.014, [0, 0, 0, 0, 1, 0].map(k => k ? new T.MeshStandardMaterial({ map: tag, roughness: 0.34, metalness: 0.05, emissiveMap: tag, emissive: "#ffffff", emissiveIntensity: 0.12 }) : plain("#a8121f", 0.4)), -0.63, y + 0.004, z + 0.0535));
-  // The KVM on top. A soft dark box whose front bends up, with the screen on it. All its ports are at the back.
+  // The KVM on top, in a group of its own, as it goes up with the lid. A soft dark box whose front bends up, with the screen on it. All its ports are at the back.
   const { mm, y: ky, back } = KVM, { rings, face: glassAt } = SHELL, cord = plain("#151515", 0.6, 0.1), hull = plain("#3b3c41", 0.48, 0.12), n = rings[0].length, body = new T.BufferGeometry();
-  body.setAttribute("position", new T.Float32BufferAttribute([...rings.flat(2), ...rings[0].flat()], 3)); { const at = [], last = rings.length * n; for (let r = 0; r + 1 < rings.length; r++) for (let q = 0; q < n; q++) { const a = r * n + q, b2 = r * n + (q + 1) % n; at.push(a, b2, a + n, b2, b2 + n, a + n); } for (let q = 1; q + 1 < n; q++) at.push(last, last + q + 1, last + q); body.setIndex(at); } body.computeVertexNormals(); g.add(mesh(body, hull));
-  g.add(parts([[0, ky + mm, back + 38 * mm, 60 * mm, 3 * mm, 66 * mm, "#101012"], ...Array.from({ length: 26 }, (_, i) => [(i % 2 ? 1 : -1) * 42 * mm, ky + 17 * mm, back + (8 + (i >> 1) * 4.6) * mm, 0.004, 5 * mm, 2 * mm, "#0b0b0c"]), ...[[KVM.net, 15, 12.5], [KVM.hdmi, 15.5, 6], [[0, KVM.hdmi[1]], 15.5, 6], [KVM.usb, 10, 4], [[KVM.hdmi[0], KVM.usb[1]], 10, 4], [[KVM.net[0], KVM.usb[1] + 0.01], 14, 6]].map(([[x, yy], a, b]) => [x, yy, back - 0.001, a * mm, b * mm, 0.006, "#8d8a84"])]));
+  body.setAttribute("position", new T.Float32BufferAttribute([...rings.flat(2), ...rings[0].flat()], 3)); { const at = [], last = rings.length * n; for (let r = 0; r + 1 < rings.length; r++) for (let q = 0; q < n; q++) { const a = r * n + q, b2 = r * n + (q + 1) % n; at.push(a, b2, a + n, b2, b2 + n, a + n); } for (let q = 1; q + 1 < n; q++) at.push(last, last + q + 1, last + q); body.setIndex(at); } body.computeVertexNormals(); const kvm = named("kvm", new T.Group()); g.add(kvm); kvm.add(mesh(body, hull));
+  kvm.add(parts([[0, ky + mm, back + 38 * mm, 60 * mm, 3 * mm, 66 * mm, "#101012"], ...Array.from({ length: 26 }, (_, i) => [(i % 2 ? 1 : -1) * 42 * mm, ky + 17 * mm, back + (8 + (i >> 1) * 4.6) * mm, 0.004, 5 * mm, 2 * mm, "#0b0b0c"]), ...[[KVM.net, 15, 12.5], [KVM.hdmi, 15.5, 6], [[0, KVM.hdmi[1]], 15.5, 6], [KVM.usb, 10, 4], [[KVM.hdmi[0], KVM.usb[1]], 10, 4], [[KVM.net[0], KVM.usb[1] + 0.01], 14, 6]].map(([[x, yy], a, b]) => [x, yy, back - 0.001, a * mm, b * mm, 0.006, "#8d8a84"])]));
   // The screen: locked by day, black while I sleep. It says nothing that it doesn't know.
   const { w: gw, h: gh, r: gr, at: ga, tilt } = glassAt, pad = new T.Mesh(new T.ShapeGeometry(pane(gw, gh, gr), 8), plain("#060607", 0.12, 0.2)), lock = paint(512, 230, c => { c.fillStyle = "#060607"; c.fillRect(0, 0, 512, 230); c.lineWidth = 11; c.strokeStyle = c.fillStyle = "#e8f1ff"; c.beginPath(); c.arc(256, 74, 25, Math.PI, 0); c.lineTo(281, 98); c.moveTo(231, 74); c.lineTo(231, 98); c.stroke(); c.beginPath(); c.roundRect(214, 94, 84, 62, 10); c.fill(); c.fillStyle = "#060607"; c.beginPath(); c.arc(256, 124, 9, 0, 7); c.fill(); c.fillStyle = "#9fc2ff"; c.font = "700 34px Txt,sans-serif"; c.textAlign = "center"; c.fillText("Locked", 256, 200); });
-  const shown = decal(gw * 0.74, gw * 0.74 * 230 / 512, new T.MeshBasicMaterial({ map: lock, toneMapped: false }), 0, 0, 0.0015), front2 = new T.Group(); front2.add(pad, shown); front2.position.set(ga[0], ga[1], ga[2]); front2.rotation.x = tilt; pad.receiveShadow = true; g.add(front2);
+  const shown = decal(gw * 0.74, gw * 0.74 * 230 / 512, new T.MeshBasicMaterial({ map: lock, toneMapped: false }), 0, 0, 0.0015), front2 = new T.Group(); front2.add(pad, shown); front2.position.set(ga[0], ga[1], ga[2]); front2.rotation.x = tilt; pad.receiveShadow = true; kvm.add(front2);
   const doze = () => { const h = +new Date().toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }), up = h >= 7 && h < 23; if (up !== lock.up) { lock.up = up; shown.material.color.setScalar(up ? 1 : 0); poke(); } }; doze(); setInterval(doze, 60000);
-  g.add(box(0.13, 0.05, 0.1, cord, KVM.hdmi[0], KVM.hdmi[1], back - 0.05), box(0.08, 0.034, 0.08, cord, KVM.usb[0], KVM.usb[1], back - 0.04));
+  kvm.add(box(0.13, 0.05, 0.1, cord, KVM.hdmi[0], KVM.hdmi[1], back - 0.05), box(0.08, 0.034, 0.08, cord, KVM.usb[0], KVM.usb[1], back - 0.04));
   g.add(box(0.12, 0.04, 0.09, cord, KVM.usb[0], y - 0.015, z - 1.91), box(0.12, 0.04, 0.09, cord, KVM.hdmi[0], y - 0.015, z - 1.91));
-  for (const at of Object.values(THIN)) g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(at.map(p => v3(...p)), false, "centripetal"), 50, 0.012, 8), cord));
+  for (const at of Object.values(THIN)) g.add(named("cord", mesh(new T.TubeGeometry(new T.CatmullRomCurve3(at.map(p => v3(...p)), false, "centripetal"), 50, 0.012, 8), cord)));
   return g;
 }
 

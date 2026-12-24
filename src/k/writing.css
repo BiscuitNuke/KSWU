@@ -1,6 +1,5 @@
 /* The write-ups: the list and the posts. These pages are for reading, so this is type, lines and two grounds. Colors come from site.css. */
-.about,.ask{font:400 .9375rem/1.5 Mono,monospace;max-width:none}.tip{font-weight:700;color:var(--w)}
-
+.about,.ask{font:400 .9375rem/1.5 Mono,monospace;max-width:none}
 /* ── The list. One line runs down the log, as git log --graph draws it, with the slanted mark of the site at each commit. ── */
 .open.notes h1{font-size:min(10.8vw,8rem,max(2.2rem,21svh))}.open.notes .lead{padding-bottom:calc(var(--rise)*.75 + 1rem)}
 #log{padding-block:clamp(8px,2vw,28px) clamp(40px,6vw,88px)}.ask code{font:inherit;color:var(--w)}.ask b{font-weight:400;color:var(--o)}.ask .tip{margin-left:1em;font:700 1rem Txt,sans-serif;color:var(--dim)}

@@ -17,7 +17,7 @@ export default function Projects() {
         <Ld data={trail(["Projects", "/projects/"])} />
         <Opening><h1><span className="nb">Everything</span> <span className="nb">I've built.</span></h1><p>The lab, the bots, the apps, and the truck. Some for school, most because I wanted it to exist.</p></Opening>
         <section className="k" id="work" aria-labelledby="w-h"><div className="copy sec">
-            <h2 id="w-h">The list</h2>
+            <h2 className="vh" id="w-h">The list</h2>
             <p className="why tip mouse" hidden>Point at one and it opens. The truck gives up its engine.</p>
             {/* The buttons need scripts, so they stay hidden without them. The address does the same: /projects/#security */}
             <div className="sift" id="sift" hidden><div className="pick" role="group" aria-label="Show one kind">

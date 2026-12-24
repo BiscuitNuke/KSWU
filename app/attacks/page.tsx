@@ -34,12 +34,12 @@ export default function Attacks() {
                 <Header />
                 <div className="words stack"><h1>Who's <span className="nb">knocking.</span></h1>
                     <p>My honeypot sits on the open internet and pretends to be about 20 different things: SSH servers, web apps, Windows shares, industrial controllers, printers. Nothing real is behind it.</p>
-                    <p>Each line runs from a country that knocked to the jar in Rochester. <Hint>Grab the globe.</Hint></p>
+                    <p>Each line runs from a country that knocked to my honeypot in Rochester. <Hint>Grab the globe.</Hint></p>
                     <Facts facts={[{ value: n(saved.attacks), label: "attacks in 24 hours" }, { value: n(saved.sources), label: "sources" }, { value: n(saved.countries.length), label: "countries" }]} />
                     <p id="age" data-feed>{`A saved day, up to ${day.snapshot}.`}</p>
                     <div className="acts" hidden><button className="btn" id="play" type="button">Play the day</button><output id="say" /></div></div>
             </div></header>
-            <div className="box"><img src="/globe.svg" alt="A globe with a line from each country that knocked to a jar in Rochester, New York." width="1000" height="1000" fetchPriority="low" /></div>
+            <div className="box"><img src="/globe.svg" alt="A globe with a line from each country that knocked to my honeypot in Rochester, New York." width="1000" height="1000" fetchPriority="low" /></div>
             <section className="k" id="from" aria-labelledby="f-h"><div className="steps"><div className="copy" data-step=""><div className="stack long"><h2 id="f-h">{from.title}</h2>
                 <p><strong id="f-text">{from.text}</strong> <span id="f-note">{from.note}</span></p>
                 <ol id="lands">{saved.countries.slice(0, TOP).map(([cc, name, k]) => <li key={cc}><span>{name}</span><svg className="n" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width={Math.max(0.6, k / most * 100).toFixed(1)} height="10" /></svg><b>{n(k)}</b></li>)}</ol>

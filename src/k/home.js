@@ -1,11 +1,12 @@
 // The scenes on the home page. Each one draws into its own box and nowhere else.
 import { T, ORANGE, RED, WARM, still, $, $$, clamp, smooth, mix, v3, W, H, wide, lazy, mouse, gl, world, shade, hot, mesh, box, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, block, decal, comb, grab, orbit, run } from "./stage.js";
-import { holes, host, screw, driver, PITCH, paws, DRIVES, glowing, U, TOP, WIDE, paint2, skin, parts, portX, cube, bezel, clover, PORT, CAGE, SWY, FRONT, n2copy, card } from "./gear.js";
-import { live, makeRack } from "./rack.js";
+import { holes, host, screw, driver, PITCH, paws, DRIVES, glowing, U, TOP, WIDE, paint2, skin, parts, portX, cube, bezel, clover, n2copy, card } from "./gear.js";
+import { makeRack } from "./rack.js";
+import { live } from "./live.js";
+import { wired } from "./n2.js";
 import { desk } from "./desk.js";
 import { work } from "./objects.js";
 import { each, sum } from "./day.js";
-import { BLUE, FIBER, KVM } from "./cables.js";
 import { listed } from "./hosts.js";
 import { JACKS } from "./ports.js";
 import { network } from "./net.js";
@@ -309,23 +310,7 @@ const node = once(() => {
   });
   const mat = block(4.5, 3.1, 0.05, 0.12, plain("#1a1a1c", 0.8, 0), MX, -0.03, MZ, 0.012), art = decal(MW, MD, new T.MeshStandardMaterial({ map: print, roughness: 0.85 }), MX, -0.0035, MZ); mat.rotation.x = art.rotation.x = -Math.PI / 2; g.add(mat, art);
   // The box and its cables move as one, so you can slide them off and look under.
-  const rig = new T.Group(); rig.add(n2copy()); g.add(rig);
-  const blue = plain("#1c56c0", 0.42, 0.05), lead = plain("#151515", 0.6, 0.1), white = plain("#f2eee6", 0.4), lc = plain("#2d6fc4", 0.35), tube = (pts, r, m) => { const c = new T.CatmullRomCurve3(pts, false, "centripetal"); rig.add(mesh(new T.TubeGeometry(c, 110, r, 10), m)); }, Z = FRONT, PY = SWY - 0.02;
-  const rj = (x, m) => { rig.add(box(0.1, 0.085, 0.09, m, x, PY, Z + 0.035)); const b = mesh(new T.CylinderGeometry(0.03, 0.048, 0.13, 14), m, x, PY - 0.012, Z + 0.135); b.rotation.x = Math.PI / 2 + 0.18; rig.add(b); };
-  { const [x, y] = KVM.net, z = KVM.back, b = mesh(new T.CylinderGeometry(0.03, 0.048, 0.13, 14), blue, x, y, z - 0.135); b.rotation.x = -Math.PI / 2; rig.add(box(0.1, 0.085, 0.09, blue, x, y, z - 0.035), b); }   // the same plug at the back of the KVM
-  // Data in the four network cables and the four fibers. Each has its own rhythm.
-  const wires = [...BLUE.map(q => [q, "#1c56c0", "#000", "#9fd0ff"]), ...FIBER.map(q => [q, "#ffe03a", "#82690c", "#ffffff", 1.8])].map(([{ x, r, at }, color, glow, hot, k = 1], i) => { const m = live(color, glow, dim(hot, k)), c = new T.CatmullRomCurve3(at.map(p => v3(...p)), false, "centripetal"), long = c.getLength(); if (i < 4) rj(x, blue); rig.add(mesh(new T.TubeGeometry(c, i < 4 ? 130 : 160, r, 10), m)); return { m, long, far: 1.15 + i * 5 % 7 * 0.13, a: 0.8 + i * 3 % 7 * 0.09, b: 0.75 + i * 4 % 7 * 0.1, o: i * 0.37 }; });
-  // The lights at those ports. They are on, and one flashes when something comes in.
-  const leds = new T.InstancedMesh(cube, flat("#ffffff"), 6), RED3 = new T.Color("#ff4a22"), FLASH = new T.Color("#fff3d0"), hue = new T.Color(); leds.castShadow = false; rig.add(leds);
-  [...[4, 5, 6, 7].map(p => [PORT(p) - 0.034, 0.226, 0.023, 0.0105]), ...[0, 1].map(p => [CAGE(p), 0.2735, 0.027, 0.023])].forEach(([x, y, w, h], i) => leds.setMatrixAt(i, new T.Matrix4().makeScale(w, h, 0.004).setPosition(x, y, Z + 0.002)));
-  { const x = PORT(0); rj(x, lead); tube([v3(x, PY - 0.01, Z + 0.1), v3(x - 0.04, PY - 0.05, Z + 0.24), v3(x - 0.3, 0.03, Z + 0.42), v3(-1.5, 0.028, Z + 0.34), v3(-1.78, 0.028, Z - 0.2), v3(-1.74, 0.028, -0.5), v3(-1.3, 0.028, -0.95), v3(-0.6, 0.028, -0.95)], 0.026, lead); }
-  // Fiber runs off the front of the desk, toward you.
-  for (const i of [0, 1]) rig.add(box(0.135, 0.075, 0.1, lc, CAGE(i), PY, Z + 0.04));
-  for (const { x } of FIBER) { const b = mesh(new T.CylinderGeometry(0.017, 0.024, 0.2, 12), white, x, PY - 0.018, Z + 0.18); b.rotation.x = Math.PI / 2 + 0.2; rig.add(b); }
-  rig.add(box(0.19, 0.05, 0.05, plain("#e0ae00", 0.5), 0.41, 0.026, Z + 1.15));
-  // A small light next to the USB ports. It says K2KSW in Morse, 80 ms for a dot, and then it's dark for 4 seconds.
-  const lamp = flat("#ffd08a"), bulb = mesh(new T.CylinderGeometry(0.021, 0.021, 0.012, 20), lamp, 0.046, 0.512, 0.706), call = ["-.-", "..---", "-.-", "...", ".--"].flatMap(l => [...[...l].flatMap(q => [...(q === "." ? [1] : [1, 1, 1]), 0]), 0, 0]); bulb.rotation.x = Math.PI / 2; bulb.castShadow = false; rig.add(bulb); while (call.at(-1) === 0) call.pop();
-  const LIT = new T.Color("#ffd08a"), DARK = new T.Color("#4a2408"), blink = now => still || lazy || call[Math.floor(now % (call.length * 80 + 4000) / 80)];   // it stays on if the page doesn't draw all the time
+  const { rig, step: flow } = wired(); g.add(rig);
   // Clover, who comes out when you find the paw prints. And a ring that marks what you touched.
   const cat = clover(1.15); cat.visible = false; cat.children[4].castShadow = true; g.add(cat); const ring = new T.LineLoop(new T.BufferGeometry(), new T.LineBasicMaterial({ color: ORANGE, transparent: true })); { const v = []; for (let i = 0; i < 48; i++) v.push(Math.cos(i / 48 * 6.2832), 0, Math.sin(i / 48 * 6.2832)); ring.geometry.setAttribute("position", new T.Float32BufferAttribute(v, 3)); } ring.visible = false; g.add(ring);
   let open = false, k = 0, t0 = -1e9, last = "", catT = -1e9; const got = new Set(), btn = $("#matbtn"), says = $("#matsay"), nest = $("#eggs");
@@ -338,7 +323,7 @@ const node = once(() => {
   btn.addEventListener("click", () => lift(!open)); addEventListener("ksw:mat", () => lift(true)); $("#matctl").hidden = false;
   const cam = camera(26), where = v3(0, 0, 0), look = v3(0, 0, 0), over = v3(MX, 9.6, MZ + 3.4), down = v3(MX, 0, MZ), box1 = corners(-2.09, 0, -1, 2.41, 0, 2.05).concat(corners(-0.5, 1.33, 0.2, 0.5, 1.33, 0.2)), box2 = corners(MX - 2.25, 0, MZ - 1.55, MX + 2.25, 0, MZ + 1.55), pts = box1.map(p => p.clone());
   return { s, cam, draw(now, r, R) {
-    lamp.color.copy(blink(now) ? LIT : DARK); k += ((open ? 1 : 0) - k) * (still ? 1 : 0.09); if (Math.abs((open ? 1 : 0) - k) > 0.002) poke(); else k = open ? 1 : 0;
+    k += ((open ? 1 : 0) - k) * (still ? 1 : 0.09); if (Math.abs((open ? 1 : 0) - k) > 0.002) poke(); else k = open ? 1 : 0;
     const p = smooth(0, 0.42, (H - R.y) / (R.h + H)), a = mix(-0.24, -0.06, p), q = smooth(0, 1, k); nest.hidden = !open || k < 0.95; where.set(Math.sin(a) * 10, mix(3.8, 3.6, p), Math.cos(a) * 10); look.set(0, 0.45, 0.3); where.lerp(over, q); look.lerp(down, q);
     rig.position.set(0, 0.5 * smooth(0, 0.3, q), -6.5 * q); rig.visible = q < 0.85; box1.forEach((v, i) => pts[i].copy(v).lerp(box2[Math.min(i, box2.length - 1)] || box2[7], q));
     const shake = last === "button" && !still ? Math.max(0, 1 - (now - t0) / 400) : 0; g.position.set(Math.sin(now / 17) * 0.025 * shake, 0, Math.cos(now / 13) * 0.02 * shake); if (shake) poke();
@@ -346,8 +331,7 @@ const node = once(() => {
     if (ring.visible) { const w = clamp((now - t0) / 900); ring.scale.setScalar(0.1 + w * 0.55); ring.material.opacity = still ? 0.9 : 1 - w; if (w < 1) poke(); }
     if (cat.visible) { const w = (now - catT) / 1000, up = still ? 1 : smooth(0, 0.4, w) * (1 - smooth(5, 5.6, w)); const land = still ? 1 : smooth(1.3, 1.75, w); cat.position.set(-0.42, 0.02 + up * mix(1, 0.44, land), -0.12); cat.scale.setScalar(Math.max(0.001, up)); cat.rotation.set(-0.8, still ? 0 : smooth(0, 1.7, w) * Math.PI * 2 + 0.16 * Math.sin(w * 1.6) * land, 0); /* she jumps out, turns once and lands on the mat */ if (w < 5.7) poke(); else cat.visible = still; }
     if (open) spots.forEach(({ b, at }) => { probe.copy(at).project(cam); b.style.transform = `translate(${((probe.x * 0.5 + 0.5) * W - R.x).toFixed(1)}px,${((-probe.y * 0.5 + 0.5) * H - R.y).toFixed(1)}px)`; });
-    const hit = [0, 0, 0, 0, 0, 0]; wires.forEach(({ m, long, far, a, b, o }, i) => { const out = tide.d * a / far + o, back = tide.d * b / far + o * 1.7; send(m, long, far, out, back); const x = (back + 0.5) % 1 - 0.5, n = i < 4 ? i : 4 + (i - 4 >> 1); hit[n] = Math.max(hit[n], tide.k * Math.exp(-x * x * 160)); });
-    hit.forEach((k, i) => leds.setColorAt(i, hue.lerpColors(RED3, FLASH, k))); leds.instanceColor.needsUpdate = true;
+    flow(now, tide.d, tide.k);
   } };
 });
 

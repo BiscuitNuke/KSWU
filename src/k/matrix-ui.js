@@ -87,4 +87,4 @@ follow("/attacks.json", 60000, d => {
 /* ── Commands ────────────────────────────────────────────── */
 const go = c => { if (c.li.hidden || c.tac.hasAttribute("data-off")) draw("all", wide.matches ? first : c.tac.id); open(c); c.top.scrollIntoView({ behavior: "instant" }); };
 for (const c of cells) ksw.cmds[c.id.toLowerCase()] = () => go(c);
-ksw.cmds.gaps = () => { filter("gaps"); address("gaps"); top(); say(`${$$("[data-is~=gaps]").length} gaps. MITRE lists a way to stop each one, and none of mine is tied to it yet.`); };
+ksw.cmds.gaps = () => { filter("gaps"); address("gaps"); top(); say(`${$$("[data-is~=gaps]").length} I haven't tied yet. All of them have an alert. MITRE also lists a way to stop each one.`); };
