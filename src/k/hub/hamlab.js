@@ -11,6 +11,8 @@ const { s, g, frame, coat, units, mid, leads, ENDS, spin, rails } = makeRack(dat
 coat.color.set("#6b6a6d"); s.hemi.groundColor.set("#3a3a3e"); s.hemi.intensity = 1.45; s.sun.intensity = 2.6; s.sun.color.set("#ffffff"); s.environmentIntensity = 1.35;
 // Black steel: a cool light on the side that you see, and a little orange from behind on the left, so that only an edge is warm.
 for (const [x, y, z, k, c] of [[-7, 2, -4, 0.35, "#ffa238"], [6, 2, -3, 0.35, "#dfe6f2"]]) { const l = new T.DirectionalLight(c, k); l.position.set(x, y, z); s.add(l); }
+// Dark steel on a black page has no edge. So the four big plates of the cabinet get a thin light one, but only where the rest of it is dimmed.
+const rim = new T.LineBasicMaterial({ color: "#e6e6ec" }), rims = frame.children.filter(o => [0.05, 1.42].includes(o.geometry.parameters.width)).map(o => { const l = new T.LineSegments(new T.EdgesGeometry(o.geometry), rim); l.position.copy(o.position); frame.add(l); return l; });
 // The screws. They stay in the ears, so they come along.
 const bolts = units.flatMap(u => holes(u.h).flatMap(y => [-1, 1].map(k => ({ u, k, y })))), heads = new T.InstancedMesh(screw(false), new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.36 }), bolts.length), step = new T.Group(); heads.frustumCulled = false; g.add(heads);
 
@@ -31,6 +33,7 @@ for (const e of ["scroll", "pointerdown", "ksw:layer"]) addEventListener(e, () =
 
 /** Puts every unit where it is: `out` is how far it is pulled, `light` how bright it is. */
 const pose = (out, light, shellLight, low) => {
+  for (const l of rims) l.visible = shellLight < 1;
   units.forEach((u, i) => {
     u.pull = out(u, i); u.a.position.set(0, u.y, u.pull); const b = light(u, i); for (let n = 0; n < u.h; n++) slots.value[u.n - 1 + n] = b; u.line.visible = false;
     // The lid stays in the rack while the server comes out, so you look into it. The parked one stays shut.
