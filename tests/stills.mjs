@@ -16,6 +16,8 @@ const ALSO = { "": [["gear/card", "#contact"], ...["honeypot", "raskal", "hamlab
 /** The best webp that stays under the limit. If none does, the picture gets smaller, a step at a time: the map over the whole width doesn't fit at 2 pixels for each pixel of the page. The see-through part costs the most, so it loses its fine steps first. sharp comes with Next.
  *  `solid` is for the map. It always lies on black, and a see-through picture weighs much more. */
 async function pack(png, solid) { if (solid) png = await sharp(png).flatten({ background: "#070606" }).png().toBuffer(); const { width } = await sharp(png).metadata(); for (let k = 1; k > 0.4; k -= 0.1) for (const [quality, alphaQuality] of [[82, 90], [76, 70], [70, 50], [64, 40], [58, 30], [52, 20], [46, 10]]) { const data = await sharp(png).resize(Math.round(width * k)).webp({ quality, alphaQuality, effort: 6, smartSubsample: true }).toBuffer(); if (data.length <= LIMIT) return { data, quality, k }; } return {}; }
+/** The fiber of N2 runs on over the page in the 3D. In the picture it fades out, or it would end in the air. */
+const faded = async png => { const { width, height } = await sharp(png).metadata(); return sharp(png).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><linearGradient id="a" x2="0" y2="1"><stop offset=".88"/><stop offset=".99" stop-opacity="0"/></linearGradient><rect width="${width}" height="${height}" fill="url(#a)"/></svg>`), blend: "dest-in" }]).png().toBuffer(); };
 // On a phone the first picture of the rack is the one at the top of the page. It starts to come apart with the first scroll.
 const PHONE = { "home/still-top": p => p.evaluate(() => scrollTo({ top: 60, behavior: "instant" })) };
 export default async browser => {
@@ -28,7 +30,7 @@ export default async browser => {
       if (!live.includes(id)) { problems.push(`/${name(url)} has no scene ${id}`); continue; } if (!two.includes(id)) continue; const picture = plain + (phone ? "-phone" : "");
       await show(p, id); if (plain.startsWith("objects/")) await p.evaluate(n => document.querySelector(`#work [href*="/${n}/"]`).scrollIntoView({ block: "center", behavior: "instant" }), plain.slice(8)); if (first) await first(p, phone); await p.waitForTimeout(1600);
       const { png, w, h } = await p.evaluate(take, [id, plain.startsWith("objects/") ? plain.slice(8) : ""]), file = `src/k/img/${picture}.webp`, was = existsSync(file) ? statSync(file).size : 0;
-      if (!png) { problems.push(`${file}: the scene draws nothing`); continue; } const { data, quality, k } = await pack(Buffer.from(png, "base64"), /still-dots/.test(plain)); if (!data) { problems.push(`${file}: ${w} x ${h} is still over ${LIMIT / 1024} KB`); continue; }
+      if (!png) { problems.push(`${file}: the scene draws nothing`); continue; } const { data, quality, k } = await pack(/still-n2/.test(plain) ? await faded(Buffer.from(png, "base64")) : Buffer.from(png, "base64"), /still-dots/.test(plain)); if (!data) { problems.push(`${file}: ${w} x ${h} is still over ${LIMIT / 1024} KB`); continue; }
       writeFileSync(file, data); console.log(`     ${file}: ${w} x ${h}, ${(data.length / 1024).toFixed(1)} KB (was ${(was / 1024).toFixed(1)}), quality ${quality}${k < 1 ? `, at ${k.toFixed(1)} of its size` : ""}`);
     }
     problems.push(...faults); await c.close();

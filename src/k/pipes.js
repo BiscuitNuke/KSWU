@@ -20,7 +20,7 @@ export const solids = {
   // Parts with no tube on them. The tubes have to stay out of these too.
   baseA: { drum: [676, -0.05, 0.44, 650, 686] }, pumpB: { drum: [796, -0.05, 0.5, 606, 650] }, glassA: { drum: [676, -0.05, 0.45, 190, 606] }, glassB: { drum: [796, -0.05, 0.45, 190, 606] },
   fans: { box: [214, 44, 946, 112, -0.9, 0.7] }, rear: { box: [214, 162, 258, 300, -0.9, -0.2] }, board1: { box: [276, 148, 544, 483, -0.95, -0.8] }, memory: { box: [468, 166, 523, 312, -0.8, -0.3] },
-  drive: { box: [310, 400, 398, 424, -0.8, -0.76] }, board2: { box: [236, 508, 423, 695, -0.95, -0.8] }, memory2: { box: [386, 530, 411, 676, -0.8, -0.3] },
+  drive: { box: [246, 432, 410, 437, -0.8, -0.08] }, board2: { box: [236, 508, 423, 695, -0.95, -0.8] }, memory2: { box: [386, 530, 411, 676, -0.8, -0.3] },
 };
 
 /** Each run goes the way the coolant does: from, to, then its corners as [x, y, z]. */

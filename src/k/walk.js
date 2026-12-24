@@ -15,7 +15,7 @@ if (shot) {
       w.classList.toggle("long", long);   // taller than the space under the picture, so let it scroll
       fade(w, under && holds && room > 90 ? Math.min(part(edge + r.height + 30, edge + r.height + 95, c.bottom), part(edge + tall * 0.42, edge + tall * 0.2, r.top)) : 1);
       // Words that scroll go one by one: the title, the text, the buttons. Each stays until it is at the picture.
-      for (const k of w.children) fade(k, under && !holds && !long ? part(edge, edge + 50, k.getBoundingClientRect().top) : 1);
+      for (const k of w.children) fade(k, under && !holds && !long ? part(edge - 14, edge + 18, k.getBoundingClientRect().top) : 1);
     }
   });
 }

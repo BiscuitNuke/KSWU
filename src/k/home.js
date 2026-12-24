@@ -388,7 +388,7 @@ const node = once(() => {
     const p = smooth(0, 0.42, (H - R.y) / (R.h + H)), a = mix(-0.24, -0.06, p), q = smooth(0, 1, k); nest.hidden = !open || k < 0.95; where.set(Math.sin(a) * 10, mix(3.8, 3.6, p), Math.cos(a) * 10); look.set(0, 0.45, 0.3); where.lerp(over, q); look.lerp(down, q);
     rig.position.set(0, 0.5 * smooth(0, 0.3, q), -6.5 * q); rig.visible = q < 0.85; box1.forEach((v, i) => pts[i].copy(v).lerp(box2[Math.min(i, box2.length - 1)] || box2[7], q));
     const shake = last === "button" && !still ? Math.max(0, 1 - (now - t0) / 400) : 0; g.position.set(Math.sin(now / 17) * 0.025 * shake, 0, Math.cos(now / 13) * 0.02 * shake); if (shake) poke();
-    fit(cam, where, look, pts, { x: R.x + 6, y: R.y + R.h * 0.03, w: R.w - 12, h: R.h * 0.92 }, 0.15 * (1 - q));
+    fit(cam, where, look, pts, { x: R.x + 6, y: R.y + R.h * 0.03, w: R.w - 12, h: R.h * 0.92 }, 0.15 * (1 - q)); cam.frame.h *= 1.07;
     if (ring.visible) { const w = clamp((now - t0) / 900); ring.scale.setScalar(0.1 + w * 0.55); ring.material.opacity = still ? 0.9 : 1 - w; if (w < 1) poke(); }
     if (cat.visible) { const w = (now - catT) / 1000, up = still ? 1 : smooth(0, 0.4, w) * (1 - smooth(5, 5.6, w)); const land = still ? 1 : smooth(1.3, 1.75, w); cat.position.set(-0.42, 0.02 + up * mix(1, 0.44, land), -0.12); cat.scale.setScalar(Math.max(0.001, up)); cat.rotation.set(-0.8, still ? 0 : smooth(0, 1.7, w) * Math.PI * 2 + 0.16 * Math.sin(w * 1.6) * land, 0); /* she jumps out, turns once and lands on the mat */ if (w < 5.7) poke(); else cat.visible = still; }
     if (open) spots.forEach(({ b, at }) => { probe.copy(at).project(cam); b.style.transform = `translate(${((probe.x * 0.5 + 0.5) * W - R.x).toFixed(1)}px,${((-probe.y * 0.5 + 0.5) * H - R.y).toFixed(1)}px)`; });
