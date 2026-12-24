@@ -1,6 +1,6 @@
 name: One page
 
-# The full list of tests for one page, on a branch that is only there for that: check/projects--raskal tests /projects/raskal/.
+# The full list of tests for the pages that the last commit names: "Test /now/,/resume/". A run of an older commit goes on.
 on:
   push:
     branches: ['check/**']
@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: page-${{ github.ref }}
-  cancel-in-progress: true
+  group: page-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   page:
@@ -30,7 +30,7 @@ jobs:
       - run: npm ci --ignore-scripts && node node_modules/esbuild/install.js
       - run: npx playwright install --with-deps chromium
       - run: |
-          page="/$(printf %s "${GITHUB_REF_NAME#check/}" | sed 's|--|/|g')/"
+          page="$(git log -1 --format=%s | sed 's/^Test //')"
           KSW_KIT=1 npm run build
           node tests/run.mjs $PART "--pages=$page"
         env:

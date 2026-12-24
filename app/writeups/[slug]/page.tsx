@@ -46,6 +46,6 @@ export default async function Writeup({ params }: Props) {
         </div></div>
         <section className="k" id="project" aria-labelledby="project-h"><div className="copy"><h2 id="project-h">The project behind it.</h2><div className="rows">
             <Row href={`/projects/${project.slug}/`} name={project.name} object={project.slug} status={project.status} label={project.dates.replace(" — ", " to ")}>{project.hook}</Row></div></div></section>
-        <Next href={`/writeups/${next.slug}/`} name={bind(next.title)} />
+        <Next href={`/writeups/${next.slug}/`} name={bind(next.title)} label="Next write-up" />
     </Page>;
 }

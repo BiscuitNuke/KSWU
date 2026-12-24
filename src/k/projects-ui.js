@@ -5,7 +5,7 @@ const picks = $$("#sift button"), rows = $$(".rows > li"), all = rows.length, as
 const show = g => {
   let n = 0; for (const r of rows) { r.hidden = !!g && !r.dataset.g.split(" ").includes(g); if (!r.hidden) n++; }
   for (const b of picks) b.ariaPressed = b.dataset.g === g;
-  $("#shown").textContent = g ? `Showing ${n} of ${all}` : `Showing all ${all}`; tell("sift", g);
+  $("#shown").textContent = g ? `Showing ${n} of ${all}` : ""; tell("sift", g);
 };
 // A click replaces the address. Back then leaves the page, and doesn't walk through every button again.
 $("#sift").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; history.replaceState(history.state, "", b.dataset.g ? "#" + b.dataset.g : location.pathname); show(b.dataset.g); });
