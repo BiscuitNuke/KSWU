@@ -60,7 +60,7 @@ function build(kind, h, id) {
     if (kind === "core") {
       metal("#b2b4b6", "#94979a"); jack(36, 46); jack(88, 46); usb(130, 34, "#222"); dot(130, 58, 4, 0.002, INK); for (const y of [27, 58]) cage(176, y, 42, 20);
       for (const x of [252, 476]) { b(x, 3, 96, t - 6, INK); b(x + 2, 5, 92, t - 10, "#303236"); g.save(); g.beginPath(); g.roundRect(x + 10, 11, 76, 60, 12); g.clip(); b(x, 0, 96, t, "#0b0b0c"); g.lineWidth = 1.8; g.strokeStyle = "#85888c"; for (let q = 0; q < 9; q++) for (let r = 0; r < 8; r++) { g.beginPath(); for (let k = 0; k < 7; k++) g.lineTo(x + 8 + q * 10.4 + Math.cos(k * 1.0472) * 6, 8 + r * 12 + (q % 2) * 6 + Math.sin(k * 1.0472) * 6); g.stroke(); } g.restore(); put(x + 48, 78, 58, 6, 0.03, "#d9a441"); bolt(x + 11, 14, 6); led(x + 84, 76, 5, 5, GREEN); }
-      seam(354, 4, 116, t - 9); bolt(366, 43); bolt(458, 43); for (const x of [594, 808]) supply(x, 2, 208, t - 5, "#2b2c2e", "#f0701c"); lines(28, 66, 2, 40);
+      seam(354, 4, 116, t - 9); bolt(366, 43); bolt(458, 43); supply(594, 2, 208, t - 5, "#2b2c2e", "#f0701c"); b(808, 2, 208, t - 5, "#a9acae"); seam(810, 4, 204, t - 9); bolt(822, 43); bolt(1002, 43); lines(28, 66, 2, 40);   // his has one power supply, so the second bay has its cover on
     }
     if (kind === "ups") {
       metal("#39393c", "#2c2c2e"); seam(8, 6, 572, t - 14); g.save(); for (let k = 1; k < 6; k++) { g.lineWidth = 11; g.strokeStyle = "#060606"; g.setLineDash([15, 5]); g.beginPath(); for (let i = 0; i < 7; i++) g.lineTo(136 + Math.cos(i * 1.0472) * k * 16, 90 + Math.sin(i * 1.0472) * k * 15.5); g.stroke(); } g.restore();
