@@ -76,6 +76,7 @@ export type Project = {
     wired?: [slug: string, line: string][];   // the other projects it talks to
     photos?: { src: string; alt: string; w: number; h: number }[];
     parts?: { name: string; what: string }[];
+    tools?: { name: string; phase: string; lines: string[]; note?: string }[];   // WannaCry: what each tool showed
     learned?: string[];
     day?: Plug[];                 // a sample day: what is plugged into it, in the order in which it speaks up
     zones?: { title: string; meta: string; zones: { name: string; note: string; items: string[] }[]; flows: { from: string; to: string; what: string; ok: boolean }[] };
@@ -335,6 +336,13 @@ export const projects: Project[] = [
         ],
         brokeTitles: ["It's right there in the strings", "Only in a sealed box"],
         wired: [["raskalai", "Has a lane for this now."]],
+        // What the tools showed about the kill switch. It explains the analysis: none of the malware's own code is in here, and the domain stays text.
+        tools: [
+            { name: "Strings", phase: "Basic static", lines: ["strings -n 8 wannacry.exe | grep -i http", "http://www.iuqerfsodp9ifjaposdfjhgosurijfaewrwergwea.com"], note: "One very long, very fake-looking domain. Hold that thought." },
+            { name: "Imports", phase: "Basic static", lines: ["WININET.dll: InternetOpenA, InternetOpenUrlA", "ADVAPI32.dll: CreateServiceA, CryptAcquireContextA"] },
+            { name: "IDA", phase: "Advanced static", lines: ["Kill-switch domain answers?", "Yes: Exit quietly.", "No: Encrypt files, drop the ransom note. Scan SMB 445 and spread with EternalBlue."], note: "The famous part." },
+            { name: "x32dbg", phase: "Basic and advanced dynamic", lines: ["Break on InternetOpenUrlA.", "Run. It stops, and the URL is the kill-switch domain.", "Set EAX = 1 (pretend it resolved).", "The process exits. Nothing encrypted. Snapshot restored."], note: "The domain answered, so it quit." },
+        ],
         learned: [
             "Stepping through ransomware in a debugger made the kill switch and the SMB spreading code click in a way reading about it never did.",
             "Overall, it's why I built a reverse-engineering lane into my AI stack, and WannaCry was the first sample I ran through it.",
