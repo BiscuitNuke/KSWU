@@ -5,7 +5,7 @@ import { Pic } from "../../ui/pic";
 
 /** What each part of the sign is, for the 3D. A name, then what you can't see. */
 const tags: [string, string, string][] = [
-    ["face", "Face", "black, so the dots show"], ["leds", "LEDs", "two panels, side by side"], ["frame", "Mount", "3D-printed, version 2"],
+    ["face", "Face", "black, so the dots show"], ["leds", "LEDs", "two panels, side by side"], ["frame", "Mount", "3D-printed, version 2"], ["frame2", "Mount", "3D-printed, version 2"],
     ["pi", "Raspberry Pi 4", "does all of it"], ["hat", "Panel adapter", "one jumper, soldered by me"], ["radio", "SDR and filter", "1090 MHz"], ["power", "Power", "Pi and panels share it"],
 ];
 
