@@ -94,3 +94,4 @@ h1{font-size:min(11.8vw,6.4rem)}
 @media(scripting:none){.lede{display:none}#n1 .intro,#n1 .steps>div{min-height:0!important;padding-block:18px!important}#n1 .steps>div::after{display:none}#walk .steps .stack{position:static!important}#n1>.copy{width:auto!important;padding-block:44px!important}@media(min-width:700px){#n1 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:12px 40px}#n1 .steps>div{align-items:start!important}#walk .box{grid-row:1}}}
 /* On a phone on its side the names of the desk PC come without their notes, or they touch. */
 @media(max-height:460px){[data-tag^=d-] small{display:none}}
+[data-tag=n-lab]::selection{background:var(--k);color:var(--w)}

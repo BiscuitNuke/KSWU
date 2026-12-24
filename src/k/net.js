@@ -78,7 +78,7 @@ export const network = units => once(() => {
   return { s, cam, draw(now, r, R) {
     const phone = R.w < 700, map = sets[phone] ??= build(phone); if (pick >= map.nodes.length) pick = -1; for (const k in sets) sets[k].group.visible = sets[k] === map;
     // The eye stands still. Only light runs, while the page scrolls or another thing is picked, and it rests soon after.
-    const D = phone ? 17 : 20, V = phone ? 0 : -0.3; look.set(-V * Math.sin(TURN), phone ? 2.2 : 1.85, V * Math.cos(TURN)); where.set(-Math.sin(TURN) * 0.9 * D, 0.436 * D, Math.cos(TURN) * 0.9 * D).add(look); frameBox(cam, where, look, R, phone ? 1.2 : 2.1, 0);
+    const D = phone ? 17 : 20, V = phone ? 0 : -0.3; look.set(-V * Math.sin(TURN), phone ? 2.2 : 1.85, V * Math.cos(TURN)); where.set(-Math.sin(TURN) * 0.9 * D, 0.436 * D, Math.cos(TURN) * 0.9 * D).add(look); frameBox(cam, where, look, R, phone ? 1.2 : 2.1, 0); cam.frame = { w: R.w, h: R.h, R };
     const ratio = gl.getPixelRatio(), dt = Math.min(60, now - last) / 1000; last = now; uniforms.px.value = ratio; uniforms.pane.value.set(R.x * ratio, (H - R.y - R.h) * ratio, R.w * ratio, R.h * ratio);
     if (tap && Math.abs(scrollY - tap[2]) > 60) tap = null; const [mx, my] = tap ? [tap[0], tap[1] + tap[2] - scrollY] : [mouse.px, mouse.py];
     // The nearest thing to the mouse or the last tap, if it is near enough. It changes only when another one is clearly nearer, or it would flicker between two.
