@@ -7,8 +7,8 @@
  /* The first screen ends with the object, whole, above the command bar. The buttons are the first thing below it. */
  .hub>.copy{display:flex;flex-direction:column;min-height:calc(100svh - var(--bar) + 5.4rem)}.hub .lead{flex:1;display:flex;flex-direction:column;gap:0;padding-block:clamp(28px,6vw,64px) 0}.hub .stack{display:contents}.hub .stack>*{order:0}.hub .stack>*+*{margin-top:1.1rem}.hub .stack>.num{margin-top:1.5rem}
  .hub .box{order:1;flex:1 0 auto;height:auto;min-height:min(76vw,300px);margin:1.2rem calc(var(--pad)*-1) 0}
- /* The black goes on under the buttons and into the next part. */
- .hub .box::before{content:"";position:absolute;inset:0 0 -30rem;background:var(--k);clip-path:polygon(0 var(--rise),100% 0,100% 100%,0 100%)}.hub .slab{display:none}
+ /* The black goes on under the buttons and into the next part. It takes no taps: Safari counts it as on top of the buttons, and then they do nothing. */
+ .hub .box::before{content:"";pointer-events:none;position:absolute;inset:0 0 -30rem;background:var(--k);clip-path:polygon(0 var(--rise),100% 0,100% 100%,0 100%)}.hub .slab{display:none}
  .hub .stack>.acts{order:2;position:relative;margin:0 calc(var(--pad)*-1);padding:1rem var(--pad) 1.4rem;background:var(--k);--ink:var(--w)}.hub .acts .btn{--face:var(--o);color:var(--k)}.hub .acts .two{--face:transparent;color:var(--w);box-shadow:inset 0 0 0 2px var(--o)}
 }
 @media(min-width:900px){
