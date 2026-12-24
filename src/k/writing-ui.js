@@ -34,5 +34,5 @@ if (line) {
     links.forEach(l => { l === a ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"); }); mark?.classList.toggle("on", !!a);
     if (a) { mark.style.transform = `translateY(${a.offsetTop + parseFloat(getComputedStyle(a).paddingTop) + 4}px)`; if (beside.matches && toc.scrollHeight > toc.clientHeight) toc.scrollTop = a.offsetTop - toc.clientHeight / 2; }
   };
-  measure(); const ask = often(show); new ResizeObserver(() => { measure(); now = null; ask(); }).observe(text);
+  measure(); const ask = often(show); new ResizeObserver(() => { measure(); now = null; ask(); }).observe(document.body);   // the whole page, as the fold above the words pushes them down
 }
