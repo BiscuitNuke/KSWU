@@ -1,0 +1,58 @@
+/* The write-ups: the list and the posts. These pages are for reading, so this is type, lines and two grounds. Colors come from site.css. */
+.about,.ask{font:400 .9375rem/1.5 Mono,monospace;max-width:none}.tip{font-weight:700;color:var(--w)}
+
+/* ── The list. One line runs down the log, as git log --graph draws it, with the slanted mark of the site at each commit. ── */
+.open.notes h1{font-size:min(10.8vw,8rem,max(2.2rem,21svh))}.open.notes .lead{padding-bottom:calc(var(--rise)*.75 + 1rem)}
+#log{padding-block:clamp(8px,2vw,28px) clamp(40px,6vw,88px)}.ask code{font:inherit;color:var(--w)}.ask b{font-weight:400;color:var(--o)}.ask .tip{margin-left:1em;font:700 1rem Txt,sans-serif;color:var(--dim)}
+.log{margin-top:clamp(18px,2.4vw,36px);--in:clamp(26px,4.4vw,60px);--first:1.75rem}
+.entry{position:relative;display:grid;gap:.5rem 2rem;padding:var(--first) var(--pad) clamp(1.75rem,3.4vw,3.4rem) calc(var(--pad) + var(--in));margin-inline:calc(var(--pad)*-1);color:var(--w);text-decoration:none;transition:background .12s,color .12s}
+.entry::before,.entry::after{content:"";position:absolute;left:var(--pad);background:var(--o);transition:background .12s,transform .16s ease-out}
+.entry::before{top:0;bottom:0;width:4px}li:first-child>.entry::before{top:calc(var(--first) + .5rem)}.entry::after{top:calc(var(--first) + .28rem);width:1.5rem;height:.9rem;clip-path:polygon(0 0,100% 0,78% 100%,0 100%);transform-origin:0 0}
+.entry h2{color:inherit;font-size:clamp(1.75rem,1.05rem + 2.9vw,4rem);line-height:.94;max-width:21ch}.entry p{color:var(--dim);margin-top:.85rem;max-width:62ch}.when{font:400 1rem/1.45 Mono,monospace;display:flex;flex-wrap:wrap;gap:0 1.2em;align-self:start;color:var(--dim)}.when b{font-weight:400;color:var(--o)}.entry .about{display:block;margin-top:.8rem;color:var(--dim)}
+/* It turns fully orange, like each row on this site. Its words stay where they are, and only the mark reaches out. */
+.entry:focus-visible{outline-offset:-6px;outline-color:var(--k)}.entry:focus-visible{background:var(--o);color:var(--k)}.entry:focus-visible :is(p,b,.when,.about){color:inherit}
+.entry:focus-visible::before,.entry:focus-visible::after{background:var(--k)}.entry:focus-visible::after{transform:scale(1.35)}
+@media(hover:hover){.entry:hover{background:var(--o);color:var(--k)}.entry:hover :is(p,b,.when,.about){color:inherit}.entry:hover::before,.entry:hover::after{background:var(--k)}.entry:hover::after{transform:scale(1.35)}}
+.over{margin-top:clamp(18px,2.4vw,36px);font:400 .9375rem/1.4 Mono,monospace}.over span{background:var(--dim);color:var(--k);padding:.15em .4em}
+.over ::selection{background:var(--k);color:var(--w)}.tags{margin-top:1.4rem}
+@media(max-width:599px){.ask .tip{display:block;margin:.35rem 0 0}.entry::after{width:1.15rem;height:.7rem}}
+@media(min-width:900px){.entry{grid-template-columns:8.5rem minmax(0,1fr);column-gap:clamp(24px,3vw,56px);--first:2.2rem}.when{display:grid;padding-top:0}}
+/* The commits come in one after the other, once. */
+@media(scripting:enabled) and (prefers-reduced-motion:no-preference){.log li:nth-child(-n+4) .entry::before{transform-origin:0 0;animation:down .16s linear backwards}.log li:nth-child(-n+4) .entry::after{animation:pop .12s ease-out backwards}.log li:nth-child(2) .entry::before,.log li:nth-child(2) .entry::after{animation-delay:.14s}.log li:nth-child(3) .entry::before,.log li:nth-child(3) .entry::after{animation-delay:.28s}.log li:nth-child(4) .entry::before,.log li:nth-child(4) .entry::after{animation-delay:.42s}@keyframes down{from{transform:scaleY(0)}}@keyframes pop{from{transform:scale(0)}}}
+
+/* ── A post ── */
+.open.post{--rise:clamp(2.2rem,5vw,8rem)}.open.post .lead{padding-block:clamp(14px,2.4vw,40px) calc(var(--rise)*.75 + 1.6rem)}.open.post h1{font-size:clamp(2.1rem,1.1rem + 5vw,6rem);max-width:19ch}.open.post .stack>p{max-width:62ch}.open.post .go{align-self:start}
+.piece{padding-block:clamp(14px,2vw,28px) clamp(48px,7vw,104px)}
+article section+section{margin-top:clamp(44px,5vw,76px)}article h2{font-size:clamp(1.75rem,1.2rem + 1.9vw,3rem);max-width:20ch}article h2+.words{margin-top:1.1rem}
+.words{font-size:1.125rem;line-height:1.6;color:var(--dim);max-width:62ch}@media(min-width:600px){.words{font-size:1.1875rem}}.words>*+*{margin-top:1.1rem}.words p{max-width:none;color:inherit}.words :is(strong,a){color:var(--w)}.words a{text-decoration-color:var(--o)}
+.first .words{font-size:clamp(1.2rem,1.05rem + .6vw,1.5rem);line-height:1.5}.first .words>p:first-child{color:var(--w)}
+.words code{font:400 .87em/1.4 Mono,monospace;color:var(--w);background:#1d1814;padding:.05em .4em;overflow-wrap:anywhere;display:inline-block;max-width:100%}
+.words li{position:relative;padding-left:1.6rem}.words li+li{margin-top:.7rem}.words ul>li::before{content:"";position:absolute;left:0;top:.62em;width:.95rem;height:.55rem;background:var(--o);clip-path:polygon(0 0,100% 0,78% 100%,0 100%)}
+.words ol{counter-reset:n}.words ol>li{padding-left:3rem;counter-increment:n}.words ol>li::before{content:counter(n);position:absolute;left:0;top:-.08em;font:italic 900 2.1rem/1 Display,sans-serif;color:var(--o)}
+/* A block of code. Only the block scrolls sideways. */
+.code{display:flex;border-left:2px solid var(--o);background:#141110}.code pre{flex:1;overflow-x:auto;padding:14px 16px}.code pre code{background:none;display:inline;padding:0;font-size:.9375rem;line-height:1.55;overflow-wrap:normal;white-space:pre}.code pre:focus-visible{outline-offset:-3px}.code .cp{border-left:2px solid var(--rule);align-self:stretch}html:not([data-js]) .code .cp{display:none}
+
+/* What broke. It is the reason that people read these, so it gets the orange, cut on the slant of the site at both ends. */
+.fell{--cut:7vw;color:var(--k);margin-inline:calc(var(--pad)*-1);padding:calc(var(--cut) + 1.6rem) var(--pad) calc(var(--cut) + 2rem);clip-path:polygon(0 var(--cut),100% 0,100% calc(100% - var(--cut)),0 100%)}
+.fell ::selection{background:var(--k);color:var(--o)}.fell code::selection{background:var(--o);color:var(--k)}
+article .fell h2{font-size:clamp(2.35rem,1rem + 4.7vw,5.2rem);color:inherit}.fell .words{color:inherit;max-width:none}.fell .words :is(strong,a){color:inherit}.fell .words a{text-decoration-color:currentColor}.fell .words p{max-width:62ch;font-weight:500}.fell .words code{background:var(--k);color:var(--w)}
+.fell ul{counter-reset:n;display:grid;gap:clamp(20px,2.4vw,34px) clamp(24px,3.4vw,60px);margin-top:1.9rem!important}.fell .words ul>li{border-top:3px solid var(--k);padding:.85rem 0 0 3.8rem;margin:0;counter-increment:n;font-weight:500;line-height:1.5}.fell .words ul>li::before{content:counter(n);width:auto;height:auto;clip-path:none;background:none;top:.8rem;font:italic 900 2.1rem/1 Display,sans-serif;letter-spacing:-.04em}
+.fell li>strong:first-child{display:block;font:italic 900 1.45rem/1 Display,sans-serif;letter-spacing:-.03em;text-transform:uppercase;margin:.12rem 0 .5rem}
+@media(min-width:900px){.fell ul{grid-template-columns:1fr 1fr}}
+
+/* What is on the page. A fold on a phone. From 1200 px it stays beside the words, and a mark goes to the part that you read. */
+.toc{border:2px solid var(--rule);margin-bottom:2.2rem}.toc summary{list-style:none;cursor:pointer;font-weight:700;padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center}.toc summary::-webkit-details-marker{display:none}.toc summary::after{content:"+";font:400 1.4rem/1 Mono,monospace;color:var(--o)}.toc[open] summary::after{content:"\2212"}.toc nav{padding:0 1rem .8rem}.toc a{display:block;padding-block:.5rem;line-height:1.3;color:var(--dim);text-decoration:none}.toc a[aria-current]{color:var(--w)}.toc .mark{display:none}
+@media(hover:hover){.toc a:hover{color:var(--w);text-decoration:underline}}
+@media(min-width:1200px){
+ .piece>.copy{display:grid;grid-template-columns:15.5rem minmax(0,1fr);column-gap:clamp(40px,5vw,110px)}article{grid-column:2}
+ .toc{border:0;margin:0;position:sticky;top:2rem;align-self:start;max-height:calc(100svh - var(--bar) - 4rem);overflow:auto;padding:4px;margin-left:-4px}.toc summary{pointer-events:none;padding:0 0 .7rem}.toc summary::after{content:none!important}.toc::details-content{content-visibility:visible;display:block;height:auto;overflow:visible}
+ .toc nav{position:relative;padding:0 0 0 1.7rem;border-left:4px solid var(--rule)}html[data-js] .toc .mark{display:block;position:absolute;left:-4px;top:0;width:1.35rem;height:.8rem;background:var(--o);clip-path:polygon(0 0,100% 0,78% 100%,0 100%);transition:transform .22s cubic-bezier(.3,.7,.2,1),opacity .15s;opacity:0}.toc .mark.on{opacity:1!important}
+ article{container-type:inline-size}.fell{--cut:7cqi;margin-inline:calc(clamp(40px,5vw,110px)*-.5) calc(var(--pad)*-1);padding-inline:calc(clamp(40px,5vw,110px)*.5) var(--pad)}
+}
+/* How far you are: a line on top of the command bar. It only stretches, so the graphics chip can do it alone. The black over it keeps it apart from an orange part. */
+.read{display:none}html[data-js] .read{display:block;position:fixed;z-index:3;inset:auto 0 var(--bar);height:3px;background:var(--o);box-shadow:0 -3px 0 var(--k);transform:scaleX(0);transform-origin:0 0;will-change:transform}html[data-js] body:has(.read) #cli{border-top-color:var(--rule)}
+
+#project{padding-bottom:clamp(20px,3vw,48px)}#project h2{font-size:clamp(1.75rem,1.2rem + 1.9vw,3rem);margin-bottom:1.2rem}#project .row{border-bottom:2px solid var(--o)}
+.next strong{font-size:clamp(1.9rem,1rem + 4.2vw,5rem);max-width:19ch}
+/* On paper it is black on white, with the words and nothing else. */
+@media print{.read,.toc,.cp,.next,#project,.foot{display:none!important}.fell{clip-path:none!important;padding-block:1rem!important}.words,.words *,.about,.entry *{color:#000!important}.words code{background:none!important}}

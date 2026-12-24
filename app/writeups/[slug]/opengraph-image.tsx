@@ -1,5 +1,5 @@
-import { getWriteup, getWriteups } from "../../../../lib/content";
-import { ogCard, ogSize } from "../../../../lib/og";
+import { getWriteup, getWriteups } from "../../../lib/content";
+import { ogCard, ogSize } from "../../../lib/og";
 
 export const dynamic = "force-static";
 export const size = ogSize;
