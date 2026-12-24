@@ -5,6 +5,7 @@ export const done: readonly string[] = [
     "/projects/",
     "/404.html",
     "/projects/hamlab/",
+    "/projects/baja/",
     "/now/",
     "/writeups/",
     "/writeups/honeypot-soc/",

@@ -73,6 +73,7 @@ export type Project = {
     photos?: { src: string; alt: string; w: number; h: number }[];
     parts?: { name: string; what: string }[];
     learned?: string[];
+    sheet?: { block: [name: string, value: string][]; items: { n?: number; name: string; note: string }[] };   // a drawing with numbers, and the list of what they are
     zones?: { title: string; meta: string; zones: { name: string; note: string; items: string[] }[]; flows: { from: string; to: string; what: string; ok: boolean }[] };
 };
 
@@ -523,6 +524,22 @@ export const projects: Project[] = [
             { src: "/images/baja/bajahood-1200.webp", w: 1200, h: 1600, alt: "Under the hood of the Baja." },
             { src: "/images/baja/bajaenginepull-1200.webp", w: 1200, h: 1600, alt: "The Baja's engine coming out." },
         ],
+        sheet: {
+            block: [["Model", "2005, 5-speed, AWD"], ["Dwg no", "BAJA-01"], ["Scale", "None"], ["Drawn", "K. Wittstruck"]],
+            items: [
+                { n: 1, name: "Hood scoop", note: "IAG 750 closed-deck long block, FP Red turbo, ETS front-mount intercooler under it" },
+                { n: 2, name: "Roof lights", note: "Four on the roof bar. Antennas go up here next" },
+                { n: 3, name: "Grille lights", note: "Two auxiliary lights in the grille" },
+                { n: 4, name: "Bumper lights", note: "Two auxiliary lights in the lower bumper" },
+                { n: 5, name: "Fog light", note: "Round fog light in the lower bumper" },
+                { n: 6, name: "Tires", note: "All-terrains on black wheels. Control arms and CV axles replaced first" },
+                { n: 7, name: "Bed", note: "Wardriving rig, planned: power, network, radios" },
+                { name: "Vehicle", note: "2005 Subaru Baja Turbo, 5-speed manual, AWD" },
+                { name: "Engine, stock", note: "2.5 L turbo flat-four, 210 hp" },
+                { name: "Fuel", note: "ID1300XDS injectors, Radium dual-pump hanger" },
+                { name: "Dimensions", note: "193.3 in long, 104.3 in wheelbase, 41.5 in bed" },
+            ],
+        },
         learned: [
             "On an old Subaru, the suspension and the rust come before the fun parts.",
             "Overall, it's a long project, but it's the one I'm building to take everything else on the road.",
