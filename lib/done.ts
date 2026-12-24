@@ -3,6 +3,7 @@
 export const done: readonly string[] = [
     "/",
     "/projects/",
+    "/attacks/",
     "/404.html",
     "/projects/hamlab/",
     "/now/",

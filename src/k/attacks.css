@@ -1,0 +1,36 @@
+/* The Attacks page. Everything here is layout for one page. Colors and type live in site.css. */
+#globe .slab{--rise:clamp(2.6rem,7vw,11rem);position:absolute;inset:0;background:var(--k);clip-path:polygon(0 100.2%,100% calc(100% - var(--rise)),100% 100.2%)}
+#top>.copy{position:relative}#top .words{padding-block:clamp(28px,5svh,72px) calc(7vw + 2.4rem)}/* The longer word is 7.1 letters wide, so it always has room for itself and its full stop. */#top .words{container-type:inline-size}#top h1{font-size:min(12.8cqi,17svh,8rem)}#top #age{margin-top:.9rem;font-weight:400}#top .acts{align-items:center;gap:12px 20px;min-height:3.2rem}
+#say{font:400 .9375rem/1.4 Mono,monospace;font-variant-numeric:tabular-nums;flex:1 1 12rem}#play{min-width:9.4rem}
+#globe .box{cursor:grab;user-select:none;-webkit-user-select:none}#globe .box.over{cursor:pointer}#globe .box.held{cursor:grabbing}
+/* The countries. */
+#lands{margin-top:1.5rem}#lands :is(li:not(:has(button)),button){display:grid;grid-template-columns:minmax(7.4rem,.9fr) minmax(0,1.4fr) 3.9rem;gap:14px;align-items:center;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:var(--w);font:700 1rem/1.2 Txt,sans-serif;text-align:left;cursor:pointer}
+#lands li{border-top:1px solid var(--rule)}#lands li:not(:has(button)){cursor:auto}#lands .n{height:12px;fill:var(--o)}#lands b{text-align:right;font-variant-numeric:tabular-nums}#lands [aria-pressed=true]{color:var(--o)}#lands [aria-pressed=true] .n{fill:var(--w)}@media(hover:hover){#lands button:hover{color:var(--o)}}
+[data-tag=where]{color:var(--w);background:var(--k);padding:4px 8px 3px;translate:-50% calc(-100% - 8px)}[data-tag=where] b{display:block;font:700 1rem/1.15 Txt,sans-serif}[data-tag=where] small{font:400 .8125rem/1.2 Mono,monospace;color:var(--o)}
+/* The five doors. The strip is one day: a block for each hour, darker when it was busier. */
+#doors .day{display:block;width:100%;height:16px;margin-top:9px;fill:var(--k)}#doors .row p{line-height:1.45}#doors .row:last-child{border-bottom:2px solid var(--k)}#doors .row h3{font-size:clamp(1.45rem,1rem + 1.9vw,2.9rem)}#doors .why{margin:1.1rem 0 2rem;max-width:60ch}#doors .more{margin-top:1.4rem;max-width:74ch}
+/* Black after orange starts on the slant of the site. */
+:is(#guess,#kept)::before{content:"";position:absolute;inset:auto 0 100%;height:7vw;background:var(--k);clip-path:polygon(0 100.5%,100% 0,100% 100.5%);pointer-events:none}:is(#doors,#inside)>.sec{padding-bottom:calc(7vw + clamp(48px,6vw,96px))}
+/* The guesses. */
+#tries{margin-top:1.4rem}#tries :is(li:not(:has(button)),button){display:flex;justify-content:space-between;align-items:baseline;gap:20px;width:100%;min-height:48px;padding:8px 0;border:0;background:none;color:var(--w);text-align:left;cursor:pointer}#tries li{border-top:2px solid var(--o)}#tries li:not(:has(button)){cursor:auto}
+#tries span{font:400 clamp(1.3rem,1rem + 1.2vw,2rem)/1.2 Mono,monospace;overflow-wrap:anywhere}#tries b{flex:none;font:700 1rem Txt,sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}@media(hover:hover){#tries button:hover span{color:var(--o)}}#g-more:empty{display:none}#g-more code{font:400 .9375em/1.5 Mono,monospace;color:var(--w);overflow-wrap:anywhere}
+#guess .box{height:min(62vw,46svh);margin-inline:calc(var(--pad)*-.6)}#guess .box.over{cursor:pointer}
+/* What they did inside. */
+#did li{display:grid;grid-template-columns:clamp(5.4rem,11vw,9rem) minmax(0,1fr);gap:0 20px;align-items:baseline;border-top:3px solid var(--k);padding-block:13px}#did b{font:italic 900 clamp(1.7rem,1.2rem + 1.7vw,3rem)/.95 Display,sans-serif;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums}#did span{font-weight:700;line-height:1.35}#did small{grid-column:2;font:400 .875rem/1.45 Mono,monospace}#did:empty{display:none}
+#kept .parts{margin-block:2.2rem 2.4rem}#kept p{max-width:70ch}.fine{font-size:1rem}
+/* Hints: what a hand can do here. */.tip{font-weight:700;color:var(--w)}.o .tip{color:inherit}@media(hover:none){.tip.mouse{display:none}}
+@media(max-width:899px){
+ #globe .box{margin-top:0}#from{scroll-margin-top:calc(var(--pic) - 1px)}#from .steps>div{padding-bottom:8px}#from .steps>div::after{height:3rem}#top .words{padding-bottom:calc(7vw + 1.6rem)}#guess .split{gap:12px}#guess .stack{display:contents}#guess .box{order:1}#guess .stack>*{order:2}#guess .stack>:is(h2,h2+p){order:0}
+}
+@media(min-width:900px){
+ #globe{--nav:4.4rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr)}#top{grid-area:1/1/2/-1}#from{grid-area:2/1/3/-1}
+ #globe .box{grid-area:1/2/3/3;align-self:start;margin:var(--nav) 0 0;height:calc(100svh - var(--bar));background:none}
+ #top>.copy{display:grid;grid-template-rows:auto 1fr;min-height:max(calc(100svh - var(--bar)),600px)}#top .words{align-self:center;width:44%;padding-block:12px calc(3.6vw + 14px)}
+ /* Three numbers on one line, and headlines of two lines, in a column of any width. */#top dl.num{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:1rem min(6cqi,2.1rem)}#top .num dd{font-size:clamp(1.5rem,9cqi,3.2rem)}#from .steps .stack{container-type:inline-size}#from h2{font-size:clamp(1.6rem,8.2cqi,3.6rem)}
+ #from .copy{width:46.3%;padding-right:clamp(16px,2vw,40px);min-height:calc(100svh - var(--bar));display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-block:40px 64px}
+ #guess .box{height:min(70svh,46vw);margin-inline:0 calc(var(--pad)*-1)}#guess .split{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}#inside .split{align-items:start}
+}
+/* A laptop window that isn't tall. */
+@media(min-width:900px) and (max-height:779px){#top .words>*+*{margin-top:.8rem}#top .words>.num{margin-top:1.1rem}#top h1{font-size:min(12.8cqi,11svh)}#lands :is(li:not(:has(button)),button){min-height:38px}#from .copy{padding-block:24px 40px}}
+/* Without scripts nothing is pinned. */
+@media(scripting:none){#globe .box{position:relative!important}#from .steps>div{min-height:0!important}}
