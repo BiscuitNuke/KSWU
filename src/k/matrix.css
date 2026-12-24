@@ -1,0 +1,47 @@
+/* The ATT&CK matrix. One list in the page: a tactic at a time on a phone, seven columns side by side from 1100 px. Colors and type live in site.css. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tip{font-weight:700;color:var(--w)}
+/* A cell that opens or closes above you must not pull the page along. matrix-ui.js holds the one you tapped in place. */
+html{overflow-anchor:none}
+#top .stack>p{max-width:60ch}
+#matrix .why{margin-top:.9rem;max-width:66ch}
+.sift{margin-top:1.6rem}.pick small{font:400 .875rem Mono,monospace}.pick button:disabled{border-color:var(--rule);color:var(--dim);background:none;cursor:default}
+#shown,#live{font:400 .875rem/1.4 Mono,monospace;min-height:1.4em;max-width:none}#shown{margin-top:.9rem;color:var(--w)}#live{margin:.2rem 0 1.5rem}
+/* The picker for one tactic, for as long as there are no columns. */
+.turn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:8px;max-width:34rem}.turn :is(button,select){font:700 1rem Txt,sans-serif;min-height:46px;width:100%;padding:0 14px;background:var(--k);color:var(--w);border:2px solid var(--o);border-radius:0;cursor:pointer}.turn select{appearance:none;padding-right:2.4rem;text-overflow:ellipsis}.turn label{position:relative}.turn label::after{content:"";position:absolute;right:14px;top:50%;width:.8rem;height:.5rem;translate:0 -50%;background:var(--o);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none}@media(hover:hover){.turn button:hover{background:var(--o);color:var(--k)}}
+.tac+.tac,.band+.band{margin-top:2rem}.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 1rem;margin-bottom:.5rem}.hd h3{font-size:1.5rem;line-height:1}.hd p{font:400 .8125rem/1.5 Mono,monospace;min-height:1.5em}
+/* A cell. What it is shows in the ground, in the line and in a word. */
+#matrix summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .8rem;align-content:space-between;padding:.6rem .8rem .65rem;margin-top:6px;min-height:4rem;cursor:pointer;list-style:none;border:2px solid var(--o);color:var(--w);scroll-margin:6rem 0 9rem;transition:background .12s,color .12s}#matrix summary::-webkit-details-marker{display:none}
+#matrix summary code{font:400 .8125rem/1.4 Mono,monospace}#matrix summary b{grid-row:2;line-height:1.2;overflow-wrap:break-word;hyphens:auto}#matrix summary>span{grid-area:1/2;font-weight:700;font-size:.9375rem;line-height:1.3;text-align:right}#matrix summary i{grid-area:2/2;font:italic 900 1.25rem/1.05 Display,sans-serif;letter-spacing:-.02em;text-align:right;min-height:1.05em;align-self:end}
+#matrix summary.stopped{background:var(--o);color:var(--k);--ink:var(--w)}#matrix summary.gap{border:2px dashed var(--red)}#matrix summary.gap>span{color:var(--red)}#matrix summary i.zero{font:400 .8125rem/1.6 Mono,monospace;letter-spacing:0}
+#matrix :is(summary:is(:hover,:target),[open]>summary){border:2px solid var(--w);background:var(--w);color:var(--k)}#matrix :is(summary:is(:hover,:target),[open]>summary)>span{color:var(--k)}
+@media(hover:none){#matrix :not([open])>summary:hover:not(:target){border-color:var(--o);background:none;color:var(--w)}#matrix :not([open])>summary.stopped:hover:not(:target){background:var(--o);color:var(--k)}#matrix :not([open])>summary.gap:hover:not(:target){border:2px dashed var(--red)}#matrix :not([open])>summary.gap:hover:not(:target)>span{color:var(--red)}}
+/* A link to a technique shows it without a script too. */
+details:has(>summary:target)::details-content{content-visibility:visible}
+/* What opens under a cell. It hangs on the white cell with a white line. */
+.pn{position:relative;border:2px solid var(--w);border-top-width:8px;padding:1.1rem 1rem 1.2rem;outline-offset:-10px}.pn h4{margin:0;font:700 1.35rem/1.2 Txt,sans-serif;color:var(--w);max-width:30ch;padding-right:4.6rem}.pn h4 span{color:var(--dim)}.pn .hw p{margin-top:.35rem;font-size:1.05em}
+.pn dl{display:grid;gap:1rem 2.4rem;margin-top:1.1rem}.pn dt{font-weight:700;color:var(--o)}.pn dd{margin:0;color:var(--dim);line-height:1.45;max-width:62ch}.pn dd+dd{margin-top:.8rem}.pn dd b{display:block;color:var(--w)}.pn em,#controls em{font:400 .8125rem/1 Mono,monospace;border:1px solid;padding:.15em .5em;margin-left:.3em;white-space:nowrap}.pn dd small{display:block;font:400 .8125rem/1.8 Mono,monospace;color:var(--dim)}.pn dd span:empty{display:none}.pn dd span strong{color:var(--w)}
+.at{margin-top:1.1rem;font-size:.95rem;max-width:none!important}.pn .shut{position:absolute;right:0;top:0;font:700 1rem Txt,sans-serif;min-height:44px;min-width:44px;padding:0 1rem;background:none;border:0;color:var(--w);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;cursor:pointer}
+@media(min-width:760px){.pn{padding:1.3rem 1.6rem 1.4rem}.pn dl{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.pn .by{grid-area:1/2/span 3}.pn dl:not(:has(>:nth-child(2))) .by{grid-column:1/-1}}
+@media(min-width:1300px){.pn .by:has(dd:nth-of-type(3)){columns:2;column-gap:2.4rem}.pn .by:has(dd:nth-of-type(3)) :is(dt,dd){break-inside:avoid}}
+@media(prefers-reduced-motion:no-preference){[open]>.pn>*{animation:come .16s ease-out}@keyframes come{from{opacity:0;transform:translateY(-6px)}}}
+/* One tactic at a time. The page knows which one before the script is here, so nothing jumps. Without scripts all of them show. */
+@media(scripting:enabled) and (max-width:1099px){.tac[data-off]{display:none}}
+@media(min-width:1100px){
+ .turn{display:none}.sift{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.6rem}#shown{margin:0}
+ /* Each cell and each panel is a part of one grid: a line of cells, then a line for what opens under them, which has no height while all are closed. */
+ @supports selector(::details-content){
+  .band{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:6px}.band+.band{margin-top:2.6rem}.tac,.tac ul,.tac li,.tac details{display:contents}
+  .tac:nth-child(1){--c:1}.tac:nth-child(2){--c:2}.tac:nth-child(3){--c:3}.tac:nth-child(4){--c:4}.tac:nth-child(5){--c:5}.tac:nth-child(6){--c:6}.tac:nth-child(7){--c:7}
+  .tac li:nth-child(1 of :not([hidden])){--r:1}.tac li:nth-child(2 of :not([hidden])){--r:2}.tac li:nth-child(3 of :not([hidden])){--r:3}.tac li:nth-child(4 of :not([hidden])){--r:4}.tac li:nth-child(5 of :not([hidden])){--r:5}.tac li:nth-child(6 of :not([hidden])){--r:6}.tac li:nth-child(7 of :not([hidden])){--r:7}.tac li:nth-child(8 of :not([hidden])){--r:8}.tac li:nth-child(9 of :not([hidden])){--r:9}.tac li:nth-child(10 of :not([hidden])){--r:10}
+  .hd{grid-area:1/var(--c);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;margin:0}.hd h3{font-size:clamp(.88rem,1.27vw,1.5rem);overflow-wrap:normal}
+  #matrix summary{grid-area:calc(var(--r)*2)/var(--c);grid-template-rows:auto 1fr auto;padding:.5rem .6rem .55rem;min-height:6.6rem}#matrix summary code{grid-column:1/-1}#matrix summary b{grid-area:2/1/3/-1;font-size:clamp(.9375rem,1.08vw,1.15rem)}#matrix summary i{grid-area:3/1;text-align:left}#matrix summary>span{grid-area:3/2;align-self:end}
+  .tac details::details-content{grid-column:1/-1;grid-row:calc(var(--r)*2 + 1)}
+ }
+}
+/* What's in the way. Orange, and it turns black again on the slant of the site. */
+#controls{--rise:clamp(2.6rem,7vw,11rem)}#controls>.slab{position:absolute;inset:0;background:var(--k);clip-path:polygon(0 100.2%,100% calc(100% - var(--rise)),100% 100.2%)}#controls>.copy{position:relative;padding-bottom:calc(var(--rise) + clamp(28px,4vw,64px))}#read>.sec{padding-top:clamp(28px,4vw,64px)}
+.from{border-top:3px solid var(--k);padding-top:14px;margin-top:2.2rem!important}.from h3 a{text-decoration-thickness:3px}.from ul{display:grid;gap:1.6rem clamp(24px,3vw,56px);margin-top:1.1rem}.from h4{margin:0;font:700 1.2rem/1.25 Txt,sans-serif}.from li{scroll-margin-top:2rem}.from li>p{margin-top:.25rem;line-height:1.45}.from .cov{font-weight:700}
+.from button{font:700 1rem Txt,sans-serif;min-height:44px;padding:0;background:none;border:0;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;cursor:pointer}@media(hover:hover){.from button:hover{text-decoration-thickness:4px}}
+@media(min-width:700px){.from ul{grid-template-columns:1fr 1fr}}@media(min-width:1100px){.from{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.6fr);column-gap:clamp(24px,3.4vw,64px)}.from ul{margin-top:.2rem}}@media(min-width:1400px){.from ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#read .legal{font-size:.9375rem;max-width:80ch;margin-top:2.4rem}
