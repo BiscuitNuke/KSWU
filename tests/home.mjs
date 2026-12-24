@@ -65,7 +65,8 @@ export default async (browser, { app }) => {
     const [a, b] = pictures; let off = 0, all = 0; for (let k = 3; k < a.d.length; k += 4) if (a.d[k] > 200) { all++; if (b.d[k] < 100) off++; } if (off / all > 0.01) bad(`normal motion, ${s}: ${(off / all * 100).toFixed(1)}% of the rack is somewhere else where its link lands`); }
 
   // Wait until nothing is drawn any more. Without a graphics chip a frame can take long.
-  const calmed = async p => { await p.waitForTimeout(400); for (let i = 0, was = -1; i < 30; i++) { const n = await p.evaluate(() => window.ksw.stats().draws); if (n === was) return; was = n; await p.waitForTimeout(250); } };
+  // Nothing was drawn between two looks. Two frames go by before each look, as one frame can take longer than the pause on a slow machine.
+  const calmed = async p => { await p.waitForTimeout(400); for (let i = 0, was = -1; i < 30; i++) { const n = await p.evaluate(() => new Promise(done => { let k = 2; const f = () => k-- ? requestAnimationFrame(f) : done(window.ksw.stats().draws); f(); })); if (n === was) return; was = n; await p.waitForTimeout(250); } };
   // The rack is built while the page is idle. Until then a picture stands there.
   const built = p => p.waitForFunction(() => document.querySelector("#walk .box").classList.contains("live"), null, { timeout: 90000 });
 
