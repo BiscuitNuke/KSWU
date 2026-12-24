@@ -6,7 +6,8 @@ COPY deploy/headers.conf /etc/nginx/ksw-headers.conf
 COPY out /usr/share/nginx/html
 # The live feed (feed/feed.py) runs from this same image as a second service.
 USER root
-RUN apk add --no-cache python3 && install -d -o 101 -g 101 /live
+# The base image can be weeks old. This brings the security fixes that came out since.
+RUN apk upgrade --no-cache && apk add --no-cache python3 && install -d -o 101 -g 101 /live
 COPY feed/feed.py /feed/feed.py
 USER 101:101
 EXPOSE 8080

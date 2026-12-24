@@ -48,7 +48,7 @@ jobs:
 
   # The live site, from outside: pages, headers, the age of the feed and the certificate.
   outside:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -60,7 +60,7 @@ jobs:
 
   # Known problems in the image that is live now.
   image:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
