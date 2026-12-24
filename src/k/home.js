@@ -471,7 +471,8 @@ let driving = false; const HANDS = ["wheel", "touchstart", "keydown", "pointerdo
 function drive(ms, done) {
   if (driving) return; const part = $("#n1"), a = scrollY, b = part.getBoundingClientRect().top + a - (parseFloat(getComputedStyle(part).scrollMarginTop) || 0), start = performance.now(), end = () => { driving = false; for (const t of HANDS) removeEventListener(t, stop); }, stop = e => { if (e.timeStamp <= start) return; want = -1; end(); };   // not the key that started it
   driving = true; for (const t of HANDS) addEventListener(t, stop, { passive: true });
-  const move = () => { if (!driving) return; const t = still ? 1 : clamp((performance.now() - start) / ms); scrollTo({ top: a + (b - a) * (t < 0.15 ? 3.92 * t * t : t > 0.85 ? 1 - 3.92 * (1 - t) ** 2 : 1.176 * (t - 0.075)), behavior: "instant" }); if (t < 1) requestAnimationFrame(move); else { end(); done?.(); poke(); } }; move();
+  let gone = 0, last = start; const move = () => { if (!driving) return; const now = performance.now(); gone += Math.min(now - last, 300); last = now;   // a slow frame waits, or the screws are skipped
+    const t = still ? 1 : clamp(gone / ms); scrollTo({ top: a + (b - a) * (t < 0.15 ? 3.92 * t * t : t > 0.85 ? 1 - 3.92 * (1 - t) ** 2 : 1.176 * (t - 0.075)), behavior: "instant" }); if (t < 1) requestAnimationFrame(move); else { end(); done?.(); poke(); } }; move();
 }
 $('#top a[href="#n1"]').addEventListener("click", e => { if (still || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); drive(4600, () => { location.hash = "n1"; }); });
 // Somebody who asked for the 3D by hand gets the longer first view now. What was in the window stays in the window.
