@@ -6,12 +6,12 @@ import { Pic } from "../../ui/pic";
 /** What each part of the sign is, for the 3D. A name, then what you can't see. */
 const tags: [string, string, string][] = [
     ["face", "Face", "black, so the dots show"], ["leds", "LEDs", "two panels, side by side"], ["frame", "Mount", "3D-printed, version 2"], ["frame2", "Mount", "3D-printed, version 2"],
-    ["pi", "Raspberry Pi 4", "does all of it"], ["hat", "Panel adapter", "one jumper, soldered by me"], ["radio", "SDR and filter", "1090 MHz"], ["power", "Power", "Pi and panels share it"],
+    ["pi", "Raspberry Pi 4", "does all of it"], ["hat", "Panel adapter", "one soldered jumper"], ["radio", "SDR and filter", "1090 MHz"], ["power", "Power", "Pi and panels share it"],
 ];
 
 /** The opening. The buttons need a script, so they show when there is one. Turning it round needs the 3D too. */
 export function Sign() {
-    return <><Pic name="hub/still-flight-wall" alt="A long, low LED sign in a dark frame. Its dots spell an example flight: a callsign, a route, a type, a height and a speed. A white antenna stands behind it, and a cable goes down to a power supply." first />
+    return <><Pic name="hub/still-flight-wall" alt="A long, low LED sign in a dark frame. Its dots spell an example flight: a callsign, a route, a type, a height and a speed. A white antenna stands behind it, and a cable goes down to a power supply." phone={900} first />
         <div className="signbar" id="signbar" hidden><p id="signsay" aria-live="polite">Example flights</p>
             <div><button className="btn" id="wake" type="button" hidden>Wake it up</button><button className="btn" id="apart" type="button" aria-pressed="false">Take it apart</button><button className="btn two" id="round" type="button" aria-pressed="false" hidden>Turn it round</button></div></div>
         {tags.map(([id, name, note]) => <span key={id} data-tag={`s-${id}`} aria-hidden="true">{name}<small>{note}</small></span>)}</>;

@@ -13,7 +13,7 @@ const lit = () => !sign.asleep && (sign.woken || !!sign.awake || !night()), page
   const list = pages(), f = list[sign.at %= list.length]; sign.on = lit(); sign.draw = c => !sign.on ? black(c) : f.type && !f.call ? real(c, f) : flight(c, f);
   put(say, !sign.on ? "It's off. I sleep in there." : f.call ? "Example flights" : "On the real one right now"); wake.hidden = sign.on; apart.classList.toggle("two", !sign.on); apart.ariaPressed = sign.apart; put(apart, sign.apart ? "Put it back" : "Take it apart");
   // Without the 3D the picture changes. With it, the 3D shows it already, so don't load a picture for nothing.
-  const img = box.querySelector("img"), name = "still-flight-wall" + (sign.apart ? "-apart" : sign.on ? "" : "-off"); if (!box.classList.contains("live") && !img.src.includes(name + ".")) img.src = img.src.replace(/still-[\w-]+/, name);
+  const img = box.querySelector("img"), small = box.querySelector("source"), name = "still-flight-wall" + (sign.apart ? "-apart" : sign.on ? "" : "-off"); if (!box.classList.contains("live") && !img.src.includes(name + ".")) { img.src = img.src.replace(/still-[\w-]+/, name); small.srcset = img.src.replace(".webp", "-phone.webp"); }
   tell("sign");
 };
 ksw.show = show; ksw.next = () => { sign.at++; show(); }; ksw.apart = () => { sign.apart = !sign.apart; show(); };
