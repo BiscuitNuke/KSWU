@@ -74,5 +74,13 @@
     "gone": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^(Example flights|It's off\\. I sleep in there\\.)$"]],
     "bad-flights": [["[data-feed=heard_today]", "^–$"], ["[data-feed=in_range]", "^18$"]],
     "future": [["[data-feed=when]", "^No feed right now, so no numbers\\.$"]]
+  },
+  "/projects/raskal/": {
+    "loud": [["#lab-say", "^My monitoring has \\d of \\d checks up right now\\.$", "Down|No data"]],
+    "quiet": [["#lab-say", "^My monitoring has \\d of \\d checks up right now\\. Down: PowerEdge hosts\\. No data: Containers\\.$"]],
+    "stale": [["#lab-say", "^My monitoring had \\d of \\d checks up .* ago\\. I've heard nothing since\\.$", "right now"]],
+    "empty": [["#lab-say", "^$"]],
+    "gone": [["#lab-say", "^$"]],
+    "future": [["#lab-say", "^$"]]
   }
 }

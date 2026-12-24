@@ -204,7 +204,7 @@ const mapBox = $("#trace .box"), trace = (() => {
     const at = Object.fromEntries(Object.entries(SIZE).map(([n, [w, h, d]]) => { const [x, z] = SPOTS[shape][n]; return [n, spread(corners(x - w, 0, z - d, x + w, h, z + d), cam, tip)]; })), gap = wide ? 14 : 8;
     for (const n in SIZE) { const [l, right, t, b] = at[n]; const q = room("t-" + n, wide), y = (t + b) / 2 - q.h / 2, vmRow = five.indexOf(n) > 0;
       // A VM in front of this one can stand further to the right, and then the name goes past that one too.
-      if (vmRow && wide) label("t-" + n, Math.max(...five.slice(1).filter(m => at[m][2] < y + q.h + 4 && at[m][3] > y - 4).map(m => at[m][1])) + gap, y, R, true); else if (n === "house") label("t-" + n, right + gap, y, R, true); else label("t-" + n, n === "laptop" ? (l + right - q.w) / 2 : l + (vmRow ? R.w < 330 ? -21 : -14 : 2), b + 3, R, true); }
+      if (vmRow && wide) label("t-" + n, Math.max(...five.slice(1).filter(m => at[m][2] < y + q.h + 4 && at[m][3] > y - 4).map(m => at[m][1])) + gap, y, R, true); else if (n === "house") label("t-" + n, right + gap, y, R, true); else label("t-" + n, n === "laptop" ? (l + right - q.w) / 2 : Math.min(W - q.w - 8, l + (vmRow ? R.w < 330 ? -21 : -14 : 2)), b + 3, R, true); }
   } };
 })();
 
