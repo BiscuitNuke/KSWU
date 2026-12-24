@@ -6,17 +6,17 @@ const state = p => p.evaluate(() => { const bar = document.querySelector("#cli")
 export default async browser => {
   if (!PAGES.includes("matrix/")) return null; const problems = [];
   const links = [...new Set(readdirSync("out/projects").flatMap(d => { try { return [...readFileSync(`out/projects/${d}/index.html`, "utf8").matchAll(/href="\/matrix\/#([^"]+)"/g)].map(m => m[1]); } catch { return []; } }))]; if (!links.length) problems.push("no project page links to a technique");
-  for (const s of ["1440x900", "1100x800", "1280x800", "1920x1080", "2560x1440", "768x1024", "390x844", "320x640", "844x390"]) {
+  for (const s of ["1440x900", "1100x800", "1240x800", "1280x800", "1920x1080", "2560x1440", "768x1024", "390x844", "320x640", "844x390"]) {
     const { p, c, faults } = await visit(browser, "matrix/", { viewport: size(s), world: false }), bad = x => problems.push(`${s}: ${x}`);
     if (await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) bad("the page scrolls sideways");
     const cut = await p.evaluate(() => [...document.querySelectorAll("h1 span,h2,h3")].filter(e => e.checkVisibility()).filter(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right > innerWidth - 4; }).map(e => e.textContent)); if (cut.length) bad(`the edge of the window cuts "${cut[0]}"`);
     // Every technique by its address, on a page that is already open.
     for (const { id } of techniques) { await p.evaluate(id => { location.hash = id; }, id); await p.waitForTimeout(30); const [a, more] = await state(p); if (a?.id !== id || more || !a.ok) bad(`#${id} doesn't open where you can see it (${a ? a.id + ", " + a.at : "nothing is open"})`); }
-    // The largest numbers there can be. No word of a cell lies on another one, and none is cut off.
+    // The largest numbers there can be. No word of a cell touches another one, and none is cut off.
     await p.evaluate(() => { location.hash = "all"; for (const t of document.querySelectorAll(".tac")) t.removeAttribute("data-off"); for (const i of document.querySelectorAll("#matrix summary i")) { i.textContent = "1,234,567"; i.className = ""; } }); await p.waitForTimeout(50);
     (await p.evaluate(() => { const out = [], box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
       for (const s of document.querySelectorAll("#matrix summary")) { const all = [...s.querySelectorAll(":scope>:is(code,b,i,span)")].map(e => [e, e.matches("span") ? (() => { const r = document.createRange(); r.selectNode(e.firstChild); return r.getBoundingClientRect(); })() : box(e)]), own = s.getBoundingClientRect();
-        for (const [i, [e, a]] of all.entries()) { if (a.left < own.left || a.right > own.right + .5 || a.bottom > own.bottom + 3) out.push(`${s.id}: "${e.textContent}" sticks out`); for (const [f, b] of all.slice(i + 1)) if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4) out.push(`${s.id}: "${e.textContent}" lies on "${f.textContent}"`); } }
+        for (const [i, [e, a]] of all.entries()) { if (a.left < own.left || a.right > own.right + .5 || a.bottom > own.bottom + 3) out.push(`${s.id}: "${e.textContent}" sticks out`); for (const [f, b] of all.slice(i + 1)) if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > -4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4) out.push(`${s.id}: "${e.textContent}" touches "${f.textContent}"`); } }
       for (const h of document.querySelectorAll("#matrix .hd")) if (box(h.children[0]).right > h.getBoundingClientRect().right + 1) out.push(`the name of the tactic ${h.children[0].textContent} is wider than its column`); return out; })).slice(0, 8).forEach(bad);
     faults.forEach(bad); await c.close();
   }
