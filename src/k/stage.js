@@ -203,7 +203,16 @@ function run(list, hook) {
 
 /* ── The cable in the footer ─────────────────────────────── */
 
-// site.css moves it to the port that you point at. Firefox doesn't slide a thing that hangs on an anchor, it jumps. So slide it here, from where it was to the port. The lift starts with each move. The place of the wire itself is one step late then.
-{ const wire = $(".wire"); let was = wire?.offsetLeft; if (wire && CSS.supports("(-moz-appearance:none) and (left:anchor(--in center))")) wire.addEventListener("animationstart", () => { const q = ($$(".foot a").find(a => a.matches(":hover,:focus-visible")) ?? document).querySelector(".patch .jack").getBoundingClientRect(), to = q.x + (q.width - parseFloat(getComputedStyle(wire).getPropertyValue("--cord")) * 16) / 2 - wire.offsetParent.getBoundingClientRect().x; wire.animate([{ left: was + "px" }, { left: to + "px" }], { duration: 260, delay: 70, fill: "backwards", easing: "ease-in-out" }); was = to; }); }
+// It goes to the port that you point at: it lifts out, runs along the panel and drops in. Only transforms, so it runs beside the page and a busy scene can't make it stutter.
+const panel = $(".foot"); if (panel) {
+  const [wire, leg] = $$(".cord i"), ports = [...panel.children], first = ports[0], jack = li => li.querySelector(".jack").getBoundingClientRect(), matrix = e => new DOMMatrix(getComputedStyle(e).transform); let on = first, run = [];
+  const go = (li, ms = still ? 0 : 380) => {
+    const a = jack(first), b = jack(li), top = leg.offsetHeight, x0 = matrix(wire).m41, y0 = matrix(leg).m22, x = b.x + b.width / 2 - a.x - a.width / 2, y = li === first ? 1 : (top + b.y - a.y + a.width * 0.085 + 2) / top, up = Math.min(0.15, y0, y); on?.classList.remove("in"); on = li; run.forEach(r => r.cancel());
+    const move = (e, frames) => { e.style.transform = frames.at(-1); return e.animate({ transform: frames, offset: [0, 0.22, 0.76, 1], easing: ["ease-out", "ease-in-out", "ease-in", "linear"] }, ms); }, at = (x, y) => `translateX(${x}px) scaleY(${y})`;
+    run = [move(wire, [x0, x0, x, x].map(v => `translateX(${v}px)`)), move(leg, [at(x0, y0), at(x0, up), at(x, up), at(x, y)])]; run[0].onfinish = () => li.classList.add("in");
+  };
+  const want = li => { if (li && li !== on) go(li); }; panel.classList.add("live"); first.classList.add("in");
+  panel.addEventListener("pointerover", e => { if (e.pointerType === "mouse") want(e.target.closest("li")); }); panel.addEventListener("pointerleave", () => want(first)); panel.addEventListener("focusin", e => want(e.target.closest("li"))); panel.addEventListener("focusout", e => { if (!panel.contains(e.relatedTarget)) want(first); }); addEventListener("resize", () => go(on, 0));
+}
 
 export { T, ORANGE, BLACK, GREEN, RED, WARM, root, canvas, still, $, $$, clamp, smooth, mix, v3, W, H, wide, lazy, soft, mouse, gl, room, studio, world, shade, gloss, cable, hot, bone, mesh, box, edges, paint, lit, camera, frameBox, poke, once, tags, pin, probe, fit, corners, plain, flat, dim, pane, block, decal, comb, INK, MILK, steel, shelf, grab, orbit, run, idle };

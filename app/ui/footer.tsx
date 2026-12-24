@@ -15,7 +15,7 @@ const Port = () => <svg className="jack" viewBox="0 0 96 84" aria-hidden="true">
 export function Foot() {
     return <div className="patch">
         <svg className="parts-of" aria-hidden="true"><symbol id="jack" viewBox="0 0 34 30"><path d="M0 0H34V30H0Z" /><path className="hole" d="M4 26V9H11V4H23V9H30V26Z" /><path className="pins" d="M8 26V20M11 26V20M14 26V20M17 26V20M20 26V20M23 26V20M26 26V20" /></symbol></svg>
-        <i className="wire" aria-hidden="true" />
+        <div className="cord" aria-hidden="true"><i className="wire" /><i className="leg" /></div>
         <nav className="plate" aria-label="More of me">
             {[1, 2, 3, 4].map(i => <svg className="screw" viewBox="0 0 12 12" aria-hidden="true" key={i}><circle cx="6" cy="6" r="6" /><path d="M2.5 8.5L9.5 3.5" /></svg>)}
             <ul className="foot">{ports.map(([name, href], i) => <li key={name}><A href={href}>{i ? <svg className="jack" viewBox="0 0 34 30" aria-hidden="true"><use href="#jack" /><path className="plug" d="M7 24V11H12V-2H22V11H27V24Z" /></svg> : <Port />}<b>{name}</b></A></li>)}</ul>
