@@ -1,7 +1,11 @@
 @import "./hub.css";
 /* The line under the desk PC: a hint first, then the name of the part that is out. Both lie on one place. */
-.under{position:absolute;inset:auto 0 0;z-index:1;display:grid;padding:0 var(--pad) 1rem 12%;min-height:4.2rem;align-items:end;text-align:center}.under p{grid-area:1/1;margin:0 auto;max-width:44ch;font-size:1rem;line-height:1.4;font-weight:700;color:var(--w)}.under p:not(:empty)+p{visibility:hidden}
-@media(max-width:899px){.under{padding:0 var(--pad) .5rem;min-height:3.4rem}.under p{font-size:.9375rem}}#top .box.over{cursor:pointer}.bits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.under{position:absolute;inset:auto 0 0;z-index:3;pointer-events:none;display:grid;padding:0 var(--pad) 1rem 12%;min-height:4.2rem;align-items:end;text-align:center}.under p{grid-area:1/1;margin:0 auto;max-width:44ch;font-size:1rem;line-height:1.4;font-weight:700;color:var(--w)}.under p:not(:empty)+p{visibility:hidden}
+@media(max-width:899px){.under{padding:0 0 .6rem;min-height:0}.under p{font-size:.9375rem;padding:.1rem .7rem;background:var(--k)}}
+@media(max-width:599px){.under .then{display:none}}
+/* On a phone the object gets the room that a second line of the status took. */
+@media(max-width:599px){.hub .lead{padding-top:18px}.hub .status span:not(:last-child){order:0;flex-basis:auto}.hub .box{min-height:min(76vw,284px)}}
+#top .box.over{cursor:pointer}.bits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Give it a job. The words of all jobs lie on one place, so nothing moves on a pick. Without scripts all of them are there. */
 .jobs{display:flex;flex-direction:column;gap:20px}.jobs .box{order:-1;height:min(84vw,40svh);min-height:240px;margin-inline:-.9rem}.jobs .pick{order:-2}.jobs p,.jobs dl{font-family:Txt,sans-serif;font-size:1.0625rem}
 .jobs .answer{font-size:clamp(1.25rem,1rem + .8vw,1.7rem);line-height:1.2;font-weight:700;color:var(--w)}.ask{border:2px solid var(--o);padding:1rem 1.1rem 1.1rem}.ask p+p{margin-top:.4rem}.end{margin-top:1rem}.ask dl{margin:0;display:grid;gap:.6rem}.ask dt{color:var(--o);font-weight:700}.ask dd{margin:0;color:var(--w)}.jobs .real{font-size:.9375rem}
@@ -13,3 +17,5 @@
 @media(scripting:enabled){#said,.end{display:grid;align-items:start}#said>div,.end>*,.ask dl>div{grid-area:1/1;min-width:0}#said .mute{visibility:hidden}#said h3,.ask dt{display:none}.ask dd{font-weight:700;font-size:1.15rem;line-height:1.35}}
 @media(scripting:none){#said>div+div{margin-top:1.4rem}}
 @media(min-width:900px){.jobs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto 1fr auto;gap:1.5rem clamp(20px,3vw,56px)}.jobs>*{grid-column:1}.jobs .box{grid-area:1/2/5/3;height:auto;min-height:min(76svh,50vw);margin:-1.1rem -1.1rem -1.1rem 0}}
+/* A phone shows the PC, the four models and the card on one screen. */
+@media(max-width:599px){main>section>.sec{padding-bottom:26px}#job figcaption i{display:none}.jobs{gap:14px}.jobs .box{height:58vw;min-height:200px}#steps li{min-height:2.7rem;column-gap:.6rem;padding:.2rem 0}#steps span{grid-area:2/2/3/4}#steps em{grid-area:1/3;align-self:end}.ask{padding:.8rem .9rem .9rem}.end{margin-top:.7rem}.ask .btn{padding:.8rem 1.1rem}}

@@ -264,7 +264,7 @@ export const projects: Project[] = [
         ],
         story: [
             "I've been poking at language models since GPT-2. I wanted to know how far my own hardware could go before I had to pay someone else's API.",
-            "So every request goes to one router. It picks a model by how hard the task looks: a small fast one for simple stuff, a 35B coder for real work, a heavy model when that isn't enough. Only after the local models try and stay unsure does it ask a frontier model. That ask shows up as a card in Discord or on the portal. Nothing goes out until I approve it.",
+            "So every request goes to one router. It picks a model by how hard the task looks, from a small fast one up to a 35B coder and a heavy model. Only when they try and stay unsure does it ask me, and that ask shows up as a card in Discord or on the portal.",
             "None of the machines are always on. My desktop sleeps, the aux box powers off when idle, and the Mac is a laptop. The router knows which nodes are up and routes around the rest. The hub can wake the aux box when a job needs it.",
         ],
         did: [
