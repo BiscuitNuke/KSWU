@@ -1,10 +1,10 @@
 /* The write-ups: the list and the posts. These pages are for reading, so this is type, lines and two grounds. Colors come from site.css. */
-.about,.ask{font:400 .9375rem/1.5 Mono,monospace;max-width:none}.tip{font-weight:700;color:var(--w)}@media print{.read,.toc,.cp{display:none!important}.fell{clip-path:none!important}}
+.about,.ask{font:400 .9375rem/1.5 Mono,monospace;max-width:none}.tip{font-weight:700;color:var(--w)}
 
 /* ── The list. One line runs down the log, as git log --graph draws it, with the slanted mark of the site at each commit. ── */
-.open.notes .lead{padding-bottom:calc(var(--rise)*.75 + 1rem)}
+.open.notes h1{font-size:min(10.8vw,8rem,max(2.2rem,21svh))}.open.notes .lead{padding-bottom:calc(var(--rise)*.75 + 1rem)}
 #log{padding-block:clamp(8px,2vw,28px) clamp(40px,6vw,88px)}.ask code{font:inherit;color:var(--w)}.ask b{font-weight:400;color:var(--o)}.ask .tip{margin-left:1em;font:700 1rem Txt,sans-serif;color:var(--dim)}
-.log{margin-top:clamp(18px,2.4vw,36px);--in:clamp(26px,3.4vw,56px);--first:1.75rem}
+.log{margin-top:clamp(18px,2.4vw,36px);--in:clamp(26px,4.4vw,60px);--first:1.75rem}
 .entry{position:relative;display:grid;gap:.5rem 2rem;padding:var(--first) var(--pad) clamp(1.75rem,3.4vw,3.4rem) calc(var(--pad) + var(--in));margin-inline:calc(var(--pad)*-1);color:var(--w);text-decoration:none;transition:background .12s,color .12s}
 .entry::before,.entry::after{content:"";position:absolute;left:var(--pad);background:var(--o);transition:background .12s,transform .16s ease-out}
 .entry::before{top:0;bottom:0;width:4px}li:first-child>.entry::before{top:calc(var(--first) + .5rem)}.entry::after{top:calc(var(--first) + .28rem);width:1.5rem;height:.9rem;clip-path:polygon(0 0,100% 0,78% 100%,0 100%);transform-origin:0 0}
@@ -54,3 +54,5 @@ article .fell h2{font-size:clamp(2.35rem,1rem + 4.7vw,5.2rem);color:inherit}.fel
 
 #project{padding-bottom:clamp(20px,3vw,48px)}#project h2{font-size:clamp(1.75rem,1.2rem + 1.9vw,3rem);margin-bottom:1.2rem}#project .row{border-bottom:2px solid var(--o)}
 .next strong{font-size:clamp(1.9rem,1rem + 4.2vw,5rem);max-width:19ch}
+/* On paper it is black on white, with the words and nothing else. */
+@media print{.read,.toc,.cp,.next,#project,.foot{display:none!important}.fell{clip-path:none!important;padding-block:1rem!important}.words,.words *,.about,.entry *{color:#000!important}.words code{background:none!important}}

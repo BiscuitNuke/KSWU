@@ -23,8 +23,8 @@ export function parts(html: string): { lead: string; parts: Part[] } {
     return { lead: code(lead.trim()), parts: out };
 }
 
-/** A line of a headline never ends in a lone "I" or "a". */
-export const bind = (title: string) => title.replace(/(^| )(I|a) /g, "$1$2\u00a0");
+/** A line of a headline never ends in a lone "I". */
+export const bind = (title: string) => title.replace(/(^| )I /g, "$1I\u00a0");
 
 /** The project that each post is about: a slug from lib/profile.ts. */
 const about: Record<string, string> = { "honeypot-soc": "honeypot", "one-login": "raskal", "self-hosting-ksw-dev": "raskal" };
