@@ -2,5 +2,6 @@
 // Add a page when its brief is done. When every page is here, this list goes away.
 export const done: readonly string[] = [
     "/",
+    "/attacks/",
     "/404.html",
 ];
