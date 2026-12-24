@@ -3,4 +3,5 @@
 export const done: readonly string[] = [
     "/",
     "/404.html",
+    "/contact/",
 ];
