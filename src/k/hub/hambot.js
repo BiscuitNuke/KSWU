@@ -12,7 +12,7 @@ const line = (s, n) => new T.CatmullRomCurve3(Array.from({ length: s.length / 4 
 const THICK = 0.36, shine = { value: -9 };
 // A band of light that runs over all of it once, when she hops.
 const glint = m => { m.onBeforeCompile = q => { q.uniforms.shine = shine; q.vertexShader = q.vertexShader.replace("#include <common>", "varying vec2 vAt;\n#include <common>").replace("#include <begin_vertex>", "#include <begin_vertex>\nvAt=position.xy;"); q.fragmentShader = q.fragmentShader.replace("#include <common>", "varying vec2 vAt;uniform float shine;\n#include <common>").replace("#include <opaque_fragment>", "float far=(vAt.x+vAt.y*.45-shine)/.17;outgoingLight+=vec3(1.,.94,.84)*.5*exp(-far*far);\n#include <opaque_fragment>"); }; m.customProgramCacheKey = () => "glint"; return m; };
-const rim = line(RIM, 192), cream = glint(plain("#dccaae", 0.34, 0.02)), core = glint(plain("#d45f00", 0.7, 0)), edge = new T.Shape(rim.map(p => new T.Vector2(X(p.x), Y(p.y))));
+const rim = line(RIM, 192), cream = glint(plain("#dccaae", 0.34, 0.02)), core = glint(new T.MeshStandardMaterial({ color: "#7c3a00", roughness: 1, metalness: 0, envMapIntensity: 0, emissive: ORANGE, emissiveIntensity: 0.42 })), edge = new T.Shape(rim.map(p => new T.Vector2(X(p.x), Y(p.y))));
 const plate = (from, to, bevel, inset, m) => { const g = new T.ExtrudeGeometry(edge, { depth: to - from - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel - inset, bevelSegments: 5, curveSegments: 1 }); g.translate(0, 0, from + bevel); return mesh(round(g), m); };
 // An extruded shape comes with a flat light on each strip. Points at the same place share one, but not over a real edge.
 function round(g) {
@@ -33,7 +33,7 @@ const face = (() => {
   for (let r = 0; r < RINGS; r++) for (let i = 0; i < n; i++) { const a = r * n + i, b = r * n + (i + 1) % n; ix.push(a, a + n, b, b, a + n, b + n); }
   g.setAttribute("position", new T.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
   const map = new T.CanvasTexture(im); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 16;
-  const m = glint(new T.MeshStandardMaterial({ map, roughness: 0.46, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.14 })); return mesh(g, m);
+  const m = glint(new T.MeshStandardMaterial({ map, roughness: 0.6, envMapIntensity: 0.6, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.14 })); return mesh(g, m);
 })(); cat.add(face);
 // Her back: one big paw.
 const PAW = [[0, -0.16, 0.3, 0.235], [-0.36, 0.13, 0.105, 0.15], [-0.135, 0.32, 0.112, 0.165], [0.135, 0.32, 0.112, 0.165], [0.36, 0.13, 0.105, 0.15]];
@@ -45,14 +45,14 @@ const LOW = Y(0.978), SINK = 0.1, SIDE = 0.14, s = world(false), all = new T.Gro
 s.environmentIntensity = 0.75; s.hemi.intensity = 1.05; s.hemi.groundColor.set("#5a3a20"); s.sun.intensity = 2.7; s.sun.position.set(-4, 6, 7);
 for (const [x, y, zz, c, k] of [[6, 2.5, -3, "#ffb566", 5], [7, 1, 2.5, "#ffe2bd", 1.6]]) { const l = new T.DirectionalLight(c, k); l.position.set(x, y, zz); s.add(l); }
 { const c = s.sun.shadow.camera; s.sun.castShadow = true; s.sun.shadow.mapSize.set(2048, 2048); s.sun.shadow.radius = 4; s.sun.shadow.bias = -0.0004; s.sun.shadow.normalBias = 0.015; c.left = c.bottom = -1.7; c.right = c.top = 1.7; c.near = 2; c.far = 18; }
-const top = LOW + SINK; { const b = block(1.9, FLAT, TALL, 0.2, iron, 0, 0, 0, 0.035); b.rotation.x = -P / 2; b.position.y = top - TALL / 2; all.add(b); }
+const top = LOW + SINK; { const b = block(1.9, FLAT, TALL, 0.2, iron, 0, 0, 0, 0.035); b.rotation.x = -P / 2; b.position.y = top - TALL / 2; round(b.geometry); all.add(b); }
 const black = new T.MeshBasicMaterial({ color: "#0b0a0a" }); { const d = block(1.3, THICK + 0.05, 0.004, 0.08, black, 0, 0, 0, 0.0015); d.rotation.x = -P / 2; d.position.y = top; d.castShadow = false; all.add(d); }
 const tag = paint(1024, 128, g => { g.font = "italic 900 118px Display"; g.textAlign = "center"; g.letterSpacing = "10px"; g.fillStyle = "#fff"; g.fillText("CLOVER", 512, 104); }); tag.anisotropy = 16;
 all.add(decal(1.04, 0.13, new T.MeshBasicMaterial({ map: tag, color: ORANGE, transparent: true, toneMapped: false }), 0, top - TALL / 2, FLAT / 2 + 0.002));
 const seat = new T.Group(), body = new T.Group(); seat.position.y = LOW; body.add(cat); cat.position.set(SIDE, -LOW, 0); seat.add(body); all.add(seat);
 // Paw prints on the floor. She was here before.
 const steps = [[-0.86, 0.68, 1.2], [-0.54, 0.94, 1.35], [-0.2, 0.74, 1.5], [0.14, 0.98, 1.6], [0.48, 0.76, 1.75], [0.8, 0.94, 1.9]], pad = paint(256, 256, g => { g.fillStyle = "#fff"; for (const [x, y, a, b] of PAW) { g.beginPath(); g.ellipse(128 + x * 220, 140 - y * 220, a * 220, b * 220, 0, 0, 7); g.fill(); } }), prints = new T.InstancedMesh(new T.PlaneGeometry(0.3, 0.3).rotateX(-P / 2), new T.MeshBasicMaterial({ map: pad, transparent: true, toneMapped: false, depthWrite: false }), steps.length), spot = new T.Group(), tint = new T.Color();
-steps.forEach(([x, zz, a], i) => { spot.position.set(x, top - TALL + 0.001, zz); spot.rotation.y = -a; spot.updateMatrix(); prints.setMatrixAt(i, spot.matrix); prints.setColorAt(i, tint.set(ORANGE)); }); prints.frustumCulled = false; all.add(prints);
+steps.forEach(([x, zz, a], i) => { spot.position.set(x, top - TALL + 0.001, zz); spot.rotation.y = -a; spot.updateMatrix(); prints.setMatrixAt(i, spot.matrix); prints.setColorAt(i, tint.set(ORANGE)); }); prints.frustumCulled = false; const ground = new T.Group(); ground.add(prints); s.add(ground);   // the floor stays where it is when somebody turns the stand
 
 /* ── What she does ───────────────────────────────────────── */
 
@@ -74,11 +74,11 @@ function move(t) {
 }
 /* She turns by twelve degrees on her way through the window, by time and not by frame. */
 let turn, then = 0; const yaw = (t, r) => { const want = mix(-0.42, -0.21, clamp((H - r.top) / (r.height + H) * 2 - 1)), dt = Math.min(60, t - then); then = t; if (turn === undefined || still) turn = want; turn += (want - turn) * (1 - Math.exp(-dt / 170)); if (Math.abs(want - turn) > 0.0004) poke(); else turn = want; return turn; };
-const UP = 0.27, FAR = 11, floor = top - TALL, points = [...corners(-1, floor, -0.3, 1, floor, 0.62), ...corners(-0.86, Y(0.02), -0.18, 1.02, Y(0.02), 0.18), v3(-0.95, floor, 1.12), v3(0.9, floor, 1.12)], tip = v3(0, 0, 0);
+const UP = 0.27, FAR = 11, floor = top - TALL, points = [...corners(-1, floor, -0.3, 1, floor, 0.62), ...corners(-0.84, Y(0.02), -0.18, 1.1, Y(0.02), 0.18), ...corners(-0.84, 0, -0.18, 1.1, 0, 0.18), v3(-0.95, floor, 1.12), v3(0.9, floor, 1.12)], tip = v3(0, 0, 0);
 const scene = { s, cam, draw(t, r, R) {
-  now = t; all.rotation.set(hand.y, yaw(t, r) + hand.x, 0); move(t - hop); look.set(0, 0, 0); from.set(0, Math.sin(UP) * FAR, Math.cos(UP) * FAR);
+  now = t; ground.rotation.y = yaw(t, r); all.rotation.set(hand.y, ground.rotation.y + hand.x, 0); move(t - hop); look.set(0, 0, 0); from.set(0, Math.sin(UP) * FAR, Math.cos(UP) * FAR);
   // The slant takes the upper left corner of the box on a wide screen, and its upper edge on a phone. There is room over her for the hop, and under her for one line of words.
-  const wide = W >= 900, x = wide ? 0.08 : 0.12, y = wide ? 0.17 : 0.23, foot = wide ? 0.09 : 0.12; fit(cam, from, look, points, { x: R.x + R.w * x, y: R.y + R.h * y, w: R.w * (1 - x * (wide ? 1.45 : 2)), h: R.h * (1 - y - foot) }, 0);
+  const wide = W >= 900, x = wide ? 0.07 : 0.12, y = wide ? 0.17 : 0.23, foot = wide ? 0.09 : 0.12; fit(cam, from, look, points, { x: R.x + R.w * x, y: R.y + R.h * y, w: R.w * (1 - x * 2), h: R.h * (1 - y - foot) }, 0);
 } };
 // What the test reads.
 window.ksw.cat = () => { tip.setFromMatrixPosition(cat.matrixWorld).project(cam); return { lift, busy: now - hop < END, yaw: body.rotation.y, hand: hand.x, at: [(tip.x + 1) / 2 * W, (1 - tip.y) / 2 * H] }; };

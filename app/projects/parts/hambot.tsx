@@ -8,8 +8,8 @@ const day = getProject("hambot")!.day!;
 function Message({ from, say }: { from: string; say: Say }) {
     const bot = say.who === "bot";
     return <li className={say.title ? "msg card" : "msg"} data-from={from}>{bot ? <Pic name="objects/hambot" /> : <i aria-hidden="true">K</i>}
-        <div><p className="who">{bot ? "HamBot" : say.who}{bot && <small>bot</small>}</p>{say.title && <h3>{say.title}</h3>}{say.text && <p>{say.text}</p>}{say.lines?.map(l => <p key={l}>{l}</p>)}
-            {say.ask && <p className="ask" data-yes={say.ask.yes[1]} data-no={say.ask.no[1]}><b data-ask="yes">{say.ask.yes[0]}</b><b data-ask="no">{say.ask.no[0]}</b></p>}</div></li>;
+        <div><p className="who">{bot ? "HamBot" : say.who}{bot && <small>bot</small>}</p><div className="said">{say.title && <h3>{say.title}</h3>}{say.text && <p>{say.text}</p>}{say.lines?.map(l => <p key={l}>{l}</p>)}
+            {say.ask && <p className="ask" data-yes={say.ask.yes[1]} data-no={say.ask.no[1]}><b data-ask="yes">{say.ask.yes[0]}</b><b data-ask="no">{say.ask.no[0]}</b></p>}</div></div></li>;
 }
 
 /** What is plugged into the bot, each on its own lead, and the channel that all of them end in.

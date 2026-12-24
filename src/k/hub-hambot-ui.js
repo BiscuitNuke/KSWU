@@ -14,7 +14,7 @@ const down = () => { const was = log.scrollTop; log.scrollTop = log.scrollHeight
 function to(n) {
   const news = n > at ? all.filter(m => m.hidden && names.indexOf(m.dataset.from) <= n) : []; if (n !== at) fresh(); at = n; for (const m of all) m.hidden = names.indexOf(m.dataset.from) > n;
   plugs.forEach((p, i) => { p.classList.toggle("now", i === n); p.classList.toggle("was", i < n); buttons[i].ariaPressed = i === n; }); told.replaceChildren(...[...plugs[n].querySelectorAll("code,p")].flatMap(e => [e.tagName === "P" ? e.textContent : e.cloneNode(true), " "]));
-  const first = of((n + 1) % names.length)[0], mine = n + 1 < names.length && !first.querySelector("img"); typed.textContent = mine ? first.querySelector(".who+p").textContent : ""; then.textContent = n + 1 === names.length ? "Start over" : mine ? "Send" : "And then?";
+  const first = of((n + 1) % names.length)[0], mine = n + 1 < names.length && !first.querySelector("img"); typed.textContent = mine ? first.querySelector(".said p").textContent : ""; then.textContent = n + 1 === names.length ? "Start over" : mine ? "Send" : "And then?";
   glide(news, down()); if (n && n < at) log.scrollTop = log.scrollHeight;
 }
 // First the lead lights up and the message runs through it, then the channel has it.
