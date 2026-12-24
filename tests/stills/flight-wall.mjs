@@ -1,0 +1,2 @@
+// The sign in its other two states: apart, and off at night. The page shows the first one, and the buttons change the picture.
+export default [["hub/still-flight-wall-apart", "#top", async p => { await p.click("#apart"); await p.waitForTimeout(400); }], ["hub/still-flight-wall-off", "#top", async p => { await p.evaluate(() => { Object.assign(window.ksw.sign, { asleep: true, apart: false }); window.ksw.show(); }); await p.waitForTimeout(400); }]];
