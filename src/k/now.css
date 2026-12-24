@@ -1,0 +1,48 @@
+/* /now/: the time in very large type, a cable to the next date, and what I'm on. */
+.tip{font-weight:700;color:var(--w)}
+/* The opening. The time is the one thing that you see from across the room. */
+#old{font-weight:500}.now h1{font-size:clamp(2.35rem,1rem + 4.7vw,5.2rem)}.when{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.6rem}.now .lead .hands{margin-top:clamp(18px,2.6vw,40px)}
+.hands{--say:max(1.35rem,2.75vw)}#time{font:italic 900 min(17vw,42svh)/.86 Display,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:none;margin-left:-.02em}
+#doing{font:italic 900 var(--say)/1.05 Display,sans-serif;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance;max-width:none;margin-top:.55em}
+/* The script fills these in, so their room is kept. Nothing below them moves when they come. */
+@media(scripting:enabled){.hands{min-height:calc(min(17vw,42svh)*.86 + var(--say)*2.65)}}@media(scripting:enabled) and (min-width:760px){.hands{min-height:calc(min(17vw,42svh)*.86 + var(--say)*1.6)}}
+.now .lead{padding-block:clamp(32px,4.4vw,72px) calc(var(--rise)*.8 + 2rem)}
+
+/* The track. A reel, a tray and a panel, all of it in parts of the room there is: --u is from one port to the next, --j is a port, --t is the cable. */
+#plan .sec{padding-block:clamp(28px,4vw,72px) clamp(40px,5vw,88px)}.rig{container-type:inline-size;margin-top:clamp(22px,3vw,44px)}
+.board{--r:2.1rem;--ear:.7rem;--gap:.25rem;--drop:3rem;--rail:.4rem;--edge:.4rem;--panel:calc(2*var(--r) + var(--gap));--u:calc((100cqi - var(--panel) - 2*var(--ear))/12);--j:min(var(--u)*.84,4.6rem);--t:calc(var(--j)*.23);--y:calc(var(--r)*.26);--floor:calc(var(--y) + var(--t) + var(--rail));--top:calc(var(--floor) + var(--drop));--port0:calc(var(--panel) + var(--ear) + var(--u)/2);--move:translateX(calc(var(--u)*var(--at)));position:relative;height:calc(var(--top) + var(--edge)*2 + var(--j)*.875 + 1.6rem)}
+.board>*{position:absolute}.board svg{display:block;overflow:visible}
+.tray{left:calc(var(--panel) - .1rem);right:0;top:calc(var(--y) + var(--t) - 2px);height:calc(var(--rail) + 2px);background:#8b8178}
+.arm{width:calc(var(--rail)*1.1);top:var(--floor);fill:#4b443d}.arm circle{fill:var(--k)}.arm:nth-of-type(1){left:calc(var(--port0) + var(--u)*1.5)}.arm:nth-of-type(2){left:calc(var(--port0) + var(--u)*5.5)}.arm:nth-of-type(3){left:calc(var(--port0) + var(--u)*9.5)}
+.panel{left:var(--panel);right:0;top:var(--top);bottom:0;background:#2b2621;border:2px solid #8b8178}
+.panel ol{position:absolute;left:calc(var(--ear) - 2px);top:calc(var(--edge) - 2px);display:flex}.panel li{width:var(--u);display:grid;justify-items:center;gap:.28rem}.panel li svg{width:var(--j)}
+.frame{fill:#756b61}.stop .frame{fill:var(--o)}.board :is(.pins,.gold){stroke:#c08a1e;stroke-width:3}.board .hole{fill:var(--k)}
+.panel b{font:400 .8125rem/1.25 Mono,monospace;text-transform:uppercase;color:var(--w);padding:0 .15em}.panel .today b{background:var(--w);color:var(--k)}.panel b i{font-style:normal}
+.ear{position:absolute;top:50%;height:min(var(--ear)*2.4,3.4rem);width:auto;translate:0 -50%;fill:var(--k)}.ear:first-child{left:0}.ear:nth-child(2){right:0}
+.reel{left:0;top:0;width:calc(var(--r)*2)}.wound{fill:var(--o)}.lay{fill:none;stroke:#a85a05;stroke-width:2}.flange{fill:#39332d;stroke:#8b8178;stroke-width:2.5}.rim{fill:none;stroke:#8b8178;stroke-width:1.5}.hub{fill:#2b2621;stroke:#8b8178;stroke-width:2}.bolt,.nut{fill:#8b8178}
+.pull{left:var(--r);right:0;top:0;bottom:0;overflow-x:clip;pointer-events:none}.lead-in{position:absolute;top:0;left:calc(var(--port0) - var(--r));transform:var(--move)}
+/* The cable is one piece that only slides: along the tray, round the bend and down to the plug. What isn't pulled out yet is on the reel. */
+.cable,.fall{position:absolute;box-sizing:border-box}.cable{--bend:calc(var(--t)*2.1);right:calc(var(--t)*-.5);top:var(--y);width:100cqi;height:var(--bend);border:solid var(--o);border-width:var(--t) var(--t) 0 0;border-top-right-radius:var(--bend)}.fall{right:calc(var(--t)*-.5);width:0;border-right:var(--t) solid var(--o);top:calc(var(--y) + var(--t)*2.1 - 1px);height:calc(var(--top) + var(--edge) - var(--y) - var(--t)*2.1 + 1px)}
+#plug{left:calc(var(--port0) - var(--j)/2);top:calc(var(--top) + var(--edge));width:var(--j);height:calc(var(--j)*.875);transform:var(--move)}#plug svg{width:100%}
+.board .sleeve{fill:#b8620a}.body{fill:var(--w)}
+.out #plug svg{transform:translateY(-46%)}.turn{transform:rotate(var(--turn,0deg))}
+.board{cursor:default}.board.grab{cursor:grab}.board.held{cursor:grabbing}
+@media(prefers-reduced-motion:no-preference){#plug svg{transition:transform .11s}.ready :is(.lead-in,#plug,.turn){transition:transform .24s .06s cubic-bezier(.4,0,.2,1)}.ready.held :is(.lead-in,#plug,.turn){transition:none}}
+/* Where the plug is before the script runs. */
+[data-at="0"]{--at:0}[data-at="1"]{--at:1}[data-at="2"]{--at:2}[data-at="3"]{--at:3}[data-at="4"]{--at:4}[data-at="5"]{--at:5}[data-at="6"]{--at:6}[data-at="7"]{--at:7}[data-at="8"]{--at:8}[data-at="9"]{--at:9}[data-at="10"]{--at:10}[data-at="11"]{--at:11}
+#port{margin-top:1.2rem;font-size:clamp(1.0625rem,1rem + .4vw,1.5rem);font-weight:700;color:var(--w);max-width:none;font-variant-numeric:tabular-nums}@media(scripting:enabled){#port{min-height:1.55em}}html:not([data-js]) #port{display:none}
+
+.stops{display:grid;gap:10px;margin-top:1.1rem}.stops li{border:2px solid var(--o)}.stops li>button,.stops li:not(:has(button)){display:grid;grid-template-columns:6rem minmax(0,1fr);gap:0 1rem;align-items:center;padding:.7rem 1rem;text-align:left}
+.stops button{width:100%;height:100%;border:0;background:none;color:var(--w);font:inherit;cursor:pointer}.stops b{grid-row:1/3;white-space:nowrap;font:italic 900 clamp(1.7rem,1.2rem + 1.6vw,3rem)/.95 Display,sans-serif;letter-spacing:-.03em;color:var(--o)}.stops span{font-weight:700;line-height:1.3}.stops i{font-style:normal;line-height:1.3;font-variant-numeric:tabular-nums}
+.stops button[aria-pressed=true]{background:var(--o);color:var(--k)}.stops [aria-pressed=true] b{color:inherit}.stops button:active{translate:0 2px}@media(hover:hover){.stops button:not([aria-pressed=true]):hover{background:var(--w);color:var(--k)}.stops button:hover b{color:inherit}}
+@media(max-width:479px){.rig{margin-inline:calc(var(--pad)*-.6)}.panel b i{display:none}}@media(max-width:359px){.stops li>button,.stops li:not(:has(button)){grid-template-columns:5.4rem minmax(0,1fr);gap:0 .6rem;padding-inline:.8rem}.stops b{font-size:1.5rem}}@media(min-width:700px) and (max-width:899px){.stops i{font-size:.9em}}
+@media(min-width:480px){.board{--r:3.4rem;--ear:1.1rem;--gap:.6rem;--drop:3.6rem;--rail:.55rem;--edge:.6rem}}
+@media(min-width:700px){.stops{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,28px)}.stops li>button,.stops li:not(:has(button)){grid-template-columns:auto;align-content:start;padding:.9rem clamp(.8rem,1.4vw,1.2rem) 1rem}.stops b{grid-row:auto;margin-bottom:.35rem}}
+@media(min-width:1100px){.board{--r:7.6rem;--ear:2.2rem;--gap:1.4rem;--drop:4.6rem;--rail:.9rem;--edge:.9rem}}
+
+/* What I'm on, in my own words. The orange comes back on the slant of the site. */
+#news{--rise:clamp(2.6rem,5vw,8rem)}#news::before{content:"";display:block;height:var(--rise);margin-top:-2px;background:var(--k);clip-path:polygon(0 0,100% 0,100% 3px,0 100%)}#news .sec{padding-top:clamp(28px,4vw,64px)}
+.lede{font-weight:700!important;font-size:clamp(1.2rem,1rem + .8vw,1.8rem);line-height:1.35;max-width:44ch}
+#news article{border-top:3px solid var(--k);padding-top:18px;margin-top:clamp(30px,3.4vw,52px);scroll-margin-top:12px}#news h2{font-size:clamp(1.9rem,1.1rem + 2.7vw,3.8rem)}#news article>div{margin-top:.8rem}#news article>div>*+*{margin-top:1rem}
+#news li{position:relative;padding-left:1.7rem;font-weight:500;max-width:52ch}#news li+li{margin-top:.7rem}#news li::before{content:"";position:absolute;left:0;top:.5em;width:1.05rem;height:.62rem;background:var(--k);clip-path:polygon(28% 0,100% 0,72% 100%,0 100%)}
+@media(min-width:900px){#news article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:clamp(24px,3.4vw,64px)}#news article>div{margin-top:.3rem}}
