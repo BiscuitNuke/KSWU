@@ -28,5 +28,14 @@
     "first-feed": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^Not all of them answer right now\\. Added up, they answered 75% of the last 24 hours\\.$", "asleep|parked|down|awake"]],
     "all-on": [["#hosts-h", "^Four hosts, all awake$"], ["#hosts-say", "^All four are on right now\\.$"]],
     "no-monitoring": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^My monitoring doesn't answer right now, so I can't say which ones are on\\.$", "asleep|parked|down|awake"]]
+  },
+  "/matrix/": {
+    "loud": [["#live", "^13 of them showed up in the last 24 hours\\. Read 3 minutes ago\\.$"], ["#seen", "^Last 24 h 13$"], ["[id='T1133'] i", "^18,381$"], ["[id='T1200'] i", "^$"], ["#TA0001 .hd p", "^18,749 in 24 h$"]],
+    "quiet": [["#live", "^6 of them showed up in the last 24 hours"], ["[id='T1133'] i", "^none$"], ["#TA0001 .hd p", "^4 in 24 h$"]],
+    "stale": [["#live", "^13 of them showed up in 24 hours, as of 2 hours ago\\. Feed's stale. These are from 2 hours ago.$", "last 24"], ["[id='T1133'] i", "^18,381$"]],
+    "empty": [["#live", "^The feed has no counts right now\\.$", "\\d"], ["[id='T1133'] i", "^$"]],
+    "gone": [["#live", "^No feed right now, so no counts\\.$", "\\d"], ["[id='T1133'] i", "^$"]],
+    "bad-time": [["#live", "^The feed has no counts right now\\.$"], ["[id='T1133'] i", "^$"]],
+    "future": [["#live", "Feed's stale\\."]]
   }
 }

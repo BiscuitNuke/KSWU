@@ -11,4 +11,5 @@ export const done: readonly string[] = [
     "/writeups/one-login/",
     "/writeups/self-hosting-ksw-dev/",
     "/resume/",
+    "/matrix/",
 ];

@@ -4,7 +4,7 @@
 # The names stay in the files, as the license is one of them.
 # Needs: pip install fonttools==4.67.0 brotli
 set -euo pipefail
-CHARS="U+0020-007E,U+00A0,U+00A7,U+00B0,U+00B1,U+00B7,U+00BC-00BE,U+00D7,U+00E9,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2032,U+2033,U+2192,U+2212"
+CHARS="U+0020-007E,U+00A0,U+00A7,U+00A9,U+00B0,U+00B1,U+00B7,U+00BC-00BE,U+00D7,U+00E9,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2032,U+2033,U+2192,U+2212"
 FEATURES="kern,liga,calt,ccmp,locl,mark,mkmk,tnum,case"
 root=$(cd "$(dirname "$0")/.." && pwd); tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
 npm pack --silent @fontsource-variable/archivo@5.3.1 @fontsource/b612-mono@5.3.1 >/dev/null
