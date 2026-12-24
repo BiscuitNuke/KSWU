@@ -121,6 +121,8 @@ h2+.rows{margin-top:1.6rem}
 .next strong{color:var(--o)}.next:is(:hover,:focus-visible) strong{color:inherit}
 .next{display:block;padding:clamp(36px,5vw,72px) var(--pad);text-decoration:none;font-weight:700}.next strong{display:block;font:italic 900 clamp(2.5rem,10.5vw,9rem)/.92 Display,sans-serif;letter-spacing:-.03em;text-transform:uppercase;overflow-wrap:anywhere}.next:focus-visible{background:var(--o);color:var(--k)}@media(hover:hover){.next:hover{background:var(--o);color:var(--k)}}@media(hover:none){.next:hover strong{color:var(--o)}.next:focus-visible strong{color:inherit}}
 .end{border-top:3px solid var(--k)}.k.end{border-top-color:var(--rule)}.open+.k,main:has(>.open:last-child)+.k.end{border-top:0}.end .copy{padding-block:clamp(22px,3vw,40px)}
+/* After a black page the ground changes on the slant here too. */
+main:has(>.k:last-child)+.o.end{--lean:clamp(1.4rem,3.6vw,5.6rem);border-top:0;padding-top:var(--lean)}main:has(>.k:last-child)+.o.end::before{content:"";position:absolute;inset:-1px 0 auto;height:calc(var(--lean) + 1px);background:var(--k);clip-path:polygon(0 0,100% 0,100% 1px,0 100%)}
 /* The last thing on a page: a patch panel. It has the opposite color of the page around it, and slanted ends. The cable comes in from the side of the page and ends in the first port. */
 .patch{--plate:var(--k);--port:var(--o);--word:var(--w);--in:2.3rem;--jw:min(4.2rem,34vw - 60px);--drop:1.9rem;--top:.9rem;--cord:.7rem;position:relative;padding-top:var(--drop)}.k .patch{--plate:var(--o);--port:var(--k);--word:var(--k)}
 .plate{--ink:var(--word);position:relative;isolation:isolate;color:var(--word);padding:var(--top) 1.2rem .8rem}.plate::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--plate);clip-path:polygon(1.1rem 0,100% 0,calc(100% - 1.1rem) 100%,0 100%)}
@@ -144,7 +146,7 @@ h2+.rows{margin-top:1.6rem}
 @media(min-width:840px) and (max-width:1179px){.plate{padding-inline:1.6rem 2.6rem}.patch{--in:2.6rem}.foot li:first-child{padding-left:1rem}.foot{grid-template-columns:repeat(4,auto);justify-content:space-between}}
 @media(min-width:1180px){.patch{--in:clamp(2rem,3.4vw,4rem);--jw:7.1rem;--drop:2.4rem;--top:1rem;--sink:.27rem;--cord:.8rem}.plate{padding:var(--top) var(--in)}.foot{grid-template-columns:repeat(5,auto);justify-content:space-between;gap:.25rem 0}.foot li:first-child{grid-area:1/1/3/2;padding:0 clamp(0px,1.2vw,30px) 0 0}.foot li:first-child a{height:100%;gap:1rem;margin:0}.foot a{min-height:3.25rem}.foot b{font-size:clamp(.95rem,1.32vw,1.6rem)}.foot li:first-child b{font-size:clamp(1.45rem,2.05vw,2.7rem)}}
 /* The address that led nowhere. Its headline stays on one line on a laptop, so the way back is on the first screen. */
-.lost h1{font-size:clamp(2.9rem,8.4vw,7rem)}
+.lost h1{font-size:clamp(2.9rem,8.4vw,7rem)}.lost .lead{padding-top:min(clamp(40px,6vw,96px),6svh)}
 /* The hops come in one by one, once, like the real command. Without scripts, or with less motion, they are just there. */
 @media(scripting:enabled) and (prefers-reduced-motion:no-preference){.trace>span{animation:hop .01s calc(var(--n)*.14s + .15s) backwards}.trace>:nth-child(2){--n:1}.trace>:nth-child(3){--n:2}.trace>:nth-child(4){--n:3}.trace>:nth-child(5){--n:4}.trace>:nth-child(6){--n:5}.trace>:nth-child(7){--n:6}.trace>:nth-child(8){--n:7}@keyframes hop{from{visibility:hidden}}}
 @media(max-width:360px){.trace{font-size:.8125rem!important}}

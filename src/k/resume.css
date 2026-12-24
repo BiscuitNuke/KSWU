@@ -1,0 +1,51 @@
+/* The resume: one white sheet under the slant. Nothing moves here, and it has to come out of a printer. */
+.cv .lead{gap:clamp(16px,1.6vw,26px);padding-block:clamp(22px,2.6vw,44px) calc(var(--rise) + 2rem)}
+/* The name fits on one line, and on two on a phone. It is measured by the window, so it never breaks inside. */
+.cv h1{font-size:10.4vw}@media(min-width:600px){.cv h1{font-size:min(6.6vw,8rem)}}
+.cv .top{display:grid;gap:1.4rem}.cv .top p+p{margin-top:.6rem}.cv .top p{max-width:60ch}
+.reach a{display:inline-block;padding-block:.2em;font-weight:700}.reach+.btn{margin-top:1rem}.paper-only{display:none}
+@media(min-width:900px){.cv .top{grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,5vw,96px)}}
+
+.under{flex:1 0 auto;padding:0 clamp(8px,4.4vw,76px) clamp(56px,8vw,120px)}
+.sheet{--ink:var(--k);background:var(--w);color:var(--k);padding:clamp(28px,4vw,72px) clamp(16px,4vw,72px);display:grid;gap:clamp(40px,5vw,64px)}
+.sheet ::selection{background:var(--k);color:var(--w)}.sheet p,.sheet h2,.sheet h3,.sheet p strong{color:inherit}.sheet h2{font-size:clamp(1.55rem,1.2rem + 1vw,2.1rem);margin-bottom:1.1rem}
+.sheet h3{font:700 1.15em/1.3 Txt,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;text-transform:none}
+.sheet section+section{margin-top:clamp(40px,4vw,56px)}.sheet p{font-size:1em}.sheet{font-size:1rem;line-height:1.5}
+.a h3+p{margin-top:.15rem}.a p+h3{margin-top:1rem}.a p+p:last-of-type{margin-top:0}
+.b{container-type:inline-size}
+.b article+article{margin-top:1.9rem}.who{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;align-items:baseline}.about{grid-column:1/-1}
+.when,.also span:nth-child(2),#path span{font-variant-numeric:tabular-nums}
+.b article ul{margin-top:.5rem;padding-left:1.1rem;list-style:square}.b li+li{margin-top:.35rem}.b article li{max-width:72ch;text-wrap:pretty}
+.sheet h3 a{display:inline-block;padding-block:.1em}
+.stack-of{font-size:.9375rem}
+.also{margin-top:1.9rem;border-top:2px solid}.also li{padding-block:.6rem;border-bottom:2px solid;display:grid}.also li+li{margin-top:0}.also a{font-weight:700;font-size:1.15em;justify-self:start}
+@container (min-width:46rem){.b article{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);column-gap:2rem}.b .who{display:block}.b article ul{margin-top:.15rem}.also li{grid-template-columns:minmax(0,17rem) minmax(0,1fr);column-gap:2rem}.also .stack-of{grid-column:2;grid-row:1/3;align-self:center}}
+.c dl>div+div,.c p+p{margin-top:.75rem}.c dt{font-weight:700}.c dd{margin:0}
+#path li{display:grid;grid-template-columns:7rem minmax(0,1fr);column-gap:.8rem}#path li+li{margin-top:.5rem}
+@media(min-width:1000px){.sheet{grid-template:auto 1fr/minmax(0,19rem) minmax(0,1fr);column-gap:clamp(40px,5vw,88px)}.b{grid-area:1/2/3}#path li{grid-template-columns:6.4rem minmax(0,1fr)}}
+
+/* The line with the time in the footer makes a joke. Not on this page. */
+#clock{display:none}
+
+/* On paper: one page, black on white. The page has no margin of its own, so that the browser has no room for its date and address,
+   and the main part brings the margin along to each page if somebody prints with larger letters. */
+@media print{
+ @page{margin:0}
+ html,body{background:#fff;color:#000;text-rendering:geometricPrecision;font-size:8.7pt;line-height:1.3;padding:0;display:block;min-height:0}
+ .skip,.bar,.slab,.cv .btn,.end{display:none!important}
+ main{display:block;padding:.45in .5in;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+ .cv,.under,.sheet{background:none;color:#000}.cv .copy,.under,.sheet,.cv .lead{padding:0}.cv p{font-weight:400}
+ .cv .lead{display:block}.cv h1{font-size:23pt}.cv .top{display:block;margin-top:5pt}.cv .top>div{display:contents}.cv .top>div>p{max-width:none;margin:0;display:inline}
+ .reach{display:flex;flex-wrap:wrap;gap:0 14pt;margin-top:4pt}.reach a{padding:0;text-decoration:none}.paper-only{display:list-item;font-weight:700}
+ .sheet{margin-top:9pt;padding-top:9pt;border-top:1.5pt solid #000;font-size:8.7pt;line-height:1.3;display:grid;gap:9pt 20pt;grid-template:auto 1fr/2.02in minmax(0,1fr)}.b{grid-area:1/2/3;container-type:normal}
+ .sheet h2{font-size:12.5pt;margin-bottom:4pt}.sheet h3,.also a{font-size:9.6pt}.sheet section+section{margin-top:9pt}.sheet a{text-decoration:none;padding:0!important}
+ .a p+h3{margin-top:4pt}.b article+article{margin-top:6pt}.b article ul{margin-top:1pt;padding-left:9pt}.b li+li{margin-top:.5pt}.b article li{max-width:none}
+ .stack-of,.also span{font-size:8pt}.also{margin-top:7pt;border:0}.also li{padding:0;border:0;display:block}.also a,.also span:nth-child(2){margin-right:7pt}
+ .c dl>div+div,.c p+p{margin-top:3pt}#path{display:none}/* It says again what the page already has, and one page is one page. */
+ *{text-wrap-style:auto!important}
+ h2,h3,.who{break-after:avoid}article,li,dl>div,.a section{break-inside:avoid}
+}
+/* The name, the job and the dates share a line, if the letters are not made so large that they get in each other's way. */
+@media print and (min-width:700px){
+ .who{grid-template-columns:auto minmax(0,1fr) auto;column-gap:7pt}.about{grid-area:1/2}.when{grid-area:1/3}.about p{display:inline}.about p+p{display:inline-block}.about strong{margin-right:5pt}
+}

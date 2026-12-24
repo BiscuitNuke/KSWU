@@ -19,7 +19,7 @@ const left = (s, now) => now.month < s.from ? `${count(until(s, now))} until ${w
 const port = (month, plan, now) => {
   const s = plan.find(s => month >= s.from && month <= s.to), at = { from: month, to: month }, name = `${word(month)} ${Math.floor(month / 12)}`;
   if (month < now.month) return s ? `${name}. ${s.name}, if all went to plan.` : `${name}. ${count(since(at, now))} ago.`;
-  return `${name}${s ? `: ${s.name.replace(/\.?$/, ".")}` : "."} ${month > now.month ? `${count(until(at, now))} away.` : "That's this month."}${s ? "" : " Nothing here yet."}`;
+  return `${name}${s ? `: ${s.name.replace(/\.?$/, ".")}` : "."} ${month > now.month ? `${s ? `${word(month)} is ` : ""}${count(until(at, now))} away.` : "That's this month."}${s ? "" : " Nothing here yet."}`;
 };
 /** The stop that comes next, or the last one when they are all over. */
 const next = (plan, now) => plan.find(s => s.to >= now.month) || plan.at(-1);

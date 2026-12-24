@@ -26,13 +26,13 @@ export const pages: { path: string; changed?: string }[] = [
     { path: "/projects/", changed: changed("lib/profile.ts") },
     // Only the part of the file about that project.
     ...projects.map(p => ({ path: `/projects/${p.slug}/`, changed: when("-L", `/slug: "${p.slug}"/,/^    },/:lib/profile.ts`) })),
-    { path: "/attacks/", changed: changed("app/(old)/attacks/page.tsx") },
-    { path: "/matrix/", changed: changed("app/(old)/matrix/page.tsx", "lib/attack.ts") },
+    { path: "/attacks/", changed: changed("app/attacks/page.tsx", "src/k/knock.js") },
+    { path: "/matrix/", changed: changed("app/matrix/page.tsx", "lib/attack.ts") },
     { path: "/writeups/", changed: latest(...getWriteups().map(w => w.date)) },
     ...getWriteups().map(w => ({ path: `/writeups/${w.slug}/`, changed: latest(w.date, changed(`content/writeups/${w.slug}.md`)) })),
-    { path: "/resume/", changed: changed("app/(old)/resume/page.tsx", "public/resume") },
+    { path: "/resume/", changed: changed("app/resume/page.tsx") },
     { path: "/now/", changed: getNow().updated },
-    { path: "/contact/", changed: changed("app/(old)/contact/page.tsx") },
+    { path: "/contact/", changed: changed("app/contact/page.tsx") },
 ];
 
 /** Who wrote it, for a page that isn't about him. */

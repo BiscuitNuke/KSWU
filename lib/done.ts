@@ -3,6 +3,7 @@
 export const done: readonly string[] = [
     "/",
     "/projects/",
+    "/attacks/",
     "/404.html",
     "/projects/hamlab/",
     "/projects/wannacry/",
@@ -11,4 +12,9 @@ export const done: readonly string[] = [
     "/writeups/honeypot-soc/",
     "/writeups/one-login/",
     "/writeups/self-hosting-ksw-dev/",
+    "/resume/",
+    "/matrix/",
+    "/projects/hambot/",
+    "/projects/raskalai/",
+    "/contact/",
 ];

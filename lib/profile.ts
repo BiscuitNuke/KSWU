@@ -52,6 +52,10 @@ export const skills = [
 
 export type Group = "security" | "infrastructure" | "software" | "hardware";
 
+/** Something that a bot is plugged into, and what a channel gets to see of it. `ask` is for a card that waits for a yes. */
+export type Plug = { id: string; name: string; what: string; cmd?: string; says: Say[] };
+export type Say = { who: "bot" | "kieran"; text?: string; title?: string; lines?: string[]; ask?: { yes: [button: string, answer: string]; no: [button: string, answer: string] } };
+
 export type Project = {
     slug: string;
     name: string;
@@ -74,6 +78,7 @@ export type Project = {
     parts?: { name: string; what: string }[];
     tools?: { name: string; phase: string; lines: string[]; note?: string }[];   // WannaCry: what each tool showed
     learned?: string[];
+    day?: Plug[];                 // a sample day: what is plugged into it, in the order in which it speaks up
     zones?: { title: string; meta: string; zones: { name: string; note: string; items: string[] }[]; flows: { from: string; to: string; what: string; ok: boolean }[] };
 };
 
@@ -257,7 +262,7 @@ export const projects: Project[] = [
         summary: "My own AI dev stack. Local models on my Mac and desktop do the work first. A frontier model only gets a turn when the local ones are stuck and I tap approve on my phone.",
         hook: "Local models do the work first. The big ones only get a turn when the local ones are stuck and I tap approve on my phone.",
         groups: ["software"],
-        stack: "llama.cpp / MLX / Python router / OpenCode / gVisor / Authentik / CAPE",
+        stack: "Local models / Python router / Coding agent / gVisor / Authentik / CAPE",
         facts: [
             { value: "3", label: "machines serving models" },
             { value: "0", label: "frontier calls without my approval" },
@@ -265,11 +270,11 @@ export const projects: Project[] = [
         ],
         story: [
             "I've been poking at language models since GPT-2. I wanted to know how far my own hardware could go before I had to pay someone else's API.",
-            "So every request goes to one router. It picks a model by how hard the task looks: a small fast one for simple stuff, a 35B coder for real work, a heavy model when that isn't enough. Only after the local models try and stay unsure does it ask a frontier model. That ask shows up as a card in Discord or on the portal. Nothing goes out until I approve it.",
+            "So every request goes to one router. It picks a model by how hard the task looks, from a small fast one up to a 35B coder and a heavy model. Only when they try and stay unsure does it ask me, and that ask shows up as a card in Discord or on the portal.",
             "None of the machines are always on. My desktop sleeps, the aux box powers off when idle, and the Mac is a laptop. The router knows which nodes are up and routes around the rest. The hub can wake the aux box when a job needs it.",
         ],
         did: [
-            "A router with tiers and automatic escalation, model-aware routing across the Mac (MLX), my desktop and a CPU box (llama.cpp).",
+            "A router with tiers and automatic escalation, model-aware routing across the Mac, my desktop and a CPU box.",
             "An agent hub. Jobs run in gVisor sandboxes on an isolated VLAN, write code on a branch, and open a pull request. The sandbox never holds push credentials.",
             "An approval gate for frontier models: local-first, one scrubbed question at a time, approved by me. Usage is measured, never capped by credits.",
             "A Flow lane for unrestricted local models that can never reach a frontier provider. That block is in code, not a config switch.",
@@ -287,9 +292,9 @@ export const projects: Project[] = [
         brokeTitles: ["The machine left mid-job", "The config that wouldn't change, again", "99% full", "Ghidra took too long"],
         wired: [["honeypot", "Sends it one sample a night."], ["hambot", "Where the approval card shows up."], ["wannacry", "The first sample it took apart."]],
         parts: [
-            { name: "Clients", what: "My Mac, OpenCode, Open WebUI, HamBot" },
+            { name: "Clients", what: "My Mac, a coding agent, a chat page, HamBot" },
             { name: "Router", what: "Picks a model by difficulty, routes around sleeping machines" },
-            { name: "Local models", what: "Mac (MLX), my desktop, CPU box (llama.cpp)" },
+            { name: "Local models", what: "Mac, my desktop, CPU box" },
             { name: "Approval gate", what: "A frontier model, only after I tap approve" },
             { name: "Agent hub", what: "Jobs in gVisor sandboxes, results as pull requests" },
             { name: "RE lane", what: "Triage, Ghidra and CAPE, local only" },
@@ -387,6 +392,17 @@ export const projects: Project[] = [
             { name: "Discord", what: "Topics for security, infra and the house" },
             { name: "Actions", what: "Patch, snapshot, reboot, approve" },
         ],
+        // The numbers are the ones of the sample day that this page always had. The address is one of those that are set aside for examples.
+        day: [
+            { id: "house", name: "The house", cmd: "/digest", what: "Morning and night: weather, SPC risk, power use, chores and packages.", says: [{ who: "bot", title: "Morning digest", lines: ["Clear, 28°F to 41°F. No SPC risk.", "House used 31 kWh yesterday.", "2 chores due. 1 package out for delivery."] }] },
+            { id: "raskal", name: "Raskal", cmd: "/update", what: "Patch, snapshot and reboot my VMs, from a fixed list.", says: [{ who: "kieran", text: "/update raskal" }, { who: "bot", title: "Patching 6 VMs", lines: ["Snapshot. Patch. Reboot.", "6 of 6 healthy, in 4m 12s."] }] },
+            { id: "litter", name: "Litter-Robot", cmd: "/litter status", what: "Pings when the drawer gets full.", says: [{ who: "bot", title: "Litter box", lines: ["Drawer is 90% full. Someone's turn: check /chores"] }, { who: "kieran", text: "/chores done litter" }, { who: "bot", text: "Logged." }] },
+            { id: "pricewatch", name: "pricewatch", cmd: "/price add", what: "My own price tracker, in its own container.", says: [{ who: "bot", title: "Price drop", lines: ["Something on my list got cheaper."] }] },
+            { id: "honeypot", name: "Honeypot", cmd: "/attacker", what: "High and critical alerts at once, medium ones in batches.", says: [{ who: "bot", title: "High alert", lines: ["203[.]0[.]113[.]7 hit the honeypot, and now it's in my real servers' logs."] }] },
+            { id: "raskalai", name: "Raskal AI", what: "A frontier model only gets a question after I tap approve.", says: [{ who: "bot", title: "Send one question out?", lines: ["The local models are stuck."], ask: { yes: ["Approve", "Sent. One question, scrubbed first."], no: ["Not this time", "Fine. It stays in the house."] } }] },
+            { id: "flights", name: "Flight Wall", cmd: "/flights now", what: "Rare and military aircraft over the house.", says: [{ who: "bot", title: "Rare aircraft overhead", lines: ["C-17A, 29,000 ft, heading east."] }] },
+        ],
+        wired: [["honeypot", "Its alerts come out here."], ["raskal", "The servers it patches and reboots."], ["hamlab", "I hear it here first when something's off."], ["raskalai", "Asks here before a question leaves the house."], ["flight-wall", "Tells it when something rare flies over."]],
         learned: [
             "A bot with server access needs the same thinking as any other privileged account: least privilege and a fixed command list.",
             "Overall, building small modules that each do one thing has kept it maintainable, even at 20 of them.",
