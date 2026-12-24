@@ -10,7 +10,8 @@ export const PAGES = [...done, "/kit/"].filter(p => !only || only.includes(p)).m
 export const OLD = ["", "projects/", ...["honeypot", "raskal", "hamlab", "raskalai", "wannacry", "hambot", "flight-wall", "roamarc", "baja"].map(s => `projects/${s}/`), "attacks/", "matrix/", "writeups/", "writeups/honeypot-soc/", "writeups/one-login/", "writeups/self-hosting-ksw-dev/", "now/", "resume/", "contact/", "writeups/feed.xml", "pgp.asc", "humans.txt", ".well-known/security.txt", "robots.txt", "sitemap.xml"];
 export const HOME = PAGES.includes("");
 export const name = url => url || "home";
-const flags = [...(process.env.CI || process.getuid?.() === 0 ? ["--no-sandbox"] : [])];
+// The small browser without a window rounds the width of each letter. A phone and a Mac don't, and then a line breaks at another word, so that is off here.
+const flags = ["--font-render-hinting=none", ...(process.env.CI || process.getuid?.() === 0 ? ["--no-sandbox"] : [])];
 export const launch = (more = {}) => chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: flags, ...more });
 export const open3d = () => launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", ...flags] });
 export const size = s => { const [width, height] = s.split("x").map(Number); return { width, height }; };
