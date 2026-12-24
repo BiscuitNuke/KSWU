@@ -29,14 +29,16 @@ const logo = paint(1024, 1024, g => {
   for (const [y, r, c] of [[208, 10, "#4f2d09"], [280, 16, "#8a4d0c"], [376, 32, "#f5870e"]]) { g.fillStyle = c; g.beginPath(); g.arc(408, y, r, 0, 7); g.fill(); }
 });
 const grid = (nu, nv, at, round) => { const p = [], uv = [], ix = [], n = nv + 1; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { p.push(...at(i, j)); uv.push(i / nu, j / nv); if (i < nu && j < nv) { const a = i * n + j; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); if (round) { const q = g.attributes.normal, a = v3(0, 0, 0), b = v3(0, 0, 0); for (let j = 0; j <= nv; j++) { a.fromBufferAttribute(q, j); b.fromBufferAttribute(q, nu * n + j); a.add(b).normalize(); q.setXYZ(j, ...a); q.setXYZ(nu * n + j, ...a); } } return g; };
-{ const S = 0.4, m = new T.MeshStandardMaterial({ map: logo, transparent: true, alphaTest: 0.02, roughness: 0.3, metalness: 0, emissive: "#ffffff", emissiveMap: logo, emissiveIntensity: 0.55 }); logo.anisotropy = 16;
+{ const S = 0.4, m = new T.MeshBasicMaterial({ map: logo, transparent: true, alphaTest: 0.02, toneMapped: false }); logo.anisotropy = 16;
   // Straight along the side of the pot, so the logo keeps its shape on the curve.
-  const from = skin.findIndex(p => p.y > -0.262), at = []; let d = 0; for (let i = from; d < S; i++) { at.push([d, skin[i]]); d += skin[i].distanceTo(skin[i + 1]); } const up = v => { const i = Math.min(at.length - 2, Math.max(0, at.findIndex(a => a[0] >= v * S) - 1)), [d0, a] = at[i], [d1, b] = at[i + 1]; return a.clone().lerp(b, clamp((v * S - d0) / (d1 - d0))); };
-  const label = mesh(grid(24, 24, (i, j) => { const p = up(j / 24), r = p.x + 0.004, a = P / 2 - (i / 24 - 0.5) * S / 0.408; return [Math.cos(a) * r, p.y, Math.sin(a) * r]; }), m); label.castShadow = false; all.add(label); }
+  const from = skin.findIndex(p => p.y > -0.262), at = []; let d = 0; for (let i = from; d < S; i++) { at.push([d, skin[i]]); d += skin[i].distanceTo(skin[i + 1]); } const up = v => { const i = Math.min(at.length - 2, Math.max(0, at.findIndex(a => a[0] >= v * S) - 1)), [d0, a] = at[i], [d1, b] = at[i + 1]; const q = a.clone().lerp(b, clamp((v * S - d0) / (d1 - d0))), w = b.clone().sub(a).normalize(); return q.set(q.x + w.y * 0.006, q.y - w.x * 0.006, 0); };
+  const label = mesh(grid(24, 24, (i, j) => { const p = up(j / 24), r = p.x, a = P / 2 - (i / 24 - 0.5) * S / 0.408; return [Math.cos(a) * r, p.y, Math.sin(a) * r]; }), m); label.castShadow = false; all.add(label); }
 
 /* ── The honey: one piece, over the rim and down the side ── */
 
-const honey = new T.MeshStandardMaterial({ color: "#c87200", emissive: "#ff9800", emissiveIntensity: 0.34, roughness: 0.2, metalness: 0 });
+const honey = new T.MeshStandardMaterial({ color: "#a86400", emissive: "#ffa000", emissiveIntensity: 0.36, roughness: 0.2, metalness: 0 });
+// Where you look along the honey instead of into it, there is more of it, so it gets darker there.
+honey.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight=mix(outgoingLight,vec3(.42,.13,.0),.62*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2));\n#include <opaque_fragment>"); };
 // Each run of honey: where it is around the pot, half of its width, how long it is and how thick. One of them gets all the way down.
 const RUNS = [[2.52, 0.15, 0.4, 1], [2.02, 0.1, 0.16, 0.8], [1.18, 0.085, 0.12, 0.75], [0.78, 0.14, 0.3, 1], [0.42, 0.1, 0.53, 0.95], [-0.15, 0.15, 0.26, 1], [-0.8, 0.12, 0.42, 1], [-1.5, 0.16, 0.22, 1], [-2.2, 0.13, 0.36, 1], [-2.85, 0.13, 0.24, 1], [3.02, 0.11, 0.86, 1]].sort((a, b) => a[0] - b[0]);
 const HONEY = curve([[0, 0.386], [0.12, 0.386], [0.24, 0.385], [0.276, 0.382], [0.297, 0.366], [0.303, 0.34], [0.303, 0.29], [0.312, 0.25], [0.345, 0.205], ...SIDE.slice(3, 10).reverse().map(([x, y]) => [x, y]), [0.29, -0.39]], 300), LONG = HONEY.reduce((n, p, i) => i ? n + p.distanceTo(HONEY[i - 1]) : 0, 0), RIM = 0.32;

@@ -6,12 +6,12 @@
 /* One day in the pot */
 .day{display:grid;gap:14px 2.4rem}.count{margin:0}.count b{display:block;font:italic 900 clamp(3rem,1.6rem + 5.4vw,6.4rem)/.9 Display,sans-serif;letter-spacing:-.03em; color:var(--o);margin-bottom:.12em}.count span{font:400 1rem/1.5 Txt,sans-serif;color:var(--w)}
 .tale p{font-family:Txt,sans-serif;font-size:1.0625rem;max-width:34em}.tale p:first-child{font-weight:700;color:var(--w);font-size:clamp(1.2rem,1rem + .8vw,1.7rem);line-height:1.25}.tale p+p{margin-top:.35rem}
-.chart{height:clamp(150px,32svh,340px);touch-action:pan-y}.chart .bars{display:block;width:100%;height:100%}.bars .m{fill:transparent}.bars .on .m{fill:var(--rule)}.bars .a{fill:var(--o)}.bars .b{fill:var(--w)}
+.chart{height:clamp(150px,27svh,340px);touch-action:pan-y}.chart .bars{display:block;width:100%;height:100%}.bars .m{fill:transparent}.bars .on .m{fill:var(--rule)}.bars .a{fill:var(--o)}.bars .b{fill:var(--w)}
 .hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:1.4em;font-size:.8125rem;color:var(--dim)}.hours i{font-style:normal;white-space:nowrap;margin-top:-6px}
 .day .dial label{font:700 1rem Txt,sans-serif;color:var(--o);display:block}.day .dial output{display:block;font:500 1rem/1.5 Txt,sans-serif;color:var(--w);min-height:3em}
 .key{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;font-size:.8125rem}.key span::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;background:var(--w)}.key .a::before{background:var(--o)}#age{font-size:.8125rem}.under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1.6rem}.under p{margin:0}
 html:not([data-js]) .day .dial label{display:none}
-@media(min-width:900px){.day{grid-template-columns:auto minmax(0,1fr);align-items:end}.day>:not(.count,.tale){grid-column:1/-1}.day .dial output{min-height:1.5em}}
+@media(min-width:900px){.day{grid-template-columns:auto minmax(0,1fr);align-items:end}.day>:not(.count,.tale){grid-column:1/-1}.day .dial output{min-height:1.5em}.under,.key{flex-wrap:nowrap;white-space:nowrap}}
 /* Follow one in. Five stops on one wire. The bug runs through the wire and goes into the next box. */
 .line{position:relative;--n:0;--gap:clamp(8px,4vw,64px)}.line[data-at="1"]{--n:1}.line[data-at="2"]{--n:2}.line[data-at="3"]{--n:3}.line[data-at="4"]{--n:4}
 .stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.stops button{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.7rem;padding:0;background:none;border:0;color:var(--dim);font:400 .9375rem/1.2 Mono,monospace;cursor:pointer}
