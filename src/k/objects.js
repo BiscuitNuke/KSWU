@@ -123,13 +123,15 @@ function brain() {
 
 /* ── Builds: one object per row, placed on the row in pixels. Each one stands still until somebody comes to its row ── */
 
-const work = once(() => {
+// Home shows six of them. A page with more projects brings the others: more = { slug: { make, rest, time } }, from objects-more.js.
+const shelve = (more = {}) => once(() => {
   const group = m => { const g = new T.Group(); g.add(m); m.play?.(0); return g; };
-  const make = { honeypot: () => group(pot()), raskal: () => group(machine()), hamlab: () => group(server()), raskalai: () => group(brain()), hambot: () => group(cat()), "flight-wall": () => { const g = plane(); g.rotation.set(-0.3, 0.95, 0.26, "YXZ"); return group(g); } };
-  const REST = { honeypot: [0.24, 0], raskal: [0.36, 0.42], hamlab: [0.46, 0.5], raskalai: [0.55, -0.42] }, TIME = { hamlab: 1300, raskal: 1500, raskalai: 1300, honeypot: 1700 };
+  const make = { honeypot: () => group(pot()), raskal: () => group(machine()), hamlab: () => group(server()), raskalai: () => group(brain()), hambot: () => group(cat()), "flight-wall": () => { const g = plane(); g.rotation.set(-0.3, 0.95, 0.26, "YXZ"); return group(g); }, ...Object.fromEntries(Object.entries(more).map(([id, m]) => [id, () => group(m.make())])) };
+  const REST = { honeypot: [0.24, 0], raskal: [0.36, 0.42], hamlab: [0.46, 0.5], raskalai: [0.55, -0.42], ...Object.fromEntries(Object.entries(more).map(([id, m]) => [id, m.rest])) }, TIME = { hamlab: 1300, raskal: 1500, raskalai: 1300, honeypot: 1700, ...Object.fromEntries(Object.entries(more).map(([id, m]) => [id, m.time])) };
   const meet = (o, id) => { const el = document.querySelector(`#work [data-ob="${id}"]`); o.row = el.closest(".row") || el; o.p = o.y = o.v = o.lean = 0; new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.came = true; poke(); } }, { rootMargin: "-14% 0px -20% 0px", threshold: 0.9 }).observe(el); };
   const TOUCH = !matchMedia("(hover:hover)").matches;
   return shelf("#work", make, (o, id, now, _, dt) => {
+    if (!o.scale.x) { o.visible = false; return; }   // a filter took its row away, so its place has no size
     if (!o.row) meet(o, id); const thing = o.children[0].children[0];
     const here = o.row.matches(still ? ":focus,:active" : TOUCH ? ":focus-visible,:active" : ":hover,:focus-visible"); if (id === "hambot") return sit(o, now, here);
     // Without a mouse there is no hover. So it opens once when its row comes by.
@@ -143,4 +145,6 @@ const work = once(() => {
   });
 });
 
-export { work };
+const work = shelve();
+
+export { work, shelve, surf, along, pop, turnOf };

@@ -12,7 +12,7 @@ const MORE = {
   ],
 };
 // The flat pictures of the rows and of the card are not stills by name, but they stand in for the 3D in the same way.
-const ALSO = { "": [["gear/card", "#contact"], ...["honeypot", "raskal", "hamlab", "raskalai", "hambot", "flight-wall"].map(n => ["objects/" + n, "#work"])] };
+const ALSO = { "": [["gear/card", "#contact"], ...["honeypot", "raskal", "hamlab", "raskalai", "hambot", "flight-wall"].map(n => ["objects/" + n, "#work"])], "projects/": ["wannacry", "roamarc", "baja"].map(n => ["objects/" + n, "#work"]) };
 /** The best webp that stays under the limit. If none does, the picture gets smaller, a step at a time: the map over the whole width doesn't fit at 2 pixels for each pixel of the page. The see-through part costs the most, so it loses its fine steps first. sharp comes with Next.
  *  `solid` is for the map. It always lies on black, and a see-through picture weighs much more. */
 async function pack(png, solid) { if (solid) png = await sharp(png).flatten({ background: "#070606" }).png().toBuffer(); const { width } = await sharp(png).metadata(); for (let k = 1; k > 0.4; k -= 0.1) for (const [quality, alphaQuality] of [[82, 90], [76, 70], [70, 50], [64, 40], [58, 30], [52, 20], [46, 10]]) { const data = await sharp(png).resize(Math.round(width * k)).webp({ quality, alphaQuality, effort: 6, smartSubsample: true }).toBuffer(); if (data.length <= LIMIT) return { data, quality, k }; } return {}; }
