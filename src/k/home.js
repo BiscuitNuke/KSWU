@@ -129,7 +129,7 @@ const rack = (() => {
   // The veil only makes darker what is there. On empty places it draws nothing, so it can't lie on a word beside the rack.
   const veil = mesh(new T.PlaneGeometry(9, 9), new T.MeshBasicMaterial({ color: "#070606", transparent: true, depthWrite: false, toneMapped: false, blending: 5, blendSrc: 200, blendDst: 205, blendSrcAlpha: 200, blendDstAlpha: 201 })), to = v3(0, 0, 0), ahead = v3(0, 0, 0), goal = new T.Group(), DIST = 1.6; veil.castShadow = veil.receiveShadow = false; s.add(veil); let then = 0;
   const ease = (from, want, by) => still || Math.abs(want - from) <= by ? want : from + Math.sign(want - from) * by;
-  // The backs are a script of their own. It comes when somebody pulls out the first piece.
+  // The backs are a script of their own. It comes when somebody points at a piece or pulls one out.
   let rear, asked; const fetchBacks = () => { asked ??= import("./rears.js").then(m => { rear = m.rear; poke(); }, () => { asked = null; }); };
   const handle = (now, R) => {
     const dt = Math.min(60, now - then); then = now; let most = 0; cam.getWorldDirection(ahead);
@@ -137,7 +137,7 @@ const rack = (() => {
       const near = ease(u.near, i === me.hover && me.out < 0 ? 1 : 0, dt / 160), p = ease(u.p, i === me.out ? 1 : 0, dt / 620); if (near !== u.near || p !== u.p) poke(); u.near = near; u.p = p; u.q = smooth(0, 1, p); most = Math.max(most, u.q);
       const far = cam.position.distanceTo(u.a.position); u.a.position.z += 0.024 * far * smooth(0, 1, near); u.a.scale.setScalar(1); const k = ENDS.indexOf(u.n); if (k >= 0) { leads.own.off.value[k].copy(u.a.position).setY(u.a.position.y - u.y); leads.own.gone.value[k] = smooth(0, 0.3, p); }
       // Its back comes with it. Only a piece that is out has one, as nobody can see the others from behind.
-      if (p && !rear) fetchBacks(); if (p && rear && u.back?.name !== u.kind) { if (u.back) u.a.remove(u.back); u.back = rear(u.kind, u.h, u.id).clone(); u.back.name = u.kind; u.a.add(u.back); } if (u.back) u.back.visible = p > 0; if (!p) return;
+      if ((p || near) && !rear) fetchBacks(); if (p && rear && u.back?.name !== u.kind) { if (u.back) u.a.remove(u.back); u.back = rear(u.kind, u.h, u.id).clone(); u.back.name = u.kind; u.a.add(u.back); } if (u.back) u.back.visible = p > 0; if (!p) return;
       const tall = 2 * DIST * Math.tan(cam.fov * Math.PI / 360), broad = tall * R.w / R.h, cut = me.room / R.h, size = Math.min(0.8 * broad / (1.13 + u.d * 0.39), 0.62 * tall * (0.96 - cut) / (u.h * U * 0.88 + u.d * 0.48)), b = smooth(0.25, 1, p);
       goal.quaternion.copy(cam.quaternion); goal.rotateX(0.5 + me.turn.y); goal.rotateY(-0.4 + me.turn.x);
       to.set(0, 0, u.d / 2 * size).applyQuaternion(goal.quaternion).add(cam.position).addScaledVector(ahead, DIST); to.y += tall * cut / 2;   // the card stands under it

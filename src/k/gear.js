@@ -319,7 +319,7 @@ diffuseColor.rgb=mix(mix(vec3(.004)+cop*vec3(.012,.0115,.011),AU*2.6,au),vec3(.5
     const p = clamp((H - r.top) / (r.height + H)), q = { width: R.w, height: R.h, top: R.y, bottom: R.y + R.h }, ease = still ? 1 : 0.13; if (close && (q.bottom < 0 || q.top > H)) look2(false);
     turn += (spin - turn) * ease; zoom += ((close ? 1 : 0) - zoom) * ease; sx += (pan.x - sx) * (still ? 1 : 0.3); sy += (pan.y - sy) * (still ? 1 : 0.3); if (Math.abs(spin - turn) + Math.abs((close ? 1 : 0) - zoom) > 0.002) poke();
     const sway = still ? 0 : 1 - zoom, calm = 1 - zoom, yaw = mix(-1.5, 0.1, smooth(0.08, 0.36, p)) * calm + turn + mouse.sx * 0.16 * calm;
-    g.rotation.set((-0.09 + Math.sin(now / 2100) * 0.025 * sway) * calm + mouse.sy * 0.08 * calm, yaw, 0.035 * calm * Math.cos(turn)); g.position.y = Math.sin(now / 1800) * 0.03 * sway;
+    g.rotation.set((-0.09 + Math.sin(now / 2100) * 0.025 * sway) * calm + mouse.sy * 0.08 * calm, yaw, 0.035 * calm * Math.cos(turn)); g.position.y = Math.sin(now / 1800) * 0.03 * sway; g.position.z = -1.3 * calm * Math.abs(Math.sin(yaw));   // edge on it comes near, and its box would cut it
     const face = Math.cos(yaw) < 0 ? "front" : "back"; if (box.dataset.side !== face) box.dataset.side = face;
     const tan = Math.tan(cam.base * PI / 360) * 2, z = w * R.h / (tan * (fit = Math.min(q.width * 0.94, q.height * w / h * 0.86)) * mix(1, ZOOM(), zoom)) * (1 + 0.32 * Math.abs(Math.sin(yaw)) * calm); unit = tan * z / R.h;
     where.set(sx * zoom, sy * zoom, z); look.set(sx * zoom, sy * zoom, 0); frameBox(cam, where, look, R, 0.01, 0.12 * calm);
