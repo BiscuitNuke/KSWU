@@ -1,5 +1,5 @@
 // HamLab: the rack as it stands in the basement, and below it the same rack, one layer at a time.
-import { T, still, $, $$, clamp, smooth, mix, v3, W, H, camera, corners, fit, mouse, pin, poke, run } from "../stage.js";
+import { T, still, $, $$, clamp, smooth, mix, v3, W, H, camera, corners, fit, mouse, pin, poke, run, tags } from "../stage.js";
 import { holes, host, screw, U, TOP, WIDE } from "../gear.js";
 import { makeRack } from "../rack.js";
 import { listed } from "../hosts.js";
@@ -75,7 +75,9 @@ const floors = (() => {
     now = t; s.environmentRotation.y = 0; for (const q of state) { const k = still ? 1 : clamp((now - q.since) / GO), e = smooth(0, 1, k); q.out = mix(q.from[0], q.to[0], e); q.lit = mix(q.from[1], q.to[1], e); if (k < 1) poke(); }
     pose((u, i) => state[i].out, (u, i) => state[i].lit * smooth(34, 27, u.n), DIM * 1.6, low - 0.08); around(from, at, -0.5 + turn(now, r), 0.33, 11);
     const roomy = W >= 900, inset = { x: R.x + R.w * (roomy ? 0.03 : 0.05), y: R.y + R.h * 0.03, w: R.w * (roomy ? 0.68 : 0.9), h: R.h * 0.94 }; fit(cam, from, at, points, inset, 0);
-    for (const k in layers) for (const n of layers[k]) { const u = units.find(u => u.n === n); tip.set(WIDE / 2 + 0.05, u.y, u.pull); pin(`l-${k}-${n}`, tip, cam, { left: R.x, top: R.y - 9, bottom: R.y + R.h + 9 }, roomy && k === layer); }
+    // The labels, from the top down. If two units are closer than two lines of text, the lower label moves down a little, so they never touch.
+    let last = -1e9; for (const k in layers) for (const n of layers[k]) { const name = `l-${k}-${n}`, tag = tags[name]; if (!tag) continue; if (k !== layer || !roomy) { pin(name, tip, cam, R, false); continue; }
+      const u = units.find(u => u.n === n), high = y => { tip.set(WIDE / 2 + 0.05, y, u.pull).project(cam); return (1 - tip.y) / 2 * H; }, y = high(u.y), px = high(u.y - 0.1) - y, want = Math.max(y, last + (tag.tall ??= tag.offsetHeight) + 5); last = want; tip.set(WIDE / 2 + 0.05, u.y - (want - y) / px * 0.1, u.pull); pin(name, tip, cam, { left: R.x, top: R.y - 9, bottom: R.y + R.h + 9 }, true); }
   } };
 })();
 
