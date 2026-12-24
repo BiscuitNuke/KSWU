@@ -20,7 +20,7 @@ const skin = curve(SIDE, 72), wide = y => { const i = skin.findIndex((p, i) => i
 // Two rings of glaze are lighter than the rest.
 const clay = new T.LatheGeometry([new T.Vector2(0, -0.398), ...skin.map(p => new T.Vector2(p.x, p.y))], 104), tone = new Float32Array(clay.attributes.position.count * 3), c0 = new T.Color();
 for (let i = 0; i < tone.length / 3; i++) { const y = clay.attributes.position.getY(i); c0.set(Math.abs(y - 0.2) < 0.009 || Math.abs(y + 0.3) < 0.009 ? "#e07a12" : "#57493d"); c0.toArray(tone, i * 3); }
-clay.setAttribute("color", new T.BufferAttribute(tone, 3)); all.add(mesh(clay, new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.34 })));
+clay.setAttribute("color", new T.Float32BufferAttribute(tone, 3)); all.add(mesh(clay, new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.34 })));
 
 // His logo, drawn new in the same shape, as a large picture needs more pixels than the file has. It lies around the belly.
 const logo = paint(1024, 1024, g => {
@@ -28,7 +28,7 @@ const logo = paint(1024, 1024, g => {
   g.fillStyle = "#f5870e"; shape("M36 36H128V60H60V128H36Z M476 476H384V452H452V384H476Z"); g.fillStyle = "#f4f1ea"; shape("M178 120H333C371 120 394 145 394 178C394 216 362 254 328 265L381 392H302L254 272H204L175 392H110Z M228 176L218 216H305C321 216 332 205 332 192C332 182 325 176 314 176Z");
   for (const [y, r, c] of [[208, 10, "#4f2d09"], [280, 16, "#8a4d0c"], [376, 32, "#f5870e"]]) { g.fillStyle = c; g.beginPath(); g.arc(408, y, r, 0, 7); g.fill(); }
 });
-const grid = (nu, nv, at, round) => { const p = [], uv = [], ix = [], n = nv + 1; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { p.push(...at(i, j)); uv.push(i / nu, j / nv); if (i < nu && j < nv) { const a = i * n + j; ix.push(a, a + 1, a + n, a + 1, a + n + 1, a + n); } } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); if (round) { const q = g.attributes.normal, a = v3(0, 0, 0), b = v3(0, 0, 0); for (let j = 0; j <= nv; j++) { a.fromBufferAttribute(q, j); b.fromBufferAttribute(q, nu * n + j); a.add(b).normalize(); q.setXYZ(j, ...a); q.setXYZ(nu * n + j, ...a); } } return g; };
+const grid = (nu, nv, at, round) => { const p = [], uv = [], ix = [], n = nv + 1; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { p.push(...at(i, j)); uv.push(i / nu, j / nv); if (i < nu && j < nv) { const a = i * n + j; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); if (round) { const q = g.attributes.normal, a = v3(0, 0, 0), b = v3(0, 0, 0); for (let j = 0; j <= nv; j++) { a.fromBufferAttribute(q, j); b.fromBufferAttribute(q, nu * n + j); a.add(b).normalize(); q.setXYZ(j, ...a); q.setXYZ(nu * n + j, ...a); } } return g; };
 { const S = 0.4, m = new T.MeshStandardMaterial({ map: logo, transparent: true, alphaTest: 0.02, roughness: 0.3, metalness: 0, emissive: "#ffffff", emissiveMap: logo, emissiveIntensity: 0.55 }); logo.anisotropy = 16;
   // Straight along the side of the pot, so the logo keeps its shape on the curve.
   const from = skin.findIndex(p => p.y > -0.262), at = []; let d = 0; for (let i = from; d < S; i++) { at.push([d, skin[i]]); d += skin[i].distanceTo(skin[i + 1]); } const up = v => { const i = Math.min(at.length - 2, Math.max(0, at.findIndex(a => a[0] >= v * S) - 1)), [d0, a] = at[i], [d1, b] = at[i + 1]; return a.clone().lerp(b, clamp((v * S - d0) / (d1 - d0))); };
@@ -36,7 +36,7 @@ const grid = (nu, nv, at, round) => { const p = [], uv = [], ix = [], n = nv + 1
 
 /* ── The honey: one piece, over the rim and down the side ── */
 
-const honey = new T.MeshStandardMaterial({ color: "#b86200", emissive: "#ff9410", emissiveIntensity: 0.42, roughness: 0.17, metalness: 0 });
+const honey = new T.MeshStandardMaterial({ color: "#c87200", emissive: "#ff9800", emissiveIntensity: 0.34, roughness: 0.2, metalness: 0 });
 // Each run of honey: where it is around the pot, half of its width, how long it is and how thick. One of them gets all the way down.
 const RUNS = [[2.52, 0.15, 0.4, 1], [2.02, 0.1, 0.16, 0.8], [1.18, 0.085, 0.12, 0.75], [0.78, 0.14, 0.3, 1], [0.42, 0.1, 0.53, 0.95], [-0.15, 0.15, 0.26, 1], [-0.8, 0.12, 0.42, 1], [-1.5, 0.16, 0.22, 1], [-2.2, 0.13, 0.36, 1], [-2.85, 0.13, 0.24, 1], [3.02, 0.11, 0.86, 1]].sort((a, b) => a[0] - b[0]);
 const HONEY = curve([[0, 0.386], [0.12, 0.386], [0.24, 0.385], [0.276, 0.382], [0.297, 0.366], [0.303, 0.34], [0.303, 0.29], [0.312, 0.25], [0.345, 0.205], ...SIDE.slice(3, 10).reverse().map(([x, y]) => [x, y]), [0.29, -0.39]], 300), LONG = HONEY.reduce((n, p, i) => i ? n + p.distanceTo(HONEY[i - 1]) : 0, 0), RIM = 0.32;
@@ -49,16 +49,16 @@ all.add(mesh(grid(angles.length - 1, NV, (i, j) => {
   const t = d < RIM ? 0.004 + 0.008 * smooth(0.2, RIM, d) : (0.012 + 0.018 * fat * smooth(0, 0.6, x) + 0.012 * fat * smooth(0.5, 0.88, x) * clamp(l / 0.3)) * Math.sqrt(Math.max(0, 1 - x ** 7)) - 0.002 * x, r = p.x + n.x * t; return [Math.cos(a) * r, p.y + n.y * t, Math.sin(a) * r];
 }, true), honey));
 // What ran down makes a small pool on the floor.
-{ const [a0] = RUNS.at(-1), x = Math.cos(a0) * 0.31, z = Math.sin(a0) * 0.31 + 0.05; all.add(mesh(grid(56, 10, (i, j) => { const a = -i / 56 * P * 2, r = (0.15 + 0.022 * Math.sin(a * 2 + 0.6) + 0.014 * Math.sin(a * 3 + 2)) * j / 10; return [x + Math.cos(a) * r * 1.15, -0.4 + 0.026 * Math.sqrt(1 - (j / 10) ** 4), z + Math.sin(a) * r]; }, true), honey)); }
+{ const [a0] = RUNS.at(-1), x = Math.cos(a0) * 0.31, z = Math.sin(a0) * 0.31 + 0.05; all.add(mesh(grid(56, 10, (i, j) => { const a = i / 56 * P * 2, r = (0.15 + 0.022 * Math.sin(a * 2 + 0.6) + 0.014 * Math.sin(a * 3 + 2)) * j / 10; return [x + Math.cos(a) * r * 1.15, -0.4 + 0.026 * Math.sqrt(1 - (j / 10) ** 4), z + Math.sin(a) * r]; }, true), honey)); }
 
 /* ── The bugs: things that shouldn't touch it, and stuck ── */
 
 const ball = (r, sx, sy, sz, x, y, z) => new T.SphereGeometry(r, 16, 10).scale(sx, sy, sz).translate(x, y, z), rod = (list, r) => new T.TubeGeometry(new T.CatmullRomCurve3(list.map(p => v3(...p))), 5, r, 5);
 const bug = fuse([ball(0.03, 0.82, 0.62, 1.15, 0, 0.018, -0.008), ball(0.016, 1.1, 0.8, 0.9, 0, 0.016, 0.034), ...[-1, 1].flatMap(k => [...[-0.022, 0, 0.02].map((z, i) => rod([[k * 0.018, 0.014, z], [k * 0.04, 0.026, z * 1.5], [k * 0.054, 0, z * 2 + (i - 1) * 0.004]], 0.0032)), rod([[k * 0.006, 0.02, 0.044], [k * 0.014, 0.034, 0.06], [k * 0.022, 0.03, 0.074]], 0.0026)])]);
-{ const red = new T.MeshStandardMaterial({ color: "#d4250c", emissive: "#ff3b1f", emissiveIntensity: 0.5, roughness: 0.35 }), swarm = new T.InstancedMesh(bug, red, 4), o = new T.Group(), up = v3(0, 1, 0);
+{ const red = new T.MeshStandardMaterial({ color: "#b81704", emissive: "#ff2a10", emissiveIntensity: 0.34, roughness: 0.4 }), swarm = new T.InstancedMesh(bug, red, 4), o = new T.Group(), up = v3(0, 1, 0);
   // Two on the runs, one on the rim, one that is still on its way up from the floor.
-  [[2.52, 0.13, 2.7], [0.78, 0.175, -0.5], [1.55, 0.388, 0.6]].forEach(([a, y, way], i) => { const top = y > 0.36, r = top ? 0.19 : wide(y) + 0.027, n = top ? up : v3(Math.cos(a), 0.12, Math.sin(a)).normalize(); o.position.set(Math.cos(a) * r, top ? 0.392 : y, Math.sin(a) * r); o.quaternion.setFromUnitVectors(up, n); o.rotateY(way); o.scale.setScalar(1.15); o.updateMatrix(); swarm.setMatrixAt(i, o.matrix); });
-  o.position.set(0.44, -0.399, 0.3); o.rotation.set(0, -2.1, 0); o.updateMatrix(); swarm.setMatrixAt(3, o.matrix); all.add(swarm); }
+  [[2.52, 0.13, 2.7], [0.78, 0.175, -0.5], [1.55, 0.388, 0.6]].forEach(([a, y, way], i) => { const top = y > 0.36, r = top ? 0.19 : wide(y) + 0.027, n = top ? up : v3(Math.cos(a), 0.12, Math.sin(a)).normalize(); o.position.set(Math.cos(a) * r, top ? 0.392 : y, Math.sin(a) * r); o.quaternion.setFromUnitVectors(up, n); o.rotateY(way); o.scale.setScalar(1.05); o.updateMatrix(); swarm.setMatrixAt(i, o.matrix); });
+  o.position.set(0.32, -0.399, 0.5); o.rotation.set(0, -2.3, 0); o.updateMatrix(); swarm.setMatrixAt(3, o.matrix); all.add(swarm); }
 
 /* ── Six fake machines ───────────────────────────────────── */
 
@@ -106,7 +106,7 @@ const TOP = v3(0, 0.37, 0), things = MAKE.map((make, i) => {
   const g = new T.Group(), o = new T.Group(), thing = make(), [x, y, z, turn, n] = OUT[i], a = Math.atan2(x, y - 0.35); g.add(thing);
   // It comes out of the honey, so there is honey on its underside, and a string of it goes back into the pot.
   const foot = mesh(new T.SphereGeometry(1, 24, 14), honey, 0, -0.118, 0); foot.scale.set(0.085, 0.022, 0.07); g.add(foot); o.add(g); all.add(o);
-  const N = 26, M = 9, string = new T.BufferGeometry(), ix = []; string.setAttribute("position", new T.BufferAttribute(new Float32Array((N + 1) * (M + 1) * 3), 3)); string.setAttribute("normal", new T.BufferAttribute(new Float32Array((N + 1) * (M + 1) * 3), 3)); for (let u = 0; u < N; u++) for (let v = 0; v < M; v++) { const q = u * (M + 1) + v; ix.push(q, q + M + 1, q + 1, q + 1, q + M + 1, q + M + 2); } string.setIndex(ix); const line = mesh(string, honey); line.frustumCulled = false; all.add(line);
+  const N = 26, M = 9, string = new T.BufferGeometry(), ix = []; string.setAttribute("position", new T.Float32BufferAttribute(new Float32Array((N + 1) * (M + 1) * 3), 3)); string.setAttribute("normal", new T.Float32BufferAttribute(new Float32Array((N + 1) * (M + 1) * 3), 3)); for (let u = 0; u < N; u++) for (let v = 0; v < M; v++) { const q = u * (M + 1) + v; ix.push(q, q + M + 1, q + 1, q + 1, q + M + 1, q + M + 2); } string.setIndex(ix); const line = mesh(string, honey); line.frustumCulled = false; all.add(line);
   return { o, g, line, string, N, M, to: v3(x, y, z), root: v3(Math.sin(a) * 0.15, 0.37, 0.02 + z * 0.3), turn, n, near: 0, at: v3(0, 0, 0) };
 });
 const pop = t => 1 + 2 * (t - 1) ** 3 + 1 * (t - 1) ** 2, A = v3(0, 0, 0), B = v3(0, 0, 0), C = v3(0, 0, 0), D = v3(0, 0, 0), E = v3(0, 0, 0), Z = v3(0, 0, 1);
@@ -127,8 +127,8 @@ function place(q, p) {
 const box = $("#top .box"), lift = $("#lift"), which = $("#which"), bar = $("#potbar"), TOUCH = !matchMedia("(hover:hover)").matches; let open = false, kept = false, on = -1, p = 0, then = 0, leave;
 const words = () => { const m = data.machines[on], n = m && ksw.pots?.[m.pot]; which.textContent = m ? m.name + (n === undefined ? "." : `. ${n.toLocaleString("en-US")} ${n === 1 ? "attack" : "attacks"} in the last 24 hours.`) : open ? "Six of about 20." : ""; };
 const set = (to, keep = false) => { clearTimeout(leave); kept = to && keep; if (to !== open) { open = to; if (!to) on = -1; lift.textContent = to ? "Back in the pot" : "What's in it?"; lift.ariaExpanded = to; } words(); poke(); }, choose = i => { if (i === on) return; on = i; words(); poke(); };
-const ray = new T.Raycaster(), spot = new T.Vector2(), ballOf = new T.Sphere(), cam = camera(24, 1, 40);
-const under = (x, y) => { spot.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(spot, cam); let best = -1, near = 1e9; things.forEach((q, i) => { if (!q.o.visible) return; const k = ray.ray.distanceSqToPoint(ballOf.center.setFromMatrixPosition(q.g.matrixWorld)); if (k < 0.17 ** 2 && k < near) { near = k; best = i; } }); if (best >= 0) return best; return ray.ray.distanceSqToPoint(ballOf.center.set(0, 0, 0)) < 0.44 ** 2 ? "pot" : -1; };
+const ray = new T.Raycaster(), spot = new T.Vector2(), spotAt = v3(0, 0, 0), cam = camera(24, 1, 40);
+const under = (x, y) => { spot.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(spot, cam); let best = -1, near = 1e9; things.forEach((q, i) => { if (!q.o.visible) return; const k = ray.ray.distanceSqToPoint(spotAt.setFromMatrixPosition(q.g.matrixWorld)); if (k < 0.17 ** 2 && k < near) { near = k; best = i; } }); if (best >= 0) return best; return ray.ray.distanceSqToPoint(spotAt.set(0, 0, 0)) < 0.44 ** 2 ? "pot" : -1; };
 box.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || e.target.closest("button")) return; const is = under(e.clientX, e.clientY); box.classList.toggle("over", is !== -1); clearTimeout(leave); if (is === "pot" && !open) set(true); if (open && p > 0.6) choose(is === "pot" ? -1 : is); }, { passive: true });
 box.addEventListener("pointerleave", () => { box.classList.remove("over"); if (open && !kept) leave = setTimeout(() => set(false), 350); else choose(-1); });
 box.addEventListener("click", e => { if (e.target.closest("button")) return; const is = under(e.clientX, e.clientY); if (is === "pot") set(TOUCH ? !open : !kept, true); else if (is >= 0) choose(is); });
@@ -138,14 +138,15 @@ addEventListener("ksw:pots", words); bar.hidden = false;
 
 /* ── The picture ─────────────────────────────────────────── */
 
-const SHUT = corners(-0.47, -0.42, -0.42, 0.45, 0.42, 0.42), WIDE = corners(-0.84, -0.42, -0.1, 0.84, 1.36, 0.1), points = SHUT.map(q => q.clone()), from = v3(0, 0, 0), look = v3(0, 0, 0), seen = SHUT.map(q => q.clone()); let turn;
+const SHUT = corners(-0.46, -0.41, -0.3, 0.45, 0.41, 0.3), WIDE = corners(-0.84, -0.42, -0.1, 0.84, 1.36, 0.1), points = SHUT.map(q => q.clone()), from = v3(0, 0, 0), look = v3(0, 0, 0), seen = SHUT.map(q => q.clone()); let turn;
 const scene = { s, cam, draw(now, r, R) {
   const dt = Math.min(60, now - then); then = now; p = still ? +open : clamp(p + (open ? dt / 1250 : -dt / 700)); if (p > 0 && p < 1) poke();
   things.forEach((q, i) => { const to = +(i === on), was = q.near; q.near = still || Math.abs(to - was) < 0.004 ? to : was + (to - was) * (1 - Math.exp(-dt / 80)); if (q.near !== to) poke(); place(q, p); });
   // It turns by twelve degrees on its way through the window, by time and not by frame.
   const want = mix(-0.105, 0.105, clamp((H - r.top) / (r.height + H))); if (turn === undefined || still) turn = want; turn += (want - turn) * (1 - Math.exp(-dt / 170)); if (Math.abs(want - turn) > 0.0004) poke(); else turn = want; all.rotation.y = turn;
   const k = smooth(0, 0.7, p); seen.forEach((q, i) => q.lerpVectors(points[i], WIDE[i], k)); look.set(0, mix(0, 0.45, k), 0); from.set(0, look.y + Math.sin(0.2) * 7, Math.cos(0.2) * 7);
-  const big = W >= 900, foot = bar.offsetHeight + (big ? 34 : 14), top = big ? 0.1 : 0.17, side = big ? 0.14 : 0.06; fit(cam, from, look, seen, { x: R.x + R.w * side, y: R.y + R.h * top, w: R.w * (1 - side * (big ? 1.35 : 2)), h: R.h * (1 - top) - foot }, 0);
+  // On a wide screen the button is under the pot. On a phone it is to the left of it, so the pot can be as high as the box.
+  const big = W >= 900, left = big ? 0.035 : 0.36, top = big ? 0.06 : 0.09, foot = big ? bar.offsetHeight + 40 : 10; fit(cam, from, look, seen, { x: R.x + R.w * left, y: R.y + R.h * top, w: R.w * (1 - left - (big ? 0.025 : 0.03)), h: R.h * (1 - top) - foot }, 0);
 } };
 // What the test reads.
 ksw.pot = () => { const xy = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; }; return { open, p, on, pot: xy(v3(0, -0.05, 0)), at: things.map(q => xy(new T.Vector3().setFromMatrixPosition(q.g.matrixWorld))) }; };

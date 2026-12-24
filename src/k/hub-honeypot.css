@@ -1,7 +1,8 @@
 @import "./hub.css";
 /* The button under the pot. It is there when the 3D is. */
 .potbar{position:absolute;z-index:2;left:0;right:0;bottom:clamp(12px,2.4vw,34px);display:flex;flex-direction:column;align-items:center;gap:.5rem;padding-inline:var(--pad)}.potbar[hidden]{display:none}.potbar .btn{--face:var(--o);color:var(--k)}.potbar output{font:400 .9375rem/1.4 Mono,monospace;color:var(--w);min-height:1.4em;text-align:center}#top .box.over{cursor:pointer}
-@media(max-width:899px){.potbar{bottom:.2rem;flex-direction:row;justify-content:space-between;align-items:center;gap:1rem}.potbar output{text-align:right;font-size:.8125rem}.potbar .btn{flex:none;padding:.7rem 1.2rem}}
+@media(max-width:899px){.potbar{right:auto;width:36%;bottom:.9rem;flex-direction:column-reverse;align-items:flex-start;gap:.7rem;padding-inline:var(--pad) 0}.potbar output{text-align:left;font-size:.8125rem;min-height:0}.potbar .btn{padding:.75rem .9rem;white-space:nowrap}
+ .hub .lead{padding-top:26px}.hub .stack>*+*{margin-top:.75rem}.hub .stack>.num{margin-top:1.05rem;row-gap:.35rem}.hub .num dt{line-height:1.25}.hub .box{min-height:250px;margin-top:.7rem}}
 /* One day in the pot */
 .day{display:grid;gap:14px 2.4rem}.count{margin:0}.count b{display:block;font:italic 900 clamp(3rem,1.6rem + 5.4vw,6.4rem)/.9 Display,sans-serif;letter-spacing:-.03em; color:var(--o);margin-bottom:.12em}.count span{font:400 1rem/1.5 Txt,sans-serif;color:var(--w)}
 .tale p{font-family:Txt,sans-serif;font-size:1.0625rem;max-width:34em}.tale p:first-child{font-weight:700;color:var(--w);font-size:clamp(1.2rem,1rem + .8vw,1.7rem);line-height:1.25}.tale p+p{margin-top:.35rem}
@@ -23,7 +24,7 @@ html:not([data-js]) .day .dial label{display:none}
 @media(scripting:enabled){.told{display:grid;align-items:start}.told>div{grid-area:1/1}.told .mute{visibility:hidden}}@media(scripting:none){.told>div+div{margin-top:1.2rem}.bug,.track.done{display:none}.stops button{cursor:default}}
 /* On a phone what stays here is one line of words. It loses its place in the table, and not its strike. */
 @media(max-width:599px){.stops span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.follow{gap:1rem}.slip{font-size:.875rem;padding:.7rem .8rem}.slip>p{margin-bottom:.3rem}.slip dl{display:flex;flex-wrap:wrap;gap:.1rem .9rem}.slip .out{display:grid;flex:1 0 100%;padding:0;grid-template-columns:4.6rem minmax(0,1fr)}.slip div:not(.out){display:contents}.slip div:not(.out) dd{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .chart{height:132px}.day{gap:10px}.day .dial label,.day .dial input{margin-block:0}.under{gap:0}
+ main>section>.sec{padding-block:30px}.chart{height:132px}.day{gap:10px}.day .dial label,.day .dial input{margin-block:0}.under{gap:0}
  /* This project has the most to say, so its lists are tighter here. */
  #fits .parts li{padding-bottom:.45rem}#fits .parts p{font-size:.9375rem;line-height:1.35}.others .fig,.others .tags{margin-top:.8rem}.story .others p{margin-top:.9rem}#now .stack:has(.go){display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}#now .stack p{margin:0}#now .stack p:first-child{margin-bottom:.4rem}#broke .broke{gap:14px}
  #wired .row{padding-block:9px;gap:0 16px;grid-template-columns:72px minmax(0,1fr)}#wired .ob{width:72px;height:62px;grid-row:1/3}#wired .row h3{align-self:end}#wired .row p{grid-column:2}}
