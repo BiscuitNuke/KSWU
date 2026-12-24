@@ -22,7 +22,7 @@ void main(){vec2 n=vec2(${WIDE}.,${TALL}.),q=u*n,c=(floor(q)+.5)/n,w=fwidth(q);f
 const lamp = dots("float r=.42,e=max(a*.75,.03),o=mix(1.-smoothstep(r-e,r+e,d),.55,far);vec3 t=mix(textureLod(map,c,0.).rgb,texture2D(map,u).rgb,far),g=textureLod(map,u,2.).rgb*.3+textureLod(map,u,3.5).rgb*.22;float on=max(t.r,max(t.g,t.b));vec3 hot=mix(t,vec3(1.),.32*on*(1.-smoothstep(0.,.3,d))*(1.-far));gl_FragColor=vec4(mix(vec3(.0022),mix(vec3(.011,.009,.008),hot*1.3,smoothstep(.02,.2,on)),o)+g*(1.-o*.6),1.);");
 // The black face in front of them has a round hole for each LED. From the side it looks like smoked glass.
 const mask = dots("float r=.44,e=max(a*.75,.03),o=mix(1.-smoothstep(r-e,r+e,d),.6,far);gl_FragColor=vec4(vec3(.012,.0115,.011),mix(.96,.06,o)*thick);"); mask.transparent = true; mask.side = 2;
-const dark = plain("#3c3c40", 0.55, 0.35), black = plain("#2a2a2d", 0.6, 0.25), GREEN = "#174a31";
+const dark = plain("#626268", 0.5, 0.3), black = plain("#2a2a2d", 0.6, 0.25), GREEN = "#174a31";
 leds.add(Object.assign(mesh(new T.PlaneGeometry(X, Y), lamp, 0, 0, LED + 0.004), { castShadow: false }));
 const glass = mesh(new T.PlaneGeometry(X, Y), mask, 0, 0, FACE); glass.renderOrder = 5; face.add(glass);
 { const rim = (w, h, t, d, m) => { const k = pane(w, h, 0.02), o = pane(w - t * 2, h - t * 2, 0.012); k.holes.push(o); const g = new T.ExtrudeGeometry(k, { depth: d, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 4 }); return mesh(g, m); }; layers.rim = rim;
@@ -86,12 +86,12 @@ const flip = (g, z) => { const q = new T.Group(); q.rotation.y = P; q.position.z
 
 /* ── The antenna, and the power supply in its outlet. Both are on the same wall as the feet ── */
 
-const antenna = new T.Group(), outlet = new T.Group(); fixed.add(antenna, outlet); const AX = 1.72, AZ = -0.46, OX = -0.5, OY = -1.42, milk = plain("#e6e1d6", 0.5, 0.02), iron = plain("#8d9095", 0.35, 0.8);
+const antenna = new T.Group(), outlet = new T.Group(); fixed.add(antenna, outlet); const AX = 1.72, AZ = -0.46, OX = -0.5, OY = -1.28, milk = plain("#e6e1d6", 0.5, 0.02), iron = plain("#8d9095", 0.35, 0.8);
 { const rod = (r, y0, y1, m, r2 = r, n = 24) => antenna.add(mesh(new T.CylinderGeometry(r2, r, y1 - y0, n), m, AX, (y0 + y1) / 2, AZ));
   rod(0.075, 0.42, 1.92, milk); antenna.add(mesh(new T.SphereGeometry(0.075, 24, 12, 0, P * 2, 0, P / 2), milk, AX, 1.92, AZ)); rod(0.098, 0.2, 0.44, iron); rod(0.105, 0.24, 0.27, iron); rod(0.105, 0.36, 0.39, iron); rod(0.07, 0.1, 0.2, iron, 0.07, 6); rod(0.05, 0.02, 0.1, black);
   antenna.add(box(0.34, 0.2, 0.03, iron, AX, 0.32, WALL + 0.02), box(0.16, 0.07, 0.12, iron, AX, 0.32, WALL + 0.08)); }
 { const plate = pane(0.7, 1.14, 0.05), wall = plain("#b3ab9f", 0.6, 0.02), hole = y => { for (const [x, w, h] of [[-0.063, 0.024, 0.09], [0.063, 0.02, 0.075]]) { const o = new T.Shape(); o.moveTo(x - w / 2, y - h / 2); o.lineTo(x + w / 2, y - h / 2); o.lineTo(x + w / 2, y + h / 2); o.lineTo(x - w / 2, y + h / 2); plate.holes.push(o); } const g = new T.Shape(); g.absarc(0, y - 0.12, 0.028, 0, P * 2); plate.holes.push(g); };
-  hole(0.26); hole(-0.18); outlet.add(mesh(new T.ExtrudeGeometry(plate, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 6 }), wall, OX, OY, WALL), box(0.5, 0.9, 0.42, plain("#55565c", 0.6, 0.3), OX, OY, WALL - 0.22), box(0.6, 1.04, 0.012, wall, OX, OY, WALL - 0.008));
+  hole(0.26); hole(-0.18); outlet.add(mesh(new T.ExtrudeGeometry(plate, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 6 }), wall, OX, OY, WALL), box(0.5, 0.86, 0.3, plain("#55565c", 0.6, 0.3), OX, OY, WALL - 0.16), box(0.6, 1.04, 0.012, wall, OX, OY, WALL - 0.008));
   for (const y of [0.22, -0.22]) { const ring = pane(0.35, 0.3, 0.1); ring.holes.push(pane(0.33, 0.28, 0.092)); outlet.add(mesh(new T.ExtrudeGeometry(ring, { depth: 0.006, bevelEnabled: false }), black, OX, OY + y, WALL + 0.036)); } outlet.add(mesh(new T.CylinderGeometry(0.025, 0.025, 0.012, 16).rotateX(P / 2), iron, OX, OY, WALL + 0.044));
   power.add(block(0.62, 0.62, 0.34, 0.06, plain("#38383c", 0.5, 0.2), OX, OY + 0.17, WALL + 0.225, 0.02), mesh(new T.CylinderGeometry(0.045, 0.055, 0.1, 16), black, OX, OY + 0.52, WALL + 0.225)); for (const x of [-0.063, 0.063]) power.add(box(0.015, 0.062, 0.16, iron, OX + x, OY + 0.26, WALL - 0.02)); power.add(mesh(new T.CylinderGeometry(0.022, 0.022, 0.16, 12).rotateX(P / 2), iron, OX, OY + 0.14, WALL - 0.02)); }
 
@@ -124,9 +124,9 @@ const jet = new T.Group(); { const m = plane(); jet.add(m); m.rotation.y = -P / 
 
 const spot = $("#top .box"), bar = $("#signbar"), round = $("#round"), hand = grab(spot, { tilt: 0.5, tap: e => touch(e) }), cam = camera(24, 4, 60), from = v3(0, 0, 0), look = v3(0, 0.1, -0.2), ray = new T.Raycaster(), eye = new T.Vector2();
 // It stays in its box at each angle: the points of a drum around it, together and apart.
-const drum = (r, y0, y1) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [y0, y1].map(y => v3(Math.sin(i * P / 4) * r, y, Math.cos(i * P / 4) * r))), shut = drum(2.42, -1.5, 2.05), wide = drum(2.8, -1.75, 2.1), low1 = drum(2.42, -1.15, 1.42), low2 = drum(2.8, -1.2, 1.5), points = shut.map(p => p.clone());
+const drum = (r, y0, y1) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [y0, y1].map(y => v3(Math.sin(i * P / 4) * r, y, Math.cos(i * P / 4) * r))), shut = drum(2.48, -1.95, 2.05), wide = drum(3.04, -2, 2.05), low1 = drum(2.48, -1.42, 1.42), low2 = drum(3.04, -1.5, 1.5), points = shut.map(p => p.clone());
 const ease = (now, k, to, ms) => { if (k.to !== to) { k.from = k.v ?? to; k.to = to; k.at = now; } const t = still || k.v === undefined ? 1 : clamp((now - k.at) / ms); k.v = mix(k.from, k.to, t * t * (3 - 2 * t)); if (t < 1) poke(); return k.v; }, P1 = {}, P2 = {}, P3 = {};
-const LIFT = 0.34; let tall, back = false, shown, drawn = "", since = -1e9, turned = 0, last = 0, pose = -1, sway, then = 0;
+const LIFT = 0.3; let tall, back = false, shown, drawn = "", since = -1e9, turned = 0, last = 0, pose = -1, sway, then = 0;
 const touch = e => { eye.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(eye, cam); const hit = ray.intersectObject(all, true)[0]; if (!hit) return; let o = hit.object; while (o.parent !== all && o.parent) o = o.parent; o === face || (o === leds && Math.cos(all.rotation.y) > 0) ? ksw.next() : ksw.apart(); };
 round.hidden = false; round.addEventListener("click", () => { back = !back; hand.home(); round.ariaPressed = back; round.textContent = back ? "Show the front" : "Turn it round"; poke(); }); addEventListener("ksw:sign", poke);
 ksw.wall = () => ({ apart: P1.v, back, yaw: all.rotation.y, lit: [...ink.getImageData(0, 0, WIDE, TALL).data].filter((v, i) => i % 4 < 3 && v > 60).length, calls: ropes.length });   // what the test reads
@@ -147,7 +147,7 @@ const scene = { s, cam, draw(now, r, R) {
   const read = roomy && R.w > 480 && p > 0.99 && turn % P < 0.001 && Math.abs(hand.x) + Math.abs(hand.y) < 0.4; for (const t of TAGS) { const on = read && t.when !== !back; t.post.visible = on; tip.copy(t.top); all.localToWorld(tip); pin("s-" + t.name, tip, cam, { left: R.x, right: R.x + R.w, top: R.y - 9, bottom: R.y + R.h }, on); }
 } };
 // A label stands at the end of a thin post on its part. Where: the part, x, where the post starts and ends, z. `when`: only in front (false hides it in front, true at the back), or on both sides.
-const thin = new T.MeshBasicMaterial({ color: "#c6b9ab", toneMapped: false }), tip = v3(0, 0, 0), TAGS = [["face", -2.3, 0.62, 1.05, 1.5, false], ["leds", -1.35, 0.62, 1.55, 0.72, false], ["frame", 0.5, 0.66, 1.2, -0.1, false], ["frame2", -2.2, 0.66, 1.05, -0.1, true], ["pi", 0.1, 0.2, 1.25, PI - 0.72, true], ["radio", -1.6, 0.25, 1.75, PI - 0.8, true], ["hat", 0.1, -0.1, -1.05, HAT - 1.42, true], ["power", OX + 0.33, OY - 0.1, -1.85, 0.2]]
+const thin = new T.MeshBasicMaterial({ color: "#c6b9ab", toneMapped: false }), tip = v3(0, 0, 0), TAGS = [["face", -1.25, 0.62, 1.05, 1.5, false], ["leds", -0.35, 0.62, 1.6, 0.72, false], ["frame", 1.05, 0.66, 1.05, -0.1, false], ["frame2", -2.2, 0.66, 1.05, -0.1, true], ["pi", -0.35, 0.2, 1.2, PI - 0.72, true], ["radio", -1.6, 0.25, 1.72, PI - 0.8, true], ["hat", 0.1, -0.1, -1.05, HAT - 1.42, true], ["power", OX - 0.28, OY - 0.1, -1.75, 0.2]]
   .map(([name, x, y0, y1, z, when]) => { const post = box(0.011, Math.abs(y1 - y0), 0.011, thin, x, (y0 + y1) / 2, z); post.castShadow = post.visible = false; all.add(post); return { name, post, top: v3(x, y1, z), when }; });
 for (const e of $$("#top .tip")) e.hidden = false;
 run([{ id: "#top", scene: () => scene, tag: "s-" }]);

@@ -28,5 +28,14 @@
     "first-feed": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^Not all of them answer right now\\. Added up, they answered 75% of the last 24 hours\\.$", "asleep|parked|down|awake"]],
     "all-on": [["#hosts-h", "^Four hosts, all awake$"], ["#hosts-say", "^All four are on right now\\.$"]],
     "no-monitoring": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^My monitoring doesn't answer right now, so I can't say which ones are on\\.$", "asleep|parked|down|awake"]]
+  },
+  "/projects/flight-wall/": {
+    "loud": [["[data-feed=in_range]", "^18$"], ["[data-feed=heard_today]", "^489$"], ["[data-feed=farthest_nm]", "^82 nm$"], ["[data-feed=on_board]", "^No plane right now$"], ["[data-feed=when]", "^Updated 3 minutes ago\\.$"]],
+    "quiet": [["[data-feed=in_range]", "^0$"], ["[data-feed=heard_today]", "^41$"], ["[data-feed=on_board]", "^(No plane right now|It's off\\. I sleep in there\\.)$"]],
+    "stale": [["[data-feed=heard_today]", "^489$"], ["[data-feed=when]", "^Feed's stale\\. These are from 2 hours ago\\.$"]],
+    "empty": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^(Example flights|It's off\\. I sleep in there\\.)$"]],
+    "gone": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^(Example flights|It's off\\. I sleep in there\\.)$"]],
+    "bad-flights": [["[data-feed=heard_today]", "^–$"], ["[data-feed=in_range]", "^18$"]],
+    "future": [["[data-feed=when]", "^No feed right now, so no numbers\\.$"]]
   }
 }

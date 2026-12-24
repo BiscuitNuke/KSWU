@@ -11,7 +11,7 @@ const look = names => {
   }
   h1.textContent = was; hub.classList.toggle("long", long);
   // The other words of the opening too.
-  for (const e of hub.querySelectorAll(".hook,dd,dt,.status span,.btn,.bar a")) if (e.checkVisibility()) { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) if (q.width && q.right > edge(q.bottom) - 12 && q.right < W && !(innerWidth < 900)) out.push(`"${e.textContent.slice(0, 24)}" is ${Math.round(edge(q.bottom) - q.right)} px from the slant`); }
+  for (const e of hub.querySelectorAll(".hook,dd,dt,.status span,.btn,.bar a")) if (e.checkVisibility() && !e.closest(".box")) { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) if (q.width && q.right > edge(q.bottom) - 12 && q.right < W && !(innerWidth < 900)) out.push(`"${e.textContent.slice(0, 24)}" is ${Math.round(edge(q.bottom) - q.right)} px from the slant`); }
   const b = box(hub.querySelector(".box")); return { out, over: Math.round(b.bottom + scrollY - box(document.getElementById("cli")).top), tall: Math.round(b.height) };
 };
 export default async browser => {

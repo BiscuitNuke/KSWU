@@ -1,4 +1,4 @@
-// The airliner that Home has in the row of this project, line for line. It lives here too, as objects.js brings all of the rows with it.
+// The airliner that Home has in the row of this project, only lighter, as it flies over black here. It lives here too, as objects.js brings all of the rows with it.
 import { T, bone, mesh } from "../stage.js";
 
 // A surface from two numbers, each from 0 to 1. Everything on the plane is made of these, and one mesh can take a list of them.
@@ -8,7 +8,7 @@ const surf = (...list) => {
 };
 const along = (list, t) => { const i = Math.min(list.length - 2, Math.floor(t * (list.length - 1) + 1e-6)), f = t * (list.length - 1) - i; return list[i].map((v, k) => v + (list[i + 1][k] - v) * f); };
 export function plane() {
-  const P = Math.PI, TAU = P * 2, g = new T.Group(), metal = (color, roughness = 0.5, low = 0.08) => { const m = new T.MeshStandardMaterial({ color, roughness, metalness: 0.25, side: 2 }); m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace("#include <opaque_fragment>", `outgoingLight=mix(vec3(clamp(dot(outgoingLight,vec3(.3,.6,.1)),${low},.2)),outgoingLight,.16);\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => "plane" + low; return m; }, skin = metal("#77716c"), dark = metal("#4c4744"), ink = metal("#0d0b0a", 0.8, 0.001), add = (m, ...list) => g.add(mesh(surf(...list), m));
+  const P = Math.PI, TAU = P * 2, g = new T.Group(), metal = (color, roughness = 0.5, low = 0.08) => { const m = new T.MeshStandardMaterial({ color, roughness, metalness: 0.25, side: 2 }); m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace("#include <opaque_fragment>", `outgoingLight=mix(vec3(clamp(dot(outgoingLight,vec3(.3,.6,.1)),${low},.46)),outgoingLight,.16);\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => "plane" + low; return m; }, skin = metal("#77716c"), dark = metal("#4c4744"), ink = metal("#0d0b0a", 0.8, 0.001), add = (m, ...list) => g.add(mesh(surf(...list), m));
   // The rows have an orange light from behind. The plane takes the brightness of a light, not its color, or half of it is gone on an orange row.
   // The body: how far along, and how thick. The tail cone rises, so its top line stays straight, and the nose drops a little.
   const R = 0.056, body = [[0.5, 0.002], [0.494, 0.016], [0.478, 0.029], [0.452, 0.042], [0.42, 0.051], [0.38, 0.0555], [0.33, R], [0.1, R], [-0.14, R], [-0.24, 0.051], [-0.33, 0.041], [-0.42, 0.026], [-0.485, 0.013], [-0.5, 0.002]];
