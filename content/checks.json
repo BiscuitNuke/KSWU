@@ -19,7 +19,7 @@
     "id": "attacks",
     "state": "pass",
     "claim": "The attack numbers add up",
-    "result": "63,869 in 24 hours, country level only.",
+    "result": "63,589 in 24 hours, country level only.",
     "command": "curl -s https://ksw.dev/attacks.json",
     "checked": "2026-12-24"
   },
@@ -41,9 +41,9 @@
   },
   {
     "id": "signed",
-    "state": "fail",
+    "state": "pass",
     "claim": "This image came from my repo",
-    "result": "I don't sign images yet.",
+    "result": "Signed by the build that made it.",
     "command": "gh attestation verify oci://$(grep -om1 'ghcr.io/[^ ]*' deploy/compose.yaml) --repo BiscuitNuke/KSWU",
     "checked": "2026-12-24"
   },
