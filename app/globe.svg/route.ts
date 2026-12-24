@@ -19,7 +19,7 @@ function land() {
     const groups = new Map<number, V[]>();
     for (const p of spots(WORLD).map(turn)) { const to = [-p[0], -p[1], VIEW.far - p[2]], f = Math.round(step(-0.02, 0.3, dot(p, to) / size(to)) * 5) / 5; if (dot(p, to) <= 0) continue; if (!groups.has(f)) groups.set(f, []); groups.get(f)!.push(flat(p)); }
     // A dot is a line with no length and round ends.
-    return [...groups].map(([f, all]) => { let last = [0, 0]; const d = all.map(p => { const q = p.map(Math.round), s = `m${q[0] - last[0]} ${q[1] - last[1]}h0`; last = q; return s; }).join("").replaceAll(" -", "-"); return `<path d="M0 0${d}" stroke="#f2850d" stroke-width="${r(0.0165 / 1.0 / (VIEW.far - 0.6) * 1.866 * S * (0.5 + 0.5 * f))}" stroke-opacity="${r(0.3 + 0.7 * f)}"/>`; }).join("");
+    return [...groups].map(([f, all]) => { let last = [0, 0]; const d = all.map(p => { const q = p.map(Math.round), s = `m${q[0] - last[0]} ${q[1] - last[1]}h0`; last = q; return s; }).join("").replaceAll(" -", "-"); return `<path d="M0 0${d}" stroke="#f2850d" stroke-width="${r(0.0165 * S / (VIEW.far - 0.6) / half * (0.5 + 0.5 * f))}" stroke-opacity="${r(0.3 + 0.7 * f)}"/>`; }).join("");
 }
 function lines() {
     const home = on(HOME[0], HOME[1]); return drawn(savedKnock).map(({ cc, k }) => {
