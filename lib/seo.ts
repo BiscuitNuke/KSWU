@@ -12,6 +12,12 @@ const cut = git("rev-parse", "--git-path", "shallow"), ends = new Set(cut && exi
 const when = (...args: string[]) => { const [hash, date] = git("log", "-1", "-s", "--format=%H %cs", ...args).split("\n")[0].split(" "); return date && !ends.has(hash) ? date : undefined; };
 /** The day that one of these files last changed. */
 export const changed = (...files: string[]) => when("--", ...files);
+/** The commit that brought a file, and the day of the last one if there was another after it. Without the full history there is nothing to say.
+ *  It is cut from the full hash, as Git makes a short one longer in a copy with more in it, and then two builds would differ. */
+export const commits = (file: string) => {
+    const all = git("log", "--follow", "--format=%H %cs", "--", file).split("\n").filter(Boolean).map(l => l.split(" ")), first = all.at(-1);
+    return first && !ends.has(first[0]) ? { first: first[0].slice(0, 7), edited: all.length > 1 ? all[0][1] : undefined } : undefined;
+};
 const latest = (...days: (string | undefined)[]) => days.filter(Boolean).sort().at(-1);
 
 /** Each page that a search engine may show. The files are the ones with the words of that page. The ones that a bot fills in each day don't count. */
