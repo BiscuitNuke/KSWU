@@ -14,6 +14,7 @@ Object.assign(ksw.cmds, { layer: n => { if (!said.some(d => d.dataset.layer === 
 
 // The words about the servers come from the feed. That the fourth one is parked is his plan, so it stands there until the feed says something else.
 follow("/live.json", 60000, d => {
+  if (d?.updated > Date.now() / 1000 + 300) d = null;   // one of the two clocks is wrong, so nobody knows how old it is
   const old = Number.isFinite(d?.updated) && late(d.updated), lab = d?.lab, list = listed(lab), { text } = hosts(lab, old && ago(d.updated));
   $("#hosts-say").textContent = text; $("#parked").hidden = /parked/.test(text) || !!list && list[3] !== "parked";
   ksw.live = !old && !lab?.stale && lab; tell("lab");
