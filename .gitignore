@@ -6,5 +6,13 @@ out
 .env.local
 .env*.local
 
-
 *.tsbuildinfo
+__pycache__/
+# Made by scripts/assets.mjs before each build.
+/public/k/
+/lib/assets.ts
+# Private names that the leak test looks for, one pattern on each line. See README.md.
+/.leaks
+# Pictures that the tests take.
+/tests/shots/
+.DS_Store
