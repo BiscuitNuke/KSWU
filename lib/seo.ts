@@ -24,7 +24,7 @@ export const pages: { path: string; changed?: string }[] = [
     { path: "/matrix/", changed: changed("app/(old)/matrix/page.tsx", "lib/attack.ts") },
     { path: "/writeups/", changed: latest(...getWriteups().map(w => w.date)) },
     ...getWriteups().map(w => ({ path: `/writeups/${w.slug}/`, changed: latest(w.date, changed(`content/writeups/${w.slug}.md`)) })),
-    { path: "/resume/", changed: changed("app/(old)/resume/page.tsx", "public/resume") },
+    { path: "/resume/", changed: changed("app/resume/page.tsx") },
     { path: "/now/", changed: getNow().updated },
     { path: "/contact/", changed: changed("app/(old)/contact/page.tsx") },
 ];
