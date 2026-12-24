@@ -4,7 +4,7 @@
 // Keep it public-safe: no internal IPs, VLAN numbers, ports, or hostnames.
 // Plain data only (no imports), as the check script loads this file with Node.
 
-export type Control = { id: string; name: string; what: string; project: string; status?: string };
+export type Control = { id: string; name: string; what: string; project: string; status?: string };   // status: it looks or reports, and stops nothing
 export type Technique = {
     id: string;                     // ATT&CK ID. T0xxx is the ICS matrix.
     tactic: string;                 // the row it sits in here (many belong to more than one)
@@ -28,7 +28,7 @@ export const controls: Control[] = [
     { id: "forced", name: "Fixed commands", project: "hambot", what: "HamBot patches and reboots my servers over SSH, but its key can only run a short list of commands on each one." },
     { id: "egress", name: "Egress rules", project: "honeypot", what: "The honeypot can open web connections for updates and talk to the SIEM. Everything else going out is blocked, and upload is capped at 20 Mbps." },
     { id: "loghost", name: "Logs leave the box", project: "honeypot", what: "Every log line ships to Wazuh as it's written, so clearing history on the box doesn't clear the evidence." },
-    { id: "audit", name: "Hardening checks", project: "honeypot", what: "Wazuh agents check my servers against a hardening baseline and list the patches they're missing." },
+    { id: "audit", name: "Hardening checks", project: "honeypot", status: "Check only", what: "Wazuh agents check my servers against a hardening baseline and list the patches they're missing." },
     { id: "crowdsec", name: "Honeypot blocklist", project: "honeypot", status: "Report only", what: "Addresses that hit the honeypot go on a CrowdSec blocklist at the gateway. It only reports for now, until a week of data says it's safe to block." },
     { id: "dot1x", name: "802.1X", project: "hamlab", what: "FreeRADIUS checks who you are before the network lets you on." },
     { id: "tls", name: "Encrypted everywhere", project: "hamlab", what: "TLS at the gateway, LDAPS to Active Directory with certs from my own PKI, and SNMPv3 to the switches." },

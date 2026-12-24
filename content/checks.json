@@ -5,7 +5,7 @@
     "claim": "No npm package here has a known vulnerability",
     "result": "npm audit finds 0.",
     "command": "npm audit",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "id": "readonly",
@@ -13,15 +13,15 @@
     "claim": "The web container can't write to its own disk",
     "result": "Read-only, every capability dropped.",
     "command": "grep -A9 'web:' deploy/compose.yaml",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "id": "attacks",
     "state": "pass",
     "claim": "The attack numbers add up",
-    "result": "34,902 in 24 hours, country level only.",
+    "result": "64,277 in 24 hours, country level only.",
     "command": "curl -s https://ksw.dev/attacks.json",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "id": "report",
@@ -29,7 +29,7 @@
     "claim": "You can report a problem to me",
     "result": "security.txt answers 403.",
     "command": "curl -i https://ksw.dev/.well-known/security.txt",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "id": "same",
@@ -45,14 +45,14 @@
     "claim": "This image came from my repo",
     "result": "I don't sign images yet.",
     "command": "gh attestation verify oci://$(grep -om1 'ghcr.io/[^ ]*' deploy/compose.yaml) --repo BiscuitNuke/KSWU",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "id": "pinned",
     "state": "pass",
     "claim": "My build steps can't change under me",
-    "result": "All 16 Actions are locked to a hash.",
+    "result": "All 18 Actions are locked to a hash.",
     "command": "grep -rhoE 'uses: [^ ]+' .github/workflows",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   }
 ]

@@ -10,7 +10,7 @@ export const profile = {
     linkedin: "https://www.linkedin.com/in/kieranwittstruck/",
     chipnuke: "https://chipnuke.com",
     callsign: "K2KSW",
-    focus: "Infrastructure, security engineering & incident response",
+    focus: "SOC, security engineering & infrastructure",
 };
 
 export const experience = [
@@ -21,8 +21,8 @@ export const experience = [
         dates: "Jan 2026 — now",
         note: "Network Communications Intern · May — Sep 2026",
         points: [
-            "Helped roll out RIT's campus-wide Wi-Fi 7 refresh. That's 8,000+ access points getting swapped.",
-            "Deploy enterprise switches, set up VLANs, and harden switch security on the production network.",
+            "Helped roll out RIT's campus-wide Wi-Fi 7 refresh. That's 8,000+ access points, and I installed about 1,000 of them.",
+            "Replaced and configured 200+ switches, with 802.1X and port security.",
         ],
     },
     {
@@ -92,12 +92,12 @@ export const projects: Project[] = [
         status: "Running",
         dates: "2026 — now",
         summary: "A honeypot on my home internet with a Wazuh 5 SIEM behind it, and a pipeline that turns every attack into alerts, correlation, a live map, and one malware sample a day for my sandbox.",
-        hook: "About 20 fake machines on my home internet. Every attack turns into an alert, and none of it can reach the house.",
+        hook: "About 20 fake machines on my home internet. Every attack turns into an alert, and only the logs get into the house.",
         groups: ["security"],
         stack: "T-Pot / Wazuh 5 / OpenSearch / Python / CrowdSec / CAPE / UniFi zones",
         facts: [
             { value: "~20", label: "honeypots on one sensor" },
-            { value: "0", label: "paths from the sensor into the house" },
+            { value: "1", label: "port from the sensor to my servers, for the logs" },
             { value: "1/day", label: "captured sample into the malware lab" },
         ],
         story: [
@@ -107,7 +107,7 @@ export const projects: Project[] = [
             "Overall, it went from an empty VM to a working detection pipeline in one day, and the first real scanners showed up within minutes of the ports opening.",
         ],
         did: [
-            "Isolated the sensor in its own zone with no route into the house, then proved it from the box itself (every internal address times out).",
+            "Isolated the sensor in its own zone with no route into the house except one port for the logs, then proved it from the box itself (every other internal address times out).",
             "Limited egress to web updates and the SIEM, and added a block for everything else after a test showed a non-web port still open. Upload is also capped at 20 Mbps, so a bot that lands there can't be much use to anyone.",
             "Deployed Wazuh 5 and mapped the honeypot logs: successful logins on the fake shell, typed commands, downloads, brute-force bursts, and industrial protocol hits, all MITRE-tagged.",
             "Wrote attackfeed (Python, aiohttp, SQLite). It reads the indexer with a read-only user and a pinned certificate, keeps 30 days of history, and serves separate feeds for HamBot, the walls, CrowdSec and this site.",
@@ -141,7 +141,7 @@ export const projects: Project[] = [
             "A honeypot is only useful with a pipeline behind it. The raw logs are noise until something correlates them with what's real.",
             "Overall, the most valuable part was treating the sensor as hostile from day one, as every design choice after that got easier.",
         ],
-        zones: {"title": "Who can talk to whom", "meta": "zone firewall · tested from the sensor", "zones": [{"name": "Internet", "note": "Scanners and bots", "items": ["SSH and Telnet", "Web apps", "SMB, RDP, databases", "Industrial protocols"]}, {"name": "Honeypot zone", "note": "Treated as already owned", "items": ["T-Pot sensor", "About 20 honeypots"]}, {"name": "Raskal", "note": "My real servers", "items": ["Wazuh 5 SIEM", "attackfeed", "HamBot"]}, {"name": "Lab sandbox", "note": "Malware stays here", "items": ["Triage and Ghidra", "CAPE detonation"]}], "flows": [{"from": "Internet", "to": "Honeypot", "what": "forwarded honeypot ports only", "ok": true}, {"from": "Honeypot", "to": "Wazuh", "what": "agent traffic, one port, one address", "ok": true}, {"from": "Honeypot", "to": "Internet", "what": "web updates only", "ok": true}, {"from": "Honeypot", "to": "Internet", "what": "everything else (no using it to attack others)", "ok": false}, {"from": "Honeypot", "to": "anything in the house", "what": "every internal address times out", "ok": false}, {"from": "Raskal server", "to": "Honeypot", "what": "pulls one sample by hash, read-only account", "ok": true}, {"from": "attackfeed", "to": "ksw.dev", "what": "country, type and time, 5 minutes late", "ok": true}]},
+        zones: {"title": "Who can talk to whom", "meta": "zone firewall · tested from the sensor", "zones": [{"name": "Internet", "note": "Scanners and bots", "items": ["SSH and Telnet", "Web apps", "SMB, RDP, databases", "Industrial protocols"]}, {"name": "Honeypot zone", "note": "Treated as already owned", "items": ["T-Pot sensor", "About 20 honeypots"]}, {"name": "Raskal", "note": "My real servers", "items": ["Wazuh 5 SIEM", "attackfeed", "HamBot"]}, {"name": "Lab sandbox", "note": "Malware stays here", "items": ["Triage and Ghidra", "CAPE detonation"]}], "flows": [{"from": "Internet", "to": "Honeypot", "what": "forwarded honeypot ports only", "ok": true}, {"from": "Honeypot", "to": "Wazuh", "what": "agent traffic, one port, one address", "ok": true}, {"from": "Honeypot", "to": "Internet", "what": "web updates only", "ok": true}, {"from": "Honeypot", "to": "Internet", "what": "everything else (no using it to attack others)", "ok": false}, {"from": "Honeypot", "to": "anything in the house", "what": "every other internal address times out", "ok": false}, {"from": "Raskal server", "to": "Honeypot", "what": "pulls one sample by hash, read-only account", "ok": true}, {"from": "attackfeed", "to": "ksw.dev", "what": "country, type and time, 5 minutes late", "ok": true}]},
     },
     {
         slug: "raskal",

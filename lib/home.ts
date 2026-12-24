@@ -38,7 +38,7 @@ export const flows: { source: Zone; target: Zone; open: boolean; why: string }[]
     { source: "honeypot", target: "servers", open: true, why: "One port, one address, so Wazuh gets the logs." },
     { source: "honeypot", target: "internet", open: true, why: "Web updates only." },
     { source: "honeypot", target: "internet", open: false, why: "Everything else is dropped, so it can't be much use to anyone." },
-    { source: "honeypot", target: "house", open: false, why: "Every internal address times out." },
+    { source: "honeypot", target: "house", open: false, why: "Every other internal address times out." },
     { source: "internet", target: "honeypot", open: true, why: "That's the point. Only the ports I forward." },
     { source: "internet", target: "site", open: true, why: "HTTPS only." },
     { source: "internet", target: "servers", open: false, why: "No direct path, except to Minecraft." },
@@ -56,10 +56,10 @@ export const builds: { slug: string; num: string; label: string; live?: "attacks
     { slug: "flight-wall", num: day.heard.toLocaleString("en-US"), live: "heard", label: "aircraft heard today", proof: "Read the build" },
 ];
 
-export const school = "RIT Cybersecurity. BS expected May 2027, MS expected December 2027. Security+ CE. FCC General license, K2KSW. Third place, IRSeC 2024. Education Chair, Pi Kappa Phi.";
+export const school = "RIT Cybersecurity. BS expected May 2027, MS expected December 2027. Security+ CE. FCC General license, K2KSW. Third place, IRSeC 2024. Associate Member Education Chair, Pi Kappa Phi.";
 
 /** The parts of the page, for "This page" in the Menu. */
-export const sections: [string, string][] = [["The rack", "#n1"], ["The attacks", "#attack"], ["Pick a zone", "#zones"], ["Proof", "#proof"], ["Stuff I've built", "#work"], ["The box this runs on", "#n2"], ["Where I work", "#jobs"], ["The rest of me", "#me"], ["My card", "#contact"]];
+export const sections: [string, string][] = [["The rack", "#n1"], ["The attacks", "#attack"], ["Pick a zone", "#zones"], ["The box this runs on", "#n2"], ["Stuff I've built", "#work"], ["Proof", "#proof"], ["Where I work", "#jobs"], ["The rest of me", "#me"], ["My card", "#contact"]];
 /** The labels on the desk PC, as his drawing had them. */
 export const desk: Record<string, [string, string]> = {"roof": ["Roof rad", "fans on top"], "pc1": ["PC 1", "chrome CPU block"], "gpu": ["GPU", "clear block"], "flow": ["Flow meters", "one per loop"], "pc2": ["PC 2", "same case"], "side": ["Side rad", "fan wall"], "res": ["Reservoirs", "pump/res combos"], "floor": ["Floor pass", "two runs down"]};
 

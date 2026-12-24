@@ -19,10 +19,11 @@ const tactics = data.tactics.map(t => ({ ...t, items: techniques.filter(x => x.t
 const lost = techniques.filter(t => !tactics.some(x => x.items.includes(t))); if (lost.length) throw new Error(`MITRE has no tactic "${lost[0].tactic}", so ${lost[0].id} has no place`);
 
 /** A gap is a technique that MITRE lists a way to stop, and that none of my controls is tied to. If MITRE lists none, catching it is all there is. */
-type State = "stopped" | "caught" | "gap";
-const stateOf = (t: Technique): State => t.stops ? "stopped" : MITRE[t.id].mitigations.length ? "gap" : "caught";
-const WORD: Record<State, string> = { stopped: "Stopped", caught: "Caught", gap: "Caught" };
-const stopped = techniques.filter(t => t.stops).length, caught = techniques.filter(t => t.caught).length, gaps = techniques.filter(t => stateOf(t) === "gap").length;
+/** Checked: something of mine looks for it, and nothing stops it. A control with a status only looks or reports. */
+type State = "stopped" | "checked" | "caught" | "gap";
+const stateOf = (t: Technique): State => t.stops ? t.stops.some(([c]) => !CONTROL[c].status) ? "stopped" : "checked" : MITRE[t.id].mitigations.length ? "gap" : "caught";
+const WORD: Record<State, string> = { stopped: "Stopped", checked: "Checked", caught: "Caught", gap: "Caught" };
+const stopped = techniques.filter(t => stateOf(t) === "stopped").length, checked = techniques.filter(t => stateOf(t) === "checked").length, caught = techniques.filter(t => t.caught).length, gaps = techniques.filter(t => stateOf(t) === "gap").length;
 const big = (s: string) => s.replace(/^./, c => c.toUpperCase()), small = (s: string) => s.replace(/^./, c => c.toLowerCase());
 const covers = (id: string) => techniques.filter(t => t.stops?.some(([c]) => c === id)).length;
 // The first tactic that has more to show than one technique. On a phone the page starts there.
@@ -41,7 +42,7 @@ export default function Matrix() {
 
         <section className="k" id="matrix" aria-labelledby="m-h"><div className="copy sec">
             <h2 id="m-h">{gaps ? `${big(word(gaps))} I haven't tied yet.` : "All of them are tied."}</h2>
-            <p className="why">Solid orange is stopped. An orange line is only caught. A dashed line is caught too. MITRE lists a way to stop it, and I haven&apos;t tied one of mine to it yet. <span className="tip" hidden>Type T1110.001 in the bar below and it opens.</span></p>
+            <p className="why">Solid orange is stopped. An orange line is only caught. A dashed line is caught too. MITRE lists a way to stop it, and I haven&apos;t tied one of mine to it yet.{checked > 0 && ` ${big(word(checked))} say checked: Wazuh looks at my servers for it, but nothing stops it.`} <span className="tip" hidden>Type T1110.001 in the bar below and it opens.</span></p>
             {/* These need the script, so they stay hidden without it. The address does the same: /matrix/#gaps */}
             <div className="sift" id="sift" hidden>
                 <div className="pick" role="group" aria-label="Which techniques to show">{filters.map(([id, name, many]) => <button key={id} id={id} type="button" aria-pressed={id === "all"} disabled={many === undefined}>{name}{" "}<small>{many}</small></button>)}</div>
@@ -79,14 +80,14 @@ export default function Matrix() {
  *  The ID is on the line that you tap and not on the box around it, as the box has no place of its own in the columns. */
 function Cell({ t }: { t: Technique }) {
     const m = MITRE[t.id], state = stateOf(t), others = m.tactics.filter(x => x !== t.tactic);
-    return <li data-is={[t.stops && "stopped", t.caught && "caught", state === "gap" && "gaps"].filter(Boolean).join(" ")} data-c={t.stops?.map(([c]) => c).join(" ")}><details name="t">
+    return <li data-is={[state === "stopped" && "stopped", t.caught && "caught", state === "gap" && "gaps"].filter(Boolean).join(" ")} data-c={t.stops?.map(([c]) => c).join(" ")}><details name="t">
         <summary id={t.id} className={state}><code>{t.id}{t.id.startsWith("T0") && " · ICS"}</code><b>{m.name}</b><i data-feed="" /><span>{WORD[state]}{t.stops && t.caught && <span className="vh"> and caught</span>}</span></summary>
         <div className="pn" tabIndex={-1} role="group" aria-label={`${t.id} ${m.name}`}>
             <div className="hw"><h4>{m.parent && <span>{m.parent}: </span>}{m.name}</h4><p>{t.what}</p></div>
             <dl>
                 {t.counts && <div><dt>Seen</dt><dd><span data-feed="" /> What I count: {small(t.counts)}</dd></div>}
                 {t.caught && <div><dt>Caught by</dt><dd>{t.caught}</dd></div>}
-                <div className="by"><dt>Stopped by</dt>{t.stops ? t.stops.map(([c, mid]) => <dd key={c}><b>{CONTROL[c].name}{CONTROL[c].status && <> <em>{CONTROL[c].status}</em></>}</b> {CONTROL[c].what} <small>MITRE {mid} {MITIGATION[mid]} · <a href={`/projects/${CONTROL[c].project}/`}>{project(CONTROL[c].project)}</a></small></dd>)
+                <div className="by"><dt>{state === "checked" ? "Checked by" : "Stopped by"}</dt>{t.stops ? t.stops.map(([c, mid]) => <dd key={c}><b>{CONTROL[c].name}{CONTROL[c].status && <> <em>{CONTROL[c].status}</em></>}</b> {CONTROL[c].what} <small>MITRE {mid} {MITIGATION[mid]} · <a href={`/projects/${CONTROL[c].project}/`}>{project(CONTROL[c].project)}</a></small></dd>)
                     : <dd>{state === "gap" ? "MITRE lists ways to stop this one, but I haven't tied one of mine to it yet." : "MITRE doesn't list a way to stop this one, as it only uses normal parts of the system. Catching it is the job."}</dd>}</div>
             </dl>
             <p className="at">{others.length > 0 && <>Also under {others.join(", ")}. </>}<A href={`https://attack.mitre.org/techniques/${t.id.replace(".", "/")}/`}>{t.id} on attack.mitre.org</A></p>

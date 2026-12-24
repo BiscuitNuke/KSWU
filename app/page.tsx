@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { A } from "./ui/link";
 import { Foot } from "./ui/footer";
 import { Page } from "./ui/frame";
 import { Header } from "./ui/header";
@@ -60,7 +61,7 @@ export default function Home() {
                 <div className="words"><h1>I build networks.</h1>
                     <p className="then">Then I figure out how they <span className="brk">break.</span></p>
                     <p>{profile.name}, {profile.area}. I'm a cybersecurity BS/MS student at RIT and a network tech on the NetComm team. This site runs on a server in my house.</p>
-                    <p><strong>Looking for:</strong> infrastructure, security engineering or incident response. <span className="nb">Full-time</span> after I finish my MS in December 2027.</p>
+                    <p><strong>Looking for:</strong> an entry-level SOC or security role. Part-time now, <span className="nb">full-time</span> in summer 2027 and after my MS in December 2027.</p>
                     <div className="acts"><a className="btn" href="/resume/">Resume</a><a className="btn two" href="#n1">Take my rack apart</a></div></div>
             </div></header>
             <div className="box"><Pic name="home/still-top" alt="My homelab: a 48U rack with switches, patch panels, servers and storage." phone={700} first /></div>
@@ -92,23 +93,23 @@ export default function Home() {
             <div className="box"><Pic name="home/still-zones" phone={900} /></div>
         </div>{Object.entries(zones).map(([k, name]) => <Tag key={k} name={`z-${k}`}>{name}{k === "internet" ? <small>you, probably</small> : k === "site" ? <small>you are here</small> : null}</Tag>)}</section>
 
-        <section className="o" id="proof" aria-labelledby="p-h"><div className="copy sec split">
-            <div className="stack"><h2 id="p-h">Don't take my word for it.</h2><p>{verdict} Run any of them yourself.</p>
-                <div className="checks">{checks.map(c => <div key={c.id} className={`chk ${c.state}`}><b>{c.state === "pass" ? "Pass" : "Fail"}</b>
-                    <div><strong>{c.claim}</strong><p>{c.result}</p></div><time dateTime={c.checked}>{`Checked ${date(c.checked)}`}</time>
-                    <details><summary>Check it</summary><div className="cmd"><code tabIndex={0}>{c.command}</code><button className="cp" type="button">Copy</button></div></details></div>)}</div></div>
-            <div className="box"><img src="/knot.svg" alt="" width="800" height="800" loading="lazy" /></div></div>
-            <p className="knot copy">The knot is tied from this build's commit, <span>{commit}</span>{`, from ${date(built * 1000)}. Change the code and it ties itself differently. `}<Hint>Drag it.</Hint></p></section>
+        <section className="o" id="n2" aria-labelledby="n-h"><div className="copy sec split">
+            <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff. <Hint>There are seven things hidden under it. One of them purrs.</Hint></p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
+                <div className="acts" id="matctl" hidden><button className="btn" id="matbtn" type="button" aria-pressed="false">Look under it</button></div><p id="matsay" role="status" /></div>
+            <div className="box"><Pic name="home/still-n2" alt="N2, the small server that this site runs on." phone={900} /><div id="eggs" hidden /></div></div></section>
 
         <section className="k" id="work" aria-labelledby="w-h"><div className="copy sec"><h2 id="w-h">Stuff I've built.</h2><p className="why">Some for school, most because I wanted it to exist. <Hint mouse>Point at one and see. The cat does tricks.</Hint></p>
             <div className="rows">{builds.map(b => { const p = getProject(b.slug)!; return <Row key={b.slug} href={`/projects/${b.slug}/`} name={p.name} object={b.slug} num={b.live ? <span data-feed={b.live}>{b.num}</span> : b.num} label={b.live ? saved[b.live] : b.label}
                 scan={[p.name, p.status, `TYPE   ${p.kind}`, `SINCE  ${to(p.dates)}`, "THREAT low"].join("|")}>{p.hook}</Row>; })}</div>
             <p className="more">Also: {more.map((p, i) => <span key={p.slug}>{i ? i === more.length - 1 ? " and " : ", " : ""}<a href={`/projects/${p.slug}/`}>{p.name}</a></span>)}. <a href="/projects/">{`All ${projects.length} projects`}</a>, including the hardware and the truck.</p></div></section>
 
-        <section className="o" id="n2" aria-labelledby="n-h"><div className="copy sec split">
-            <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff. <Hint>There are seven things hidden under it. One of them purrs.</Hint></p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
-                <div className="acts" id="matctl" hidden><button className="btn" id="matbtn" type="button" aria-pressed="false">Look under it</button></div><p id="matsay" role="status" /></div>
-            <div className="box"><Pic name="home/still-n2" alt="N2, the small server that this site runs on." phone={900} /><div id="eggs" hidden /></div></div></section>
+        <section className="o" id="proof" aria-labelledby="p-h"><div className="copy sec split">
+            <div className="stack"><h2 id="p-h">Don't take my word for it.</h2><p>{verdict} Run them from <A href={`${profile.github}/KSWU`}>the repo</A>.</p>
+                <div className="checks">{checks.map(c => <div key={c.id} className={`chk ${c.state}`}><b>{c.state === "pass" ? "Pass" : "Fail"}</b>
+                    <div><strong>{c.claim}</strong><p>{c.result}</p></div><time dateTime={c.checked}>{`Checked ${date(c.checked)}`}</time>
+                    <details><summary>Check it</summary><div className="cmd"><code tabIndex={0}>{c.command}</code><button className="cp" type="button">Copy</button></div></details></div>)}</div></div>
+            <div className="box"><img src="/knot.svg" alt="" width="800" height="800" loading="lazy" /></div></div>
+            <p className="knot copy">The knot is tied from this build's commit, <span>{commit}</span>{`, from ${date(built * 1000)}. Change the code and it ties itself differently. `}<Hint>Drag it.</Hint></p></section>
 
         <section className="k" id="jobs" aria-labelledby="j-h"><div className="copy sec"><h2 id="j-h">Where I work.</h2><div className="jb">
             {experience.map(j => <div key={j.company}><h3>{j.company}</h3><p>{j.role}<time>{to(j.dates)}{j.role.startsWith(j.team) ? "" : ` · ${j.team}`}{j.note && ` · ${to(j.note).replace(j.team + " ", "").replace(" · ", " ")}`}</time></p><p>{whole(j.points.join(" "))}</p></div>)}

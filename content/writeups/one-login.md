@@ -11,7 +11,7 @@ So Raskal has a gateway at the edge running Caddy, and an identity box running A
 
 ## The shape of it
 
-- **Gateway.** Caddy, in its own DMZ network. It's the only thing the internet can reach.
+- **Gateway.** Caddy, in its own DMZ network. It's the only way in to my apps from the internet.
 - **Identity.** Authentik with PostgreSQL. WebAuthn only, so a YubiKey or nothing.
 - **Apps.** Each one on the inside network. The gateway can reach them. They can't reach back out to the house.
 

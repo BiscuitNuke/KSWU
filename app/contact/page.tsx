@@ -37,7 +37,7 @@ export default function Contact() {
         <Ld data={trail(["Contact", "/contact/"])} />
         <Opening className="hi" box={<Rig />}>
             <h1>Say hi.</h1>
-            <p>I'm looking for infrastructure, security engineering, or incident response work after December 2027. Also happy to just talk about any of the projects here.</p>
+            <p>I'm looking for an entry-level SOC analyst or security role. Part-time now, full-time in summer 2027 and after December 2027. Also happy to just talk about any of the projects here.</p>
             <p><strong>Email's the fastest way to reach me.</strong></p>
             <div className="cmd mail"><a href={"mailto:" + profile.email}>{profile.email}</a><button className="cp" type="button" data-copy={profile.email} aria-label="Copy my email address" hidden>Copy</button></div>
         </Opening>

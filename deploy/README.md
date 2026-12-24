@@ -25,6 +25,10 @@ The feed script controls an explicit public repository allowlist in `config/acti
 
 The workflow commits only refreshed `public/activity.json`, `lib/attack-data.json`, `content/checks.json` and the image pin. GitHub's normal `GITHUB_TOKEN` suppresses recursive push-triggered runs; `[skip ci]` and a Compose path exclusion provide additional loop prevention. Do not replace that token with a PAT. Branch protections may require an adjusted PR-based promotion flow: if direct bot pushes are blocked, the workflow fails without bypassing protection. Image tags include the source commit, workflow run ID, and run attempt. Scheduled rebuilds and retries get distinct tags, even when source is unchanged or a base image has updated; a later build never replaces an earlier release tag. Do not overwrite those tags manually. A failed deployment can be rolled back to an earlier known-good image tag.
 
+### The `upgrade` branch
+
+A push to `upgrade` does the same as a push to `main`: it builds and signs an image and pins it in `deploy/compose.yaml` on `upgrade`. It does not change `main`. To try the site from this branch, set the branch of the `kswu` stack in Dockhand to `upgrade`. To go back, set it to `main`. The daily run at 13:17 UTC works on `main` only.
+
 ## Connect Dockhand after review
 
 This mirrors the **Raskal-QoL (Ops)** pattern: GitHub is authoritative, GHCR stores the image, and Dockhand polls Git from inside the network. No GitHub runner needs inbound SSH access to Raskal.

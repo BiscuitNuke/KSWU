@@ -2,7 +2,7 @@ name: Build portfolio
 
 on:
   push:
-    branches: [main]
+    branches: [main, upgrade]   # each one builds, signs and pins an image of its own
     paths-ignore: ['deploy/compose.yaml', '**/*.md']
   pull_request:
     branches: [main]
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upgrade')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -64,7 +64,7 @@ jobs:
       - run: node scripts/attack-data.mjs --strict
 
   publish-image:
-    if: github.repository == 'BiscuitNuke/KSWU' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.repository == 'BiscuitNuke/KSWU' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/upgrade') && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -74,11 +74,12 @@ jobs:
       attestations: write   # stores the signature
     env:
       ORIGIN: https://github.com/${{ github.repository }}.git
+      BRANCH: ${{ github.ref_name }}   # main or upgrade, nothing else gets here
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # A second try starts from the newest main. The first one may have pushed its data commit already.
-          ref: ${{ github.run_attempt > 1 && 'main' || github.sha }}
+          # A second try starts from the newest commit of the branch. The first one may have pushed its data commit already.
+          ref: ${{ github.run_attempt > 1 && github.ref_name || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -104,14 +105,14 @@ jobs:
           git add public/activity.json lib/attack-data.json content/checks.json
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh public project activity [skip ci]'
-            git -c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "$ORIGIN" HEAD:main
+            git -c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "$ORIGIN" "HEAD:refs/heads/$BRANCH"
           fi
       - name: Identify source
         id: source
         run: |
           source_sha=$(git rev-parse HEAD)
-          remote_sha=$(git ls-remote "$ORIGIN" refs/heads/main | cut -f1)
-          test "$source_sha" = "$remote_sha" || { echo 'Main advanced; refusing stale image promotion.'; exit 1; }
+          remote_sha=$(git ls-remote "$ORIGIN" "refs/heads/$BRANCH" | cut -f1)
+          test "$source_sha" = "$remote_sha" || { echo 'The branch advanced; refusing stale image promotion.'; exit 1; }
           echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
           echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           echo "tag=sha-$source_sha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
@@ -169,8 +170,8 @@ jobs:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          remote_sha=$(git ls-remote "$ORIGIN" refs/heads/main | cut -f1)
-          test "$SOURCE_SHA" = "$remote_sha" || { echo 'Main advanced; refusing stale deployment pin.'; exit 1; }
+          remote_sha=$(git ls-remote "$ORIGIN" "refs/heads/$BRANCH" | cut -f1)
+          test "$SOURCE_SHA" = "$remote_sha" || { echo 'The branch advanced; refusing stale deployment pin.'; exit 1; }
           python3 - <<'PY'
           import os
           import re
@@ -185,4 +186,4 @@ jobs:
           git add deploy/compose.yaml
           git diff --cached --quiet && exit 0
           git commit -m "Pin portfolio image to $SOURCE_SHA [skip ci]"
-          git -c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "$ORIGIN" HEAD:main
+          git -c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "$ORIGIN" "HEAD:refs/heads/$BRANCH"

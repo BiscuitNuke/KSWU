@@ -1,7 +1,7 @@
 ---
 title: Moving ksw.dev onto my own box
 date: 2026-11-22
-summary: Off Vercel and Cloudflare Pages, onto a container in my own rack. Push to main and a bot ships it.
+summary: Off Vercel and Cloudflare Pages, onto a container on my own server. Push to main and a bot ships it.
 tags: Docker, CI/CD, Caddy
 ---
 

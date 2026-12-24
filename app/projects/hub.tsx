@@ -43,7 +43,7 @@ export const hubMeta = (slug: string) => { const p = find(slug); return meta({ t
 
 export function Hub({ slug, object, own, main, links = [], scene, script = "hub-ui", css = "hub", data, broke = "What broke.", wide }: Props) {
     const p = find(slug), path = `/projects/${slug}/`, next = projects[(projects.indexOf(p) + 1) % projects.length], figs = own.reduce((n, o) => n + (o.figs ?? 1), 0);
-    const mine = controls.filter(c => c.project === slug).map(c => c.id), stops = techniques.filter(t => t.stops?.some(([c]) => mine.includes(c))), names = matrix.techniques as Record<string, { name: string }>;
+    const mine = controls.filter(c => c.project === slug && !c.status).map(c => c.id), stops = techniques.filter(t => t.stops?.some(([c]) => mine.includes(c))), names = matrix.techniques as Record<string, { name: string }>;
     // The first sentence of what I learned is the one to remember.
     const [first = "", ...others] = p.learned ?? [], [, point, rest] = first.match(/^(.+?[.!?])(?:\s+(.*))?$/) ?? [];
     const long = Math.max(...p.name.split(" ").map(w => w.length)) > 6;

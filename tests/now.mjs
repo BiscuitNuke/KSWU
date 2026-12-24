@@ -5,7 +5,7 @@ export default async browser => {
   if (!PAGES.includes("now/")) return null;
   const problems = [], bad = x => problems.push(x), same = (what, is, want) => { if (is !== want) bad(`${what}: "${is}", not "${want}"`); };
   /* The words, with a text and a day of their own, so that a new text from the bot can't break this. */
-  const text = "Fall semester of the BS/MS in Computing Security at RIT. The plan is to finish the BS in May 2027 and the MS in December 2027. Co-op is lined up for Summer 2027.", plan = stops(text), on = s => today(new Date(s));
+  const text = "Fall semester of the BS/MS in Cybersecurity at RIT. The plan is to finish the BS in May 2027 and the MS in December 2027. Co-op is lined up for Summer 2027.", plan = stops(text), on = s => today(new Date(s));
   same("the dates in the text", plan.map(s => `${s.name} ${s.when} ${s.from - month(2027, 1)}-${s.to - month(2027, 1)}`).join(", "), "B.S. May 2027 4-4, Co-op Summer 2027 5-7, M.S. December 2027 11-11");
   same("a text without dates", stops("I finished the BS. Now it's the MS.").length, 0);
   for (const [at, which, line, stop, done] of [
