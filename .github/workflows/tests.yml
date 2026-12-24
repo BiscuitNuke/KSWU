@@ -18,7 +18,12 @@ jobs:
   # Every page in a real browser: words, links, sizes, the Menu, the policy, accessibility and the 3D.
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
+    # Three machines side by side, as there is no graphics chip here and the 3D is slow without one.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['all --not=home,overlap', 'home', 'overlap']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,12 +33,15 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts && node node_modules/esbuild/install.js
       - run: npx playwright install --with-deps chromium
-      - run: python3 tests/feed_test.py
-      - run: npm run same
-      - run: npm test
+      - if: startsWith(matrix.part, 'all')
+        run: python3 tests/feed_test.py && npm run same
+      - run: KSW_KIT=1 npm run build && node tests/run.mjs $PART
         env:
+          PART: ${{ matrix.part }}
+          SLOW: ${{ matrix.part == 'home' && '3' || '1' }}
           LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
-      - run: npm audit --audit-level=high
+      - if: startsWith(matrix.part, 'all')
+        run: npm audit --audit-level=high
 
   # The live site, from outside: pages, headers, the age of the feed and the certificate.
   outside:

@@ -7,7 +7,7 @@ export default async browser => {
   const problems = []; let looked = 0;
   // A phone is only for your information, as a scene can have a different view there on purpose.
   for (const url of PAGES) for (const s of ["1280x800", "390x844"]) {
-    const { p, c } = await visit(browser, url, { viewport: size(s) });
+    const { p, c } = await visit(browser, url, { viewport: size(s), at: "2026-12-22T17:00:00Z" });   // at noon, as the desk PC sleeps at night and the pictures are from the day
     for (const id of await scenes(p)) {
       if (!await p.locator(`${id} .box img[src*="/still-"]`).count()) continue;
       await show(p, id); const a = await grab(p, id, K), b = await p.evaluate(still, [id, K]); looked++; if (b.length !== a.d.length) { problems.push(`/${name(url)} ${id}, ${s}: the two pictures don't have the same size`); continue; }

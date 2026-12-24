@@ -85,7 +85,7 @@ h1{font-size:min(11.8vw,6.4rem)}
 /* The drawing and the name share a narrow column here. */
 @media(max-width:1099px){.off dt{font-size:1.2rem}.off svg{width:1.9rem;height:1.9rem;margin-top:-4px}}
 /* A phone gets a little less air, so that Home stays as short as the first ksw.dev was. */
-@media(max-width:599px){.sec{padding-block:42px}#attack .words{padding-top:36px}.row{padding-block:16px}.jb{gap:20px}.floor{height:244px}.dots{padding-bottom:12px}.off{padding-bottom:44px}#proof .box{height:28svh}#attack .box{height:min(60vw,46svh)}#me .sec{padding-bottom:14px}.chk{padding-block:12px}#me .box{height:86vw}.knot{padding-bottom:24px}}
+@media(max-width:599px){.sec{padding-block:40px}#attack .words{padding-top:36px}.row{padding-block:16px}.jb{gap:20px}.floor{height:244px}.dots{padding-bottom:12px}.off{padding-bottom:44px}#proof .box{height:28svh}#attack .box{height:min(60vw,46svh)}#me .sec{padding-bottom:14px}.chk{padding-block:12px}#me .box{height:86vw}.knot{padding-bottom:24px}}
 @media(max-width:359px){#attack h2{font-size:2.1rem}[data-tag^=z-] small{display:none}[data-tag=z-internet]{translate:-18% 0}[data-tag=z-house]{translate:-78% 0}[data-tag=z-site]{translate:-30% 0}}
 /* The picker shows the rules of one zone. Without scripts all of them are there, each with its zone. */
 .lede{color:var(--dim);max-width:52ch}/* The three sets of rules lie on one place, so it is always as high as the longest one and nothing moves on a pick. */

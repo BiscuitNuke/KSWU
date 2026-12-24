@@ -2,7 +2,7 @@
 import { serve } from "./serve.mjs"; import { open3d } from "./lib.mjs";
 const ALL = ["leaks", "deploy", "words", "links", "seo", "glyphs", "facts", "pipes", "rows", "weight", "noscript", "policy", "details", "boot", "chip", "header", "menu", "glide", "a11y", "feeds", "lost", "cost", "rest", "reads", "shot", "flick", "eggs", "desk", "apart", "home", "sharp", "ends", "net", "overlap"];
 const flag = n => process.argv.find(a => a.startsWith("--" + n)), options = { motion: !!flag("motion"), sizes: flag("sizes")?.split("=")[1].split(",") };
-let names = process.argv.slice(2).filter(a => !a.startsWith("--")); if (names[0] === "all") names = ALL;
+let names = process.argv.slice(2).filter(a => !a.startsWith("--")); if (names[0] === "all") names = ALL.filter(n => !flag("not")?.split("=")[1].split(",").includes(n));   // all --not=home,overlap leaves two out
 const app = await serve(), browser = await open3d(); let bad = 0;
 for (const name of names) {
   const start = Date.now(); app.feed = "loud"; let problems;
