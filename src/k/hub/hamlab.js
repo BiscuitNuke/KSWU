@@ -44,12 +44,13 @@ const pose = (out, light, shellLight, low) => {
 const turner = () => { let at, then = 0; return (now, r) => { const want = mix(-0.105, 0.105, clamp((H - r.top) / (r.height + H))), dt = Math.min(60, now - then); then = now; if (at === undefined || still) at = want; at += (want - at) * (1 - Math.exp(-dt / 170)); if (Math.abs(want - at) > 0.0004) poke(); else at = want; return at; }; };
 const around = (from, look, yaw, high, far) => from.set(look.x + Math.sin(yaw) * Math.cos(high) * far, look.y + Math.sin(high) * far, look.z + Math.cos(yaw) * Math.cos(high) * far);
 
+// The room around it has a white light on one side and a warm one on the other. The side of the cabinet that you see gets the white one, or it looks like wood.
 /* ── The opening: all of it ──────────────────────────────── */
 
 const whole = (() => {
   const cam = camera(30, 1, 40), from = v3(0, 0, 0), at = v3(0, mid, -0.7), turn = turner(), points = corners(-0.71, LOW - 0.17, -1.87, 0.71, TOP + 0.15, 0.06);
   return { s, cam, draw(now, r, R) {
-    pose(() => 0, () => 1, 1, -9); around(from, at, 0.46 + turn(now, r), 0.13, 11);
+    s.environmentRotation.y = Math.PI; pose(() => 0, () => 1, 1, -9); around(from, at, 0.46 + turn(now, r), 0.13, 11);
     // On a wide screen the slant takes the upper left corner of the box, and on a phone its upper edge.
     const wide = W >= 900, top = wide ? 0.1 : 0.17, side = wide ? 0.16 : 0.1; fit(cam, from, at, points, { x: R.x + R.w * side, y: R.y + R.h * top, w: R.w * (1 - side * (wide ? 1.4 : 2)), h: R.h * (0.93 - top) }, 0);
   } };
@@ -58,9 +59,9 @@ const whole = (() => {
 /* ── Pick a layer ────────────────────────────────────────── */
 
 // How far a unit comes out in a layer. The servers make a staircase, so that you can see into each one.
-const OUT = { edge: { 2: 0.3, 4: 0.3 }, core: { 6: 0.22, 10: 0.3 }, compute: { 15: 0.24, 17: 0.62, 19: 1, 21: 1.38 }, storage: { 24: 1.2 } }, box = $("#layers .box"), layers = data.layers;
+const OUT = { edge: { 2: 0.3, 4: 0.3 }, core: { 6: 0.22, 10: 0.3 }, compute: { 15: 0.24, 17: 0.62, 19: 1, 21: 1.38 }, storage: { 24: 1.05 } }, box = $("#layers .box"), layers = data.layers;
 const floors = (() => {
-  const cam = camera(26, 1, 40), from = v3(0, 0, 0), low = TOP - 29 * U, at = v3(0, (TOP + low) / 2, 0.1), turn = turner(), points = [...corners(-0.71, low, -1.5, 0.71, TOP + 0.15, 0.06), ...corners(-0.62, TOP - 22.1 * U, 0, 0.62, TOP - 20 * U, 1.44)], ray = new T.Raycaster(), spot = new T.Vector2(), tip = v3(0, 0, 0);
+  const cam = camera(26, 1, 40), from = v3(0, 0, 0), low = TOP - 29 * U, at = v3(0, (TOP + low) / 2, 0.1), turn = turner(), points = [...corners(-0.71, low, -1.5, 0.71, TOP + 0.15, 0.06), ...corners(-0.62, TOP - 22.1 * U, 0, 0.62, TOP - 20 * U, 1.44), ...corners(-0.62, TOP - 28.1 * U, 0, 0.62, TOP - 23 * U, 1.12)], ray = new T.Raycaster(), spot = new T.Vector2(), tip = v3(0, 0, 0);
   // Which layer a unit is in. Two layers have the same servers, so the first one counts.
   const home = n => Object.keys(layers).find(k => layers[k].includes(n)), state = units.map(() => ({ out: 0, lit: DIM, from: [0, DIM], to: [0, DIM], since: -1e9 })), GO = 420; let now = 0, layer, over;
   const aim = first => { layer = ksw.layer; const mine = layers[layer]; units.forEach((u, i) => { const q = state[i], on = mine.includes(u.n), dark = u.kind === "parked", to = [OUT[layer]?.[u.n] ?? 0, on ? dark ? 0.5 : 1 : over && home(u.n) === over ? 0.5 : DIM]; if (first) [q.out, q.lit] = to; if (to.join() === q.to.join()) return; q.from = [q.out, q.lit]; q.to = to; q.since = now + (on && to[0] !== q.out ? Math.max(0, mine.indexOf(u.n)) * 45 : 0); }); poke(); };
@@ -71,9 +72,9 @@ const floors = (() => {
   // What the test reads.
   ksw.floors = () => ({ layer, units: units.map((u, i) => ({ n: u.n, kind: u.kind, out: state[i].out, lit: state[i].lit, open: !!u.guts?.visible })), at: n => { const u = units.find(u => u.n === n); tip.set(0, u.y, u.pull + 0.06).project(cam); return [(tip.x + 1) / 2 * W, (1 - tip.y) / 2 * H]; } });
   return { s, cam, draw(t, r, R) {
-    now = t; for (const q of state) { const k = still ? 1 : clamp((now - q.since) / GO), e = smooth(0, 1, k); q.out = mix(q.from[0], q.to[0], e); q.lit = mix(q.from[1], q.to[1], e); if (k < 1) poke(); }
+    now = t; s.environmentRotation.y = 0; for (const q of state) { const k = still ? 1 : clamp((now - q.since) / GO), e = smooth(0, 1, k); q.out = mix(q.from[0], q.to[0], e); q.lit = mix(q.from[1], q.to[1], e); if (k < 1) poke(); }
     pose((u, i) => state[i].out, (u, i) => state[i].lit * smooth(34, 27, u.n), DIM * 1.6, low - 0.08); around(from, at, -0.5 + turn(now, r), 0.33, 11);
-    const roomy = R.w > 560, inset = { x: R.x + R.w * (roomy ? 0.03 : 0.05), y: R.y + R.h * 0.03, w: R.w * (roomy ? 0.68 : 0.9), h: R.h * 0.94 }; fit(cam, from, at, points, inset, 0);
+    const roomy = W >= 900, inset = { x: R.x + R.w * (roomy ? 0.03 : 0.05), y: R.y + R.h * 0.03, w: R.w * (roomy ? 0.68 : 0.9), h: R.h * 0.94 }; fit(cam, from, at, points, inset, 0);
     for (const k in layers) for (const n of layers[k]) { const u = units.find(u => u.n === n); tip.set(WIDE / 2 + 0.05, u.y, u.pull); pin(`l-${k}-${n}`, tip, cam, { left: R.x, top: R.y - 9, bottom: R.y + R.h + 9 }, roomy && k === layer); }
   } };
 })();

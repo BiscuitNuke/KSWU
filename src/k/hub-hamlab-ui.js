@@ -3,10 +3,10 @@ import { $, $$, ksw, picker, say, tell } from "./hub-ui.js";
 import { ago, follow, late } from "./feed.js";
 import { hosts, listed } from "./hosts.js";
 
-const box = $("#layers .box"), img = $("#layers .box img"), said = $$("#said>div");
+const box = $("#layers .box"), img = $("#layers .box img"), phone = $("#layers .box source"), said = $$("#said>div");
 const pick = picker("#pick", "layer", name => {
   ksw.layer = name; for (const d of said) d.classList.toggle("mute", d.dataset.layer !== name);
-  if (!box.classList.contains("live")) { const at = img.src.replace(/still-hamlab-\w+/, "still-hamlab-" + name); if (img.src !== at) img.src = at; }   // the 3D shows it already, so don't load a picture for nothing
+  if (!box.classList.contains("live") && !img.src.includes(`-${name}.`)) { img.src = img.src.replace(/hamlab-\w+/, "hamlab-" + name); phone.srcset = img.src.replace(".webp", "-phone.webp"); }   // the 3D shows it already, so don't load a picture for nothing
   tell("layer", name);
 });
 ksw.layer = $("#pick [aria-pressed=true]").dataset.layer; ksw.pick = pick;
