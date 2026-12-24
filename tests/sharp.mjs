@@ -17,6 +17,8 @@ export default async browser => {
     for (const [what, dt] of [["long frames while it loads", n => n % 6 ? 16 : 400], ["30 frames a second", () => 33.4], ["one frame of 1.4 s", n => n === 50 ? 1400 : 8]]) { const r = run(20000, dt); if (r.seen.length) bad(`${what}: ${say(r)}`); }
     const slow = run(12000, () => 80); if (slow.seen.map(x => x[1]).join() !== "1.5,1,worn") bad(`a slow machine goes ${say(slow)}, not 1.5, 1, worn`); const back = run(60000, () => 16, slow.p); if (back.p.ratio !== 2 || back.p.worn) bad(`after a calm minute it is at ${back.p.ratio}: ${say(back)}`);
     const edge = run(600000, (n, p) => p.ratio === 2 ? 60 : 16); if (edge.seen.length > 16) bad(`a machine that is too slow for 2 changes ${edge.seen.length} times in ten minutes`); if (edge.p.ratio < 1.5) bad("a machine that can do 1.5 ends below it");
+    const phone = run(20000, (n, p) => p.ratio === 2 ? 30 : 16, pacer(true)); if (phone.seen[0]?.[1] !== 1.5 || phone.seen[0][0] > 4) bad(`a phone that is a little slow goes ${say(phone)}, not to 1.5 at once`);
+    const saver = run(30000, () => 33.4, pacer(true)); if (saver.p.ratio !== 2 || saver.p.worn || saver.seen.length !== 2) bad(`a phone that saves power goes ${say(saver)}, and it should end at 2`);
     const one = run(12000, () => 16, pacer(), 1); if (one.p.ratio !== 1) bad(`a screen with one pixel per pixel gets ${one.p.ratio}`);
     for (const [w, h, d, want] of [[2560, 1440, 2, 2], [390, 844, 3, 2], [3840, 2160, 2, 1.39]]) { const p = pacer(); p.fit(d, w, h); if (Math.abs(p.ratio - want) > 0.01) bad(`${w}x${h} on a screen of ${d}: ${p.ratio.toFixed(2)}, not ${want}`); }
   }

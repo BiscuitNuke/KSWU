@@ -36,7 +36,8 @@ export default async (browser, { app }) => {
   for (const feed of ["morning", "ends", "huge"]) { app.feed = feed; for (const s of ["320x640", "360x740", "390x844", "430x932", "600x900", "768x1024", "905x600", "1280x800"]) {
     const { p, c } = await visit(browser, "", { viewport: size(s) }), what = x => bad(`${feed} feed, ${s}: ${x}`); await p.waitForTimeout(400); await show(p, "#attack"); let last = -1e9;
     for (const i of s === "390x844" || s === "1280x800" ? Array.from({ length: 24 }, (_, k) => k) : [0, 12, 23]) {
-      await p.evaluate(i => { const d = document.getElementById("hour"); d.value = i; d.dispatchEvent(new Event("input")); }, i); await p.waitForTimeout(250);
+      await p.evaluate(i => { const d = document.getElementById("hour"); d.value = i; d.dispatchEvent(new Event("input")); }, i); await p.waitForTimeout(250); await p.evaluate(() => new Promise(done => { let k = 3; const f = () => k-- ? requestAnimationFrame(f) : done(); f(); }));   // a slow machine may not have drawn it yet
+     
       const n = await p.evaluate(() => { const e = document.querySelector("[data-tag=hour]"), r = e.getBoundingClientRect(), hit = [...document.querySelectorAll("#attack .words > *")].some(w => { const q = document.createRange(); q.selectNodeContents(w); return [...q.getClientRects()].some(a => a.left < r.right && a.right > r.left && a.top < r.bottom - 3 && a.bottom > r.top + 3); }); return { text: e.textContent, on: e.style.opacity === "1", l: Math.round(r.left), r: Math.round(innerWidth - r.right), mid: r.left + r.width / 2, hit }; });
       if (!n.on) what(`hour ${i}: no number`); else if (n.l < 4 || n.r < 4) what(`hour ${i}: "${n.text}" is cut, ${n.l} px from the left and ${n.r} px from the right`); if (n.on && n.hit) what(`hour ${i}: "${n.text}" stands on the words`); if (n.on && n.r > 10 && n.mid < last - 3) what(`hour ${i}: the number goes back by ${Math.round(last - n.mid)} px`); last = n.mid;
     } await c.close(); } }

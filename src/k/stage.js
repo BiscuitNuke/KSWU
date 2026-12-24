@@ -11,6 +11,8 @@ const v3 = (x, y, z) => new T.Vector3(x, y, z);
 
 // No graphics chip? Then the page only draws when something moves.
 const soft = !document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+// A phone or a tablet: its address bar comes and goes with the scroll, and its browser takes long for each command to the graphics chip.
+const touch = matchMedia("(hover:none) and (pointer:coarse)").matches;
 let W = 1, H = 1, wide = true, dirty = true, lazy = still || soft, until = 0;
 const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: -1, py: -1 };
 
@@ -141,7 +143,7 @@ function shelf(id, make, move, orange = false) {
 
 // A view is a section, a box inside it, and a scene. The scene is built the first time it is needed and
 // can only paint inside its box, plus any bleed it asks for. Until it is ready, the box shows a still picture.
-let held = false, off = 0, views = [], before = 0, lost = false, stopped = 0, draws = 0; const hooks = [], pace = pacer(), ksw = window.ksw ??= {};
+let held = false, off = 0, low = 0, views = [], before = 0, lost = false, stopped = 0, draws = 0; const hooks = [], pace = pacer(touch), ksw = window.ksw ??= {};
 const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 200);
 const parallel = gl.extensions.has("KHR_parallel_shader_compile");
 // Gets a scene ready in small pieces while the page has nothing else to do: one texture or one material at a time. Firefox compiles while
@@ -156,7 +158,12 @@ function warm({ s, cam }, done) {
 }
 function build(v) { if (v.ok || v.busy) return; v.busy = true; const sc = v.scene(), go = () => { v.ok = true; dirty = true; pace.rest(); }; pace.rest(); if (lazy) go(); else warm(sc, go); }
 function drip() { const v = views.find(v => !v.ok && !v.busy); if (!v || lazy) return; idle(() => { build(v); setTimeout(drip, 350); }); }
-function size() { W = document.documentElement.clientWidth; H = innerHeight; wide = W >= 900; pace.fit(devicePixelRatio, W, H); pace.rest(); sharpen(); canvas.style.height = H + "px"; dirty = true; hooks.forEach(f => f.size?.()); }
+// The address bar of a phone changes the height of the window many times in one swipe. A new canvas for each of them makes the scroll stutter and
+// starts the clock of the pacer again. So a phone gets one canvas for the window without the bar, and a new one only when the width changes.
+function size() {
+  const w = document.documentElement.clientWidth; if (touch) { if (w === W && H > 1) return; canvas.style.height = ""; }
+  W = w; H = touch ? Math.max(innerHeight, canvas.offsetHeight) : innerHeight; wide = W >= 900; pace.fit(devicePixelRatio, W, H); pace.rest(); sharpen(); canvas.style.height = H + "px"; dirty = true; hooks.forEach(f => f.size?.());
+}
 // Without a graphics chip the 3D stays at one pixel per pixel. With less motion a frame is drawn once and then stands, so it can always be sharp.
 function sharpen() { gl.setPixelRatio(still ? pace.top : lazy ? 1 : pace.ratio); gl.setSize(W, H, false); }
 // The sharpness changes just before a frame is drawn, so nobody sees an empty canvas.
@@ -164,6 +171,16 @@ function timing(now) {
   const dt = now - before; if (!before || views.some(v => v.busy && !v.ok)) pace.rest(2); before = now; if (still || soft || !pace.frame(dt)) return;
   const was = lazy; lazy = pace.worn; sharpen(); if (was && !lazy) drip();
 }
+// Shadows cost as much as the picture itself, and they only change when something that throws one moves. The camera doesn't count.
+// So this adds up where everything stands, and draws them again if the sum is another one. On a phone each third frame is enough.
+function shadows(v, s) {
+  const l = s.sun; if (!l?.castShadow) return; s.updateMatrixWorld(); s.matrixWorldAutoUpdate = l.shadow.autoUpdate = false; let sum = 0, k = 1;
+  const all = o => { if (!o.visible) return; const g = o.geometry; if (o.castShadow || o === l) for (const x of [o.id, ...o.matrixWorld.elements, g?.id, g?.attributes.position?.version, Math.min(g?.drawRange.count, 1e9), o.instanceMatrix?.version, o.count]) { k = k * 1.618 % 97 + 1; sum += (x || 0) * k; } o.children.forEach(all); }; all(s);
+  if (sum === v.sum || touch && v.sum !== undefined && (v.wait = (v.wait + 1 || 1) % 3)) return; v.sum = sum; l.shadow.needsUpdate = true;
+}
+// "fps" in the command bar counts for six seconds, so somebody with a slow phone can read out what it does while they scroll.
+// It says the frames a second, then a normal frame and a slow one.
+(ksw.cmds ??= {}).fps = () => { let last; const out = $("#cliout"), all = [], end = performance.now() + 6000, step = t => { if (last) all.push(t - last | 0); last = t; if (t < end) return requestAnimationFrame(step); all.sort((a, b) => a - b); const n = all.length; out.textContent = `${n / 6 | 0} a second. ${all[n >> 1]}, ${all[n * .95 | 0]} ms. Sharpness ${pace.ratio}.`; }; out.textContent = "Scroll now, for six seconds."; out.hidden = false; requestAnimationFrame(step); };
 const hush = v => { if (v.tag) for (const t in tags) if (t.startsWith(v.tag)) tags[t].style.opacity = 0; };
 function frame(now) {
   if (lost) return; requestAnimationFrame(frame); if (ksw.covered) { before = 0; dirty = true; return; } if (document.hidden || (lazy && !dirty && now > until)) { before = 0; return; } if (dirty && !still) until = now + (lazy ? 260 : 700); dirty = false; timing(now);
@@ -171,14 +188,16 @@ function frame(now) {
   mouse.sx += (mouse.x - mouse.sx) * 0.07; mouse.sy += (mouse.y - mouse.sy) * 0.07; if (still) mouse.sx = mouse.sy = 0;
   for (const g of grabs) { if (!g.x && !g.y && !g.vx) continue; const r = g.el.getBoundingClientRect(); if (!g.held && (r.bottom < 0 || r.top > H)) g.home(); else g.drift(); }
   held = views.some(v => v.sticks && Math.abs(v.box.getBoundingClientRect().top) < 1 && v.el.getBoundingClientRect().top < 0); off = held ? 0 : scrollY;
-  root.classList.toggle("stuck", held); canvas.style.transform = off ? `translateY(${off}px)` : "";
+  // At the end of the page the canvas of a phone would reach below it and make the page longer. It stays inside, and the picture in it moves down by the rest.
+  low = touch && !held ? Math.max(0, Math.ceil(off + H - document.body.offsetHeight)) : 0; const top = off - low; gl.setViewport(0, -low, W, H);
+  root.classList.toggle("stuck", held); canvas.style.transform = top ? `translateY(${top}px)` : "";
   gl.setScissorTest(false); gl.clear(); gl.setScissorTest(true);
   for (const v of views) {
     const r = v.el.getBoundingClientRect(), q = v.box.getBoundingClientRect(), R = { x: q.left, y: q.top, w: q.width, h: q.height }, [bl, bt, br, bb] = (typeof v.bleed === "function" ? v.bleed(q) : v.bleed) || [0, 0, 0, 0];
     const x0 = Math.max(0, q.left - bl), x1 = Math.min(W, q.right + br), y0 = Math.max(0, r.top, q.top - bt), y1 = Math.min(H, r.bottom, q.bottom + bb);
     if (y1 - y0 < 1 || x1 - x0 < 1 || q.height < 2) { hush(v); if (!v.ok && r.top < H * 2 && r.bottom > -H) build(v); continue; }
     if (!v.ok) { build(v); continue; } const sc = v.scene(); (v.draw || sc.draw)(now, r, R);
-    gl.setScissor(x0, H - y1, x1 - x0, y1 - y0); gl.clearDepth(); gl.info.reset(); gl.render(sc.s, sc.cam); draws++; v.calls = gl.info.render.calls; v.triangles = gl.info.render.triangles; if (!v.seen) { v.seen = true; pace.rest(); v.box.classList.add("live"); }
+    gl.setScissor(x0, H - y1 - low, x1 - x0, y1 - y0); gl.clearDepth(); gl.info.reset(); shadows(v, sc.s); gl.render(sc.s, sc.cam); draws++; v.calls = gl.info.render.calls; v.triangles = gl.info.render.triangles; if (!v.seen) { v.seen = true; pace.rest(); v.box.classList.add("live"); }
   }
   root.dataset.ready = "1"; hooks.forEach(f => f.frame?.(now));
 }
