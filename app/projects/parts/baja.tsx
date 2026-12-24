@@ -5,7 +5,7 @@ import { getProject } from "../../../lib/profile";
 
 /** The truck in the opening, and the button that opens its hood. The scene brings the button, as nothing happens without the 3D. */
 export function Hood() {
-    return <><Pic name="hub/still-baja" alt="My olive 2005 Subaru Baja, with the black hood scoop, a flat rack over the roof and the bed, amber lights and all-terrain tires." first />
+    return <><Pic name="hub/still-baja" phone={900} alt="My olive 2005 Subaru Baja, with the black hood scoop, a flat rack over the roof and the bed, amber lights and all-terrain tires." first />
         <p className="hood" id="hood" hidden><button type="button" className="btn two" aria-pressed="false">Pop the hood</button><Hint>Or turn it by hand.</Hint></p></>;
 }
 

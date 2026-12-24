@@ -2,10 +2,10 @@
 import { $, $$, ksw, picker, say, tell } from "./hub-ui.js";
 import { ago, follow, late } from "./feed.js";
 
-const box = $("#trace .box"), img = $("#trace .box img"), said = $$("#said>li"), names = said.map(e => e.dataset.hop), next = $("#next");
+const box = $("#trace .box"), img = $("#trace .box img"), phone = $("#trace .box source"), said = $$("#said>li"), names = said.map(e => e.dataset.hop), next = $("#next");
 const pick = picker("#pick", "hop", name => {
   ksw.hop = names.indexOf(name); said.forEach((e, i) => e.classList.toggle("mute", i !== ksw.hop)); next.textContent = ksw.hop === names.length - 1 ? "Start over" : "Next hop";
-  if (!box.classList.contains("live")) { const at = img.src.replace(/still-hop-\w+/, "still-hop-" + name); if (img.src !== at) img.src = at; }   // the 3D shows it already, so don't load a picture for nothing
+  if (!box.classList.contains("live")) { const at = img.src.replace(/still-hop-\w+/, "still-hop-" + name); if (img.src !== at) { img.src = at; phone.srcset = at.replace(".webp", "-phone.webp"); } }   // the 3D shows it already, so don't load a picture for nothing
   tell("hop", ksw.hop);
 });
 ksw.hop = 0; ksw.pick = pick; next.hidden = false; next.addEventListener("click", () => pick(names[(ksw.hop + 1) % names.length]));

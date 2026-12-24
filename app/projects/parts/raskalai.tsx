@@ -4,7 +4,7 @@ import { Pic } from "../../ui/pic";
 
 /** My desktop, one of the machines that run the models. The line below it says which part came out. */
 export function Desk() {
-    return <><Pic name="hub/still-raskalai" alt="My desktop, shut down: two computers in one case, with water cooling tubes." first />
+    return <><Pic name="hub/still-raskalai" phone={900} alt="My desktop, shut down: two computers in one case, with water cooling tubes." first />
         <div className="under"><p id="partsay" role="status" /><p><Hint>Click or tap a part to take it out.</Hint><span className="then"> <Hint>Then drag to turn it.</Hint></span></p></div></>;
 }
 

@@ -4,7 +4,7 @@ import { Pic } from "../../ui/pic";
 
 /** The opening. The button is for a finger and for the keys, and it shows when the 3D is there. */
 export function Phone() {
-    return <><Pic name="hub/still-roamarc" alt="A phone with a map on it. A road comes out of the screen, goes around the phone and back in from behind, and my Baja drives on it." first />
+    return <><Pic name="hub/still-roamarc" phone={900} alt="A phone with a map on it. A road comes out of the screen, goes around the phone and back in from behind, and my Baja drives on it." first />
         <button className="btn" id="lap" type="button" hidden>Drive a lap</button></>;
 }
 

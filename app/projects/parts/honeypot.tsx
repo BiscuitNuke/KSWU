@@ -12,7 +12,7 @@ export const machines: { name: string; pot?: string }[] = [
 
 /** The opening. The button is for a finger and for the keys, and it shows when the 3D is there. */
 export function Pot() {
-    return <><Pic name="hub/still-honeypot" alt="A dark honey pot with the Raskal logo on its belly. Honey runs over the rim and down to the floor, and a few red bugs are stuck in it." first />
+    return <><Pic name="hub/still-honeypot" phone={900} alt="A dark honey pot with the Raskal logo on its belly. Honey runs over the rim and down to the floor, and a few red bugs are stuck in it." first />
         <div className="potbar" id="potbar" hidden><button className="btn" id="lift" type="button" aria-expanded="false">What&apos;s in it?</button><output id="which" /></div></>;
 }
 
