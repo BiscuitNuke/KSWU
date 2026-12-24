@@ -19,14 +19,14 @@ export function Pot() {
 const saved = day.snapshot.split(/, \d+:/)[0], now = peak(day.hourly);
 
 export function Day() {
-    return <Fig n={1} title="What it caught" note="country level · 5 min late"><div className="day">
+    return <Fig n={1} title="What it caught"><div className="day">
         <p className="count"><b data-feed="attacks">{day.attacks.toLocaleString("en-US")}</b><span id="count-say" data-feed="when">{`attacks in 24 hours, saved ${saved}`}</span></p>
         <div className="tale"><p id="tale" data-feed="tale">{savedStory.title}</p><p id="tale-more" data-feed="more">{savedStory.text}</p></div>
         <div className="chart" id="chart"><svg className="bars" viewBox="0 0 239 100" preserveAspectRatio="none" aria-hidden="true">{bars(day.hourly).map(([flood, rest], i) => <g key={i} className={i === now ? "on" : undefined}><rect className="m" x={i * 10} width="9" height="100" /><rect className="a" x={i * 10} y={100 - flood} width="9" height={flood} /><rect className="b" x={i * 10} y={100 - flood - rest} width="9" height={rest} /></g>)}</svg></div>
         <div className="hours" id="hours" data-feed="hours" aria-hidden="true">{savedClock.map((c, i) => <i key={i}>{/^(12|6) /.test(c) ? c : ""}</i>)}</div>
         <div className="dial"><label htmlFor="hour">Drag through the 24 hours</label><input id="hour" type="range" min="0" max="23" defaultValue={now} /><output id="hourout" htmlFor="hour" data-feed="hour">{hour(day.hourly[now], savedClock[now])}</output></div>
-        <p className="key"><span className="a">Remote desktop, file shares and databases</span><span className="b">Everything else</span></p>
-        <p id="age" data-feed="age">{`A saved day, up to ${day.snapshot}.`}</p>
+        <div className="under"><p className="key"><span className="a">Remote desktop, file shares and databases</span><span className="b">Everything else</span></p>
+        <p id="age" data-feed="age">{`A saved day, up to ${day.snapshot}.`}</p></div>
     </div></Fig>;
 }
 
@@ -43,8 +43,8 @@ const fields: [id: string, name: string, kept: string][] = [["address", "Address
 const open = new Set(["country", "type", "time"]);
 
 export function Follow() {
-    return <Fig n={2} title="One attack, start to alert" note="press next"><div className="follow">
-        <div className="line"><i className="wire" aria-hidden="true" /><i className="wire done" aria-hidden="true" /><span className="bug" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 9 3 6M6 13H2M7 17l-4 3M17 9l4-3M18 13h4M17 17l4 3M10 5 8 2M14 5l2-3" /><ellipse cx="12" cy="13" rx="6" ry="8" /></svg></span>
+    return <Fig n={2} title="One attack, start to alert"><div className="follow">
+        <div className="line"><i className="track" aria-hidden="true" /><i className="track done" aria-hidden="true" /><span className="bug" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 9 3 6M6 13H2M7 17l-4 3M17 9l4-3M18 13h4M17 17l4 3M10 5 8 2M14 5l2-3" /><ellipse cx="12" cy="13" rx="6" ry="8" /></svg></span>
             <div className="stops" id="stops-pick" role="group" aria-label="The five stops of an attack">{steps.map((s, i) => <button key={s.id} type="button" data-step={s.id} aria-pressed={!i}><svg viewBox="0 0 48 48" aria-hidden="true">{s.draw}</svg><span>{s.name}</span></button>)}</div></div>
         <div className="told" aria-live="polite">{steps.map((s, i) => <div key={s.id} data-step={s.id} className={i ? "mute" : undefined}><h3>{s.name}</h3><p>{s.text}</p></div>)}</div>
         <p className="acts"><button className="btn" id="next" type="button" hidden>Next</button></p>

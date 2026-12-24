@@ -22,7 +22,7 @@ const show = (d, is, age) => {
 follow("/attacks.json", 60000, d => {
   const now = read(d); if (now) { attacks = now; delay = d.delay_s; events = Array.isArray(d.events) ? d.events.filter(known).sort((a, b) => b.t - a.t).slice(0, 40) : []; }
   if (!attacks) { show(data.saved, "gone", saved.age); return; }
-  const old = late(attacks.end); show(attacks, old ? "stale" : "live", old || `${Math.round(delay / 60)} min late. Read ${ago(attacks.end)}.`);
+  const old = late(attacks.end); show(attacks, old ? "stale" : "live", old || `Country level, ${Math.round(delay / 60)} min late. Read ${ago(attacks.end)}.`);
   // How often each fake machine was hit. The pot in 3D reads it. Nothing old goes there.
   ksw.pots = !old && now ? Object.fromEntries(data.machines.map(m => [m.pot, d.honeypots.find(p => p?.[0] === m.pot)?.[1]]).filter(([p, k]) => p && good(k))) : {}; tell("pots"); if (at < 0 || !ev) turn();
 });
@@ -37,7 +37,7 @@ const stops = $$("#stops-pick button").map(b => b.dataset.step), told = $$(".tol
 const turn = () => { ev = events.length ? events[which = (which + 1) % events.length] : null; slip(); };
 const slip = () => {
   const end = at === stops.length - 1, real = ev && { country: country(ev.cc), type: TYPES[ev.kind], time: new Date(ev.t * 1000).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }).replace(/\s/g, " ") };
-  put("#slip-h", end ? "What the map gets" : ev ? "What the logs keep. A real one" : "What the logs keep"); $(".slip").classList.toggle("end", end);
+  put("#slip-h", end ? "What the map gets" : ev ? "A real one. What the logs keep" : "What the logs keep"); $(".slip").classList.toggle("end", end);
   for (const d of rows) { const f = d.dataset.field, out = !!d.closest(".out"); d.textContent = real?.[f] ?? (end ? out ? "goes out" : "stays here" : d.dataset.kept); }
 };
 const go = picker("#stops-pick", "step", name => {
@@ -46,3 +46,8 @@ const go = picker("#stops-pick", "step", name => {
 next.addEventListener("click", () => { if (at === stops.length - 1) { turn(); go(stops[0]); } else go(stops[at + 1]); });
 next.hidden = false; line.dataset.at = 0; show(data.saved, "gone", saved.age); slip();
 Object.assign(ksw.cmds, { attacks: () => { $("#day").scrollIntoView(); say(`${n(day.attacks)} attacks in 24 hours. ${$("#age").textContent}`); } });
+
+/* ── A phone gets the long lists folded, like the rest of what I did. Without scripts they are open. ── */
+if (matchMedia("(max-width:599px)").matches) for (const [what, words] of [["#what .story p:nth-of-type(n+3):not(.tools)", "The rest of it"], ["#fits .fig", "Who can talk to whom"], ["#stops .tags", `All ${$$("#stops .tags li").length} techniques`]]) {
+  const all = $$(what), d = document.createElement("details"), t = document.createElement("summary"); d.className = "others"; t.textContent = words; d.append(t); all[0].before(d); d.append(...all);
+}

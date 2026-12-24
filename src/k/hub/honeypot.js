@@ -1,20 +1,25 @@
 // Honeypot SOC: the pot of the row on Home, large. Point at it and six of the fake machines come up out of the honey.
-import { T, still, $, clamp, smooth, mix, v3, W, H, camera, corners, fit, mesh, pane, block, paint, plain, flat, world, poke, run } from "../stage.js";
-import { fuse } from "../gear.js";
+import { T, still, $, clamp, smooth, mix, v3, W, H, camera, corners, fit, mesh, pane, paint, world, poke, run } from "../stage.js";
 
 const P = Math.PI, ksw = window.ksw, data = JSON.parse($("#data").textContent), s = world(false), all = new T.Group(); s.add(all);
 s.hemi.intensity = 1.1; s.hemi.groundColor.set("#4a3018"); s.sun.intensity = 2.5; s.sun.color.set("#ffffff"); s.environmentIntensity = 1.25;
 for (const [x, y, z, c, k] of [[7, 2, -5, "#ff9a2e", 3], [-7, 1, -4, "#ffb769", 1.6]]) { const l = new T.DirectionalLight(c, k); l.position.set(x, y, z); s.add(l); }
+
+// Many shapes, one mesh, each shape in a color of its own.
+const fuse = (list, tint) => {
+  const all = list.map(q => q.index ? q.toNonIndexed() : q), g = new T.BufferGeometry(), c = new T.Color(); for (const k of ["position", "normal"]) g.setAttribute(k, new T.Float32BufferAttribute(all.flatMap(q => [...q.attributes[k].array]), 3));
+  if (tint) g.setAttribute("color", new T.Float32BufferAttribute(all.flatMap((q, i) => Array(q.attributes.position.count).fill(c.set(tint[i]).toArray()).flat()), 3)); return g;
+};
 
 /* ── The pot ─────────────────────────────────────────────── */
 
 const curve = (pts, n) => new T.CatmullRomCurve3(pts.map(([x, y]) => new T.Vector3(x, y, 0)), false, "centripetal").getSpacedPoints(n);
 // The outside, from the floor up: a foot, the belly, the neck and the rim. Then down on the inside.
 const SIDE = [[0.27, -0.4], [0.284, -0.393], [0.288, -0.375], [0.276, -0.362], [0.284, -0.346], [0.335, -0.29], [0.388, -0.2], [0.416, -0.09], [0.42, 0.01], [0.404, 0.1], [0.36, 0.185], [0.296, 0.24], [0.268, 0.268], [0.27, 0.294], [0.29, 0.318], [0.298, 0.344], [0.288, 0.366], [0.266, 0.372], [0.247, 0.36], [0.238, 0.31]];
-const skin = curve(SIDE, 220), wide = y => { const i = skin.findIndex((p, i) => i > 4 && p.y >= y), a = skin[i - 1], b = skin[i]; return a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y || 1); };
-// It was turned by hand, so the belly has fine rings. Two rings of glaze are lighter.
-const clay = new T.LatheGeometry([new T.Vector2(0, -0.398), ...skin.map(p => new T.Vector2(p.x + (p.y > -0.34 && p.y < 0.2 ? Math.sin(p.y * 210) * 0.0007 : 0), p.y))], 120), tone = new Float32Array(clay.attributes.position.count * 3), c0 = new T.Color();
-for (let i = 0; i < tone.length / 3; i++) { const y = clay.attributes.position.getY(i); c0.set(Math.abs(y - 0.2) < 0.006 || Math.abs(y + 0.3) < 0.006 ? "#e07a12" : "#57493d"); c0.toArray(tone, i * 3); }
+const skin = curve(SIDE, 72), wide = y => { const i = skin.findIndex((p, i) => i > 4 && p.y >= y), a = skin[i - 1], b = skin[i]; return a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y || 1); };
+// Two rings of glaze are lighter than the rest.
+const clay = new T.LatheGeometry([new T.Vector2(0, -0.398), ...skin.map(p => new T.Vector2(p.x, p.y))], 104), tone = new Float32Array(clay.attributes.position.count * 3), c0 = new T.Color();
+for (let i = 0; i < tone.length / 3; i++) { const y = clay.attributes.position.getY(i); c0.set(Math.abs(y - 0.2) < 0.009 || Math.abs(y + 0.3) < 0.009 ? "#e07a12" : "#57493d"); c0.toArray(tone, i * 3); }
 clay.setAttribute("color", new T.BufferAttribute(tone, 3)); all.add(mesh(clay, new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.34 })));
 
 // His logo, drawn new in the same shape, as a large picture needs more pixels than the file has. It lies around the belly.
@@ -36,8 +41,8 @@ const honey = new T.MeshStandardMaterial({ color: "#b86200", emissive: "#ff9410"
 const RUNS = [[2.52, 0.15, 0.4, 1], [2.02, 0.1, 0.16, 0.8], [1.18, 0.085, 0.12, 0.75], [0.78, 0.14, 0.3, 1], [0.42, 0.1, 0.53, 0.95], [-0.15, 0.15, 0.26, 1], [-0.8, 0.12, 0.42, 1], [-1.5, 0.16, 0.22, 1], [-2.2, 0.13, 0.36, 1], [-2.85, 0.13, 0.24, 1], [3.02, 0.11, 0.86, 1]].sort((a, b) => a[0] - b[0]);
 const HONEY = curve([[0, 0.386], [0.12, 0.386], [0.24, 0.385], [0.276, 0.382], [0.297, 0.366], [0.303, 0.34], [0.303, 0.29], [0.312, 0.25], [0.345, 0.205], ...SIDE.slice(3, 10).reverse().map(([x, y]) => [x, y]), [0.29, -0.39]], 300), LONG = HONEY.reduce((n, p, i) => i ? n + p.distanceTo(HONEY[i - 1]) : 0, 0), RIM = 0.32;
 const deep = a => { let l = 0.055 + 0.012 * Math.sin(a * 5 + 1) + 0.008 * Math.sin(a * 9), fat = 0.6; for (const [c, w, far, k] of RUNS) { let d = Math.abs(a - c) % (P * 2); if (d > P) d = P * 2 - d; const root = 0.055 * Math.exp(-((d / (w * 1.5)) ** 4)); l = Math.max(l, 0.055 + root); if (d < w) { l = Math.max(l, 0.06 + root + (far - 0.06) * (1 - (d / w) ** 2) ** 0.42); fat = Math.max(fat, k); } } return [l, fat]; };
-const angles = [...new Set([...RUNS.flatMap(([c, w]) => Array.from({ length: 25 }, (_, i) => c - w * Math.cos(i / 24 * P))), ...Array.from({ length: 140 }, (_, i) => i / 140 * P * 2 - P)].map(a => +(((a + P * 3) % (P * 2)) - P).toFixed(4)))].sort((a, b) => a - b).filter((a, i, l) => !i || a - l[i - 1] > 0.004); angles.push(angles[0] + P * 2);
-const NV = 44, at = d => { const x = clamp(d / LONG) * 300, i = Math.min(299, Math.floor(x)); return HONEY[i].clone().lerp(HONEY[i + 1], x - i); };
+const angles = [...new Set([...RUNS.flatMap(([c, w]) => Array.from({ length: 19 }, (_, i) => c - w * Math.cos(i / 18 * P))), ...Array.from({ length: 100 }, (_, i) => i / 100 * P * 2 - P)].map(a => +(((a + P * 3) % (P * 2)) - P).toFixed(4)))].sort((a, b) => a - b).filter((a, i, l) => !i || a - l[i - 1] > 0.004); angles.push(angles[0] + P * 2);
+const NV = 30, at = d => { const x = clamp(d / LONG) * 300, i = Math.min(299, Math.floor(x)); return HONEY[i].clone().lerp(HONEY[i + 1], x - i); };
 all.add(mesh(grid(angles.length - 1, NV, (i, j) => {
   const a = angles[i], [l, fat] = deep(a), v = j / NV, d = v < 0.25 ? RIM * v * 4 * 0.98 : RIM * 0.98 + (l + RIM * 0.02) * (1 - (1 - (v - 0.25) / 0.75) ** 1.5), p = at(d), q = at(d + 0.004), x = clamp((d - RIM) / l), n = v3(-(q.y - p.y), q.x - p.x, 0).normalize();
   // It is thin at the top, and there is a drop at the end.
@@ -48,7 +53,7 @@ all.add(mesh(grid(angles.length - 1, NV, (i, j) => {
 
 /* ── The bugs: things that shouldn't touch it, and stuck ── */
 
-const ball = (r, sx, sy, sz, x, y, z) => new T.SphereGeometry(r, 18, 12).scale(sx, sy, sz).translate(x, y, z), rod = (list, r) => new T.TubeGeometry(new T.CatmullRomCurve3(list.map(p => v3(...p))), 8, r, 6);
+const ball = (r, sx, sy, sz, x, y, z) => new T.SphereGeometry(r, 16, 10).scale(sx, sy, sz).translate(x, y, z), rod = (list, r) => new T.TubeGeometry(new T.CatmullRomCurve3(list.map(p => v3(...p))), 5, r, 5);
 const bug = fuse([ball(0.03, 0.82, 0.62, 1.15, 0, 0.018, -0.008), ball(0.016, 1.1, 0.8, 0.9, 0, 0.016, 0.034), ...[-1, 1].flatMap(k => [...[-0.022, 0, 0.02].map((z, i) => rod([[k * 0.018, 0.014, z], [k * 0.04, 0.026, z * 1.5], [k * 0.054, 0, z * 2 + (i - 1) * 0.004]], 0.0032)), rod([[k * 0.006, 0.02, 0.044], [k * 0.014, 0.034, 0.06], [k * 0.022, 0.03, 0.074]], 0.0026)])]);
 { const red = new T.MeshStandardMaterial({ color: "#d4250c", emissive: "#ff3b1f", emissiveIntensity: 0.5, roughness: 0.35 }), swarm = new T.InstancedMesh(bug, red, 4), o = new T.Group(), up = v3(0, 1, 0);
   // Two on the runs, one on the rim, one that is still on its way up from the floor.
@@ -58,7 +63,9 @@ const bug = fuse([ball(0.03, 0.82, 0.62, 1.15, 0, 0.018, -0.008), ball(0.016, 1.
 /* ── Six fake machines ───────────────────────────────────── */
 
 const body = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.2, roughness: 0.45 }), PALE = "#cfc9bf", GREY = "#8b8782", DARK = "#4a4846", INK = "#1a1918", LEAF = "#58c06c";
-const kit = () => { const g = [], t = []; return { box(w, h, d, x, y, z, c, r = 0.006) { const m = block(w, h, d, Math.min(r, w / 2.1, h / 2.1), null, 0, 0, 0, Math.min(0.004, w / 6, h / 6, d / 6)); g.push(m.geometry.translate(x, y, z)); t.push(c); }, add(q, c) { g.push(q); t.push(c); }, done: () => mesh(fuse(g, t), body) }; };
+// A body with round corners. What is smaller than that is a plain box, as nobody sees its corners.
+const slab = (w, h, d, r, b = Math.min(0.004, d / 6)) => { const g = new T.ExtrudeGeometry(pane(w - b * 2, h - b * 2, Math.max(0.001, r - b)), { depth: d - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 4 }); return g.translate(0, 0, b - d / 2); };
+const kit = () => { const g = [], t = []; return { box(w, h, d, x, y, z, c, r = 0.006) { g.push((Math.min(w, h) < 0.04 ? new T.BoxGeometry(w, h, d) : slab(w, h, d, r)).translate(x, y, z)); t.push(c); }, add(q, c) { g.push(q); t.push(c); }, done: () => mesh(fuse(g, t), body) }; };
 // Every screen is on one sheet.
 const screens = paint(1024, 512, (g, b) => {
   b(0, 0, 1024, 512, "#0b0d0c"); const mono = "700 34px Mono,monospace", word = (t, x, y, c, f = mono) => { g.font = f; g.fillStyle = c; g.fillText(t, x, y); };
@@ -79,7 +86,7 @@ const MAKE = [
     const g = new T.Group(); g.add(k.done(), screen(0, 0.192, 0.126, 0, 0.055, 0.0805)); return g; },
   () => { // a laptop with a login page
     const k = kit(); k.box(0.34, 0.014, 0.22, 0, -0.09, 0.05, "#a9a6a2", 0.004); k.box(0.3, 0.004, 0.09, 0, -0.082, 0.02, INK, 0.002); for (let r = 0; r < 4; r++) for (let q = 0; q < 13; q++) k.box(0.0185, 0.004, 0.017, -0.132 + q * 0.022, -0.0795, -0.012 + r * 0.021, "#4a4846", 0.002); k.box(0.1, 0.003, 0.055, 0, -0.082, 0.118, "#8b8782", 0.002);
-    const lid = block(0.34, 0.226, 0.01, 0.01, null, 0, 0, 0, 0.003).geometry.translate(0, 0.113, 0).rotateX(-0.2).translate(0, -0.083, -0.062), bez = block(0.33, 0.216, 0.004, 0.008, null, 0, 0, 0, 0.001).geometry.translate(0, 0.113, 0.006).rotateX(-0.2).translate(0, -0.083, -0.062); k.add(lid, "#a9a6a2"); k.add(bez, INK);
+    const lid = slab(0.34, 0.226, 0.01, 0.01).translate(0, 0.113, 0).rotateX(-0.2).translate(0, -0.083, -0.062), bez = slab(0.33, 0.216, 0.004, 0.008).translate(0, 0.113, 0.006).rotateX(-0.2).translate(0, -0.083, -0.062); k.add(lid, "#a9a6a2"); k.add(bez, INK);
     const g = new T.Group(), q = screen(1, 0.31, 0.19, 0, 0, 0); q.geometry.translate(0, 0.114, 0.0095).rotateX(-0.2).translate(0, -0.083, -0.062); g.add(k.done(), q); return g; },
   () => { // a desktop PC and its screen
     const k = kit(); k.box(0.3, 0.19, 0.016, -0.04, 0.05, 0, DARK, 0.008); k.box(0.2, 0.12, 0.02, -0.04, 0.04, -0.016, "#3a3836", 0.008); k.box(0.036, 0.1, 0.014, -0.04, -0.06, -0.02, GREY, 0.004); k.box(0.13, 0.01, 0.09, -0.04, -0.1, 0, GREY, 0.004);
@@ -91,7 +98,7 @@ const MAKE = [
   () => { // an office printer with a page in its mouth
     const k = kit(); k.box(0.31, 0.08, 0.23, 0, -0.075, -0.01, PALE, 0.01); k.box(0.31, 0.05, 0.23, 0, 0.03, -0.01, PALE, 0.012); k.box(0.31, 0.05, 0.1, 0, -0.014, -0.075, PALE, 0.004); for (const x of [-0.137, 0.137]) k.box(0.036, 0.05, 0.23, x, -0.014, -0.01, PALE, 0.004); k.box(0.24, 0.005, 0.2, 0, -0.034, 0, DARK, 0.002);
     k.box(0.29, 0.03, 0.17, 0, 0.068, -0.03, DARK, 0.008); k.box(0.09, 0.012, 0.05, 0.09, 0.06, 0.075, INK, 0.004); for (let q = 0; q < 3; q++) k.box(0.012, 0.006, 0.012, 0.064 + q * 0.026, 0.0665, 0.078, q ? "#8b8782" : "#f2850d", 0.002); k.box(0.25, 0.05, 0.008, 0, -0.078, 0.107, "#b9b3a8", 0.004); k.box(0.07, 0.012, 0.008, 0, -0.066, 0.113, DARK, 0.004);
-    const page = block(0.2, 0.17, 0.0024, 0.001, null, 0, 0, 0, 0.0008).geometry.rotateX(-P / 2 + 0.1).translate(0, -0.016, 0.075); k.add(page, "#ffffff"); for (let r = 0; r < 5; r++) k.add(new T.BoxGeometry(r === 4 ? 0.08 : 0.15, 0.0012, 0.006).translate(r === 4 ? -0.035 : 0, 0.003, 0.03 + r * 0.02 - 0.0).rotateX(0.1).translate(0, -0.013 - 0.0, 0.03), GREY); return k.done(); },
+    const page = new T.BoxGeometry(0.2, 0.17, 0.0024).rotateX(-P / 2 + 0.1).translate(0, -0.016, 0.075); k.add(page, "#ffffff"); for (let r = 0; r < 5; r++) k.add(new T.BoxGeometry(r === 4 ? 0.08 : 0.15, 0.0012, 0.006).translate(r === 4 ? -0.035 : 0, 0.0018, r * 0.02).rotateX(0.1).translate(0, -0.016 - 0.0045, 0.09), GREY); return k.done(); },
 ];
 // Where each one goes, how far it turns to the side, and which one is first. The ones in front come last.
 const OUT = [[-0.66, 0.47, 0.12, 0.3, 4], [-0.58, 0.9, -0.05, 0.24, 2], [-0.2, 1.2, -0.12, 0.08, 0], [0.24, 1.17, -0.12, -0.1, 1], [0.6, 0.84, -0.05, -0.26, 3], [0.67, 0.42, 0.12, -0.34, 5]];
