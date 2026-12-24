@@ -73,7 +73,7 @@ function shapes() {
   both("under", n, 1, (u, v) => { const z = zAt(u), y = low(z) - 0.004; return [half(z, y) - mix(0.035, 0.3, v), y, z]; });
   // From the side to the windows, to the fender's top, or to the bed.
   both("paint", 30, 3, (u, v) => { const z = mix(-0.99, 1.12, u); const a = half(z, belt(z)); return [mix(a, 0.79, v), belt(z) + 0.012 * sin(v * P / 2), z]; });
-  const dent = (x, y) => front(x, y, -0.018 * smooth(-0.006, 0.012, y - step(ahead(x, y))));
+  const dent = (x, y) => front(x, y, -0.02 * smooth(-0.014, 0.004, y - step(ahead(x, y))));
   // The edge between the fender's top and the nose.
   const crest = x => { let y = 0.9; for (let i = 0; i < 8; i++) y = deck(x, ahead(x, y)); return y; };
   const edge = t => { const x = broad(0.9) * sin(t), y = crest(x), p = dent(x, y), k = smooth(P / 2 - 0.45, P / 2, t), q = [half(NOSE, belt(NOSE)), belt(NOSE), NOSE]; return p.map((v, i) => mix(v, q[i], k)); };
@@ -214,8 +214,8 @@ function shapes() {
 const metal = (color, roughness = 0.6, metalness = 0.2) => new T.MeshStandardMaterial({ color, roughness, metalness, side: 2 }), glowing = (color, k) => new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: k, roughness: 0.35, side: 2 });
 const looks = () => {
   const honeycomb = paint(1024, 256, (c, b) => { b(0, 0, 1024, 256, "#0b0a0a"); c.strokeStyle = "#55534f"; c.lineWidth = 5; const r = 19, h = r * sqrt(3); for (let i = -1; i < 40; i++) for (let j = -1; j < 10; j++) { const x = i * r * 1.5, y = (j + (i & 1) / 2) * h; c.beginPath(); for (let k = 0; k < 7; k++) c.lineTo(x + cos(k * P / 3) * r, y + sin(k * P / 3) * r); c.stroke(); } });
-  const olive = metal("#5b5e42", 0.46, 0.25), black = metal("#2f2e2d", 0.6), dark = metal("#141312", 0.9, 0), rack = metal("#3b3b3e", 0.55, 0.35), alu = metal("#a9a9a7", 0.42, 0.55);
-  return { paint: olive, trim: metal("#4b4d37", 0.5), black, stripe: metal("#2b2a2b", 0.62), void: metal("#070606", 1, 0), under: dark, inside: metal("#232221", 0.8), ribs: metal("#45433f", 0.6), glass: metal("#0d1012", 0.1, 0.35), lampin: metal("#24262a", 0.25, 0.4), chrome: metal("#c9ccd0", 0.25, 0.8), lens: glowing("#aeb6ba", 0.28), red: glowing("#c01d10", 0.42), glowred: glowing("#ff3a1f", 0.7), amber: glowing("#c97a0a", 0.55), glow: glowing("#ffc02e", 0.95),
+  const olive = metal("#5a5b46", 0.48, 0.22), black = metal("#2f2e2d", 0.6), dark = metal("#141312", 0.9, 0), rack = metal("#3b3b3e", 0.55, 0.35), alu = metal("#a9a9a7", 0.42, 0.55);
+  return { paint: olive, trim: metal("#4a4b3a", 0.5), black, stripe: metal("#2b2a2b", 0.62), void: metal("#070606", 1, 0), under: dark, inside: metal("#232221", 0.8), ribs: metal("#45433f", 0.6), glass: metal("#0d1012", 0.1, 0.35), lampin: metal("#24262a", 0.25, 0.4), chrome: metal("#c9ccd0", 0.25, 0.8), lens: glowing("#aeb6ba", 0.28), red: glowing("#c01d10", 0.42), glowred: glowing("#ff3a1f", 0.7), amber: glowing("#c97a0a", 0.55), glow: glowing("#ffc02e", 0.95),
     mesh: Object.assign(metal("#ffffff", 0.6, 0.2), { map: honeycomb }), bar: metal("#4e4e50", 0.5, 0.5), fins: metal("#5a5b5c", 0.6, 0.4), rib: metal("#8b8c8c", 0.5, 0.5), bars: metal("#3a393a", 0.4, 0.4), bed: metal("#1f1e1d", 0.85), ridge: metal("#302e2d", 0.8), rail: metal("#363534", 0.7), rack, rackin: metal("#1c1b1c", 0.8), slat: metal("#48484b", 0.5, 0.35), bolt: metal("#c4c6c8", 0.35, 0.6), board: metal("#3f3f42", 0.7), tooth: metal("#58585c", 0.6),
     tire: Object.assign(metal("#343332", 0.92, 0), { flatShading: true }), dish: metal("#100f0f", 0.9), disc: metal("#6b6a68", 0.5, 0.6), rim: metal("#434346", 0.42, 0.45), stud: metal("#9a9b9d", 0.4, 0.6),
     block: alu, cast: metal("#8f8f8c", 0.6, 0.45), head: metal("#b9bab8", 0.4, 0.5), cover: metal("#3b3b3d", 0.5, 0.3), pipe: metal("#7d756b", 0.55, 0.6), hot: metal("#6d625a", 0.7, 0.5), hose: metal("#222122", 0.7), belt: metal("#59595c", 0.45, 0.6), cool: metal("#6f7071", 0.6, 0.5), fin: metal("#c9cbca", 0.4, 0.6), cap: metal("#d8a01c", 0.6) };

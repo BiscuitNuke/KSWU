@@ -8,8 +8,9 @@ const pop = to => { open = to; button.ariaPressed = to; button.textContent = to 
 
 const scene = (() => {
   const s = world(false), cam = camera(22, 4, 40), g = truck(); s.add(g);
-  s.hemi.groundColor.set("#45423e"); s.hemi.intensity = 1.5; s.sun.intensity = 2.7; s.sun.color.set("#ffffff"); s.sun.position.set(-3, 7, 7); s.environmentIntensity = 1.1;
-  for (const [x, y, z, k, c] of [[7, 3, 2, 0.9, "#e6ecf5"], [-6, 3, -5, 1.1, "#ffb15c"], [5, 4, -6, 0.9, "#dfe6f2"]]) { const l = new T.DirectionalLight(c, k); l.position.set(x, y, z); s.add(l); }
+  s.hemi.groundColor.set("#4a4a4c"); s.hemi.intensity = 1.5; s.environmentRotation.y = Math.PI;   // the white side of the room is on the side that you see, or the paint looks brown
+  s.sun.intensity = 2.7; s.sun.color.set("#ffffff"); s.sun.position.set(-3, 7, 7); s.environmentIntensity = 1.1;
+  for (const [x, y, z, k, c] of [[7, 3, 2, 0.9, "#e6ecf5"], [-6, 3, -5, 0.8, "#ffb15c"], [5, 4, -6, 0.9, "#dfe6f2"]]) { const l = new T.DirectionalLight(c, k); l.position.set(x, y, z); s.add(l); }
   const hand = grab(box, { reach: 2.75, tilt: 0.3, speed: () => 3.6 / Math.max(320, box.offsetWidth), tap: () => pop(!open) });
   // The picture frame: the body, the rack, and the two parts that move. It holds the truck at both ends of its swing, so the size stays the same while the page scrolls.
   const body = [...corners(-0.72, 0.3, -2.42, 0.72, 0.85, 2.42), ...corners(-0.9, 0, -1.5, 0.9, 1.17, 1.95), ...corners(-0.8, 0.5, -2.36, 0.8, 1.2, 0), ...corners(-0.7, 1.5, -2.26, 0.7, 1.77, 0.48)], loose = [[g.moves[0], corners(-0.7, -0.05, 0, 0.7, 0.02, 1.15)], [g.moves[1], corners(-0.45, -0.28, -0.42, 0.45, 0.47, 0.38)]], frame = Array.from({ length: (body.length + 16) * 2 }, () => v3(0, 0, 0)), at = v3(0, 0, 0), eye = v3(0, 0, 0), look = v3(0, 0.85, 0), up = v3(0, 1, 0);
@@ -22,7 +23,7 @@ const scene = (() => {
     const want = mix(SWING, -SWING, clamp((H - r.top) / (r.height + H))); turn ??= want; if (still) turn = want; turn += (want - turn) * (1 - Math.exp(-dt / 170)); if (Math.abs(want - turn) > 0.0004) poke(); else turn = want;
     g.rotation.y = YAW + turn + hand.x; const high = HIGH + hand.y; eye.set(0, look.y + Math.sin(high) * FAR, Math.cos(high) * FAR);
     // On a wide screen the slant takes the upper left corner of the box, and on a phone its upper edge. The button has its place below the truck.
-    const roomy = W >= 900, low = button.parentNode.offsetHeight + (roomy ? 60 : 22), top = R.h * (roomy ? 0.12 : 0.16), side = roomy ? 0.07 : 0.035; fit(cam, eye, look, hull(YAW + hand.x), { x: R.x + R.w * side, y: R.y + top, w: R.w * (1 - side - 0.035), h: R.h - top - low }, 0);
+    const roomy = W >= 900, low = button.parentNode.offsetHeight + (roomy ? 60 : 22), top = R.h * (roomy ? 0.24 : 0.16), side = roomy ? 0.05 : 0.035; fit(cam, eye, look, hull(YAW + hand.x), { x: R.x + R.w * side, y: R.y + top, w: R.w * (1 - side - 0.035), h: R.h - top - low }, 0);
   } };
 })();
 

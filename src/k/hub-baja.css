@@ -15,3 +15,5 @@
 @media(min-width:1100px){.sheet{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;column-gap:clamp(20px,2.4vw,44px)}}
 /* The button for the hood lies below the truck, inside its box. */
 .hub .hood{position:absolute;z-index:2;right:var(--pad);bottom:clamp(14px,3vh,34px);display:flex;align-items:center;gap:1rem;color:var(--w);margin:0}.hub .hood .btn{color:var(--w);box-shadow:inset 0 0 0 2px var(--o)}
+/* The truck is long and low, so its nose fits under the slant. */
+@media(min-width:900px){.hub.wide .box{left:calc(var(--at) + min(22svh,13vw)*.27)}}
