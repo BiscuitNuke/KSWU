@@ -256,7 +256,7 @@ export const projects: Project[] = [
         summary: "My own AI dev stack. Local models on my Mac and desktop do the work first. A frontier model only gets a turn when the local ones are stuck and I tap approve on my phone.",
         hook: "Local models do the work first. The big ones only get a turn when the local ones are stuck and I tap approve on my phone.",
         groups: ["software"],
-        stack: "Local model servers / Python router / Coding agent / gVisor / Authentik / CAPE",
+        stack: "Local models / Python router / Coding agent / gVisor / Authentik / CAPE",
         facts: [
             { value: "3", label: "machines serving models" },
             { value: "0", label: "frontier calls without my approval" },

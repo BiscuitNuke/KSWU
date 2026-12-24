@@ -6,7 +6,7 @@ const ksw = window.ksw, desk = makeDesk({ box: "#top .box", words: "#partsay", b
 // It turns by thirteen degrees on its way through the window. It follows the scroll by time and not by frame, so nothing jumps.
 const turner = () => { let at, then = 0; return (now, r) => { const want = mix(-0.115, 0.115, clamp((H - r.top) / (r.height + H))), dt = Math.min(60, now - then); then = now; if (at === undefined || still) at = want; at += (want - at) * (1 - Math.exp(-dt / 170)); if (Math.abs(want - at) > 0.0004) poke(); else at = want; return at; }; };
 
-const GLOW = 0.42;   // it is off, but it has to read as a PC with one look, also on a phone
+const GLOW = 0.5;   // it is off, but it has to read as a PC with one look, also on a phone
 
 /* The opening. On a wide screen the slant takes the upper left corner of the box, and on a phone its upper edge. The line of words is below it. */
 const turn1 = turner(), whole = R => { const big = W >= 900, top = big ? R.h * 0.09 : 34, left = big ? 0.13 : 0.1, right = big ? 0.045 : 0.03, foot = big ? 76 : 40; return { x: R.x + R.w * left, y: R.y + top, w: R.w * (1 - left - right), h: R.h - top - foot }; };

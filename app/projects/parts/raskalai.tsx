@@ -16,7 +16,7 @@ const answers: [id: string, name: string, answer: string][] = [["yes", "Approve"
 export function Jobs() {
     return <Fig n={1} title="Who takes the job" note="Drawn simple on purpose"><div className="jobs">
         <div className="pick" id="pick" role="group" aria-label="Give it a job" hidden>{[...jobs, ["stuck", "It's stuck"]].map(([id, name]) => <button key={id} type="button" data-job={id} aria-pressed={false}>{name}</button>)}</div>
-        <ol id="steps">{steps.map(([name, when], i) => <li key={name}><i aria-hidden="true" /><b>{name}</b><span>{when}</span><em>{i === 3 && "Outside the house"}</em></li>)}</ol>
+        <ol id="steps">{steps.map(([name, when], i) => <li key={name}><i aria-hidden="true" /><b>{name}</b><span>{when}</span><em>{i === 3 && "Outside"}</em></li>)}</ol>
         <div id="said" aria-live="polite">
             <div data-job="none"><p>My desktop sleeps. So does this one.</p></div>
             {jobs.map(([id, name, answer]) => <div key={id} data-job={id}><h3>{name}</h3><p className="answer">{answer}</p></div>)}
