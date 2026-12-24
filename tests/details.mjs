@@ -81,7 +81,7 @@ export default async browser => {
     const card = await p.locator('meta[property="og:image"]').getAttribute("content", { timeout: 1000 }).catch(() => null); if (!card) here("a shared link shows no picture"); else { const r = await c.request.get(BASE + new URL(card).pathname.slice(1)); if (r.status() !== 200 || !/^image\//.test(r.headers()["content-type"])) here(`the share picture ${card} doesn't load`); }
     if (await p.locator('link[type="application/rss+xml"]').count() !== 1) here("no link to the feed of the write-ups");
     // Back puts you at the same place.
-    const y = await p.evaluate(() => { scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: "instant" }); return scrollY; }); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('.foot a[href="/contact/"]').click()); await p.waitForURL("**/contact/"); await p.waitForTimeout(500); await p.goBack(); await p.waitForTimeout(700); const back = await p.evaluate(() => scrollY); if (Math.abs(back - y) > 2) here(`Back ends at ${Math.round(back)} px, not at ${Math.round(y)}`);
+    const y = await p.evaluate(() => { scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: "instant" }); return scrollY; }); await p.waitForTimeout(200); const away = url === "contact/" ? "/now/" : "/contact/"; await p.evaluate(to => document.querySelector(`.foot a[href="${to}"]`).click(), away); await p.waitForURL("**" + away); await p.waitForTimeout(500); await p.goBack(); await p.waitForTimeout(700); const back = await p.evaluate(() => scrollY); if (Math.abs(back - y) > 2) here(`Back ends at ${Math.round(back)} px, not at ${Math.round(y)}`);
     faults.forEach(here); await c.close();
 
     await shape(browser, url, here);

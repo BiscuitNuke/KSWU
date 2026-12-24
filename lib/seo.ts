@@ -32,7 +32,7 @@ export const pages: { path: string; changed?: string }[] = [
     ...getWriteups().map(w => ({ path: `/writeups/${w.slug}/`, changed: latest(w.date, changed(`content/writeups/${w.slug}.md`)) })),
     { path: "/resume/", changed: changed("app/resume/page.tsx") },
     { path: "/now/", changed: getNow().updated },
-    { path: "/contact/", changed: changed("app/(old)/contact/page.tsx") },
+    { path: "/contact/", changed: changed("app/contact/page.tsx") },
 ];
 
 /** Who wrote it, for a page that isn't about him. */

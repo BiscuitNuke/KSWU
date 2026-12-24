@@ -15,4 +15,5 @@ export const done: readonly string[] = [
     "/matrix/",
     "/projects/hambot/",
     "/projects/raskalai/",
+    "/contact/",
 ];
