@@ -1,0 +1,24 @@
+@import "./hub.css";
+/* The line and the buttons under the sign */
+.signbar{position:absolute;z-index:2;left:0;right:0;bottom:clamp(12px,2.6vw,38px);display:flex;flex-direction:column;align-items:center;gap:.7rem;padding-inline:var(--pad)}.signbar[hidden]{display:none}.signbar p{font:400 .9375rem/1.4 Mono,monospace;color:var(--w);margin:0;text-align:center}.signbar div{display:flex;gap:10px}.signbar .btn{--face:var(--o);color:var(--k)}.signbar .two{--face:transparent;color:var(--w);box-shadow:inset 0 0 0 2px var(--o)}.signbar .btn[hidden]{display:none}#top .box.over{cursor:pointer}
+@media(max-width:899px){.hub .box{margin-top:0;min-height:min(74vw,288px)}.signbar{bottom:.5rem;gap:.35rem}#wake:not([hidden])~#round{display:none}.signbar .btn{padding:.86rem 1rem;font-size:.9375rem}.signbar p{font-size:.8125rem}}
+[data-tag^=s-]{font:500 1rem/1.2 Txt,sans-serif;color:var(--w);translate:-50% -108%;text-align:center}:is([data-tag=s-hat],[data-tag=s-power]){translate:-50% 8%}[data-tag^=s-] small{display:block;font:400 .8125rem/1.3 Mono,monospace;color:var(--dim);letter-spacing:-.02em}
+/* This page has less orange than the others, and "~100 nm" is a wide number. */
+@media(min-width:900px){#top .num dd{font-size:clamp(1.15rem,min(2.56vw - .25rem,.72rem + 1.36vw),2.9rem)}#top .num{column-gap:clamp(1rem,1.6vw,2.1rem)}}
+/* The picture has the size of the 3D, so nothing grows when the 3D comes. */#top .box img{padding:0}
+/* Live numbers */
+.heard{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1.6rem;margin:0}.heard>div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.heard dd{margin:0;font:italic 900 clamp(2rem,1.4rem + 2.6vw,4rem)/.95 Display,sans-serif;letter-spacing:-.03em;color:var(--o)}.heard dt{font:400 1rem/1.4 Txt,sans-serif;color:var(--w);margin-top:.3rem}.heard [data-feed=on_board]{font:700 clamp(1.05rem,.9rem + .7vw,1.6rem)/1.15 Txt,sans-serif;letter-spacing:-.01em;color:var(--w);min-height:calc(clamp(2rem,1.4rem + 2.6vw,4rem)*.95);display:flex;align-items:flex-end}#heard-say{margin:1rem 0 0;font-size:.875rem}.heard dd,#heard-say{font-variant-numeric:tabular-nums!important}
+@media(min-width:900px){.heard{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr)}}
+.own .fig+.fig{margin-top:clamp(20px,2.4vw,36px)}
+/* One cable from stop to stop. It lies across on a wide screen and down on a phone, and what it carries runs with the scroll. */
+.path{--n:0;--box:clamp(3.2rem,6.4vw,6.6rem)}.path[data-at="1"]{--n:1}.path[data-at="2"]{--n:2}.path[data-at="3"]{--n:3}.path[data-at="4"]{--n:4}
+.dots canvas{display:block;width:100%;aspect-ratio:4;border:2px solid var(--rule)}.dots p{max-width:none;margin:.7rem 0 0;font-size:.9375rem;color:var(--w)}.dots[hidden]{display:none}
+.path ol{position:relative;list-style:none;margin:1.3rem 0 0;padding:0;display:grid}.path li p{font:400 1rem/1.5 Txt,sans-serif;margin:0}.path h3{margin:0;font:inherit;text-transform:none;letter-spacing:0}
+.path button{display:flex;align-items:center;padding:0;background:none;border:0;color:var(--w);font:700 1.0625rem/1.2 Txt,sans-serif;text-align:left;cursor:pointer}
+.path svg{flex:none;width:var(--box);height:var(--box);background:var(--k);border:2px solid var(--o);padding:calc(var(--box)*.12);fill:none;stroke:var(--o);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.path .f{fill:var(--o)}.path [aria-pressed=true] svg{background:var(--o);stroke:var(--k)}.path [aria-pressed=true] .f{fill:var(--k)}.path button:active svg{translate:0 2px}@media(hover:hover){.path button:hover svg{border-color:var(--w)}}
+.lead-in{position:absolute;overflow:hidden;background:var(--rule)}.lead-in i{position:absolute;background-size:22px 22px}.path .tips{margin:1rem 0 0;font-family:Txt,sans-serif}
+@media(scripting:none){.path [aria-pressed=true] svg{background:var(--k);stroke:var(--o)}.path [aria-pressed=true] .f{fill:var(--o)}.path button{cursor:default}}
+@media(max-width:899px){.path ol{gap:1rem}.path li:not(.lead-in){position:relative;padding-left:calc(var(--box) + .9rem);min-height:var(--box)}.path button{min-height:24px}.path button svg{position:absolute;left:0;top:0}.path li p{font-size:.9375rem;line-height:1.42;padding-top:.15rem}
+ .lead-in{left:calc(var(--box)/2 - 4px);width:8px;top:var(--box);bottom:4.6rem}.lead-in i{inset:-22px 0 0;background-image:linear-gradient(var(--o) 0 12px,transparent 12px);transform:translateY(var(--run,0))}}
+@media(min-width:900px){.path ol{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:clamp(16px,2vw,36px)}.path button{flex-direction:column;align-items:flex-start;gap:.8rem}.path li p{margin-top:.4rem}
+ .lead-in{left:var(--box);right:calc(20% - var(--box));top:calc(var(--box)/2 - 4px);height:8px}.lead-in i{inset:0 0 0 -22px;background-image:linear-gradient(90deg,var(--o) 0 12px,transparent 12px);transform:translateX(var(--run,0))}.path li:not(.lead-in){position:relative}}

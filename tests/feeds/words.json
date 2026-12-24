@@ -65,5 +65,14 @@
     "no-hours": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],
     "future": [["#age", "a time that isn't here yet"], ["#day label", "", "last 24 hours"]],
     "morning": [["#tale", "^Something found my honeypot\\.$"], ["#hourout", ": 1,655 attacks in an hour, 1,600 on remote desktop"]]
+  },
+  "/projects/flight-wall/": {
+    "loud": [["[data-feed=in_range]", "^18$"], ["[data-feed=heard_today]", "^489$"], ["[data-feed=farthest_nm]", "^82 nm$"], ["[data-feed=on_board]", "^No plane right now$"], ["[data-feed=when]", "^Updated 3 minutes ago\\.$"]],
+    "quiet": [["[data-feed=in_range]", "^0$"], ["[data-feed=heard_today]", "^41$"], ["[data-feed=on_board]", "^(No plane right now|It's off\\. I sleep in there\\.)$"]],
+    "stale": [["[data-feed=heard_today]", "^489$"], ["[data-feed=when]", "^Feed's stale\\. These are from 2 hours ago\\.$"]],
+    "empty": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^(Example flights|It's off\\. I sleep in there\\.)$"]],
+    "gone": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^(Example flights|It's off\\. I sleep in there\\.)$"]],
+    "bad-flights": [["[data-feed=heard_today]", "^–$"], ["[data-feed=in_range]", "^18$"]],
+    "future": [["[data-feed=when]", "^No feed right now, so no numbers\\.$"]]
   }
 }
