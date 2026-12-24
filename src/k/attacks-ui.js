@@ -36,7 +36,7 @@ $("#tries").addEventListener("click", e => { const b = e.target.closest("button"
 /* ── All of it, for the live day, an old one or the saved one ── */
 const latest = () => { const e = is === "live" && ksw.knock.events.at(-1); return e ? `Last one on here: ${hit(e)}, ${ago(e.t)}.` : ""; }, hit = e => `${ksw.knock.countries.find(c => c[0] === e.cc)?.[1] || e.cc}, ${SHORT[e.k]}`;
 const show = (day, now) => {
-  is = now; ksw.knock = day; const old = is === "stale" && ago(day.end), facts = [n(day.attacks), n(day.sources), n(day.countries.length)]; $$("#top dd").forEach((e, i) => { e.textContent = facts[i]; });
+  is = now; ksw.knock = day; const old = is === "stale" && ago(day.end), facts = [day.attacks, day.sources, day.countries.length].map(x => x ? n(x) : "–"); $$("#top dd").forEach((e, i) => { e.textContent = facts[i]; });
   put("#top dt", `attacks in ${is === "live" ? "the last " : ""}24 hours`); put("#age", is === "live" ? `Country level, ${Math.round(day.delay / 60)} min late. Read ${ago(day.end)}.` : is === "stale" ? late(day.end) : `No feed right now. This is a day I saved, up to ${data.saved.date}.`);
   if (!ksw.playing) put("#say", latest()); list(day); country();
   put("#d-day", kind(day, is)); put("#traps", traps(day.pots)); for (const r of $$("#doors .row")) { const k = +r.dataset.k; r.querySelector("b").textContent = n(day.kinds[k]); r.querySelector("i").textContent = busy(day.hours, day.end, k); strip(day.hours, k).forEach((v, i) => r.querySelectorAll("rect")[i].setAttribute("fill-opacity", v)); }

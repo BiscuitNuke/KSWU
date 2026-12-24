@@ -21,6 +21,12 @@ export const VARIANTS = {
   "bad-word": attacks(d => { d.hourly_24h[4].ssh = "many"; }), "bad-text": attacks(d => { d.hourly_24h[4].ssh = "52"; }), "bad-hour": attacks(d => { d.hourly_24h[4] = null; }), "bad-pots": attacks(d => { d.honeypots = {}; }),
   "bad-time": attacks(d => { d.generated = "today"; }), "bad-short": attacks(d => { d.hourly_24h.pop(); }), "no-hours": attacks(d => { d.hourly_24h = null; }),
   "bad-flights": live(d => { delete d.flights.heard_today; d.lab.hosts = ["on", "off", "on", "parked"]; }),
+  // Attackers write some of the words. None of them may turn into a part of the page.
+  "nasty": attacks(d => { d.top_passwords_7d = [["<img src=x onerror=x()>", 30], ["</script><b>hi</b>", 20], ["__proto__", 9], ["{{7*7}}", 8]]; d.countries[0][1] = "<b>Nowhere</b>"; d.honeypots.unshift(["<i>pot</i>", 90000]); d.techniques_24h.seen["<u>T1</u>"] = [5, 1]; }),
+  // One more hit than in the loud feed, and it just came in.
+  "fresh": attacks(d => { d.events.push({ t: d.generated - 300, cc: "PK", kind: "ssh", lat: 29.33, lon: 68.55 }); d.attacks_24h++; }),
+  "no-lists": attacks(d => { d.events = null; d.countries = {}; d.top_passwords_7d = []; d.techniques_24h = null; }),
+  "nobody-in": attacks(d => { delete d.techniques_24h.seen["T1059.004"]; }),
   "future": (d, f) => { d[f === "live.json" ? "updated" : "generated"] += 172800; },
   // The feed as it was on ksw.dev before this version: only if all of a kind answer, and the share of the day.
   "first-feed": live(d => { delete d.lab.hosts; d.lab.services = d.lab.services.map(({ name, uptime24 }) => ({ name, uptime24, up: name !== "PowerEdge hosts" })); }),

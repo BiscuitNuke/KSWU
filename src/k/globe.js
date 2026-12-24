@@ -61,10 +61,10 @@ export const globe = land => {
   return { s, cam, draw(now, r, R) {
     time = now; const dt = Math.min(80, now - last), k = still ? 1 : 1 - Math.exp(-dt / 130); last = now; let moves = false; const go = (a, b, k) => { const q = ease(a, b, k); if (q !== a) moves = true; return q; };
     // Two views: the lines, and from the next part on the bars.
-    const want = part.getBoundingClientRect().top < H * (wide ? 0.55 : 0.8) ? 1 : 0; if (want !== m1) { m1 = want; m0 = m; mt = now; } m = still ? m1 : mix(m0, m1, smooth(0, 480, now - mt)); if (m !== m1) moves = true;
+    const want = part.getBoundingClientRect().top < H * (wide ? 0.55 : 0.5) ? 1 : 0; if (want !== m1) { m1 = want; m0 = m; mt = now; } m = still ? m1 : mix(m0, m1, smooth(0, 480, now - mt)); if (m !== m1) moves = true;
     turnTo(now); const t = smooth(0, tween.ms, now - tween.start); now3.yaw = mix(tween.from[0], tween.to[0], t); now3.pitch = mix(tween.from[1], tween.to[1], t); if (t < 1) moves = true;
     slide = go(slide, 12 * clamp(-r.top / Math.max(1, r.height - H)), k); g.rotation.set(clamp(now3.pitch * rad + hand.y, -1.45, 1.45), (now3.yaw - slide + 6) * rad + hand.x, 0);
-    const dist = mix(5, 5.5, m), ratio = gl.getPixelRatio(); ball = R.h / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.sqrt(dist * dist - 1); frameBox(cam, eye.set(0, 0, dist), look.set(0, 0.02, 0), R, 1, 0); g.updateMatrixWorld(true);
+    const dist = mix(5, wide ? 5.5 : 5, m), ratio = gl.getPixelRatio(); ball = R.h / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.sqrt(dist * dist - 1); frameBox(cam, eye.set(0, 0, dist), look.set(0, 0.02, 0), R, 1, 0); g.updateMatrixWorld(true);
     // Where the orange of the page ends, in pixels from the lower left.
     const e = top.getBoundingClientRect(), em = parseFloat(getComputedStyle(root).fontSize); rim.uniforms.cut.value.set((H - e.bottom) * ratio, clamp(e.width * 0.07, 2.6 * em, 11 * em) / e.width);
     ground.uniforms.px.value = ratio * R.h * 1.866; ground.uniforms.low.value = m; view.value.set(W, H);

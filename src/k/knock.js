@@ -18,7 +18,7 @@ function parse(d, places = {}) {
 const the = name => /^(United|Netherlands|Philippines|Dominican|Bahamas|Maldives|Gambia|Czech Republic)/.test(name) ? "the " + name : name, cap = s => s[0].toUpperCase() + s.slice(1);
 /** Where they come from. One country with more than half of the day is news, and then the headline says so. An address says nothing about the person behind it. */
 function lands({ countries, attacks }, cc) {
-  if (!countries.length) return { title: "They knock from all over.", text: "The feed has no countries right now.", note: "", cc: "" };
+  if (!countries.length) return { title: "Where they knock from.", text: "The feed has no countries right now.", note: "", cc: "" };
   const [id, name, many] = countries.find(c => c[0] === cc) || countries[0], who = the(name);
   return { cc: id, title: countries[0][2] > attacks / 2 ? "One country made most of it." : "They knock from all over.", text: `Addresses in ${who} sent ${n(many)} of the ${n(attacks)}.`, note: `${cap(who)} is where the addresses are registered. It doesn't tell me who's behind them.` };
 }

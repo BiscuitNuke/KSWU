@@ -28,5 +28,17 @@
     "first-feed": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^Not all of them answer right now\\. Added up, they answered 75% of the last 24 hours\\.$", "asleep|parked|down|awake"]],
     "all-on": [["#hosts-h", "^Four hosts, all awake$"], ["#hosts-say", "^All four are on right now\\.$"]],
     "no-monitoring": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^My monitoring doesn't answer right now, so I can't say which ones are on\\.$", "asleep|parked|down|awake"]]
+  },
+  "/attacks/": {
+    "loud": [["#top dl", "23,676 attacks in the last 24 hours 485 sources 60 countries|attacks in the last 24 hours"], ["#age", "^Country level, 5 min late\\. Read 3 minutes ago\\.$"], ["#f-h", "^One country made most of it\\.$"], ["#f-text", "^Addresses in Germany sent 17,639 of the 23,676\\.$"], ["#f-note", "^Germany is where the addresses are registered\\. It doesn't tell me who's behind them\\.$"], ["#f-more", "^And 52 more countries\\.$"], ["#d-day", "Something found my honeypot\\. It hammered my fake remote desktop for about nine hours\\.$"], ["#doors .row:nth-child(1) div", "^19,297 loudest around"], ["#g-week", "^this week$"], ["#tries", "1234 18 tries"], ["#i-h", "^Some of them get in\\.$"], ["#did", "^782 typing a command into the fake shell T1059.004 Unix Shell 405 guessing a password"]],
+    "quiet": [["#age", "Read 3 minutes ago"], ["#f-h", "^They knock from all over\\.$", "one country"], ["#f-text", "^Addresses in France sent 74 of the 312\\.$"], ["#f-more", "^And 4 more countries\\.$"], ["#d-day", "^Quiet one\\. Only 312 so far\\. No loud scanner in the last 24 hours\\.$", "hammered|found"], ["#doors .row:nth-child(1) div", "^24 loudest"], ["#did", "^13 typing a command"]],
+    "spread": [["#top dl", "47,263"], ["#f-h", "^They knock from all over\\.$"], ["#f-text", "^Addresses in the United States sent 14,022 of the 47,263\\.$"], ["#f-note", "^The United States is where"], ["#d-day", "It kept going for", "remote desktop"], ["#tries", "1234 54 tries"], ["#g-more", "^Also on the list: user, 1234567890"]],
+    "stale": [["#top dl", "attacks in 24 hours", "last 24 hours"], ["#age", "^Feed's stale\\. These are from 2 hours ago\\.$"], ["#f-h", "^One country made most of it\\.$"], ["#g-week", "^in the week up to 2 hours ago$"]],
+    "empty": [["#top dl", "22,245 attacks in 24 hours", "last 24 hours"], ["#age", "^No feed right now\\. This is a day I saved, up to Dec 22, 2026, 10:54 AM\\.$"], ["#f-text", "17,625 of the 22,245"], ["#g-week", "^in the week up to Dec 22, 2026, 10:54 AM$"], ["#traps", "^$"]],
+    "gone": [["#top dl", "22,245", "last 24 hours"], ["#age", "^No feed right now\\. This is a day I saved, up to Dec 22, 2026, 10:54 AM\\.$"], ["#f-text", "17,625 of the 22,245"]],
+    "bad-text": [["#age", "^No feed right now\\."]], "future": [["#age", "time that isn't here yet"]],
+    "no-lists": [["#top dl", "– countries|485", "\\b0\\b"], ["#f-h", "^Where they knock from\\.$"], ["#f-text", "^The feed has no countries right now\\.$"], ["#g-more", "^The list is empty right now\\.$"], ["#i-h", "^If they get in, it's fake\\.$", "some of them"]],
+    "nobody-in": [["#i-h", "^Nobody got in\\.$"], ["#i-text", "^No commands in the fake shell in the last 24 hours\\.", "Some of them"]],
+    "nasty": [["#f-text", "^Addresses in <b>Nowhere</b> sent"], ["#tries", "<img src=x onerror=x\\(\\)> 30 tries </script><b>hi</b> 20 tries __proto__ 9 tries"], ["#traps", "<i>pot</i> 90,000"], ["#did", "", "<u>"]]
   }
 }

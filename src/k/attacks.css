@@ -1,10 +1,10 @@
 /* The Attacks page. Everything here is layout for one page. Colors and type live in site.css. */
 #globe .slab{--rise:clamp(2.6rem,7vw,11rem);position:absolute;inset:0;background:var(--k);clip-path:polygon(0 100.2%,100% calc(100% - var(--rise)),100% 100.2%)}
-#top>.copy{position:relative}#top .words{padding-block:clamp(28px,5svh,72px) calc(7vw + 2.4rem)}#top #age{margin-top:.9rem;font-weight:400}#top .acts{align-items:center;gap:12px 20px;min-height:3.2rem}
+#top>.copy{position:relative}#top .words{padding-block:clamp(28px,5svh,72px) calc(7vw + 2.4rem)}#top h1{font-size:min(11.4vw,17svh,8rem)}#top #age{margin-top:.9rem;font-weight:400}#top .acts{align-items:center;gap:12px 20px;min-height:3.2rem}
 #say{font:400 .9375rem/1.4 Mono,monospace;flex:1 1 12rem}#play{min-width:9.4rem}
 #globe .box{cursor:grab;user-select:none;-webkit-user-select:none}#globe .box.over{cursor:pointer}#globe .box.held{cursor:grabbing}
 /* The countries. */
-#lands{margin-top:1.5rem}#lands :is(li:not(:has(button)),button){display:grid;grid-template-columns:minmax(6.4rem,.9fr) minmax(0,1.4fr) 4.2rem;gap:14px;align-items:center;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:var(--w);font:700 1rem/1.2 Txt,sans-serif;text-align:left;cursor:pointer}
+#lands{margin-top:1.5rem}#lands :is(li:not(:has(button)),button){display:grid;grid-template-columns:minmax(7.4rem,.9fr) minmax(0,1.4fr) 3.9rem;gap:14px;align-items:center;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:var(--w);font:700 1rem/1.2 Txt,sans-serif;text-align:left;cursor:pointer}
 #lands li{border-top:1px solid var(--rule)}#lands li:not(:has(button)){cursor:auto}#lands .n{height:12px;fill:var(--o)}#lands b{text-align:right;font-variant-numeric:tabular-nums}#lands [aria-pressed=true]{color:var(--o)}#lands [aria-pressed=true] .n{fill:var(--w)}@media(hover:hover){#lands button:hover{color:var(--o)}}
 [data-tag=where]{color:var(--w);background:var(--k);padding:4px 8px 3px;translate:-50% calc(-100% - 8px)}[data-tag=where] b{display:block;font:700 1rem/1.15 Txt,sans-serif}[data-tag=where] small{font:400 .8125rem/1.2 Mono,monospace;color:var(--o)}
 /* The five doors. The strip is one day: a block for each hour, darker when it was busier. */
