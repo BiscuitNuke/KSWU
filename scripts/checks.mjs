@@ -30,11 +30,10 @@ const checks = [
     } },
     { id: "same", claim: "Same source, same bytes", command: "npm run same", async run() {
         if (!process.argv.includes("--same")) throw new Error("it takes two builds. Add --same to run it");
-        const { out } = run("node", ["scripts/same.mjs"]), line = out.match(/^(ok|FAIL) +same: (\d+)(?: of (\d+))? files/m), late = out.match(/^ +(\d+) of (\d+) files of the old pages differ$/m);
-        if (!line || !late) throw new Error("the build failed");
-        // It only passes when every file is the same. Until the old pages are gone, say which part is and which part isn't.
+        const { out } = run("node", ["scripts/same.mjs"]), line = out.match(/^(ok|FAIL) +same: (\d+)(?: of (\d+))? files/m);
+        if (!line) throw new Error("the build failed");
         if (line[1] === "FAIL") return [false, `Two builds differ in ${line[2]} of ${line[3]} files.`];
-        return +late[1] ? [false, `Built in two folders. ${line[2]} files are the same, ${late[1]} files of the old pages aren't.`] : [true, `Built in two folders, ${+line[2] + +late[2]} files, no difference.`];
+        return [true, `Built in two folders, ${line[2]} files, no difference.`];
     } },
     { id: "signed", claim: "This image came from my repo", command: "gh attestation verify oci://$(grep -om1 'ghcr.io/[^ ]*' deploy/compose.yaml) --repo BiscuitNuke/KSWU", async run() {
         const image = compose.match(/ghcr\.io\/\S+/)[0], { code, out } = run("gh", ["attestation", "verify", `oci://${image}`, "--repo", "BiscuitNuke/KSWU"]);

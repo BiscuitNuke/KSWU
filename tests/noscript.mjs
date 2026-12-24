@@ -1,8 +1,8 @@
-// With scripts off, every headline and paragraph still shows, and nothing that needs a script does. The old pages too, as long as they are here.
-import { OLD, PAGES, size, visit } from "./lib.mjs";
+// With scripts off, every headline and paragraph still shows, and nothing that needs a script does.
+import { PAGES, size, visit } from "./lib.mjs";
 export default async browser => {
   const problems = [];
-  for (const url of [...PAGES, ...OLD.filter(u => (!u || u.endsWith("/")) && !PAGES.includes(u))]) for (const s of ["390x844", "1280x800"]) {
+  for (const url of PAGES) for (const s of ["390x844", "1280x800"]) {
     const { p, c } = await visit(browser, url, { viewport: size(s), world: false, javaScriptEnabled: false }), bad = x => problems.push(`/${url} ${s}: ${x}`);
     // Text with an opacity of 0 or a mask over it counts as visible for the browser, so look at those too.
     (await p.evaluate(() => [...document.querySelectorAll("h1,h2,h3,main p")].filter(e => {

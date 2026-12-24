@@ -23,15 +23,13 @@ for (const page of all) {
     if (/["(]\/_next\//.test(html)) throw new Error(`${file}: it still asks for ${html.match(/["(](\/_next\/[^")]*)/)[1]}`);
     writeFileSync(file, html);
     saved += old.length - html.length;
-    // The data for moving between pages without a load. A finished page is always loaded in full, also from an old page.
+    // The data for moving between pages without a load. A finished page is always loaded in full.
     if (!page.endsWith(".html")) for (const f of readdirSync(dir)) if (/^(index|__next\..*)\.txt$/.test(f)) rmSync(path.join(dir, f));
 }
 
 // Next makes the page for a wrong address three times. nginx uses 404.html.
 for (const d of ["404", "_not-found"]) rmSync(path.join(OUT, d), { recursive: true, force: true });
-// Once the last old page is gone, so is the code that it needed.
-if (!existsSync("app/(old)")) {
-    for (const f of files(OUT)) if (f.endsWith(".txt") && !/(robots|security|humans)\.txt$|\/licenses\//.test(f)) rmSync(f);
-    rmSync(path.join(OUT, "_next/static/chunks"), { recursive: true, force: true });
-}
+// No page needs the code for the browser that Next made.
+for (const f of files(OUT)) if (f.endsWith(".txt") && !/(robots|security|humans)\.txt$|\/licenses\//.test(f)) rmSync(f);
+rmSync(path.join(OUT, "_next/static/chunks"), { recursive: true, force: true });
 console.log(`${all.length} finished pages, ${Math.round(saved / 1024)} KB of page code taken out`);

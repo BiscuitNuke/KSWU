@@ -1,5 +1,4 @@
-// The pages that are finished in the new look. The strip step, the strict policy and the tests read this list.
-// Add a page when its brief is done. When every page is here, this list goes away.
+// Every page. The step that takes the page code out reads this list, and so do the tests. A new page gets a line here.
 export const done: readonly string[] = [
     "/",
     "/projects/",

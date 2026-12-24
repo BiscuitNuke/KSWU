@@ -1,7 +1,7 @@
 // Serves out/ the way nginx does on the live site: the same addresses, the same 404 page and the same headers.
 // Run it alone with: npm run serve
 import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import zlib from "node:zlib"; import { pathToFileURL } from "node:url";
-import { done } from "../lib/done.ts"; import { VARIANTS } from "./feeds/variants.mjs";
+import { VARIANTS } from "./feeds/variants.mjs";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain", ".asc": "text/plain" };
 export const PORT = +(process.env.PORT || 4300);
@@ -32,7 +32,7 @@ export function serve(port = PORT, root = path.resolve("out")) {
       body = fs.readFileSync(f);
     }
     const type = at.endsWith(".json") ? "application/json" : TYPES[path.extname(f)] || (/opengraph-image/.test(f) ? "image/png" : "application/octet-stream"), head = { "content-type": type, "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "cross-origin-opener-policy": "same-origin", "cache-control": at.startsWith("/k/") ? "public, max-age=31536000, immutable" : at.endsWith(".json") ? "no-store" : "public, max-age=0, must-revalidate" };
-    if (status === 404 || done.includes(at) || at === "/kit/") head["content-security-policy"] = POLICY;
+    head["content-security-policy"] = POLICY;
     if (/text|json|xml|svg/.test(type)) { body = zlib.gzipSync(body); head["content-encoding"] = "gzip"; }
     r.writeHead(status, { ...head, "content-length": body.length }); r.end(body);
   });

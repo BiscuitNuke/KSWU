@@ -17,5 +17,3 @@ pyftsubset "$B/b612-mono-latin-400-normal.woff2" --unicodes="$CHARS" --layout-fe
 # Share pictures are drawn at build time by a tool that can't read woff2.
 fonttools ttLib.woff2 decompress -o share.ttf display.ttf
 pyftsubset share.ttf --unicodes="$CHARS" --layout-features=kern --name-IDs="*" --output-file="$root/lib/fonts/display.ttf"
-# The old pages have the same files at a fixed address.
-if [ -d "$root/app/(old)" ]; then cp "$root"/src/k/fonts/*.woff2 "$root/public/fonts/"; fi

@@ -30,8 +30,7 @@ export const metadata: Metadata = {
 // Discord uses this for the color bar on the embed.
 export const viewport: Viewport = { themeColor: "#f2850d" };
 
-// Nothing else goes in here. The old pages bring their own frame from app/(old)/layout.tsx,
-// and the new ones from app/ui/frame.tsx, so neither pays for the other.
+// Nothing else goes in here. The pages bring their frame from app/ui/frame.tsx.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return <html lang="en" suppressHydrationWarning><body>{children}</body></html>;
 }

@@ -1,12 +1,10 @@
 // Same source, same bytes: builds the site two times, each in a folder of its own, and compares every file. Run it with: npm run same
-// Two folders, because that is what somebody else has. The pages in the new look, their files in /k/ and all that isn't a page must be equal.
-// The old pages carry module numbers that depend on the folder. They are counted and not hidden, and they go away with the last old page.
+// Two folders, because that is what somebody else has. Every file must be equal.
 import { execFileSync, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { done } from "../lib/done.ts";
 
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1e8 });
 const files = d => readdirSync(d).sort().flatMap(f => { const p = path.join(d, f); return statSync(p).isDirectory() ? files(p) : [p]; });
@@ -24,10 +22,7 @@ try {
     one = build(process.cwd()); two = build(other);
 } finally { rmSync(path.dirname(other), { recursive: true, force: true }); }
 
-// A file belongs to an old page if it is a page that isn't in lib/done.ts, its navigation data, or a bundle of the old code.
-const old = f => existsSync("app/(old)") && (f.startsWith("_next/") || (/(\.html|\/index\.txt|__next\.[^/]*\.txt|^index\.txt)$/.test(f) && !done.includes("/" + f.replace(/index\.html$/, ""))));
-const all = [...new Set([...one.keys(), ...two.keys()])], differ = all.filter(f => one.get(f) !== two.get(f)), bad = differ.filter(f => !old(f)), late = differ.length - bad.length, strict = all.filter(f => !old(f)).length;
+const all = [...new Set([...one.keys(), ...two.keys()])], bad = all.filter(f => one.get(f) !== two.get(f));
 bad.slice(0, 20).forEach(f => console.log("     " + f));
-console.log(`     ${late} of ${all.length - strict} files of the old pages differ`);
-console.log(bad.length ? `FAIL same: ${bad.length} of ${strict} files differ` : `ok   same: ${strict} files, two builds in two folders, no difference`);
+console.log(bad.length ? `FAIL same: ${bad.length} of ${all.length} files differ` : `ok   same: ${all.length} files, two builds in two folders, no difference`);
 process.exitCode = bad.length ? 1 : 0;
