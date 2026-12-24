@@ -27,7 +27,7 @@ export default async browser => {
     if (most[1]) await point(most[1]); const a = await grab(p, "#jobs", 0.5); await keepDrawing(p, 1200); const b = await grab(p, "#jobs", 0.5); if (!a.d.equals(b.d)) bad(`${at}: the picture moves with less motion`);
     /* The lowest lines are as dark as the page, so nothing looks cut off. */
     r = await box(); const low = await pixels(p, { x: 0, y: Math.round(r.y + r.height) - 5, width: size(at).width, height: 4 }); let top = 0; for (let i = 0; i < low.d.length; i += 4) top = Math.max(top, low.d[i]); if (top > 26) bad(`${at}: the scene is cut off at the bottom, with a brightness of ${top}`);
-    if (!/^8,000 dots\. RIT has more access points than that\./.test(await p.locator("#jobs .dots").textContent())) bad(`${at}: the line under it lost its 8,000`);
+    if (!/^All cables lead to HamLab\./.test(await p.locator("#jobs .dots").textContent())) bad(`${at}: the line under it is another one`);
     faults.forEach(x => bad(`${at}: ${x}`)); await c.close(); }
   return problems;
 };

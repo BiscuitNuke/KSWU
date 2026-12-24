@@ -148,7 +148,7 @@ export default async (browser, { app }) => {
 
   /* Without the 3D: a legend for the bars, bars in true colors, and a picture of the dots. */
   { const { p, c } = await visit(browser, "", { world: false }); await p.waitForTimeout(500); const key = await p.locator("#attack .words").innerText(); if (/little server/.test(key) || !/Black is remote desktop/.test(key)) bad("without the 3D the words speak of little servers, and there are only bars"); if (await p.evaluate(() => [...document.querySelectorAll(".bars g, .bars .a, .bars .b")].some(e => getComputedStyle(e).opacity !== "1"))) bad("the bars that aren't picked are brown");
-    if (!await p.locator("#jobs .box img").count()) bad("8,000 dots, and no dots"); else { await p.locator("#jobs .box").scrollIntoViewIfNeeded(); if (!await p.locator("#jobs .box img").evaluate(i => i.decode().then(() => i.naturalWidth > 0, () => false))) bad("the picture of the dots doesn't load"); }
+    if (!await p.locator("#jobs .box img").count()) bad("no picture of the map"); else { await p.locator("#jobs .box").scrollIntoViewIfNeeded(); if (!await p.locator("#jobs .box img").evaluate(i => i.decode().then(() => i.naturalWidth > 0, () => false))) bad("the picture of the map doesn't load"); }
     await c.close(); }
 
   /* The desk PC has its eight names without the 3D too. */

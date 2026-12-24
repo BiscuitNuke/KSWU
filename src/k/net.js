@@ -16,7 +16,7 @@ gl_FragColor=vec4(k>.5&&k<1.5?o:dusk(o),1.);}`;
 export const network = units => once(() => {
   const s = new T.Scene(), cam = camera(26, 2, 70), dummy = new T.Group(), cube = new T.BoxGeometry(1, 1, 1), FORWARD = v3(0, 0, 1); dummy.rotation.order = "YXZ";
   const uniforms = { t: { value: 0 }, run: { value: 0 }, px: { value: 1 }, pane: { value: new T.Vector4(0, 0, 1, 1) } }, paint = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...more });
-  const solid = paint(VERTEX, FRAGMENT), dots = paint("uniform float px;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=px*max(1.,26./-q.z);}", FADE + "void main(){gl_FragColor=vec4(1.,.93,.84,.2*dim());}", { transparent: true, depthWrite: false });
+  const solid = paint(VERTEX, FRAGMENT);
 
   const build = phone => {
     const { nodes, links } = net(phone), group = new T.Group(), boxes = [], rounds = [], shells = []; s.add(group);
@@ -57,8 +57,6 @@ export const network = units => once(() => {
     solids(cube, [{ k: 0, c: grey(0.03), at: [0, -0.05, 0], size: [140, 0.1, 140] }, ...city(nodes, links).map(([x, z, w, h, d, g]) => ({ k: 0, c: grey(g), at: [x, h / 2, z], size: [w, h, d] }))]);
     const q = new T.Shape(); q.moveTo(-0.4, -0.45); q.quadraticCurveTo(0, -0.53, 0.4, -0.45); q.lineTo(0.45, -0.4); q.quadraticCurveTo(0.53, 0, 0.45, 0.4); q.lineTo(0.4, 0.45); q.quadraticCurveTo(0, 0.53, -0.4, 0.45); q.lineTo(-0.45, 0.4); q.quadraticCurveTo(-0.53, 0, -0.45, -0.4);
     const gear = [solids(cube, boxes), solids(new T.CylinderGeometry(0.5, 0.5, 1, 28), rounds), solids(new T.ExtrudeGeometry(q, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelOffset: -0.03, bevelSegments: 2, curveSegments: 5 }), shells)];
-    /* 8,000 dots on the ground, in line with the streets. */
-    const v = []; for (let i = 0; i < 8000; i++) { const [x, z] = turn((i % 160 - 79.5) * 0.2, (Math.floor(i / 160) - 34) * 0.32, -TURN); v.push(x, 0.01, z); } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(v, 3)); const pts = new T.Points(g, dots); pts.frustumCulled = false; group.add(pts);
 
     /* The links. Each piece knows how far it is from the rack, so the light runs on around a bend and from link to link. */
     const length = p => p.slice(1).reduce((n, q, i) => n + Math.hypot(...q.map((x, k) => x - p[i][k])), 0), home = i => { const l = links.find(l => l.from === i); return l ? length(l.pts) + home(nodes[i].up) : 0; };

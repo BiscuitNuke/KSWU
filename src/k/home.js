@@ -107,7 +107,7 @@ const rack = (() => {
   const pose = e => {
     const back = smooth(0.63, 0.8, e), k = smooth(0.78, 1, e);
     units.forEach((u, i) => { const give = smooth(u.free, u.free + 0.01, e), go = smooth(u.free + 0.014, u.free + 0.09, e), pull = 0.022 * give + (Math.max(0.4, u.out.z) - 0.022) * go, sag = 0.004 * give * (1 - smooth(u.free + 0.01, u.free + 0.03, e)); u.pull = pull; u.line.opacity = Math.max(go * (1 - go) * 4, k * 0.5); u.a.position.set(u.out.x * k, u.y - sag + u.out.y * k, mix(pull, u.out.z, k)); u.a.rotation.set(u.tip * k + sag * 2.5, u.turn * k, 0);   // three degrees at most, so the gear stays easy to read
-      if (u.lid) { const o = u.kind === "parked" ? smooth(0, 0.5, u.q) : smooth(0.45, 1, k), there = 1 - smooth(0, 0.45, u.q), tall = u.kind === "hl15"; u.guts.visible = o > 0.01; u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; u.lid.material.opacity = there; u.lid.children[0].material.opacity = u.line.opacity * there; u.lid.visible = there > 0; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) * (1 - u.q) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
+      if (u.lid) { const o = u.kind === "parked" ? smooth(0, 0.5, u.q) : smooth(0.45, 1, k), there = 1 - smooth(0, 0.45, u.q), tall = u.kind === "hl15"; u.guts.visible = o > 0.01 && (me.out < 0 || me.out === i || units[me.out].q < 0.98); u.lidOff.visible = o < 0.01; u.lid.position.set(0, u.h * U / 2 + (tall ? 0.42 : 0.09) * o, -u.d / 2 - (tall ? 1.15 : 1.4) * o); u.lid.rotation.x = (tall ? 0.42 : 0.05) * o; u.lid.material.opacity = there; u.lid.children[0].material.opacity = u.line.opacity * there; u.lid.visible = there > 0; } if (u.bez) { const o = u.id === 2 ? smooth(0.5, 1, k) * (1 - u.q) : 0; u.bez.position.set(-0.1 * o, -0.1 * o, 0.034 + 0.42 * o); u.bez.rotation.set(0.3 * o, 0.16 * o, 0); } });
     frame.position.z = -2.2 * back; frame.scale.setScalar(1 + back * 0.25);
     for (const [m, l] of sets) if (m.visible = e < 0.64) { l.forEach((b, i) => { undo(b, e); m.setMatrixAt(i, step.matrix); }); m.instanceMatrix.needsUpdate = true; }
     // The driver: up from below, in, a small push into the slot, along with the screw, and out.
@@ -130,7 +130,7 @@ const rack = (() => {
   const veil = mesh(new T.PlaneGeometry(9, 9), new T.MeshBasicMaterial({ color: "#070606", transparent: true, depthWrite: false, toneMapped: false, blending: 5, blendSrc: 200, blendDst: 205, blendSrcAlpha: 200, blendDstAlpha: 201 })), to = v3(0, 0, 0), ahead = v3(0, 0, 0), goal = new T.Group(), DIST = 1.6; veil.castShadow = veil.receiveShadow = false; s.add(veil); let then = 0;
   const ease = (from, want, by) => still || Math.abs(want - from) <= by ? want : from + Math.sign(want - from) * by;
   // The backs are a script of their own. It comes when somebody pulls out the first piece.
-  let rear, asked; const fetchBacks = () => { asked ??= import("./rears.js").then(m => { rear = m.rear; poke(); }, () => { asked = null; }); };
+  let rear, asked; const fetchBacks = () => { asked ??= import("./rears.js").then(m => { rear = m.rear; poke(); }, () => { setTimeout(() => { asked = null; }, 30000); }); };
   const handle = (now, R) => {
     const dt = Math.min(60, now - then); then = now; let most = 0; cam.getWorldDirection(ahead);
     units.forEach((u, i) => {
@@ -214,12 +214,12 @@ const city = once(() => {
   // Grab the chart and pull across it to move through the day.
   const dial = $("#hour"), under = e => { let at = 0, near = 1e9; towers.forEach((_, i) => { probe.set(X(i), 0.6, 0).project(cam); const d = Math.abs((probe.x + 1) / 2 * W - e.clientX); if (d < near) { near = d; at = i; } }); return at; }, turn = e => { const at = under(e); hover(-1); if (+dial.value !== at) { dial.value = at; dial.dispatchEvent(new Event("input")); } };
   let pull = false; area.classList.add("grab"); area.addEventListener("pointerdown", e => { pull = true; area.setPointerCapture(e.pointerId); turn(e); }); area.addEventListener("pointermove", e => { if (pull) turn(e); else if (e.pointerType === "mouse") hover(under(e)); }); area.addEventListener("pointerleave", () => hover(-1)); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { pull = false; });
-  const cam = camera(30), A = v3(-2.7, 3.55, 15.5), B2 = v3(1.7, 3.85, 15.5); let glide; const where = v3(0, 0, 0), look = v3(0, 1.4, 0);
+  const cam = camera(30), A = v3(-2.7, 3.55, 15.5), B2 = v3(1.7, 3.85, 15.5); let glide, glideAt; const where = v3(0, 0, 0), look = v3(0, 1.4, 0);
   return {
     s, cam,
     draw(now, r, B) {
       // One slow turn over the whole way through the window. It glides after the scroll, so a step of the wheel is no jerk.
-      const p = clamp((H - r.top) / (r.height + H)); glide = still || glide === undefined || Math.abs(p - glide) < 0.0004 ? p : glide + (p - glide) * 0.07; if (glide !== p) poke(); where.lerpVectors(A, B2, glide);
+      const p = clamp((H - r.top) / (r.height + H)); const gone = Math.min(100, now - (glideAt ?? now)); glideAt = now; glide = still || lazy || glide === undefined || Math.abs(p - glide) < 0.0004 ? p : glide + (p - glide) * (1 - Math.exp(-gone / 230)); if (glide !== p) poke(); where.lerpVectors(A, B2, glide);
       const lay2 = R => { g.scale.y = clamp(R.h / R.w * 2.35, 0.5, 1.45); fit(cam, where, look, pts.map(q => q.clone().setY(q.y * g.scale.y)), R, 0, true); }, side = W * 0.03;
       let R = wide ? { x: side, y: B.y + B.h * 0.14, w: W - side * 2, h: B.h * 0.86 - 12 } : { x: 10, y: B.y + 40, w: W - 20, h: B.h - 48 }; lay2(R);
       // The words stand on the side where the stacks are low, or above the chart. Lower it until no stack is behind them, from the first view of the scroll to the last.
