@@ -8,21 +8,20 @@ const YAW = 0.5, PITCH = 0.62, PRESS = 3.1 * Math.PI / 180; // the view, and how
 const PIVOT = [8, 27];
 
 const mat = {
-    brass: new T.MeshStandardMaterial({ color: "#e6bb70", metalness: 1, roughness: 0.25 }),
-    dull: new T.MeshStandardMaterial({ color: "#d3a35a", metalness: 1, roughness: 0.38 }),
+    brass: new T.MeshStandardMaterial({ color: "#ecbd7a", metalness: 1, roughness: 0.25 }),
+    dull: new T.MeshStandardMaterial({ color: "#d8a765", metalness: 1, roughness: 0.38 }),
     steel: new T.MeshStandardMaterial({ color: "#d9d6d0", metalness: 1, roughness: 0.3 }),
-    dark: new T.MeshPhysicalMaterial({ color: "#1b1918", roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.18, envMapIntensity: 0.45 }),
-    knob: new T.MeshPhysicalMaterial({ color: "#151312", roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.6 }),
+    dark: new T.MeshPhysicalMaterial({ color: "#1b1918", roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.18, envMapIntensity: 0.2 }),
+    knob: new T.MeshPhysicalMaterial({ color: "#151312", roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.34 }),
     rubber: new T.MeshStandardMaterial({ color: "#24211f", roughness: 0.62 }),
     red: new T.MeshStandardMaterial({ color: "#b3261c", roughness: 0.5 }), white: new T.MeshStandardMaterial({ color: "#e9dfcf", roughness: 0.5 }),
     copper: new T.MeshStandardMaterial({ color: "#cf7a45", metalness: 1, roughness: 0.4 }), hole: new T.MeshStandardMaterial({ color: "#0b0908", roughness: 1 }),
 };
 const add = (to, shape, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(shape, mat[m]); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
 const lathe = (to, m, points, x, y, z) => add(to, new T.LatheGeometry((points[0][1] > points.at(-1)[1] ? points.toReversed() : points).map(([r, h]) => new T.Vector2(r, h)), 72), m, x, y, z);
-/** A plate with an outline of its own, its edges cut, and holes if it has them. The outline lies flat: x to the right, z toward the viewer. */
-const plate = (to, m, outline, high, y, cut = 0.8, holes = []) => {
-    const s = outline; holes.forEach(([x, z, r]) => s.holes.push(new T.Path().absarc(x, -z, r, 0, Math.PI * 2)));
-    const g = new T.ExtrudeGeometry(s, { depth: high - cut * 2, bevelThickness: cut, bevelSize: cut, bevelOffset: -cut, bevelSegments: 4, curveSegments: 40 }); g.rotateX(-Math.PI / 2); return add(to, g, m, 0, y + cut, 0);
+/** A plate with an outline of its own and its edges cut. The outline lies flat: x to the right, z toward the viewer. */
+const plate = (to, m, s, high, y, cut = 0.8) => {
+    const g = new T.ExtrudeGeometry(s, { depth: high - cut * 2, bevelThickness: cut, bevelSize: cut, bevelOffset: -cut, bevelSegments: 4, curveSegments: 200 }); g.rotateX(-Math.PI / 2); return add(to, g, m, 0, y + cut, 0);
 };
 const slab = (x0, x1, z, r) => { const s = new T.Shape(); s.moveTo(x0 + r, -z); s.lineTo(x1 - r, -z); s.absarc(x1 - r, -z + r, r, -Math.PI / 2, 0); s.lineTo(x1, z - r); s.absarc(x1 - r, z - r, r, 0, Math.PI / 2); s.lineTo(x0 + r, z); s.absarc(x0 + r, z - r, r, Math.PI / 2, Math.PI); s.lineTo(x0, -z + r); s.absarc(x0 + r, -z + r, r, Math.PI, Math.PI * 1.5); return s; };
 /** The head of a screw that you turn by hand: a disc with small teeth on its side. */
@@ -33,8 +32,8 @@ const thread = (to, r, h, x, y, z) => { rod(to, "dull", r - 0.25, h, x, y, z); c
 
 function key() {
     const still = new T.Group(), arm = new T.Group();
-    // The base, with a screw in each corner.
-    const corners = [[-43, 31], [-43, -31], [51, 31], [51, -31]].slice(0, 2);
+    // The base, with a screw in the two corners that the terminals leave free.
+    const corners = [[-43, 31], [-43, -31]];
     plate(still, "dark", slab(-51, 60, 39, 8), 8, 0, 1.4);
     for (const [x, z] of corners) { lathe(still, "brass", [[0, 1.1], [2.2, 1], [3.4, 0.3], [3.6, 0]], x, 8, z); const s = add(still, new T.BoxGeometry(6, 0.3, 0.8), "hole", x, 9, z); s.rotation.y = x + z; }
     // The frame: a brass oval, and the two posts that hold the lever.
@@ -105,7 +104,9 @@ function room(gl) {
     s.add(new T.Mesh(new T.SphereGeometry(60, 32, 16), new T.MeshBasicMaterial({ color: "#3a3530", side: T.BackSide })));
     // Behind the key and up: what every flat top reflects. Then the window at the left, a strip at the right, and two strips behind the viewer, which draw the bright lines on the round brass.
     box("#fff1de", 1.35, 70, 26, 22, 30, -36); box("#fff3e2", 5.5, 30, 16, -30, 30, 8); box("#ffffff", 2.6, 8, 40, 42, 16, 6);
-    box("#fff0dc", 3.4, 9, 40, -34, 10, 34); box("#ffe2bd", 1.5, 16, 34, 8, 8, 46); box("#8a5a2c", 0.95, 130, 130, 0, -20, 0);
+    box("#fff0dc", 3.4, 9, 40, -34, 10, 34); box("#ffe2bd", 1.5, 16, 34, 8, 8, 46); box("#9a7a55", 0.62, 130, 130, 0, -24, 0);
+    // Two bright stripes on the table. A round post that you see from above reflects the table, and it looks flat without them.
+    box("#fff0dc", 3, 7, 34, -30, -20, 12); box("#ffd9a8", 1.7, 5, 30, 22, -18, 24);
     return new T.PMREMGenerator(gl).fromScene(s, 0.015).texture;
 }
 
@@ -113,8 +114,9 @@ const GROUND = new T.ShadowMaterial({ color: 0, opacity: 1 }), MASK = new T.Mesh
 
 export async function draw(passes) {
     const gl = new T.WebGLRenderer({ canvas: document.querySelector("canvas"), alpha: true, antialias: false }); gl.setSize(W, H, false); gl.setClearColor(0, 0); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.toneMapping = T.NoToneMapping;
-    const s = new T.Scene(), { still, arm } = key(), path = cable(still), table = new T.Mesh(new T.PlaneGeometry(900, 900), GROUND); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; s.add(still, arm, table); s.environment = room(gl); s.environmentIntensity = 0.62;
-    const sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 10, far: 900 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.25; s.add(sun, sun.target);
+    const s = new T.Scene(), { still, arm } = key(), path = cable(still), table = new T.Mesh(new T.PlaneGeometry(900, 900), GROUND); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; s.add(still, arm, table); s.environment = room(gl); s.environmentIntensity = 0.62; mat.dark.envMap = mat.knob.envMap = s.environment;   // a black thing takes less of the room
+   
+    const sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 10, far: 900 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.08; s.add(sun, sun.target);
     const rt = new T.WebGLRenderTarget(W, H, { type: T.FloatType, samples: 0 }), buf = new Float32Array(W * H * 4), sum = { still: new Float32Array(W * H * 4), full: new Float32Array(W * H * 4), lever: new Float32Array(W * H * 4) };
     const parts = []; s.traverse(o => o.isMesh && parts.push([o, o.material]));
     const shot = name => { gl.setRenderTarget(rt); gl.clear(); gl.render(s, cam); gl.readRenderTargetPixels(rt, 0, 0, W, H, buf); const to = sum[name]; for (let i = 0; i < buf.length; i++) to[i] += buf[i]; };
