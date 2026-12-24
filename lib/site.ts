@@ -35,7 +35,7 @@ export const groups: Group[] = [
         name: "Me", pages: [
             { name: "Resume", href: "/resume/", note: "One page, and it prints" },
             { name: "Now", href: "/now/", note: "What I'm on this month" },
-            { name: "Contact", href: "/contact/", note: "My card, and how to reach me" },
+            { name: "Contact", href: "/contact/", note: "How to reach me" },
             { name: "GitHub", href: "https://github.com/BiscuitNuke", note: "The code" },
             { name: "LinkedIn", href: "https://www.linkedin.com/in/kieranwittstruck/", note: "The other resume" },
             { name: "Chipnuke", href: "https://chipnuke.com", note: "The less serious stuff" },
