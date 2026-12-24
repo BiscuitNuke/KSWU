@@ -30,7 +30,7 @@
    and the main part brings the margin along to each page if somebody prints with larger letters. */
 @media print{
  @page{margin:0}
- html,body{background:#fff;color:#000;font-size:8.7pt;line-height:1.3;padding:0;display:block;min-height:0}
+ html,body{background:#fff;color:#000;text-rendering:geometricPrecision;font-size:8.7pt;line-height:1.3;padding:0;display:block;min-height:0}
  .skip,.bar,.slab,.cv .btn,.end{display:none!important}
  main{display:block;padding:.45in .5in;-webkit-box-decoration-break:clone;box-decoration-break:clone}
  .cv,.under,.sheet{background:none;color:#000}.cv .copy,.under,.sheet,.cv .lead{padding:0}.cv p{font-weight:400}
