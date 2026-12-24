@@ -33,7 +33,8 @@ const guesses = day => {
 $("#tries").addEventListener("click", e => { const b = e.target.closest("button"); if (b) tell("type", b.dataset.word); });
 
 /* ── All of it, for the live day, an old one or the saved one ── */
-const latest = () => { const e = is === "live" && ksw.knock.events.at(-1); return e ? `Last one on here: ${hit(e)}, ${ago(e.t)}.` : ""; }, hit = e => `${ksw.knock.countries.find(c => c[0] === e.cc)?.[1] || e.cc}, ${SHORT[e.k]}`;
+// The feed has a sample of the hits, and not each one. So an old one says nothing about how long it was quiet.
+const latest = () => { const e = is === "live" && ksw.knock.events.at(-1); return e ? `Last one in the sample: ${hit(e)}${ksw.knock.end - e.t < 3600 ? ", " + ago(e.t) : ""}.` : ""; }, hit = e => `${ksw.knock.countries.find(c => c[0] === e.cc)?.[1] || e.cc}, ${SHORT[e.k]}`;
 const show = (day, now) => {
   is = now; ksw.knock = day; const old = is === "stale" && ago(day.end), facts = [day.attacks, day.sources, day.countries.length].map(x => x ? n(x) : "–"); $$("#top dd").forEach((e, i) => { e.textContent = facts[i]; });
   put("#top dt", `attacks in ${is === "live" ? "the last " : ""}24 hours`); put("#age", is === "live" ? `Country level, ${Math.round(day.delay / 60)} min late. Read ${ago(day.end)}.` : is === "stale" ? late(day.end) : `No feed right now. This is a day I saved, up to ${data.saved.date}.`);

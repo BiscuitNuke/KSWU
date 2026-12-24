@@ -1,17 +1,15 @@
 // The globe on /attacks/: a line from each country that knocked to the jar in Rochester. Further down, each country gets a bar for what it sent.
 import { T, ORANGE, WARM, still, $, clamp, mix, smooth, v3, W, H, wide, mouse, gl, root, world, mesh, flat, camera, frameBox, poke, tags, pin, probe, grab } from "./stage.js";
 import { n } from "./day.js";
+import { BOW, HOME, HONEY, JAR, SIZE, VIEW, drawn, on as place3, spots } from "./earth.js";
 
-const rad = Math.PI / 180, on = (lat, lon, r = 1) => v3(r * Math.cos(lat * rad) * Math.sin(lon * rad), r * Math.sin(lat * rad), r * Math.cos(lat * rad) * Math.cos(lon * rad));
-const HOME = [43.16, -77.61], home = on(...HOME), START = [26, -40], TALL = 0.42, MOST = 80;   // Rochester, city level. START: the first view, with both sides of the Atlantic. MOST: lines in all
+const rad = Math.PI / 180, on = (lat, lon) => v3(...place3(lat, lon)), home = on(...HOME), START = VIEW.at, TALL = 0.42, MOST = 80;   // START: the first view. MOST: lines in all
 
 export const globe = land => {
-  const s = world(false), g = new T.Group(), cam = camera(30, 1, 12), ksw = window.ksw, el = $("#globe .box"), part = $("#from"), top = $("#top"); s.add(g); s.environmentIntensity = 0.7; s.hemi.intensity = 0.5; s.sun.intensity = 1.2; s.sun.position.set(-4, 5, 5);
+  const s = world(false), g = new T.Group(), cam = camera(VIEW.angle, 1, 12), ksw = window.ksw, el = $("#globe .box"), part = $("#from"), top = $("#top"); s.add(g); s.environmentIntensity = 0.7; s.hemi.intensity = 0.5; s.sun.intensity = 1.2; s.sun.position.set(-4, 5, 5);
   g.add(new T.Mesh(new T.SphereGeometry(0.992, 72, 48), new T.MeshStandardMaterial({ color: "#0e0c0a", metalness: 0.1, roughness: 0.85 })));
 
-  /* The land: one dot for each 1.5 degrees, fewer to the poles, so that they stay even. */
-  const spots = []; for (let r = 0; r < land.h; r++) { const lat = land.top - (r + 0.5) * (land.top - land.bottom) / land.h, many = Math.round(land.w * Math.cos(lat * rad)); for (let k = 0; k < many; k++) { const c = Math.floor((k + 0.5) / many * land.w); if (parseInt(land.rows[r][c >> 2], 16) >> (3 - (c & 3)) & 1) { const p = on(lat, -180 + (k + 0.5) / many * 360); spots.push(p.x, p.y, p.z); } } }
-  const dots = new T.BufferGeometry(); dots.setAttribute("position", new T.Float32BufferAttribute(spots, 3));
+  const dots = new T.BufferGeometry(); dots.setAttribute("position", new T.Float32BufferAttribute(spots(land).flat(), 3));
   const ground = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 }, low: { value: 0 } },
     vertexShader: "uniform float px;varying float f,z;void main(){vec4 q=modelViewMatrix*vec4(position,1.);f=smoothstep(-.02,.3,dot(normalize(normalMatrix*position),normalize(-q.xyz)));gl_Position=projectionMatrix*q;z=px*.0165/-q.z*(.5+.5*f);gl_PointSize=z+1.;}",
     fragmentShader: "uniform float low;varying float f,z;void main(){float d=length(gl_PointCoord-.5)*(z+1.);float a=smoothstep(z*.5+.5,z*.5-.5,d);if(a<.02)discard;gl_FragColor=vec4(vec3(.95,.52,.05)*mix(1.,.42,low),(.3+.7*f)*a);}" }); const land3 = new T.Points(dots, ground); land3.renderOrder = 1; g.add(land3);
@@ -19,13 +17,13 @@ export const globe = land => {
   const rim = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.BackSide, uniforms: { cut: { value: new T.Vector2(0, 0) } }, vertexShader: "varying vec3 n,v;void main(){vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-q.xyz;gl_Position=projectionMatrix*q;}", fragmentShader: "uniform vec2 cut;varying vec3 n,v;void main(){float e=abs(dot(normalize(n),normalize(v)));if(gl_FragCoord.y>cut.x+cut.y*gl_FragCoord.x)discard;gl_FragColor=vec4(.95,.52,.05,smoothstep(0.,.05,e));}" }); g.add(new T.Mesh(new T.SphereGeometry(1.008, 96, 64), rim));
 
   /* The jar in Rochester. It stands on the ground, and each hit makes it jump a little. */
-  const jar = new T.Group(), honey = new T.MeshStandardMaterial({ color: "#b86200", emissive: "#ff9a1f", emissiveIntensity: 0.7, roughness: 0.4 }), turned = (list, m) => mesh(new T.LatheGeometry(list.map(p => new T.Vector2(...p)), 32), m); jar.add(turned([[0, -0.4], [0.27, -0.4], [0.4, -0.2], [0.42, 0.02], [0.33, 0.22], [0.24, 0.27], [0.29, 0.36], [0.24, 0.36], [0.2, 0.3], [0, 0.3]], new T.MeshStandardMaterial({ color: WARM, roughness: 0.45, emissive: WARM, emissiveIntensity: 0.3 })), turned([[0, 0.33], [0.29, 0.33], [0.32, 0.35], [0.3, 0.375], [0, 0.4]], honey)); g.add(jar);
+  const jar = new T.Group(), honey = new T.MeshStandardMaterial({ color: "#b86200", emissive: "#ff9a1f", emissiveIntensity: 0.7, roughness: 0.4 }), turned = (list, m) => mesh(new T.LatheGeometry(list.map(p => new T.Vector2(...p)), 32), m); jar.add(turned(JAR, new T.MeshStandardMaterial({ color: WARM, roughness: 0.45, emissive: WARM, emissiveIntensity: 0.3 })), turned(HONEY, honey)); g.add(jar);
   for (const [a, y] of [[0.3, 0.12], [1.5, 0.2], [2.7, 0.06], [4.4, 0.15]]) { const run = mesh(new T.SphereGeometry(0.055, 12, 10), honey, Math.cos(a) * 0.34, (0.35 + y) / 2, Math.sin(a) * 0.34); run.scale.y = (0.35 - y) / 0.1; jar.add(run); }
   jar.quaternion.setFromUnitVectors(v3(0, 1, 0), home);
 
   /* The lines and the hits. Each is a ribbon that always faces the eye, drawn in one go for all of them. */
   const SEG = 48, strip = [], idx = []; for (let i = 0; i <= SEG; i++) strip.push(i / SEG, -1, 0, i / SEG, 1, 0); for (let i = 0; i < SEG; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-  const view = { value: new T.Vector2(1, 1) }, bow = "vec3 at(float u){float o=acos(clamp(dot(a,home),-1.,1.));vec3 p=(sin((1.-u)*o)*a+sin(u*o)*home)/max(.001,sin(o));return p*(1.005+(.03+.06*o)*sin(3.14159*u)+.045*smoothstep(.9,1.,u));}";
+  const view = { value: new T.Vector2(1, 1) }, bow = "vec3 at(float u){float o=acos(clamp(dot(a,home),-1.,1.));vec3 p=(sin((1.-u)*o)*a+sin(u*o)*home)/max(.001,sin(o));return p*(" + BOW + ");}";
   const ribbons = (many, width, more, fragment) => { const q = new T.InstancedBufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(strip, 3)); q.setIndex(idx); q.instanceCount = many; const a = new T.InstancedBufferAttribute(new Float32Array(many * 3).fill(0.6), 3), b = new T.InstancedBufferAttribute(new Float32Array(many * 2), 2); q.setAttribute("a", a); q.setAttribute("b", b);
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, uniforms: { home: { value: home }, view, width: { value: width }, ...more }, fragmentShader: fragment, vertexShader: "attribute vec3 a;attribute vec2 b;uniform float width;uniform vec3 home;uniform vec2 view;varying float s,k,c;" + bow + "void main(){s=position.x;k=b.x;c=b.y;vec4 p=projectionMatrix*modelViewMatrix*vec4(at(s),1.),q=projectionMatrix*modelViewMatrix*vec4(at(s+(s<.5?.02:-.02)),1.);vec2 d=(q.xy/q.w-p.xy/p.w)*view;d=length(d)>1e-4?normalize(d):vec2(1.,0.);p.xy+=vec2(-d.y,d.x)/view*position.y*width*p.w;gl_Position=p;}" });
     const o = new T.Mesh(q, m); o.frustumCulled = false; o.renderOrder = 2; g.add(o); return { o, a, b, u: m.uniforms }; };
@@ -38,7 +36,7 @@ export const globe = land => {
 
   let list = [], known = {}, seen = null, time = 0;
   const fill = () => {
-    const day = ksw.knock, most = Math.max(1, ...day.countries.map(c => c[2])); list = day.countries.filter(c => day.where[c[0]]).slice(0, MOST).map(([cc, name, many], i) => ({ i, cc, name, many, at: day.where[cc], p: on(...day.where[cc]), h: known[cc]?.h || 0, tall: many / most * TALL, k: 0.2 + 0.75 * (Math.log(many + 1) / Math.log(most + 1)) ** 3 })); known = Object.fromEntries(list.map(c => [c.cc, c]));
+    const day = ksw.knock; list = drawn(day, MOST).map((c, i) => ({ ...c, i, p: on(...day.where[c.cc]), h: known[c.cc]?.h || 0, tall: c.share * TALL })); known = Object.fromEntries(list.map(c => [c.cc, c]));
     for (let i = 0; i < MOST; i++) { const c = list[i]; if (c) lines.a.setXYZ(i, c.p.x, c.p.y, c.p.z); lines.b.setXY(i, c && !ksw.playing ? c.k : 0, i); } lines.a.needsUpdate = lines.b.needsUpdate = true; bars.count = list.length;
     // What came in since the last time flies in, one by one. On the first read nothing is new.
     const all = day.events; if (seen !== null && !ksw.playing && !still) queue.push(...all.filter(e => e.t > seen).slice(-24).map((e, i, a) => [time + 600 + i * Math.min(4000, 48000 / a.length), e.cc])); seen = all.at(-1)?.t ?? seen; poke();
@@ -63,8 +61,8 @@ export const globe = land => {
     // Two views: the lines, and from the next part on the bars.
     const want = part.getBoundingClientRect().top < H * (wide ? 0.55 : 0.5) ? 1 : 0; if (want !== m1) { m1 = want; m0 = m; mt = now; } m = still ? m1 : mix(m0, m1, smooth(0, 480, now - mt)); if (m !== m1) moves = true;
     turnTo(now); const t = smooth(0, tween.ms, now - tween.start); now3.yaw = mix(tween.from[0], tween.to[0], t); now3.pitch = mix(tween.from[1], tween.to[1], t); if (t < 1) moves = true;
-    slide = go(slide, 12 * clamp(-r.top / Math.max(1, r.height - H)), k); g.rotation.set(clamp(now3.pitch * rad + hand.y, -1.45, 1.45), (now3.yaw - slide + 6) * rad + hand.x, 0);
-    const dist = mix(5, wide ? 5.5 : 5, m), ratio = gl.getPixelRatio(); ball = R.h / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.sqrt(dist * dist - 1); frameBox(cam, eye.set(0, 0, dist), look.set(0, 0.02, 0), R, 1, 0); g.updateMatrixWorld(true);
+    slide = go(slide, 12 * clamp(-r.top / Math.max(1, r.height - H)), k); g.rotation.set(clamp(now3.pitch * rad + hand.y, -1.45, 1.45), (now3.yaw - slide) * rad + hand.x, 0);
+    const dist = mix(VIEW.far, wide ? VIEW.far + 0.5 : VIEW.far, m), ratio = gl.getPixelRatio(); ball = R.h / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.sqrt(dist * dist - 1); frameBox(cam, eye.set(0, 0, dist), look.set(0, VIEW.up, 0), R, 1, 0); g.updateMatrixWorld(true);
     // Where the orange of the page ends, in pixels from the lower left.
     const e = top.getBoundingClientRect(), em = parseFloat(getComputedStyle(root).fontSize); rim.uniforms.cut.value.set((H - e.bottom) * ratio, clamp(e.width * 0.07, 2.6 * em, 11 * em) / e.width);
     ground.uniforms.px.value = ratio * R.h * 1.866; ground.uniforms.low.value = m; view.value.set(W, H);
@@ -73,7 +71,7 @@ export const globe = land => {
     if (ksw.playing) { const all = ksw.knock.events; let few = 0; while (next < all.length && all[next].t <= ksw.at) { if (few++ < 3) fire(all[next].cc, now); else if (known[all[next].cc]) lines.b.setX(known[all[next].cc].i, known[all[next].cc].k); next++; } moves = true; }
     while (queue.length && queue[0][0] <= now) fire(queue.shift()[1], now); if (queue.length) moves = true;
     hits.u.t.value = now; const fly = now - lands < FLY * 1.2; if (fly) moves = true; hits.o.visible = fly && m < 0.5; thump = 0; if (!still) for (let i = 0; i < POOL; i++) { const q = now - hits.b.getX(i) - FLY * 0.74; if (q > 0 && q < 260) thump = Math.max(thump, Math.sin(q / 260 * Math.PI)); }
-    jar.scale.setScalar(0.125 * (1 + thump * 0.16)); jar.position.copy(home).multiplyScalar(1 + 0.4 * jar.scale.x);
+    jar.scale.setScalar(SIZE * (1 + thump * 0.16)); jar.position.copy(home).multiplyScalar(1 + 0.4 * jar.scale.x);
     tide = Math.max(0, tide - dt / 1300); if (tide > 0 && !still) moves = true; lines.u.glow.value = still ? 0 : smooth(0, 0.5, tide); lines.u.run.value += Math.min(80, Math.abs(scrollY - was)) * 0.0011 + (still ? 0 : dt * 0.00035 * tide); was = scrollY; lines.u.all.value = 1 - m; lines.o.visible = m < 0.99;
 
     /* What is under the mouse: the nearest foot or top of a bar on this side of the globe. */
