@@ -6,3 +6,4 @@
 @media(scripting:none){#said>div+div{margin-top:1.4rem}}
 @media(max-width:899px){.layers{display:flex;flex-direction:column}.layers>div:first-child{display:contents}.layers .pick{order:-3}.layers .box{order:-2;margin-block:0}.layers .pick+div{margin-top:0}}
 @media(min-width:900px){.layers{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:clamp(20px,3vw,56px)}.layers .box{height:min(80svh,60vw);min-height:460px;margin:-1.1rem -1.1rem -1.1rem 0}}
+[data-tag^=l-]{color:var(--w);padding-left:26px;margin-top:-.62em}[data-tag^=l-]::before{content:"";position:absolute;left:2px;top:.6em;width:18px;height:1px;background:var(--o)}#layers .box.over{cursor:pointer}

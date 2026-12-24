@@ -72,7 +72,7 @@ export function Hub({ slug, object, own, main, links = [], scene, script = "hub-
 
         {point && <section className="k" id="learned"><div className="copy sec stack"><h2>What I learned.</h2><p className="point">{point}</p>{rest && <p>{rest}</p>}{others.map(t => <p key={t}>{t}</p>)}</div></section>}
 
-        <section className="k" id="now"><div className="copy sec pair"><h2>Where it's at.</h2><div className="stack"><p className="status"><b>{p.status}</b></p><p>{p.now}</p>{links.map(([words, href]) => <p key={href}><A className="go" href={href}>{words}</A></p>)}</div></div></section>
+        <section className="k" id="now"><div className="copy sec pair"><h2>Where it's at.</h2><div className="stack"><p>{p.now}</p>{links.map(([words, href]) => <p key={href}><A className="go" href={href}>{words}</A></p>)}</div></div></section>
 
         {stops.length > 0 && <section className="k" id="stops"><div className="copy sec pair"><h2>What it stops.</h2><div className="stack"><ul className="tags">{stops.map(t => <li key={t.id}><a href={`/matrix/#${t.id}`}><span>{t.id}</span>{names[t.id].name}</a></li>)}</ul>
             <p>Every tag opens on <a href="/matrix/">my ATT&amp;CK matrix</a>, with the control that does it.</p></div></div></section>}
