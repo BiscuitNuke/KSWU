@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T13:53:51.338Z",
+  "updatedAt": "2026-12-23T14:59:31.205Z",
   "items": [
+    {
+      "repository": "BiscuitNuke/KSWU",
+      "sha": "f11b4f8215130d7f971f019497236a826b0f609c",
+      "title": "Keep redirects on the public address",
+      "url": "https://github.com/BiscuitNuke/KSWU/commit/f11b4f8215130d7f971f019497236a826b0f609c",
+      "date": "2026-12-23T14:56:01Z"
+    },
     {
       "repository": "BiscuitNuke/KSWU",
       "sha": "2940372b51613ed88d9749133e800c639563cab4",
@@ -29,13 +36,6 @@
       "title": "Project pages: diagrams spread between sections, zone diagrams, missed What broke updates, Raskal facts",
       "url": "https://github.com/BiscuitNuke/KSWU/commit/83f6bccb5f9fd81c8ed550735e5fff7b6169d3cd",
       "date": "2026-12-21T21:59:56Z"
-    },
-    {
-      "repository": "BiscuitNuke/KSWU",
-      "sha": "39dcfecfc66883ad4c12c2207db6b8667e01ce4e",
-      "title": "Attack map: fix feed timestamp filter that dropped every event; breathing origin markers, origin ripples, hit bursts, fast catch-up on load",
-      "url": "https://github.com/BiscuitNuke/KSWU/commit/39dcfecfc66883ad4c12c2207db6b8667e01ce4e",
-      "date": "2026-12-21T21:56:19Z"
     }
   ]
 }
