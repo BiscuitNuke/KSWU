@@ -8,18 +8,18 @@ const data = JSON.parse($("#data").textContent), ksw = window.ksw, DIM = 0.2;
 // The feed says which servers run. That the fourth one is parked is the plan, so it is dark until the feed says something else.
 const look = i => { const list = listed(ksw.live); return list ? { on: "dell", off: "parked", parked: "parked" }[list[i]] || "unsure" : i === 3 ? "parked" : "unsure"; };
 const { s, g, frame, coat, units, mid, leads, ENDS, spin, rails } = makeRack(data.units, look), LOW = TOP - 48 * U;
-coat.color.set("#6b6a6d"); s.hemi.groundColor.set("#4a4038"); s.hemi.intensity = 1.45; s.sun.intensity = 2.6; s.sun.color.set("#ffffff"); s.environmentIntensity = 1.35;
-// A little orange along the edges. More than this shines through the cabinet, and then it looks open at the back.
-for (const [x, y, z, k] of [[-7, 2, -4, 0.3], [6, -1, -6, 0.3]]) { const l = new T.DirectionalLight("#ffa238", k); l.position.set(x, y, z); s.add(l); }
+coat.color.set("#6b6a6d"); s.hemi.groundColor.set("#3a3a3e"); s.hemi.intensity = 1.45; s.sun.intensity = 2.6; s.sun.color.set("#ffffff"); s.environmentIntensity = 1.35;
+// Black steel: a cool light on the side that you see, and a little orange from behind on the left, so that only an edge is warm.
+for (const [x, y, z, k, c] of [[-7, 2, -4, 0.35, "#ffa238"], [6, 2, -3, 0.35, "#dfe6f2"]]) { const l = new T.DirectionalLight(c, k); l.position.set(x, y, z); s.add(l); }
 // The screws. They stay in the ears, so they come along.
 const bolts = units.flatMap(u => holes(u.h).flatMap(y => [-1, 1].map(k => ({ u, k, y })))), heads = new T.InstancedMesh(screw(false), new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.36 }), bolts.length), step = new T.Group(); heads.frustumCulled = false; g.add(heads);
 
 /* How bright each slot is. The units share their materials, so the light can't be in those. It is a list that every material reads: where a thing is in height says which slot it belongs to.
-   The cabinet goes over all slots, so it has a number of its own, and it fades out toward the floor where the picture ends. */
+   The cabinet goes over all slots, so it has a number of its own, and it fades out toward the floor where the picture ends. It stays a little brighter than the units, or nobody sees that they are in a rack. */
 const slots = { value: new Float32Array(50).fill(1) }, shell = { value: new T.Vector3(1, -9, -8) };
-const tell = (m, own) => { const was = m.onBeforeCompile, light = own ? "lit.x*smoothstep(lit.y,lit.z,vTall)" : `lit[int(clamp((${TOP.toFixed(2)}-vTall)/${U}+.02,0.,48.))]`; m.onBeforeCompile = (q, r) => { was?.call(m, q, r); q.uniforms.lit = own ? shell : slots;
+const tell = (m, own) => { const was = m.onBeforeCompile, light = own ? "vec2(lit.x,smoothstep(lit.y,lit.z,vTall))" : `vec2(lit[int(clamp((${TOP.toFixed(2)}-vTall)/${U}+.02,0.,48.))],1.)`; m.onBeforeCompile = (q, r) => { was?.call(m, q, r); q.uniforms.lit = own ? shell : slots;
     q.vertexShader = q.vertexShader.replace("#include <common>", "varying float vTall;\n#include <common>").replace("#include <project_vertex>", "#include <project_vertex>\nvec4 tall=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ntall=instanceMatrix*tall;\n#endif\nvTall=(modelMatrix*tall).y;");
-    q.fragmentShader = q.fragmentShader.replace("#include <common>", `varying float vTall;uniform ${own ? "vec3 lit" : "float lit[50]"};\n#include <common>`).replace("#include <colorspace_fragment>", `#include <colorspace_fragment>\ngl_FragColor.rgb*=${light};`); };
+    q.fragmentShader = q.fragmentShader.replace("#include <common>", `varying float vTall;uniform ${own ? "vec3 lit" : "float lit[50]"};\n#include <common>`).replace("#include <colorspace_fragment>", `#include <colorspace_fragment>\nvec2 on=${light};gl_FragColor*=vec4(vec3(on.x*on.y),on.y*min(1.,on.x*${(1 / DIM).toFixed(1)}));`); };
   m.customProgramCacheKey = () => own + was?.toString().length + "lit"; m.needsUpdate = true; return m; };
 const seen = new Map(), swap = own => o => { if (!o.material) return; const one = m => { const key = m.uuid + own; if (!seen.has(key)) seen.set(key, m.userData.lit ? m : (own || m.userData.shared ? tell(m.clone(), own) : tell(m, own))); const n = seen.get(key); n.userData.lit = true; return n; }; o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); };
 const wear = () => { frame.traverse(swap(true)); units.forEach(u => u.a.traverse(swap(false))); [heads].forEach(swap(false)); if (!leads.m.userData.lit) { tell(leads.m, false); leads.m.userData.lit = true; } poke(); };
@@ -73,7 +73,7 @@ const floors = (() => {
   ksw.floors = () => ({ layer, units: units.map((u, i) => ({ n: u.n, kind: u.kind, out: state[i].out, lit: state[i].lit, open: !!u.guts?.visible })), at: n => { const u = units.find(u => u.n === n); tip.set(0, u.y, u.pull + 0.06).project(cam); return [(tip.x + 1) / 2 * W, (1 - tip.y) / 2 * H]; } });
   return { s, cam, draw(t, r, R) {
     now = t; s.environmentRotation.y = 0; for (const q of state) { const k = still ? 1 : clamp((now - q.since) / GO), e = smooth(0, 1, k); q.out = mix(q.from[0], q.to[0], e); q.lit = mix(q.from[1], q.to[1], e); if (k < 1) poke(); }
-    pose((u, i) => state[i].out, (u, i) => state[i].lit * smooth(34, 27, u.n), DIM * 1.6, low - 0.08); around(from, at, -0.5 + turn(now, r), 0.33, 11);
+    pose((u, i) => state[i].out, (u, i) => state[i].lit * smooth(34, 27, u.n), DIM * 1.9, low - 0.08); around(from, at, -0.5 + turn(now, r), 0.33, 11);
     const roomy = W >= 900, inset = { x: R.x + R.w * (roomy ? 0.03 : 0.05), y: R.y + R.h * 0.03, w: R.w * (roomy ? 0.68 : 0.9), h: R.h * 0.94 }; fit(cam, from, at, points, inset, 0);
     // The labels, from the top down. If two units are closer than two lines of text, the lower label moves down a little, so they never touch.
     let last = -1e9; for (const k in layers) for (const n of layers[k]) { const name = `l-${k}-${n}`, tag = tags[name]; if (!tag) continue; if (k !== layer || !roomy) { pin(name, tip, cam, R, false); continue; }
