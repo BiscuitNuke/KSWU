@@ -148,7 +148,7 @@ const scene = { s, cam, draw(now, r, R) {
   const want = mix(-0.105, 0.105, clamp((H - r.top) / (r.height + H))); if (turn === undefined || still) turn = want; turn += (want - turn) * (1 - Math.exp(-dt / 170)); if (Math.abs(want - turn) > 0.0004) poke(); else turn = want; all.rotation.y = turn;
   const k = smooth(0, 0.7, p); seen.forEach((q, i) => q.lerpVectors(points[i], WIDE[i], k)); look.set(0, mix(0, 0.45, k), 0); from.set(0, look.y + Math.sin(0.2) * 7, Math.cos(0.2) * 7);
   // On a wide screen the button is under the pot. On a phone it is to the left of it, so the pot can be as high as the box.
-  const big = W >= 900, left = big ? 0.035 : 0.36, top = big ? 0.06 : 0.09, foot = big ? bar.offsetHeight + 40 : 10; fit(cam, from, look, seen, { x: R.x + R.w * left, y: R.y + R.h * top, w: R.w * (1 - left - (big ? 0.025 : 0.03)), h: R.h * (1 - top) - foot }, 0);
+  const big = W >= 900, left = big ? 0.035 : Math.max(0.36, 150 / R.w), top = big ? 0.06 : 0.09, foot = big ? bar.offsetHeight + 40 : R.h * 0.06 + 6; fit(cam, from, look, seen, { x: R.x + R.w * left, y: R.y + R.h * top, w: R.w * (1 - left - (big ? 0.025 : 0.03)), h: R.h * (1 - top) - foot }, 0);
 } };
 // What the test reads.
 ksw.pot = () => { const xy = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; }; return { open, p, on, pot: xy(v3(0, -0.05, 0)), at: things.map(q => xy(new T.Vector3().setFromMatrixPosition(q.g.matrixWorld))) }; };

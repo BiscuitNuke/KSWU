@@ -47,6 +47,9 @@ next.addEventListener("click", () => { if (at === stops.length - 1) { turn(); go
 next.hidden = false; line.dataset.at = 0; show(data.saved, "gone", saved.age); slip();
 Object.assign(ksw.cmds, { attacks: () => { $("#day").scrollIntoView(); say(`${n(day.attacks)} attacks in 24 hours. ${$("#age").textContent}`); } });
 
+// With the 3D, the pot on a phone stands beside its button. The picture waits in the same place, so nothing jumps.
+if (ksw.wanted) $("#top .box").classList.add("beside");
+
 /* ── A phone gets the long lists folded, like the rest of what I did. Without scripts they are open. ── */
 if (matchMedia("(max-width:599px)").matches) for (const [what, words] of [["#what .story p:nth-of-type(n+3):not(.tools)", "The rest of it"], ["#fits .fig", "Who can talk to whom"], ["#stops .tags", `All ${$$("#stops .tags li").length} techniques`]]) {
   const all = $$(what), d = document.createElement("details"), t = document.createElement("summary"); d.className = "others"; t.textContent = words; d.append(t); all[0].before(d); d.append(...all);

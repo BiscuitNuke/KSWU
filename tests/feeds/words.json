@@ -30,7 +30,7 @@
     "no-monitoring": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^My monitoring doesn't answer right now, so I can't say which ones are on\\.$", "asleep|parked|down|awake"]]
   },
   "/projects/honeypot/": {
-    "loud": [[".count", "^23,676 ?attacks in the last 24 hours$"], ["#tale", "^\\d+ [AP]M\\. Something found my honeypot\\.$"], ["#tale-more", "^It hammered my fake remote desktop for about nine hours\\.$"], ["#age", "^5 min late\\. Read 3 minutes ago\\.$"], ["#hourout", "^About \\d+ [AP]M: 4,121 attacks"], ["#slip-h", "A real one$"]],
+    "loud": [[".count", "^23,676 ?attacks in the last 24 hours$"], ["#tale", "^\\d+ [AP]M\\. Something found my honeypot\\.$"], ["#tale-more", "^It hammered my fake remote desktop for about nine hours\\.$"], ["#age", "^Country level, 5 min late\\. Read 3 minutes ago\\.$"], ["#hourout", "^About \\d+ [AP]M: 4,121 attacks"], ["#slip-h", "^A real one\\."]],
     "quiet": [[".count", "^312 ?attacks in the last 24 hours$"], ["#tale", "^Quiet one\\. Only 312 so far\\.$"], ["#tale-more", "^No loud scanner", "hammered|nine hours"], ["#hourout", "19 attacks"]],
     "stale": [[".count", "^23,676 ?attacks in 24 hours, as of 2 hours ago$"], ["#tale", "^The feed's asleep\\. This was the last good day\\.$"], ["#age", "Feed's stale. These are from 2 hours ago."], ["#day label", "", "last 24 hours"]],
     "empty": [["#tale", "^No feed right now\\. Here's what it looks like on a busy day\\.$"], [".count", "^22,245 ?attacks in 24 hours, saved Dec 22, 2026$", "last 24"], ["#age", "^A saved day, up to Dec 22, 2026, 10:54 AM\\.$"], ["#hourout", "3,661 attacks"], ["#day label", "", "last 24 hours"], ["#slip-h", "^What the logs keep$"]],

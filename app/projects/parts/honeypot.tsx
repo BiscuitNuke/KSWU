@@ -47,7 +47,7 @@ export function Follow() {
         <div className="line"><i className="track" aria-hidden="true" /><i className="track done" aria-hidden="true" /><span className="bug" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 9 3 6M6 13H2M7 17l-4 3M17 9l4-3M18 13h4M17 17l4 3M10 5 8 2M14 5l2-3" /><ellipse cx="12" cy="13" rx="6" ry="8" /></svg></span>
             <div className="stops" id="stops-pick" role="group" aria-label="The five stops of an attack">{steps.map((s, i) => <button key={s.id} type="button" data-step={s.id} aria-pressed={!i}><svg viewBox="0 0 48 48" aria-hidden="true">{s.draw}</svg><span>{s.name}</span></button>)}</div></div>
         <div className="told" aria-live="polite">{steps.map((s, i) => <div key={s.id} data-step={s.id} className={i ? "mute" : undefined}><h3>{s.name}</h3><p>{s.text}</p></div>)}</div>
-        <p className="acts"><button className="btn" id="next" type="button" hidden>Next</button></p>
+        <div className="acts"><button className="btn" id="next" type="button" hidden>Next</button></div>
         <div className="slip"><p id="slip-h">What the map gets</p><dl>{fields.map(([id, name, kept]) => <div key={id} className={open.has(id) ? "out" : undefined}><dt>{name}</dt><dd data-field={id} data-kept={kept}>{open.has(id) ? "goes out" : "stays here"}</dd></div>)}</dl></div>
     </div></Fig>;
 }

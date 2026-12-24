@@ -13,7 +13,7 @@ export default async (browser, { app }) => {
     if (await p.locator("#next").innerText() !== "Let another one in") bad("the button at the end is wrong"); await p.click("#next"); if (await told(p) !== "trap") bad("another one doesn't start at the trap");
     await p.focus("#stops-pick [data-step=trap]"); await p.keyboard.press("ArrowLeft"); if (await told(p) !== "map") bad("the arrow keys don't go round");
     // The bars: point at an hour, or go there with the keys.
-    const r = await p.locator("#chart").boundingBox(); await p.mouse.move(r.x + r.width * 2.5 / 24, r.y + 20); if (await p.locator("#hour").inputValue() !== "2") bad("pointing at a bar doesn't pick its hour"); await p.focus("#hour"); await p.keyboard.press("ArrowRight"); if (await p.locator(".bars .on").evaluate(e => [...e.parentNode.children].indexOf(e)) !== 3) bad("the arrow keys don't pick an hour");
+    await p.locator("#chart").scrollIntoViewIfNeeded(); await p.evaluate(() => document.querySelector("#chart").scrollIntoView({ block: "center", behavior: "instant" })); const r = await p.locator("#chart").boundingBox(); await p.mouse.move(r.x + r.width * 2.5 / 24, r.y + 20); if (await p.locator("#hour").inputValue() !== "2") bad("pointing at a bar doesn't pick its hour"); await p.focus("#hour"); await p.keyboard.press("ArrowRight"); if (await p.locator(".bars .on").evaluate(e => [...e.parentNode.children].indexOf(e)) !== 3) bad("the arrow keys don't pick an hour");
     if (await p.locator("#potbar").isVisible()) bad("the button for the 3D shows without the 3D"); problems.push(...faults); await c.close(); }
 
   // Without scripts all of it is there.
