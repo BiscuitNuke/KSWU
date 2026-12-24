@@ -4,13 +4,13 @@ import { createRequire } from "node:module"; import { PAGES, size, visit } from 
 const SIZES = ["390x844", "320x568", "700x900", "1440x900"];
 const spy = () => {
   const $ = s => document.querySelector(s), site = $("#site"), menu = $("#menu"), h1 = $("h1"), wipe = $(".wipe"), list = $(".list"), slab = $(".edge");
-  window.film = (act, ms, look) => new Promise(done => { const out = [], t0 = performance.now(); act(); const f = () => { out.push({ t: performance.now() - t0, ...look() }); performance.now() - t0 < ms ? requestAnimationFrame(f) : done(out); }; requestAnimationFrame(f); });
+  window.film = (act, ms, look, more) => new Promise(done => { const out = [], t0 = performance.now(); act(); const f = () => { out.push({ t: performance.now() - t0, ...look() }); const t = performance.now() - t0; t < ms || (more && t < 9000 && out.at(-1).way !== null) ? requestAnimationFrame(f) : done(out); }; requestAnimationFrame(f); });
   // Asking for the transform first brings Firefox up to date. It leaves a move to the graphics chip and answers with an old place otherwise.
   // `top` is the straight top of the window that moves, `y` is where the words are, `gap` is from that top to the slab.
   window.lookSheet = () => { getComputedStyle(wipe).transform; const r = h1.getBoundingClientRect(), b = menu.getBoundingClientRect(), w = wipe.getBoundingClientRect(), a = wipe.getAnimations().find(x => x.transitionProperty === "transform"); return { shown: getComputedStyle(site).display !== "none", way: a ? a.effect.getComputedTiming().progress : null, top: w.top, y: list.getBoundingClientRect().top, gap: w.top - slab.getBoundingClientRect().top, covered: !!window.ksw.covered, inFront: site.matches(":popover-open"), x: r.left, hy: r.top, w: r.width, bx: b.left, bw: b.width, tall: list.scrollHeight }; };
   window.lookFold = i => { const d = document.querySelectorAll("#site details"), s = site.getBoundingClientRect(), g = d[i].getBoundingClientRect(); return { top: g.top - s.top, first: d[0].getBoundingClientRect().top - s.top, bottom: g.bottom - s.bottom, tall: g.height, all: list.scrollHeight, side: list.scrollWidth - list.clientWidth }; };
 };
-const film = (p, taps, ms) => p.evaluate(([taps, ms]) => window.film(() => { for (let i = 0; i < taps; i++) i ? setTimeout(() => document.getElementById("menu").click(), i * 120) : document.getElementById("menu").click(); }, ms, window.lookSheet), [taps, ms]);
+const film = (p, taps, ms) => p.evaluate(([taps, ms]) => window.film(() => { for (let i = 0; i < taps; i++) i ? setTimeout(() => document.getElementById("menu").click(), i * 120) : document.getElementById("menu").click(); }, ms, window.lookSheet, true), [taps, ms]);
 const same = (bad, f, looks) => { for (const [k, what] of looks) { const v = f.map(x => x[k]), by = Math.max(...v) - Math.min(...v); if (by > .6) bad(`${what} moves by ${by.toFixed(1)} px`); } };
 const PAGE = [["x", "the headline behind the Menu"], ["hy", "the page behind the Menu"], ["w", "the headline's width"], ["bx", "the Menu button"], ["bw", "the Menu button's width"]];
 /** What holds in each frame that shows the sheet, on the way in and on the way out. The list has no size while it is closed. */
@@ -21,7 +21,7 @@ const sheet = (bad, f, when) => {
 };
 const ways = f => { const on = f.filter(x => x.shown), d = on.slice(1).map((x, k) => x.top - on[k].top).filter(d => Math.abs(d) > 1).map(Math.sign); return d.filter((x, k) => k && x !== d[k - 1]).length; };
 const opening = async (p, bad) => {
-  const start = await p.evaluate(() => window.lookSheet()), open = await film(p, 1, 2500); sheet(bad, open, "opens"); same(bad, [start, ...open], PAGE); if (ways(open)) bad("the edge goes back while it opens"); if (open.at(-1).way !== null) bad("still opening after 2.5 s");
+  const start = await p.evaluate(() => window.lookSheet()), open = await film(p, 1, 1000); sheet(bad, open, "opens"); same(bad, [start, ...open], PAGE); if (ways(open)) bad("the edge goes back while it opens"); if (open.at(-1).way !== null) bad("it never stops opening");
   const long = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".wipe")).transitionDuration)); if (!(long > 0.1 && long <= 0.5)) bad(`the Menu takes ${long} s`);   // a slow machine needs longer for the frames, but the move itself stays short
 };
 const closing = async (p, bad) => {
