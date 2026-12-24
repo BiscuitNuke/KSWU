@@ -68,7 +68,7 @@ export default function Home() {
             <section className="k" id="n1"><div className="copy" id="lab">
                 <div className="intro" data-step=""><div className="stack"><h2><span className="nb">Here's mine,</span> <span className="nb">taken apart.</span></h2>
                     <p>N1 is my homelab, a 48U rack in my basement, and the house runs on it. Every Ethernet run lands here. Built, racked, and wired by me. <Hint>Click or tap a piece to pull it out, then drag to turn it.</Hint></p>
-                    <div className="acts" id="pulls" hidden><button className="btn two" type="button">Pull one out</button><button className="btn two" type="button" hidden>Next</button></div><p id="pulled" role="status" /></div></div>
+                    <div className="acts" id="pulls" data-late="" hidden><button className="btn two" type="button">Pull one out</button><button className="btn two" type="button" hidden>Next</button></div><p id="pulled" role="status" /></div></div>
                 <div className="steps">
                     <Step title="Everything comes in here"><p>The <Pull slot={4}>UDM Pro Max</Pull> is the edge. Every zone has its own rules, and the honeypot gets one with no route home.</p></Step>
                     <Step title="One switch in the middle"><p>A <Pull slot={10}>Juniper EX4400</Pull> is the core. It also runs 10G fiber up to Raskal, the little box this site lives on.</p></Step>
@@ -95,7 +95,7 @@ export default function Home() {
 
         <section className="o" id="n2" aria-labelledby="n-h"><div className="copy sec split">
             <div className="stack"><h2 id="n-h">This page came out of this box.</h2><p>N2 sits under my monitor. One MS-01 runs every Raskal VM: the gateway, Authentik, GitLab, the game server, and the Docker host this site is on. One passwordless login, a YubiKey, sits in front of the private stuff. <Hint>There are seven things hidden under it. One of them purrs.</Hint></p><a className="go" href="/writeups/one-login/">{builds.find(b => b.slug === "raskal")!.proof}</a>
-                <div className="acts" id="matctl" hidden><button className="btn" id="matbtn" type="button" aria-pressed="false">Look under it</button></div><p id="matsay" role="status" /></div>
+                <div className="acts" id="matctl" data-late="" hidden><button className="btn" id="matbtn" type="button" aria-pressed="false">Look under it</button></div><p id="matsay" role="status" /></div>
             <div className="box"><Pic name="home/still-n2" alt="N2, the small server that this site runs on." phone={900} /><div id="eggs" hidden /></div></div></section>
 
         <section className="k" id="work" aria-labelledby="w-h"><div className="copy sec"><h2 id="w-h">Stuff I've built.</h2><p className="why">Some for school, most because I wanted it to exist. <Hint mouse>Point at one and see. The cat does tricks.</Hint></p>
@@ -132,7 +132,7 @@ const sketch = (label: string) => <svg viewBox="0 0 64 64" aria-hidden="true">{d
 function Contact() {
     return <footer className="o" id="contact" data-side="back"><div className="copy">
         <h2 className="swap"><span className="b">Got a system I should build?</span><span className="f" aria-hidden="true">Or break, I do that second.</span></h2>
-        <div id="cardctl" className="acts" hidden><button className="btn" id="flip" type="button">Flip it</button><button className="btn two" id="near" type="button" aria-pressed="false">Look closer</button></div>
+        <div id="cardctl" className="acts" data-late="" hidden><button className="btn" id="flip" type="button">Flip it</button><button className="btn two" id="near" type="button" aria-pressed="false">Look closer</button></div>
         <div className="box"><Pic name="gear/card" alt="My circuit board business card: K2KSW in gold on black, with a QR code to ksw.dev." /><button id="spin" type="button" aria-label="Flip my business card. One side has my callsign, K2KSW, and a QR code. The other has my name and a drawing of my network." /></div>
         <p className="say swap"><span className="b">Or break, I do that second.</span><span className="f" aria-hidden="true">Got a system I should build?</span></p>
         <Foot /></div></footer>;

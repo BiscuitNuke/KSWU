@@ -118,7 +118,13 @@ rope(() => [at("pi", hx(2.02), 0.165, PI - 0.085), at("pi", hx(2.16), 0.165, PI 
 
 /* ── A plane comes over ─────────────────────────────────── */
 
-const jet = new T.Group(); { const m = plane(); jet.add(m); m.rotation.y = -P / 2; s.add(jet); jet.scale.setScalar(1.25); }
+// It flies laps over the sign, seen a little from above: to the left in front, back to the right behind it. The nose points where it goes, and it leans into the turns.
+// With less motion it hangs where the lap starts. `sky` is tipped toward us, `jet` goes around in it, and `lean` rolls.
+const LAP = { ms: 15000, from: 0.95, wide: 1.25 }, sky = new T.Group(), jet = new T.Group(), lean = plane(); let flown = 0; s.add(sky); sky.add(jet); { const m = new T.Group(); m.rotation.y = -P / 2; m.add(lean); const roll = new T.Group(); roll.add(m); jet.add(roll); jet.roll = roll; } sky.rotation.x = 0.32;
+const fly = (y, deep, gone) => {   // a phone has less room above the sign, so the lap is flatter there
+  const a = LAP.from + flown / LAP.ms * P * 2, c = Math.cos(a), d = Math.sin(a), wide = LAP.wide, dx = -wide * d, dz = deep * c;
+  jet.position.set(wide * c, Math.sin(a * 3) * 0.03, deep * d); jet.rotation.y = Math.atan2(dz, -dx); jet.roll.rotation.set(-0.12 - 0.24 * Math.min(2, wide * deep / Math.hypot(dx, dz) ** 3), 0, 0.04 + Math.sin(a * 2) * 0.05); sky.position.set(-0.4 - gone * 1.4, y + gone * 0.3, -gone * 6);
+};
 
 /* ── How it stands, turns and comes apart ───────────────── */
 
@@ -129,7 +135,7 @@ const ease = (now, k, to, ms) => { if (k.to !== to) { k.from = k.v ?? to; k.to =
 const LIFT = 0.3; let tall, back = false, shown, drawn = "", since = -1e9, turned = 0, last = 0, pose = -1, sway, then = 0;
 const touch = e => { eye.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(eye, cam); const hit = ray.intersectObject(all, true)[0]; if (!hit) return; let o = hit.object; while (o.parent !== all && o.parent) o = o.parent; o === face || (o === leds && Math.cos(all.rotation.y) > 0) ? ksw.next() : ksw.apart(); };
 round.hidden = false; round.addEventListener("click", () => { back = !back; hand.home(); round.ariaPressed = back; round.textContent = back ? "Show the front" : "Turn it around"; poke(); }); addEventListener("ksw:sign", poke);
-ksw.wall = () => ({ apart: P1.v, back, yaw: all.rotation.y, lit: [...ink.getImageData(0, 0, WIDE, TALL).data].filter((v, i) => i % 4 < 3 && v > 60).length, sum: ink.getImageData(0, 0, WIDE, TALL).data.reduce((n, v, i) => i % 4 < 3 ? n + v : n, 0), calls: ropes.length });   // what the test reads
+ksw.wall = () => ({ flown, jet: jet.getWorldPosition(v3(0, 0, 0)).toArray(), apart: P1.v, back, yaw: all.rotation.y, lit: [...ink.getImageData(0, 0, WIDE, TALL).data].filter((v, i) => i % 4 < 3 && v > 60).length, sum: ink.getImageData(0, 0, WIDE, TALL).data.reduce((n, v, i) => i % 4 < 3 ? n + v : n, 0), calls: ropes.length });   // what the test reads
 // A new plane wipes in, column by column, as the real board does it.
 const page = now => {
   if (sign.draw !== shown) { const key = `${sign.dim}${sign.at}${!!sign.real}`; if (key !== drawn) { since = shown ? now : -1e9; drawn = key; } shown = sign.draw; turned = 0; last = now; }
@@ -143,7 +149,7 @@ const scene = { s, cam, draw(now, r, R) {
   if (p !== pose || roomy !== tall) { pose = p; tall = roomy; antenna.scale.y = roomy ? 1 : 0.68; outlet.position.y = roomy ? 0 : LIFT; for (const n of ["face", "leds", "pi", "hat", "power"]) { const l = layers[n]; l.position.copy(l.to).multiplyScalar(smooth(l.a, l.b, p)); if (n === "power") l.position.y += outlet.position.y; } ropes.forEach(f => f()); points.forEach((q, i) => q.lerpVectors((roomy ? shut : low1)[i], (roomy ? wide : low2)[i], p)); mask.uniforms.thick.value = mix(0.12, 1, smooth(0, 0.5, p)); }
   all.rotation.set(mix(0.2, 0.3, p) + hand.y, mix(-0.52, -0.86, p) - sway * 0.21 + turn + hand.x, 0, "XYZ");
   const low = bar.offsetHeight + (roomy ? parseFloat(getComputedStyle(bar).bottom) + 14 : 12), head = roomy ? R.h * 0.13 : R.h * 0.1; from.set(0, 0.1, 15); fit(cam, from, look, points, { x: R.x + R.w * 0.035, y: R.y + head, w: R.w * 0.93, h: R.h - head - low }, 0);
-  const gone = smooth(0, 0.7, p); jet.position.set(mix(-0.35, 1.5, sway) - gone * 1.4, (roomy ? mix(1.62, 1.86, sway) : mix(1.22, 1.4, sway)) + gone * 0.3, 0.35 - gone * 6); jet.scale.setScalar(Math.max(0.001, (roomy ? 1.25 : 1.05) * (1 - gone))); jet.rotation.set(0, 0, 0); jet.rotation.set(0.42, 0.42, 0.1, "XYZ"); jet.visible = gone < 0.98;
+  const gone = smooth(0, 0.7, p); if (!still) flown += dt; fly(roomy ? 1.72 : 1.2, roomy ? 1 : 0.5, gone); jet.scale.setScalar(Math.max(0.001, (roomy ? 1.4 : 1.1) * (1 - gone))); jet.visible = gone < 0.98;
   const read = roomy && R.w > 480 && p > 0.99 && turn % P < 0.001 && Math.abs(hand.x) + Math.abs(hand.y) < 0.4; for (const t of TAGS) { const on = read && t.when !== !back; t.post.visible = on; tip.copy(t.top); all.localToWorld(tip); pin("s-" + t.name, tip, cam, { left: R.x, right: R.x + R.w, top: R.y - 9, bottom: R.y + R.h }, on); }
 } };
 // A label stands at the end of a thin post on its part. Where: the part, x, where the post starts and ends, z. `when`: only in front (false hides it in front, true at the back), or on both sides.

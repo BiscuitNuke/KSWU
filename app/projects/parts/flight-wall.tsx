@@ -13,7 +13,7 @@ const tags: [string, string, string][] = [
 export function Sign() {
     return <><Pic name="hub/still-flight-wall" alt="A long, low LED sign in a dark frame. Its dots spell an example flight: a callsign, a route, a type, a height and a speed. A white antenna stands behind it, and a cable goes down to a power supply." phone={900} first />
         <div className="signbar" id="signbar" hidden><p id="signsay" aria-live="polite">Example flights</p>
-            <div><button className="btn" id="apart" type="button" aria-pressed="false">Take it apart</button><button className="btn two" id="round" type="button" aria-pressed="false" hidden>Turn it around</button></div></div>
+            <div><button className="btn" id="apart" type="button" aria-pressed="false">Take it apart</button><button className="btn two" id="round" data-late="" type="button" aria-pressed="false" hidden>Turn it around</button></div></div>
         {tags.map(([id, name, note]) => <span key={id} data-tag={`s-${id}`} aria-hidden="true">{name}<small>{note}</small></span>)}</>;
 }
 

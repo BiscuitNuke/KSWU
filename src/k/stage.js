@@ -159,10 +159,10 @@ function warm({ s, cam }, done) {
 function build(v) { if (v.ok || v.busy) return; v.busy = true; const sc = v.scene(), go = () => { v.ok = true; dirty = true; pace.rest(); }; pace.rest(); if (lazy) go(); else warm(sc, go); }
 function drip() { const v = views.find(v => !v.ok && !v.busy); if (!v || lazy) return; idle(() => { build(v); setTimeout(drip, 350); }); }
 // The address bar of a phone changes the height of the window many times in one swipe. A new canvas for each of them makes the scroll stutter and
-// starts the clock of the pacer again. So a phone gets one canvas for the window without the bar, and a new one only when the width changes.
+// starts the clock of the pacer again. So a phone gets one canvas as high as its screen, and a new one only when it is turned.
 function size() {
-  const w = document.documentElement.clientWidth; if (touch) { if (w === W && H > 1) return; canvas.style.height = ""; }
-  W = w; H = touch ? Math.max(innerHeight, canvas.offsetHeight) : innerHeight; wide = W >= 900; pace.fit(devicePixelRatio, W, H); pace.rest(); sharpen(); canvas.style.height = H + "px"; dirty = true; hooks.forEach(f => f.size?.());
+  const w = document.documentElement.clientWidth; if (touch) { if (w === W && H >= innerHeight) return; }
+  W = w; H = touch ? Math.max(innerHeight, W < innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)) : innerHeight; wide = W >= 900; pace.fit(devicePixelRatio, W, H); pace.rest(); sharpen(); canvas.style.height = H + "px"; dirty = true; hooks.forEach(f => f.size?.());
 }
 // Without a graphics chip the 3D stays at one pixel per pixel. With less motion a frame is drawn once and then stands, so it can always be sharp.
 function sharpen() { gl.setPixelRatio(still ? pace.top : lazy ? 1 : pace.ratio); gl.setSize(W, H, false); }
@@ -174,13 +174,13 @@ function timing(now) {
 // Shadows cost as much as the picture itself, and they only change when something that throws one moves. The camera doesn't count.
 // So this adds up where everything stands, and draws them again if the sum is another one. On a phone each third frame is enough.
 function shadows(v, s) {
-  const l = s.sun; if (!l?.castShadow) return; s.updateMatrixWorld(); s.matrixWorldAutoUpdate = l.shadow.autoUpdate = false; let sum = 0, k = 1;
-  const all = o => { if (!o.visible) return; const g = o.geometry; if (o.castShadow || o === l) for (const x of [o.id, ...o.matrixWorld.elements, g?.id, g?.attributes.position?.version, Math.min(g?.drawRange.count, 1e9), o.instanceMatrix?.version, o.count]) { k = k * 1.618 % 97 + 1; sum += (x || 0) * k; } o.children.forEach(all); }; all(s);
+  const l = s.sun; if (!l?.castShadow) return; s.updateMatrixWorld(); l.shadow.autoUpdate = false; let sum = 0, k = 1;
+  const all = o => { if (!o.visible) return; const g = o.geometry; if (o.castShadow || o === l) for (const x of [o.id, ...o.matrixWorld.elements, g?.id, g?.attributes.position?.version, g?.drawRange.count % 1e6, o.instanceMatrix?.version, o.count]) { k = k * 1.618 % 97 + 1; sum += (x || 0) * k; } o.children.forEach(all); }; all(s);
   if (sum === v.sum || touch && v.sum !== undefined && (v.wait = (v.wait + 1 || 1) % 3)) return; v.sum = sum; l.shadow.needsUpdate = true;
 }
 // "fps" in the command bar counts for six seconds, so somebody with a slow phone can read out what it does while they scroll.
 // It says the frames a second, then a normal frame and a slow one.
-(ksw.cmds ??= {}).fps = () => { let last; const out = $("#cliout"), all = [], end = performance.now() + 6000, step = t => { if (last) all.push(t - last | 0); last = t; if (t < end) return requestAnimationFrame(step); all.sort((a, b) => a - b); const n = all.length; out.textContent = `${n / 6 | 0} a second. ${all[n >> 1]}, ${all[n * .95 | 0]} ms. Sharpness ${pace.ratio}.`; }; out.textContent = "Scroll now, for six seconds."; out.hidden = false; requestAnimationFrame(step); };
+(ksw.cmds ??= {}).fps = () => { let last; const out = $("#cliout"), all = [], end = performance.now() + 6e3, step = t => { if (last) all.push(t - last | 0); last = t; if (t < end) return requestAnimationFrame(step); all.sort((a, b) => a - b); const n = all.length; out.textContent = `${n / 6 | 0} a second. ${all[n >> 1]}, ${all[n * .95 | 0]} ms, ${pace.ratio}x`; }; out.textContent = "Scroll for six seconds."; out.hidden = false; requestAnimationFrame(step); };
 const hush = v => { if (v.tag) for (const t in tags) if (t.startsWith(v.tag)) tags[t].style.opacity = 0; };
 function frame(now) {
   if (lost) return; requestAnimationFrame(frame); if (ksw.covered) { before = 0; dirty = true; return; } if (document.hidden || (lazy && !dirty && now > until)) { before = 0; return; } if (dirty && !still) until = now + (lazy ? 260 : 700); dirty = false; timing(now);

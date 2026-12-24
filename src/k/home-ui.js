@@ -12,7 +12,7 @@ const swap = (box, name) => { const img = box.querySelector("img"), phone = box.
 const still = (id, name) => { if (!box(id).classList.contains("live")) swap(box(id), name); };   // the 3D shows it already, so don't load a picture for nothing
 
 // With the 3D, the first view holds still a little longer, so there is time to see the screws come out. Known from the start, so nothing jumps when the 3D comes.
-if (ksw.wanted) $("#walk").classList.add("long");
+$("#walk").classList.toggle("long", ksw.wanted);
 
 /* ── The rack's own backdrop. On a phone the black climbs behind it, and without 3D the picture changes over. ── */
 {
@@ -25,7 +25,7 @@ if (ksw.wanted) $("#walk").classList.add("long");
       for (const e of words) { const q = e.getBoundingClientRect(), x = (q.right + 18 - f.left) / f.width, room = Math.max(0, 1 - (q.bottom + 16 - f.top) / f.height); if (rise > room) from = Math.max(from, (rise * x - room) / (rise - room)); }
       slab.style.setProperty("--rise", (rise * 100).toFixed(1) + "%"); slab.style.setProperty("--from", (from * 100).toFixed(1) + "%");
     }
-    swap(stand, (under ? way > 0.6 : edge < h * 0.55) ? "n1" : "top");
+    swap(stand, (under ? way > .6 : edge < h * .55) ? "n1" : "top");
   }));
 }
 
@@ -72,7 +72,7 @@ pick.addEventListener("click", e => { if (e.target.dataset.z) own(e.target.datas
 
 /* ── The desk PC. It sleeps when I do: from 11 PM to 7 AM it starts shut down. The switch also works without the 3D. ── */
 const power = $("#power"), flip = on => { ksw.on = on; power.textContent = on ? "Shut it down" : "Boot it"; still("#me", "desk" + (on ? "" : "-off")); tell("power", on); };
-flip(!night()); if (!ksw.on) put("#mesay", "Should be asleep."); power.hidden = false;
+flip(!night()); power.hidden = ksw.on || put("#mesay", "Should be asleep.");
 power.addEventListener("click", () => { flip(!ksw.on); put("#mesay", ""); if (ksw.on) tell("boot"); });
 
 /* ── Commands that only Home can answer ──────────────────── */
@@ -80,6 +80,6 @@ const to = (id, line) => { go(id); say(line); };
 Object.assign(ksw.cmds, {
   attacks: () => to("attack", `${n(ksw.day.attacks)} attacks in 24 hours. ${$("#a-age").textContent}`), verify: () => to("proof", data.verdict), card: () => { go("contact"); tell("flip"); },
   clover: () => { $("#work [href*=hambot]").scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); say("Clover runs the place."); },
-  mat: () => { to("n2", "there are 7 things on it."); tell("mat"); }, "8": () => { go("me"); tell("card8"); },
+  mat: () => { to("n2", "7 things are on it."); tell("mat"); }, "8": () => { go("me"); tell("card8"); },
   own: z => { if (!OWN.includes(z)) return say("own what? try: own honeypot"); to("zones", `you own: ${data.names[z]}. good luck.`); own(z); },
 });

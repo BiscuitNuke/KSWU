@@ -32,6 +32,9 @@ const first = scripts.filter(f => /ui\.js$/.test(f)), scene = scripts.filter(f =
 await build({ entryPoints: first, outdir: TMP, outbase: SRC, bundle: true, format: "esm", minify: true, target: "es2022", legalComments: "none", logLevel: "warning" });
 await build({ entryPoints: scene, outdir: TMP, outbase: SRC, bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", legalComments: "none", chunkNames: "part-[hash]", logLevel: "warning", plugins: [lean] });
 await build({ entryPoints: files(SRC).filter(f => f.endsWith(".css") && ships(f)), outdir: TMP, outbase: SRC, bundle: true, minify: true, external: ["*.woff2", "*.webp"], target: ["chrome120", "safari17", "firefox128"], logLevel: "warning" });
+// "svh" should stay the same while the address bar of a phone comes and goes. In some browsers it doesn't, and then the whole page jumps.
+// So each svh becomes a part of --s. ui.js holds --s still on a phone, and without a script it is the browser's own svh.
+for (const f of files(TMP).filter(f => f.endsWith(".css"))) writeFileSync(f, readFileSync(f, "utf8").replace(/(\d*\.?\d+)svh\b/g, "calc(var(--s,1svh)*$1)"));
 // A second pass over each script. It takes out 4% more, mostly in the 3D library.
 await swc.loadBindings();
 for (const f of files(TMP).filter(f => f.endsWith(".js"))) writeFileSync(f, (await swc.minify(readFileSync(f, "utf8"), { module: true, ecma: 2022, compress: { module: true, toplevel: true, ecma: 2022, passes: 3 }, mangle: { toplevel: true } })).code);

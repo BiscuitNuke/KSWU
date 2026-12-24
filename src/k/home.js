@@ -135,7 +135,7 @@ const rack = (() => {
 /* ── Attack skyline: every slab is 100 attacks ───────────── */
 
 const key = $("#a-key"), plainKey = key.textContent, legend = () => { const k = each(ksw.day.hours); key.textContent = `Each little server is ${k === 1 ? "one attack" : k.toLocaleString("en-US") + " attacks"}. Black ones hit remote desktop, file shares and databases, white ones hit everything else.`; };
-legend(); addEventListener("ksw:day", legend); $("#world").addEventListener("webglcontextlost", () => { removeEventListener("ksw:day", legend); key.textContent = plainKey; });   // the plain bars are back
+key.dataset.done = ""; legend(); addEventListener("ksw:day", legend); $("#world").addEventListener("webglcontextlost", () => { removeEventListener("ksw:day", legend); key.textContent = plainKey; });   // the plain bars are back
 const city = once(() => {
   const s = world(true), g = new T.Group(); s.add(g); s.fog = new T.Fog(ORANGE, 17, 38); s.environmentIntensity = 0.9;
   s.sun.position.set(-7, 9, 7.5); s.sun.intensity = 2.5; shade(s, 11, 0, 0.62); s.sun.shadow.camera.far = 40;

@@ -21,7 +21,9 @@ ul,ol{margin:0;padding:0;list-style:none}b,strong{font-weight:700}
 /* These fill a block or sit on an edge, so their ring goes inside, in their own color. */
 :is(.skip,.row,.next,.cp,.cmd code,#menu,#site a):focus-visible{outline-color:currentColor;outline-offset:-6px}
 .skip{position:fixed;left:12px;top:-80px;z-index:9;background:var(--w);color:var(--k);padding:12px 18px;font-weight:700}.skip:focus{top:12px}
-[hidden]{display:none!important}.nb{white-space:nowrap}/* Controls that need scripts stay out of the way until the script is here. */
+/* What only the 3D can do (.tip and data-late) is hidden until it is there. If it is on its way, the place is kept, or the page below would jump when it comes. */
+[hidden]:not([data-soon] :is(.tip,[data-late])){display:none!important}[data-soon] :is(.tip,[data-late])[hidden]{visibility:hidden}:where([data-soon] span.tip){display:inline}:where([data-soon] p[data-late]){display:block}
+.nb{white-space:nowrap}/* Controls that need scripts stay out of the way until the script is here. */
 html:not([data-js]) :is(#cli label,#cli input,.dial label,input[type=range]){display:none}
 /* The 3D sits on top of the page and only ever paints inside a .box, so it can't cover words. */
 /* Chrome would take the canvas as the place to come back to, and it is always at the top. */#world{position:absolute;left:0;top:0;width:100%;height:100lvh;z-index:2;pointer-events:none;overflow-anchor:none}
@@ -75,7 +77,7 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--o)}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:38px;margin-top:-16px;background:var(--w);border:0;clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}input[type=range]::-moz-range-thumb{width:26px;height:38px;border:0;border-radius:0;background:linear-gradient(101.6deg,transparent 7.6px,var(--w) 7.7px 25.4px,transparent 25.5px)}/* The slant is painted here, as Firefox doesn't cut the handle. */
 /* The walk. The picture stays put and the words go by. */
 .walk h2{font-size:clamp(2.1rem,1.1rem + 2.7vw,3.8rem)}.walk .steps>div{display:flex;align-items:center}
-.walk{--pic:46svh;overflow:clip}@media(max-height:700px){.walk{--pic:40svh}}
+/* On a low window the picture takes less. No media query, as the address bar of a phone would switch it on and off. */.walk{--pic:clamp(40svh,100svh - 378px,46svh);overflow:clip}
 .walk .box{position:sticky;top:0;z-index:1;background:var(--k)}html:not([data-js]) .walk .box{position:relative}
 @media(max-width:899px){
  .walk>.copy{padding-top:56px}.walk .box{height:var(--pic);margin:20px calc(var(--pad)*-1) 0}

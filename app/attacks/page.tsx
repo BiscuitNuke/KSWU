@@ -37,7 +37,7 @@ export default function Attacks() {
                     <p>Each line runs from a country that knocked to my honeypot in Rochester. <Hint>Grab the globe.</Hint></p>
                     <Facts facts={[{ value: n(saved.attacks), label: "attacks in 24 hours" }, { value: n(saved.sources), label: "sources" }, { value: n(saved.countries.length), label: "countries" }]} />
                     <p id="age" data-feed>{`A saved day, up to ${day.snapshot}.`}</p>
-                    <div className="acts" hidden><button className="btn" id="play" type="button">Play the day</button><output id="say" /></div></div>
+                    <div className="acts" data-late="" hidden><button className="btn" id="play" type="button">Play the day</button><output id="say" /></div></div>
             </div></header>
             <div className="box"><img src="/globe.svg" alt="A globe with a line from each country that knocked to my honeypot in Rochester, New York." width="1000" height="1000" fetchPriority="low" /></div>
             <section className="k" id="from" aria-labelledby="f-h"><div className="steps"><div className="copy" data-step=""><div className="stack long"><h2 id="f-h">{from.title}</h2>
