@@ -1,8 +1,11 @@
 /* The list of projects. The rows are the shared ones, so only the filter and the end of a row are here. */
-#top .stack>p{max-width:46ch}
+/* The first word is long, and it has to fit on a phone in one piece. */
+#top h1{font-size:min(10.7vw,8rem)}#top .stack>p{max-width:46ch}#top .lead{padding-block:clamp(28px,4vw,64px) calc(var(--rise)*.75 + 1.4rem)}#work .sec{padding-top:clamp(24px,2.6vw,48px)}
 #work .why{margin-top:.8rem;max-width:none}.tip{font-weight:700;color:var(--w)}@media(hover:none){.tip.mouse{display:none}}
 .sift{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:1.6rem}.pick small{font:400 .875rem Mono,monospace;margin-left:.3em}#shown{font:400 .875rem/1.4 Mono,monospace;min-height:1.4em}
 .rows{margin-top:1.8rem}.rows .row:focus-visible{position:relative;z-index:1}
 /* The status leads. What kind of thing it is, and since when, comes after it. */
 #work .row div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .8em}#work .row .word{order:-1}#work .row i{margin:0}
 @media(min-width:900px){#work .row div{flex-direction:column;gap:.15em}}
+/* The last line of the list is as wide as the ones over it. */
+#work .more{margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}

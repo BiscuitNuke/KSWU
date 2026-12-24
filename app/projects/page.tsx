@@ -28,7 +28,7 @@ export default function Projects() {
                 {Object.entries(KINDS).map(([k, name]) => <button key={k} type="button" data-g={k} aria-pressed="false">{name} <small>{projects.filter(p => p.groups.includes(k as keyof typeof KINDS)).length}</small></button>)}
             </div><p id="shown" role="status" /></div>
             <ul className="rows">{projects.map(p => <li key={p.slug} data-g={p.groups.join(" ")}>
-                <Row href={`/projects/${p.slug}/`} name={p.name} object={p.slug} status={p.status} label={`${p.kind} · ${p.dates.replace(" — ", " to ")}`}>{p.hook}</Row></li>)}</ul>
+                <Row href={`/projects/${p.slug}/`} name={p.name} object={p.slug} status={p.status} label={`${p.kind}, ${p.dates.replace(" — ", " to ").replaceAll(" ", "\u00a0")}`}>{p.hook}</Row></li>)}</ul>
             <p className="more">The less serious stuff goes on <A href={profile.chipnuke}>Chipnuke</A>.</p>
         </div></section>
     </Page>;

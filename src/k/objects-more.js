@@ -40,7 +40,7 @@ function lock() {
   g.play = p => {
     for (const [o, to, i] of wheels) { const t = ease(phase(p, i * 0.05, 0.3 + i * 0.05)); o.rotation.x = -(to + TAU * (1 + i % 2)) * t; }
     const up = pop(phase(p, 0.45, 0.62)), turn = ease(phase(p, 0.55, 0.78)), off = pop(phase(p, 0.68, 1)); bow.position.set(-A, 0.1 * up, 0); bow.rotation.y = -0.95 * turn;
-    front.position.set(0.1 * off, -0.5 * off, 0.42 * off); front.rotation.x = -0.5 * off; g.scale.setScalar(mix(1, 0.8, smooth(0.45, 0.9, p))); g.position.y = 0.03 + 0.09 * smooth(0.6, 1, p);
+    front.position.set(0.1 * off, -0.45 * off, 0.4 * off); front.rotation.x = -0.5 * off; g.scale.setScalar(mix(1, 0.74, smooth(0.45, 0.85, p))); g.position.y = 0.03 + 0.12 * smooth(0.45, 0.85, p);
   }; g.play(0); return g;
 }
 
@@ -160,7 +160,7 @@ function phone() {
     const grow = [ease(phase(p, 0.1, 0.8)), ease(phase(p, 0, 0.75))]; if (p !== was) roads.forEach((r, i) => r.forEach(f => f(Math.max(0.0001, grow[i])))); was = p;
     // From the far end to the phone, and from the screen to the near end. In between it is in the phone, and nobody sees it.
     const t = (ms / 5200 + 0.8) % 1, i = t < 0.45 ? 0 : 1, q = i ? phase(t, 0.5, 1) : 1 - t / 0.45, k = phase(p, 0.7, 1) * smooth(0, 0.1, i ? q : q - 0.02) * (1 - smooth(0.88, 1, q)); ride.visible = k > 0.02; if (ride.visible) { spot(ways[i], Math.min(q, 0.999)); if (!i) to.negate(); side.crossVectors(up, to).normalize(); turn.makeBasis(side, up, to); ride.quaternion.setFromRotationMatrix(turn); ride.position.copy(at); ride.scale.setScalar(k * room(q)); car.roll(t * 60); }
-    g.scale.setScalar(mix(1, 0.74, smooth(0, 0.7, p))); g.position.y = 0.06 * smooth(0, 0.7, p);
+    g.scale.setScalar(mix(1, 0.74, smooth(0, 0.7, p))); g.position.set(-0.12 * smooth(0, 0.7, p), 0.06 * smooth(0, 0.7, p), 0);
   }; g.play(0); return g;
 }
 
