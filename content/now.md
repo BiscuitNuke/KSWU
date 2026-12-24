@@ -4,7 +4,7 @@ updated: 2026-12-24
 
 ## School
 
-Fall semester of the BS/MS in Cybersecurity at RIT. The plan is to finish the BS in May 2027 and the MS in December 2027. Co-op is lined up for Summer 2027.
+Fall semester of the BS/MS in Cybersecurity at RIT. The plan is to finish the BS in May 2027 and the MS in December 2027. I'm looking for a full-time job for Summer 2027.
 
 ## Work
 

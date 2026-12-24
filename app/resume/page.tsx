@@ -13,8 +13,8 @@ export const metadata = meta({ title: `Resume of ${profile.name}`, description: 
 const to = (dates: string) => dates.replace(" — ", " to "), short = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
 /** The projects that the resume describes come first. The others are one line each, as each project has a page of its own. */
 const rest = work.filter(p => !built.some(b => b.href === `/projects/${p.slug}/`));
-/** A plain list on purpose. The last three are still to come, and their words say so. */
-const path: [when: string, what: string][] = [["Apr 2023", "iVue"], ["Aug 2023", "Vital Air Services"], ["May 2024", "Security+"], ["2024", "HamLab"], ["2024", "IRSeC, 3rd place"], ["Jan 2026", "RIT NetComm"], ["2026", "Raskal"], ["May 2027", "B.S., expected"], ["Summer 2027", "Co-op, lined up"], ["Dec 2027", "M.S., expected"]];
+/** A plain list on purpose. The last two are still to come, and their words say so. */
+const path: [when: string, what: string][] = [["Apr 2023", "iVue"], ["Aug 2023", "Vital Air Services"], ["May 2024", "Security+"], ["2024", "HamLab"], ["2024", "IRSeC, 3rd place"], ["Jan 2026", "RIT NetComm"], ["2026", "Raskal"], ["May 2027", "B.S., expected"], ["Dec 2027", "M.S., expected"]];
 const sections: [string, string][] = [["School and certs", "#school"], ["Work experience", "#work"], ["Stuff I've built", "#built"], ["Technical skills", "#skills"], ["Leadership & activities", "#lead"], ["The path so far", "#path"]];
 
 /** Keeps a word with a dash in one piece, so that "Wi-Fi" never ends a line as "Wi-". */
@@ -29,7 +29,7 @@ export default function Resume() {
         <Ld data={{ "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE}/resume/#page`, url: `${SITE}/resume/`, name: `Resume of ${profile.name}`, isPartOf: { "@id": `${SITE}/#site` }, about: author }} />
         <Opening className="cv"><h1>{profile.name}</h1>
             <div className="top">
-                <div><p>{`${profile.location}. I'm a cybersecurity BS/MS student at RIT and a network tech on the NetComm team.`}</p>{" "}
+                <div><p>{`${profile.location}. U.S. citizen. I'm a cybersecurity BS/MS student at RIT and a network tech on the NetComm team.`}</p>{" "}
                     <p><strong>Looking for:</strong> an entry-level SOC analyst or security role. Part-time now, <span className="nb">full-time</span> in summer 2027 and after I finish my MS in December 2027.</p></div>
                 <div><ul className="reach"><li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>{[profile.linkedin, profile.github].map(u => <li key={u}><A href={u}>{short(u)}</A></li>)}<li className="paper-only">{short(SITE)}</li></ul>
                     <button className="btn" id="print" type="button" hidden>Print or save as PDF</button></div>

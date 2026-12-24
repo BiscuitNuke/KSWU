@@ -4,7 +4,7 @@
 export type Entry = { name: string; href?: string; dates: string; role?: string; note?: string; stack?: string; points: string[] };
 
 export const school = {
-    name: "Rochester Institute of Technology", degree: "B.S./M.S. in Cybersecurity", dates: "B.S. May 2027, M.S. December 2027, expected.",
+    name: "Rochester Institute of Technology", degree: "B.S./M.S. in Cybersecurity, GPA 3.53", dates: "B.S. May 2027, M.S. December 2027, expected.",
     coursework: "Coursework: cyber defense techniques, network security administration, reverse engineering, cyber policy and law.",
 };
 

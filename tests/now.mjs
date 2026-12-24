@@ -17,7 +17,7 @@ export default async browser => {
   same("60 days are fine", old("2026-12-21", on("2027-02-19T12:00:00Z")), false); same("61 days are old", old("2026-12-21", on("2027-02-20T12:00:00Z")), true);
 
   /* The page itself, on six days. */
-  const file = readFileSync("content/now.md", "utf8"), updated = file.match(/updated: (\S+)/)[1], mine = stops(file); if (mine.length !== 3) bad(`content/now.md names ${mine.length} of the three dates, so the track shows only those`);
+  const file = readFileSync("content/now.md", "utf8"), updated = file.match(/updated: (\S+)/)[1], mine = stops(file); if (mine.length < 2) bad(`content/now.md names ${mine.length} dates, and the track needs two`);
   for (const at of ["2026-12-24T17:00:00Z", "2027-05-01T04:30:00Z", "2027-07-15T17:00:00Z", "2027-12-31T17:00:00Z", "2028-06-01T17:00:00Z", "2031-01-01T17:00:00Z"]) {
     const { p, c, faults } = await visit(browser, "now/", { at, viewport: size("390x844") }), now = on(at); faults.forEach(bad);
     const s = await p.evaluate(() => ({ text: document.querySelector("main").innerText, title: document.querySelector("#plan-h")?.textContent, at: +document.querySelector("#plug")?.ariaValueNow - 1, first: JSON.parse(document.querySelector("#data").textContent).first, days: [...document.querySelectorAll(".stops i")].map(e => e.textContent), old: !document.querySelector("#old").hidden, today: document.querySelectorAll(".today").length, clocks: document.body.innerText.match(/in Rochester/gi)?.length }));
@@ -37,7 +37,7 @@ export default async browser => {
     await p.mouse.click(...mid(await jack(9))); await rest(); let l = await look(p); fits(what("a click on a port"), l, 9); if (l.on) bad(what("a stop is lit in September"));
     { const a = mid(await plug.boundingBox()), b = mid(await jack(2)); await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, a[1], { steps: 4 }); const lifted = await p.evaluate(() => document.querySelector("#plug .body").getBoundingClientRect().bottom - document.querySelector(".panel .hole").getBoundingClientRect().bottom); await p.mouse.move(b[0] + 3, b[1] - 60, { steps: 4 }); await p.mouse.up(); await rest(); fits(what("a pull"), await look(p), 2); if (!motion && lifted > -4) bad(what("the plug doesn't come out before it moves")); }
     { const a = mid(await plug.boundingBox()); await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(size(s).width + 400, a[1], { steps: 3 }); await p.mouse.up(); await rest(); fits(what("a pull off the page"), await look(p), 12); }
-    await p.locator(".stops button").nth(1).click(); await rest(); l = await look(p); fits(what("a stop"), l, 6); if (l.on !== 1) bad(what(`${l.on} stops are lit`)); faults.forEach(bad); await c.close();
+    await p.locator(".stops button").nth(1).click(); await rest(); l = await look(p); fits(what("a stop"), l, mine[1].from - Math.max(...mine.map(m => m.to)) + 12); if (l.on !== 1) bad(what(`${l.on} stops are lit`)); faults.forEach(bad); await c.close();
   }
   /* A finger: sideways moves the plug, up and down moves the page. */
   { const { p, c } = await visit(browser, "now/", { viewport: size("390x844"), hasTouch: true, isMobile: true, at: "2026-12-24T17:00:00Z" }), cdp = await c.newCDPSession(p); await p.locator(".board").scrollIntoViewIfNeeded(); await p.waitForTimeout(150);
