@@ -27,6 +27,11 @@ export default async (browser, { app }) => {
     for (const [n, l] of [[24, "storage"], [15, "compute"], [10, "core"]]) { const [x, y] = await p.evaluate(n => window.ksw.floors().at(n), n); await p.mouse.click(x, y); await p.waitForTimeout(400); if (await words(p) !== l) bad(`3D: a click on the unit at ${n} shows ${await words(p)}, not ${l}`); }
     if (!await p.locator("#layers .tip:visible").count()) bad("3D: no hint"); problems.push(...faults); await c.close(); }
 
+  // The labels: none touches another one or leaves its frame, and none has a maker's model number on it.
+  for (const s of ["900x600", "1024x768", "1280x800", "1920x1080", "2560x1440"]) { const { p, c } = await visit(browser, URL, { viewport: size(s) }); await show(p, "#layers"); for (const l in LAYERS) { await p.click(`#pick [data-layer=${l}]`); await p.waitForTimeout(500);
+    const tags = await p.evaluate(() => { const f = document.querySelector("#layers .fig").getBoundingClientRect(); return [...document.querySelectorAll("[data-tag^=l-]")].filter(t => t.style.opacity === "1").map(t => { const q = t.getBoundingClientRect(); return { t: t.textContent, l: q.left, r: q.right, a: q.top, b: q.bottom, out: q.left < f.left || q.right > f.right || q.top < f.top || q.bottom > f.bottom }; }); });
+    if (!tags.length) bad(`${s}, ${l}: no labels`); tags.forEach((a, i) => { if (a.out) bad(`${s}, ${l}: "${a.t}" leaves the frame`); if (/HL15|EX4400|Pro Max/.test(a.t)) bad(`"${a.t}" is a model number`); for (const b of tags.slice(i + 1)) if (a.l < b.r && b.l < a.r && a.a < b.b + 2 && b.a < a.b + 2) bad(`${s}, ${l}: "${a.t}" touches "${b.t}"`); }); } await c.close(); }
+
   { const { p, c } = await visit(browser, URL, { viewport: size("390x844"), world: false }), tall = await p.evaluate(() => document.documentElement.scrollHeight / 844); if (tall > 9.05) bad(`it is ${tall.toFixed(2)} phone screens. The limit is 9`); await c.close(); }
   return problems;
 };
