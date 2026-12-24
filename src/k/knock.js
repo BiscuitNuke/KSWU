@@ -15,7 +15,7 @@ function parse(d, places = {}) {
     kinds: KIND.map((_, k) => sum(day.hours.map(h => h[k]))), pots: pairs(d.honeypots, 30), passwords: pairs(d.top_passwords_7d, 24), family: text(d.sample_family, 48) ? d.sample_family : "",
     seen: d.techniques_24h?.seen ? Object.fromEntries(Object.entries(d.techniques_24h.seen).filter(([id, v]) => /^T\d{4}(\.\d{3})?$/.test(id) && good(v?.[0])).map(([id, v]) => [id, v[0]])) : null };
 }
-const the = name => /^(United|Netherlands|Philippines|Dominican|Bahamas|Maldives|Gambia|Czech Republic)/.test(name) ? "the " + name : name, cap = s => s[0].toUpperCase() + s.slice(1);
+const the = name => /^(United|Netherl|Philipp|Dominican R|Baham|Gambia)/.test(name) ? "the " + name : name, cap = s => s[0].toUpperCase() + s.slice(1);
 /** Where they come from. One country with more than half of the day is news, and then the headline says so. An address says nothing about the person behind it. */
 function lands({ countries, attacks }, cc) {
   if (!countries.length) return { title: "Where they knock from.", text: "The feed has no countries right now.", note: "", cc: "" };
@@ -38,8 +38,8 @@ function inside({ seen, family }, is) {
   return seen["T1059.004"] ? { title: "Some of them get in.", text: `Into the fake one. The shell answers, the files look right, and none of it goes anywhere.${family ? ` The last malware I got out of it was ${family}.` : ""}`, list } : { title: "Nobody got in.", text: `No commands in the fake shell in ${when}. If they do get in, it answers, the files look right, and none of it goes anywhere.`, list };
 }
 /** The traps by name, with the most hits first. */
-const POTS = { cowrie: "Cowrie", dionaea: "Dionaea", heralding: "Heralding", h0neytr4p: "h0neytr4p", rdphoneypot: "the RDP honeypot", conpot: "Conpot", tanner: "Tanner", honeytrap: "Honeytrap", mailoney: "Mailoney", redishoneypot: "the Redis one", adbhoney: "ADBHoney", ciscoasa: "the Cisco ASA one", citrixhoneypot: "the Citrix one", elasticpot: "Elasticpot", miniprint: "Miniprint", sentrypeer: "SentryPeer", wordpot: "Wordpot", dicompot: "Dicompot", medpot: "Medpot", ipphoney: "IPPHoney", endlessh: "Endlessh" };
-const traps = pots => pots.length ? `The traps that took the most: ${pots.slice(0, 5).map(([id, k]) => `${POTS[id] || id} ${n(k)}`).join(", ")}.` : "";
+const POTS = { rdphoneypot: "the RDP honeypot", redishoneypot: "the Redis one", ciscoasa: "the Cisco ASA one", citrixhoneypot: "the Citrix one", adbhoney: "ADBHoney" };
+const traps = pots => pots.length ? `The traps that took the most: ${pots.slice(0, 5).map(([id, k]) => `${POTS[id] || cap(id)} ${n(k)}`).join(", ")}.` : "";
 /** Which week the passwords are from. */
 const week = (is, old, saved) => is === "live" ? "this week" : is === "stale" ? `in the week up to ${old}` : `in the week up to ${saved}`;
 export { SHORT, DID, parse, lands, rest, busy, strip, kind, inside, traps, week };

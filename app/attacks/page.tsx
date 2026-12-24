@@ -40,7 +40,7 @@ export default function Attacks() {
                     <div className="acts" hidden><button className="btn" id="play" type="button">Play the day</button><output id="say" /></div></div>
             </div></header>
             <div className="box"><Pic name="attacks/still-globe" alt="A globe with a line from each country that knocked to a jar in Rochester, New York." phone={900} first /></div>
-            <section className="k" id="from" aria-labelledby="f-h"><div className="steps"><div className="copy" data-step=""><div className="stack"><h2 id="f-h">{from.title}</h2>
+            <section className="k" id="from" aria-labelledby="f-h"><div className="steps"><div className="copy" data-step=""><div className="stack long"><h2 id="f-h">{from.title}</h2>
                 <p><strong id="f-text">{from.text}</strong> <span id="f-note">{from.note}</span></p>
                 <ol id="lands">{saved.countries.slice(0, TOP).map(([cc, name, k]) => <li key={cc}><span>{name}</span><svg className="n" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width={Math.max(0.6, k / most * 100).toFixed(1)} height="10" /></svg><b>{n(k)}</b></li>)}</ol>
                 <p id="f-more">{rest(saved.countries.length, TOP, "country", "countries")}</p></div></div></div></section>

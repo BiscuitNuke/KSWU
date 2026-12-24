@@ -17,17 +17,17 @@ export const keys = once(() => {
   const print = new T.MeshBasicMaterial({ map: sheet, transparent: true, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), bone = plain("#e6ddcd", 0.6, 0.02), dark = plain("#5a534d", 0.6, 0.05), orange = plain("#e86f05", 0.55, 0.02); let i = 0;
   ROWS.forEach((row, r) => { let x = -7.5; for (const k of row) { const [id, w] = Array.isArray(k) ? k : [k, 1], o = new T.Group(), top = new T.PlaneGeometry(0.72, 0.72).rotateX(-Math.PI / 2), uv = top.attributes.uv; for (let j = 0; j < 4; j++) uv.setXY(j, (i % 16 + uv.getX(j)) / 16, 1 - (Math.floor(i / 16) + 1 - uv.getY(j)) / 5); o.add(mesh(cap(w), id === "Enter" ? orange : /^[ -~]$/.test(id) ? bone : dark)); const say = mesh(top, print, 0, 0.422, 0); say.castShadow = say.receiveShadow = false; if (id !== " ") o.add(say); o.position.set(x + w / 2, 0, r - 2); g.add(o); const one = { id, o, y: 0, until: 0 }; all.push(one); by[id] = one; x += w; i++; } });
   const base = block(15.7, 5.7, 0.5, 0.3, plain("#6b645e", 0.5, 0.25), 0, -0.22, 0, 0.08), plate = block(15.1, 5.1, 0.1, 0.1, plain("#141110", 0.7, 0.1), 0, 0.03, 0); base.rotation.x = plate.rotation.x = -Math.PI / 2; g.add(base, plate); g.rotation.y = 0.16;
-  const press = (id, now, ms = 130) => { const k = by[id]; if (k) { k.until = now + ms; poke(); } };
+  const press = (id, now = performance.now(), ms = 130) => { const k = by[id]; if (k) { k.until = now + ms; poke(); } };
 
   /* A guess: one key after the other, with Shift for the letters that need it, and Enter at the end. A letter that isn't on the board is left out. */
-  let line = [], time = 0, asked = null; const type = word => { asked = [...word].flatMap(c => { const low = c.toLowerCase(), id = by[c] ? c : UPPER[c] ?? (by[low] ? low : null); return id ? [[id, id !== c]] : []; }).concat([["Enter", false]]); poke(); };
+  let line = [], asked = null; const type = word => { asked = [...word].flatMap(c => { const low = c.toLowerCase(), id = by[c] ? c : UPPER[c] ?? (by[low] ? low : null); return id ? [[id, id !== c]] : []; }).concat([["Enter", false]]); poke(); };
   addEventListener("ksw:type", e => type(String(e.detail)));
   const el = $("#guess .box"), eye = v3(0, 0, 0), look = v3(0, 0, 0), at = v3(0, 0, 0), points = corners(-7.9, -0.5, -2.9, 7.9, 0.45, 2.9).map(p => p.applyAxisAngle(v3(0, 1, 0), 0.16));
   const under = (x, y) => { let near = 1e9, best = null; for (const k of all) { at.set(0, 0.3, 0); k.o.localToWorld(at).project(cam); const w = k.o.children[0].geometry.boundingSphere?.radius || 0.5, q = Math.hypot(((at.x + 1) / 2 * W - x) / Math.max(1, w), (1 - at.y) / 2 * H - y); if (q < near) { near = q; best = k; } } return near < 40 ? best : null; };
-  const hand = grab(el, { reach: 0.9, tilt: 0.4, tap: e => { const k = under(e.clientX, e.clientY); if (k) press(k.id, time, 170); } });
-  addEventListener("keydown", e => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || e.ctrlKey || e.metaKey || e.altKey) return; press(by[e.code] ? e.code : by[e.key] ? e.key : by[e.key.toLowerCase()] ? e.key.toLowerCase() : UPPER[e.key], time, 150); });
+  const hand = grab(el, { reach: 0.9, tilt: 0.4, tap: e => { const k = under(e.clientX, e.clientY); if (k) press(k.id, undefined, 170); } });
+  addEventListener("keydown", e => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || e.ctrlKey || e.metaKey || e.altKey) return; press(by[e.code] ? e.code : by[e.key] ? e.key : by[e.key.toLowerCase()] ? e.key.toLowerCase() : UPPER[e.key], undefined, 150); });
   return { s, cam, draw(now, r, R) {
-    time = now; if (asked) { line = asked.map(([id, up], i) => [now + i * SMALL * (asked.length > 12 ? 0.6 : 1), id, up]); asked = null; }
+    if (asked) { line = asked.map(([id, up], i) => [now + i * SMALL * (asked.length > 12 ? 0.6 : 1), id, up]); asked = null; }
     while (line.length && line[0][0] <= now) { const [, id, up] = line.shift(); press(id, now, 120); if (up) press("ShiftLeft", now, 170); } if (line.length) poke();
     for (const k of all) { const want = now < k.until ? -0.2 : 0; if (want) poke(); if (k.y === want) continue; k.y = still || Math.abs(want - k.y) < 0.004 ? want : k.y + (want - k.y) * 0.45; k.o.position.y = k.y; poke(); }
     eye.set(-3.2, 15, 15.5); look.set(0, 0, 0); orbit(eye, look, hand, 0.8); fit(cam, eye, look, points, { x: R.x + R.w * 0.03, y: R.y + R.h * 0.06, w: R.w * 0.94, h: R.h * 0.88 }, 0);

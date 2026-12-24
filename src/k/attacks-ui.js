@@ -4,7 +4,6 @@ import { $, $$, data, ksw, tell, say, go } from "./ui.js";
 import { clock, n, sum } from "./day.js";
 import { ago, follow, late } from "./feed.js";
 import { SHORT, busy, inside, kind, lands, parse, rest, strip, traps, week } from "./knock.js";
-import "./walk.js";
 
 const put = (where, text) => { $(where).textContent = text; }, make = (name, text) => { const e = document.createElement(name); if (text !== undefined) e.textContent = text; return e; };
 const drawn = (name, all) => { const e = document.createElementNS("http://www.w3.org/2000/svg", name); for (const k in all) e.setAttribute(k, all[k]); return e; };
@@ -52,7 +51,7 @@ follow("/attacks.json", 60000, d => { last = parse(d, data.saved.where) || last;
 const play = $("#play"), LONG = 20000; let start = 0, told = 0;
 const stop = () => { ksw.playing = 0; play.textContent = "Play the day"; put("#say", latest()); tell("play"); };
 const tick = now => {
-  if (!ksw.playing) return; const part = Math.min(1, (now - start) / LONG), { hours, end, events } = ksw.knock, i = Math.min(23, Math.floor(part * 24)); ksw.at = end - 86400 * (1 - part);
+  if (!ksw.playing) return; const part = Math.min(1, Math.max(0, now - start) / LONG), { hours, end, events } = ksw.knock, i = Math.min(23, Math.floor(part * 24)); ksw.at = end - 86400 * (1 - part);
   if (now - told > 160) { told = now; const e = events.findLast(e => e.t <= ksw.at), all = sum(hours.slice(0, i).flat()) + sum(hours[i]) * (part * 24 - i); put("#say", `${clock(end)[i]}. ${n(Math.round(all))} so far.${e && ksw.at - e.t < 2400 ? ` ${hit(e)}.` : ""}`); }
   part < 1 ? requestAnimationFrame(tick) : stop();
 };
