@@ -56,8 +56,8 @@ steps.forEach(([x, zz, a], i) => { spot.position.set(x, top - TALL + 0.001, zz);
 
 /* ── What she does ───────────────────────────────────────── */
 
-const DUCK = 90, LAND = 460, END = 1900; let hop = -1e9, flip = false, way = 1, now = 0, near = false, lift = 0;
-const jump = (around, side) => { if (still || now - hop < LAND + 350) return; hop = now = performance.now(); flip = around; way = side < 0 ? -1 : 1; poke(); };
+const DUCK = 90, LAND = 460, END = 1900; let hop = -1e9, flip = false, way = 1, now = 0, near = false, lift = 0, hops = 0;
+const jump = (around, side) => { if (still || now - hop < LAND + 350) return; hop = now = performance.now(); hops++; flip = around; way = side < 0 ? -1 : 1; poke(); };
 const hand = grab(box, { speed: 0.0085, tilt: 0.28, tap: e => { if (over(e)) jump(true, 1); } });
 const cam = camera(22, 2, 30), from = v3(0, 0, 0), look = v3(0, 0, 0), ray = new T.Raycaster(), dot = new T.Vector2();
 const over = e => { dot.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(dot, cam); return ray.intersectObjects([face, cat.children[0]], false).length > 0; };
@@ -80,8 +80,9 @@ const scene = { s, cam, draw(t, r, R) {
   // The slant takes the upper left corner of the box on a wide screen, and its upper edge on a phone. There is room over her for the hop, and under her for one line of words.
   const wide = W >= 900, x = wide ? 0.07 : 0.12, y = wide ? 0.17 : 0.23, foot = wide ? 0.09 : 0.12; fit(cam, from, look, points, { x: R.x + R.w * x, y: R.y + R.h * y, w: R.w * (1 - x * 2), h: R.h * (1 - y - foot) }, 0);
 } };
-// What the test reads.
-window.ksw.cat = () => { tip.setFromMatrixPosition(cat.matrixWorld).project(cam); return { lift, busy: now - hop < END, yaw: body.rotation.y, hand: hand.x, at: [(tip.x + 1) / 2 * W, (1 - tip.y) / 2 * H] }; };
+// What the test reads: how often she hopped, and where she is at a moment of the hop, as a slow machine draws only a few of them.
+window.ksw.pose = t => { move(t); const q = { lift, yaw: body.rotation.y }; move(now - hop); return q; };
+window.ksw.cat = () => { tip.setFromMatrixPosition(cat.matrixWorld).project(cam); return { hops, lift, busy: now - hop < END, yaw: body.rotation.y, hand: hand.x, at: [(tip.x + 1) / 2 * W, (1 - tip.y) / 2 * H] }; };
 
 for (const e of $$(".tip")) e.hidden = false;
 run([{ id: "#top", scene: () => scene }]);
