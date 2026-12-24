@@ -1,0 +1,15 @@
+@import "./hub.css";
+/* The line under the desk PC: a hint first, then the name of the part that is out. Both lie on one place. */
+.under{position:absolute;inset:auto 0 0;z-index:1;display:grid;padding:0 var(--pad) 1rem 12%;min-height:4.2rem;align-items:end;text-align:center}.under p{grid-area:1/1;margin:0 auto;max-width:44ch;font-size:1rem;line-height:1.4;font-weight:700;color:var(--w)}.under p:not(:empty)+p{visibility:hidden}
+@media(max-width:899px){.under{padding:0 var(--pad) .5rem;min-height:3.4rem}.under p{font-size:.9375rem}}#top .box.over{cursor:pointer}.bits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Give it a job. The words of all jobs lie on one place, so nothing moves on a pick. Without scripts all of them are there. */
+.jobs{display:flex;flex-direction:column;gap:20px}.jobs .box{order:-1;height:min(84vw,40svh);min-height:240px;margin-inline:-.9rem}.jobs .pick{order:-2}.jobs p,.jobs dl{font-family:Txt,sans-serif;font-size:1.0625rem}
+.jobs .answer{font-size:clamp(1.25rem,1rem + .8vw,1.7rem);line-height:1.2;font-weight:700;color:var(--w)}.ask{border:2px solid var(--o);padding:1rem 1.1rem 1.1rem}.ask p+p{margin-top:.4rem}.end{margin-top:1rem}.ask dl{margin:0;display:grid;gap:.6rem}.ask dt{color:var(--o);font-weight:700}.ask dd{margin:0;color:var(--w)}.jobs .real{font-size:.9375rem}
+/* Four models, each bigger than the one before it. The last one is outside, so there is a wall before it. */
+#steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}#steps li{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;column-gap:.8rem;align-items:center;min-height:3.1rem;padding:.3rem 0;border-top:2px solid var(--rule)}#steps li:last-child{border-top:5px solid var(--o);margin-top:3px}
+#steps i{grid-area:1/1/3/2;justify-self:center;width:var(--big);height:var(--big);border:2px solid var(--o)}#steps li:nth-child(1){--big:.7rem}#steps li:nth-child(2){--big:1.15rem}#steps li:nth-child(3){--big:1.7rem}#steps li:nth-child(4){--big:2.3rem}
+#steps b{grid-area:1/2;font:700 1.0625rem/1.3 Txt,sans-serif;color:var(--w);align-self:end}#steps span{grid-area:2/2;font-size:.8125rem;line-height:1.3;color:var(--dim);align-self:start}#steps em{grid-area:1/3/3/4;font-style:normal;font-size:.8125rem;color:var(--dim)}
+#steps [data-is=on] i{background:var(--o)}#steps [data-is=on] em,#steps [data-is=asks] em{color:var(--o)}#steps [data-is=no] em{color:var(--red)}#steps [data-is=no] i{border-color:var(--red)}
+@media(scripting:enabled){#said,.end{display:grid;align-items:start}#said>div,.end>*,.ask dl>div{grid-area:1/1;min-width:0}#said .mute{visibility:hidden}#said h3,.ask dt{display:none}.ask dd{font-weight:700;font-size:1.15rem;line-height:1.35}}
+@media(scripting:none){#said>div+div{margin-top:1.4rem}}
+@media(min-width:900px){.jobs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto 1fr auto;gap:1.5rem clamp(20px,3vw,56px)}.jobs>*{grid-column:1}.jobs .box{grid-area:1/2/5/3;height:auto;min-height:min(76svh,50vw);margin:-1.1rem -1.1rem -1.1rem 0}}
