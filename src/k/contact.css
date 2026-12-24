@@ -1,5 +1,5 @@
 /* /contact/: a Morse key that works, my address in large type, and the other ways to reach me. */
-.o .tip{font-weight:700;max-width:none}@media(hover:none){.tip .mouse{display:none}}
+.o .tip{font-weight:700;max-width:none;text-wrap:balance}@media(hover:none){.tip .mouse{display:none}}
 /* The words and the key start at the same height, and the key gets the larger half. */
 .hi .box{height:auto!important}.hi .lead{padding-block:clamp(20px,3vw,56px) calc(var(--rise)*.8 + 1.5rem)}
 .hi h1{font-size:clamp(3.6rem,17vw,8rem)}

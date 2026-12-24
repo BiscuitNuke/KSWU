@@ -30,7 +30,7 @@ const Rig = () => <div id="rig">
         <p id="heard">{call}</p><p id="code">Morse, 17 wpm</p><svg id="lamp" viewBox="0 0 24 24" aria-hidden="true"><circle className="ring" cx="12" cy="12" r="12" /><circle cx="12" cy="12" r="8" /><circle className="lit" cx="12" cy="12" r="8" /></svg></div>
     <div className="acts" id="ctl" hidden><button className="btn" id="send" type="button">Send it</button><button className="btn two" id="mute" type="button">Mute it</button></div>
     <p id="keysay" role="status" />
-    <p className="tip" id="how" hidden>Or press the key yourself. Short is a dot, long is a dash. <span className="mouse">The space bar works too.</span></p>
+    <p className="tip" id="how" hidden>Or press the key yourself. Short is a dot, long is a dash. <span className="mouse">Space works too.</span></p>
 </div>;
 
 export default function Contact() {

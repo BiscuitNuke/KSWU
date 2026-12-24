@@ -65,7 +65,7 @@ function key() {
     { const s = new T.Shape(), y = PIVOT[1]; s.moveTo(-33.4, y - 2); s.bezierCurveTo(-46, y - 2, -48, y - 9.5, -60, y - 9.5); s.lineTo(-84, y - 9.5); s.lineTo(-84, y - 5.7); s.lineTo(-60, y - 5.7); s.bezierCurveTo(-46, y - 5.7, -44, y + 2, -33.4, y + 2); s.lineTo(-33.4, y - 2);
         const f = new T.ExtrudeGeometry(s, { depth: 7.8, bevelThickness: 0.7, bevelSize: 0.7, bevelOffset: -0.7, bevelSegments: 3, curveSegments: 40 }); f.translate(0, 0, -3.9); add(arm, f, "steel"); }
     // The knob: flat, wide, and hollow on top where two fingers rest, with the skirt below it that keeps them off the lever.
-    lathe(arm, "knob", [[0, 0], [15.4, 0], [16.6, 0.5], [17, 1.4], [16.6, 2.2], [9, 3], [8.2, 4], [8.4, 5.2], [12, 6], [14.6, 6.6], [15.8, 7.8], [16, 9.4], [15.4, 10.7], [14.2, 11.3], [12.6, 11.3], [7, 10.5], [0, 10.2]], -84, PIVOT[1] - 5.7, 0);
+    lathe(arm, "knob", [[0, 0], [15.4, 0], [16.6, 0.5], [17, 1.4], [16.6, 2.2], [9, 3], [8.2, 4], [8.4, 5.2], [12, 6], [14.6, 6.6], [15.8, 7.8], [16, 9.4], [15.4, 10.7], [14.2, 11.3], [12.6, 11.2], [10, 10.6], [7, 10.25], [4, 10.2], [0, 10.2]], -84, PIVOT[1] - 5.7, 0);
     // The upper contact, the screw for the spring and the one for the gap. Each has a nut that locks it.
     lathe(arm, "brass", [[0, -4.4], [2.6, -4.4], [2.9, -4.1], [2.9, 0]], -29, PIVOT[1] - 2, 0); lathe(arm, "brass", [[0, 1.6], [3.2, 1.5], [3.9, 0.9], [3.9, 0]], -29, PIVOT[1] + 2, 0);
     for (const [x, up] of [[-13, 5.6], [33, 5]]) { add(arm, knurl(6, 2.6), "brass", x, PIVOT[1] + 2, 0); thread(arm, 2.3, up, x, PIVOT[1] + 4.4, 0); add(arm, knurl(6.2, 4.6), "brass", x, PIVOT[1] + 4.4 + up, 0); const top = add(arm, new T.BoxGeometry(9, 0.25, 0.9), "hole", x, PIVOT[1] + 9 + up, 0); top.rotation.y = 0.5 + x; }
