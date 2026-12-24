@@ -1,7 +1,7 @@
 @import "./hub.css";
 /* The line and the buttons under the sign */
 .signbar{position:absolute;z-index:2;left:0;right:0;bottom:clamp(12px,2.6vw,38px);display:flex;flex-direction:column;align-items:center;gap:.7rem;padding-inline:var(--pad)}.signbar[hidden]{display:none}.signbar p{font:400 .9375rem/1.4 Mono,monospace;color:var(--w);margin:0;text-align:center}.signbar div{display:flex;gap:10px}.signbar .btn{--face:var(--o);color:var(--k)}.signbar .two{--face:transparent;color:var(--w);box-shadow:inset 0 0 0 2px var(--o)}.signbar .btn[hidden]{display:none}#top .box.over{cursor:pointer}
-@media(max-width:899px){.hub .box{margin-top:0;min-height:min(74vw,288px)}.signbar{bottom:.5rem;gap:.35rem}#wake:not([hidden])~#round{display:none}.signbar .btn{padding:.86rem 1rem;font-size:.9375rem}.signbar p{font-size:.8125rem}}
+@media(max-width:899px){.hub .box{margin-top:0;min-height:min(74vw,288px)}.signbar{bottom:.5rem;gap:.35rem}.signbar .btn{padding:.86rem 1rem;font-size:.9375rem}.signbar p{font-size:.8125rem}}
 [data-tag^=s-]{font:500 1rem/1.2 Txt,sans-serif;color:var(--w);translate:-50% -108%;text-align:center}:is([data-tag=s-hat],[data-tag=s-power]){translate:-50% 8%}[data-tag^=s-] small{display:block;font:400 .8125rem/1.3 Mono,monospace;color:var(--dim);letter-spacing:-.02em}
 /* This page has less orange than the others, and "~100 nm" is a wide number. */
 @media(min-width:900px){#top .num dd{font-size:clamp(1.15rem,min(2.56vw - .25rem,.72rem + 1.36vw),2.9rem)}#top .num{column-gap:clamp(1rem,1.6vw,2.1rem)}}

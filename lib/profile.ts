@@ -118,7 +118,7 @@ export const projects: Project[] = [
             "One new captured file a night goes into triage, Ghidra and a CAPE detonation, with the report kept local.",
             "Built a Raskal SOC dashboard in Wazuh: honeypot activity by log, findings by level, MITRE techniques, top rules, attacker IPs, and events per real host.",
         ],
-        now: "Running every day. Next is a Wazuh agent on every real server, so correlation has more to look at, and then turning the blocklist from report-only to blocking once a week of data says it's safe.",
+        now: "Running every day. Every real server has a Wazuh agent now, so correlation has more to look at. Next is turning the blocklist from report-only to blocking once a week of data says it's safe.",
         broke: [
             "The first version was written for Wazuh 4. Wazuh 5 changed the ports, index names and field names, so the reader had to be redone.",
             "The agent couldn't connect for a while, as Wazuh 5 agents use one new port and the firewall was still open on the old ones.",
@@ -415,7 +415,7 @@ export const projects: Project[] = [
         kind: "Hardware & radio",
         status: "On the wall",
         dates: "2026",
-        summary: "An LED sign in my room that shows the planes flying over the house, decoded live by my own ADS-B receiver. It also shows my honeypot's attacks when the sky is quiet, and it turns itself off at night because I sleep in there.",
+        summary: "An LED sign in my room that shows the planes flying over the house, decoded live by my own ADS-B receiver. It also shows my honeypot's attacks when the sky is quiet, and it dims itself at night because I sleep in there.",
         hook: "An LED sign in my room that shows the planes over the house, heard by my own antenna.",
         groups: ["hardware"],
         stack: "Raspberry Pi 4 / RTL-SDR / readsb / Python / HUB75 matrix",

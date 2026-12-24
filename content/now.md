@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-21
+updated: 2026-12-24
 ---
 
 ## School
@@ -12,7 +12,7 @@ Student employee on RIT's NetComm team. Most of my time is the campus Wi-Fi 7 re
 
 ## The lab
 
-Wazuh is up, and it has something to watch: a honeypot on my home internet, on its own isolated zone. Attacks turn into Discord alerts, a [live map](/attacks/) on this site, and one malware sample a night for my sandbox. Next is a Wazuh agent on every real server, so I find out if anyone who hits the honeypot also touches something real.
+Wazuh is up, and it has something to watch: a honeypot on my home internet, on its own isolated zone. Attacks turn into Discord alerts, a [live map](/attacks/) on this site, and one malware sample a night for my sandbox. Every real server has a Wazuh agent now too, so I find out if anyone who hits the honeypot also touches something real.
 
 Raskal AI, my local-first AI stack, runs every day now. It drafts my weekly honeypot write-up.
 

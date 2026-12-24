@@ -1,34 +1,33 @@
-// What the Flight Wall page does without the 3D: the sign is off at night, the live numbers, and one message on its way from the antenna to the wall.
+// What the Flight Wall page does without the 3D: the sign is dimmed at night, the live numbers, and one message on its way from the antenna to the wall.
 import { $, $$, calm, ksw, night, tell } from "./hub-ui.js";
 import { ago, follow, late } from "./feed.js";
 import { often, part } from "./walk.js";
 import { AMBER, FLIGHTS, GREY, ORANGE, TALL, WHITE, WIDE, black, flight, real, text } from "./led.js";
 
-const put = (e, t) => { if (e.textContent !== t) e.textContent = t; }, box = $("#top .box"), say = $("#signsay"), wake = $("#wake"), apart = $("#apart");
+const put = (e, t) => { if (e.textContent !== t) e.textContent = t; }, box = $("#top .box"), say = $("#signsay"), apart = $("#apart");
 
 /* ── The sign. It knows what time it is here. ── */
-const sign = ksw.sign = { on: true, woken: false, apart: false, at: 0, real: null, draw: null };
-// Off at night, unless somebody woke it here or the feed names a plane on the real one. `asleep` is for the test and for the picture of it.
-const lit = () => !sign.asleep && (sign.woken || !!sign.awake || !night()), pages = () => [...sign.real ? [sign.real] : [], ...FLIGHTS], show = () => {
-  const list = pages(), f = list[sign.at %= list.length]; sign.on = lit(); sign.draw = c => !sign.on ? black(c) : f.type && !f.call ? real(c, f) : flight(c, f);
-  put(say, !sign.on ? "It's off. I sleep in there." : f.call ? "Example flights" : "On the real one right now"); wake.hidden = sign.on; apart.classList.toggle("two", !sign.on); apart.ariaPressed = sign.apart; put(apart, sign.apart ? "Put it back" : "Take it apart");
+const sign = ksw.sign = { dim: false, apart: false, at: 0, real: null, draw: null };
+// Dimmed at night, like the real one. `asleep` is for the test and for the picture of it.
+const dusk = () => sign.asleep ?? night(), pages = () => [...sign.real ? [sign.real] : [], ...FLIGHTS], show = () => {
+  const list = pages(), f = list[sign.at %= list.length]; sign.dim = dusk(); sign.draw = c => { (f.type && !f.call ? real : flight)(c, f); if (sign.dim) { c.globalAlpha = 0.6; c.fillStyle = "#000"; c.fillRect(0, 0, WIDE, TALL); c.globalAlpha = 1; } };
+  put(say, (f.call ? "Example flights" : "On the real one right now") + (sign.dim ? ". Dimmed, I sleep in there." : "")); apart.ariaPressed = sign.apart; put(apart, sign.apart ? "Put it back" : "Take it apart");
   // Without the 3D the picture changes. With it, the 3D shows it already, so don't load a picture for nothing.
-  const img = box.querySelector("img"), small = box.querySelector("source"), name = "still-flight-wall" + (sign.apart ? "-apart" : sign.on ? "" : "-off"); if (!box.classList.contains("live") && !img.src.includes(name + ".")) { img.src = img.src.replace(/still-[\w-]+/, name); small.srcset = img.src.replace(".webp", "-phone.webp"); }
+  const img = box.querySelector("img"), small = box.querySelector("source"), name = "still-flight-wall" + (sign.apart ? "-apart" : sign.dim ? "-dim" : ""); if (!box.classList.contains("live") && !img.src.includes(name + ".")) { img.src = img.src.replace(/still-[\w-]+/, name); small.srcset = img.src.replace(".webp", "-phone.webp"); }
   tell("sign");
 };
 ksw.show = show; ksw.next = () => { sign.at++; show(); }; ksw.apart = () => { sign.apart = !sign.apart; show(); };
-wake.addEventListener("click", () => { sign.woken = true; show(); apart.focus(); }); apart.addEventListener("click", ksw.apart);
-Object.assign(ksw.cmds, { apart: ksw.apart, next: ksw.next }); $("#signbar").hidden = false; show(); setInterval(() => { if (sign.on !== lit()) show(); }, 30000);
+apart.addEventListener("click", ksw.apart);
+Object.assign(ksw.cmds, { apart: ksw.apart, next: ksw.next }); $("#signbar").hidden = false; show(); setInterval(() => { if (sign.dim !== dusk()) show(); }, 30000);
 
 /* ── The live numbers. A number that is old says how old, and no number is a dash. ── */
 const cell = id => $(`[data-feed=${id}]`), good = Number.isFinite;
 follow("/live.json", 60000, d => {
   const f = good(d?.updated) && d.updated < Date.now() / 1000 + 300 && d.flights || null, old = f && late(d.updated), num = v => good(v) ? v.toLocaleString("en-US") : "–", up = f?.on_board, plane = up && typeof up.type === "string" && { type: up.type, alt_ft: good(up.alt_ft) ? up.alt_ft : 0 };
   put(cell("in_range"), num(f?.in_range)); put(cell("heard_today"), num(f?.heard_today)); put(cell("farthest_nm"), good(f?.farthest_nm) ? num(f.farthest_nm) + " nm" : "–");
-  // The feed knows when the board is off. By day the page doesn't say so, as nobody needs to know when I'm out.
   put(cell("on_board"), !f ? "–" : plane ? plane.type + (plane.alt_ft ? `, ${num(plane.alt_ft)} ft` : "") : "No plane right now");
   put(cell("when"), !f ? "No feed right now, so no numbers." : old || (f.stale ? "My receiver isn't answering. That was its last good answer." : `Updated ${ago(d.updated)}.`));
-  const fresh = f && !old && !f.stale, was = JSON.stringify([sign.real, sign.awake]); sign.real = fresh && plane || null; sign.awake = !!sign.real; if (was !== JSON.stringify([sign.real, sign.awake])) { sign.at = 0; show(); }
+  const fresh = f && !old && !f.stale, was = JSON.stringify(sign.real); sign.real = fresh && plane || null; if (was !== JSON.stringify(sign.real)) { sign.at = 0; show(); }
 });
 
 /* ── One message, five stops ── */

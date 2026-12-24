@@ -70,8 +70,8 @@
     "loud": [["[data-feed=in_range]", "^18$"], ["[data-feed=heard_today]", "^489$"], ["[data-feed=farthest_nm]", "^82 nm$"], ["[data-feed=on_board]", "^No plane right now$"], ["[data-feed=when]", "^Updated 3 minutes ago\\.$"]],
     "quiet": [["[data-feed=in_range]", "^0$"], ["[data-feed=heard_today]", "^41$"], ["[data-feed=on_board]", "^No plane right now$"]],
     "stale": [["[data-feed=heard_today]", "^489$"], ["[data-feed=when]", "^Feed's stale\\. These are from 2 hours ago\\.$"]],
-    "empty": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^(Example flights|It's off\\. I sleep in there\\.)$"]],
-    "gone": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^(Example flights|It's off\\. I sleep in there\\.)$"]],
+    "empty": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^Example flights(\\. Dimmed, I sleep in there\\.)?$"]],
+    "gone": [["[data-feed=in_range]", "^–$"], ["[data-feed=heard_today]", "^–$"], ["[data-feed=on_board]", "^–$"], ["[data-feed=when]", "^No feed right now, so no numbers\\.$"], ["#signsay", "^Example flights(\\. Dimmed, I sleep in there\\.)?$"]],
     "bad-flights": [["[data-feed=heard_today]", "^–$"], ["[data-feed=in_range]", "^18$"]],
     "future": [["[data-feed=when]", "^No feed right now, so no numbers\\.$"]]
   },

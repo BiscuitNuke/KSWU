@@ -1,6 +1,6 @@
-// Flight Wall: the sign is off at night and wakes up, it comes apart and turns round, the live numbers say no more than the feed, and the message goes from stop to stop.
+// Flight Wall: the sign is dimmed at night, it comes apart and turns round, the live numbers say no more than the feed, and the message goes from stop to stop.
 import { BASE, PAGES, show, size, visit } from "./lib.mjs";
-const URL = "projects/flight-wall/", NOON = "2026-12-22T17:00:00Z", NIGHT = "2026-12-23T05:30:00Z", OFF = "It's off. I sleep in there.";
+const URL = "projects/flight-wall/", NOON = "2026-12-22T17:00:00Z", NIGHT = "2026-12-23T05:30:00Z", DIM = ". Dimmed, I sleep in there.";
 export default async (browser, { app }) => {
   if (!PAGES.includes(URL)) return null; const problems = [], bad = x => problems.push(x), feed = (p, f) => p.evaluate(f => document.querySelector(`[data-feed=${f}]`).textContent, f), picture = p => p.evaluate(() => document.querySelector("#top .box img").src.split("/").at(-1)), said = p => p.locator("#signsay").innerText();
   /** Opens the page with a feed that `change` made out of the loud one. */
@@ -9,14 +9,12 @@ export default async (browser, { app }) => {
   app.feed = "loud";
 
   // By day: example flights, and the buttons change the picture without the 3D.
-  { const { p, c, faults } = await visit(browser, URL, { world: false, at: NOON }); if (await said(p) !== "Example flights") bad(`by day it says "${await said(p)}"`); if (await p.locator("#wake").isVisible()) bad("by day there is a button to wake it"); if (await p.locator("#round,.tip").filter({ visible: true }).count() > 1) bad("it can't turn without the 3D, and there is a button for it");
+  { const { p, c, faults } = await visit(browser, URL, { world: false, at: NOON }); if (await said(p) !== "Example flights") bad(`by day it says "${await said(p)}"`); if (await p.locator("#round,.tip").filter({ visible: true }).count() > 1) bad("it can't turn without the 3D, and there is a button for it");
     await p.click("#apart"); if (!/-apart\./.test(await picture(p)) || await p.locator("#apart").innerText() !== "Put it back") bad(`apart shows ${await picture(p)}`); if ((await c.request.get(await p.evaluate(() => document.querySelector("#top .box img").src))).status() !== 200) bad("no picture of it apart"); await p.click("#apart"); if (!/still-flight-wall\.webp/.test(await picture(p))) bad(`together shows ${await picture(p)}`); problems.push(...faults); await c.close(); }
 
-  // At night it is off, until somebody wakes it or the feed says that the real one is on.
-  { const { p, c } = await open(NIGHT, d => { d.flights.on_board = null; }); if (await said(p) !== OFF) bad(`at night it says "${await said(p)}"`); if (!/-off\./.test(await picture(p))) bad(`at night it shows ${await picture(p)}`); if (await feed(p, "on_board") !== "No plane right now") bad(`at night the board says "${await feed(p, "on_board")}"`); await p.click("#wake"); if (await said(p) !== "Example flights" || await p.locator("#wake").isVisible() || !/still-flight-wall\.webp/.test(await picture(p))) bad("the button doesn't wake it"); await c.close(); }
-  { const { p, c } = await open(NIGHT, d => { d.flights.on_board = { type: "Airbus A320", alt_ft: 34000 }; }); if (await said(p) !== "On the real one right now") bad(`the real one is on at night, and it says "${await said(p)}"`); if (await feed(p, "on_board") !== "Airbus A320, 34,000 ft") bad(`on the board: ${await feed(p, "on_board")}`); await c.close(); }
-  // By day nobody hears that the board is off, as it is off when I'm out.
-  { const { p, c } = await open(NOON, d => { d.flights.on_board = null; }); const t = await p.locator("main").innerText(); if (/board is off|it's off/i.test(t)) bad("by day it says that the board is off"); await c.close(); }
+  // At night it is on and dimmed, with the examples and with a real plane.
+  { const { p, c } = await open(NIGHT, d => { d.flights.on_board = null; }); if (await said(p) !== "Example flights" + DIM) bad(`at night it says "${await said(p)}"`); if (!/-dim\./.test(await picture(p))) bad(`at night it shows ${await picture(p)}`); if (await feed(p, "on_board") !== "No plane right now") bad(`at night the board says "${await feed(p, "on_board")}"`); await c.close(); }
+  { const { p, c } = await open(NIGHT, d => { d.flights.on_board = { type: "Airbus A320", alt_ft: 34000 }; }); if (await said(p) !== "On the real one right now" + DIM) bad(`a real plane is on at night, and it says "${await said(p)}"`); if (await feed(p, "on_board") !== "Airbus A320, 34,000 ft") bad(`on the board: ${await feed(p, "on_board")}`); await c.close(); }
 
   // The numbers: from the feed, with their age, and a dash when there is none.
   for (const [what, change, when, n] of [["fresh", d => d, /^Updated/, /\d/], ["old", d => { d.updated -= 7200; }, /2 hours ago/, /\d/], ["not answering", d => { d.flights.stale = true; }, /last good answer/, /\d/], ["empty", d => { d.flights = null; }, /^No feed/, /–/], ["gone", null, /^No feed/, /–/], ["from the future", d => { d.updated += 172800; }, /^No feed/, /–/], ["half", d => { delete d.flights.heard_today; }, /^Updated/, /–/]]) {
@@ -31,7 +29,7 @@ export default async (browser, { app }) => {
 
   // The 3D: it lights up, comes apart and turns, and a tap on the sign brings the next plane.
   { const { p, c, faults } = await visit(browser, URL, { at: NOON }); await show(p, "#top"); const wall = () => p.evaluate(() => window.ksw.wall()), one = await wall(); if (one.lit < 1000 || one.apart) bad(`3D: at first ${JSON.stringify(one)}`); await p.evaluate(() => window.ksw.next()); await p.waitForTimeout(400); const two = await wall(); if (two.lit === one.lit) bad("3D: no next plane");
-    await p.click("#apart"); await p.click("#round"); await p.mouse.move(5, 5); await p.waitForTimeout(500); const three = await wall(); if (three.apart !== 1 || !three.back || Math.abs(three.yaw - two.yaw) < 2) bad(`3D: apart and round: ${JSON.stringify(three)}`); await p.evaluate(() => { window.ksw.sign.asleep = true; window.ksw.show(); }); await p.waitForTimeout(400); if ((await wall()).lit) bad("3D: it is off, and it shines"); problems.push(...faults); await c.close(); }
+    await p.click("#apart"); await p.click("#round"); await p.mouse.move(5, 5); await p.waitForTimeout(500); const three = await wall(); if (three.apart !== 1 || !three.back || Math.abs(three.yaw - two.yaw) < 2) bad(`3D: apart and round: ${JSON.stringify(three)}`); await p.evaluate(() => { window.ksw.sign.asleep = true; window.ksw.show(); }); await p.waitForTimeout(400); { const four = await wall(); if (!four.lit || four.sum >= three.sum * 0.7) bad(`3D: at night it isn't dimmed: ${JSON.stringify(four)}`); } problems.push(...faults); await c.close(); }
 
   { const { p, c } = await visit(browser, URL, { viewport: size("390x844"), world: false }), tall = await p.evaluate(() => document.documentElement.scrollHeight / 844); if (tall > 9.05) bad(`it is ${tall.toFixed(2)} phone screens. The limit is 9`); await c.close(); }
   return problems;

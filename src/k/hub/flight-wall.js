@@ -129,12 +129,12 @@ const ease = (now, k, to, ms) => { if (k.to !== to) { k.from = k.v ?? to; k.to =
 const LIFT = 0.3; let tall, back = false, shown, drawn = "", since = -1e9, turned = 0, last = 0, pose = -1, sway, then = 0;
 const touch = e => { eye.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(eye, cam); const hit = ray.intersectObject(all, true)[0]; if (!hit) return; let o = hit.object; while (o.parent !== all && o.parent) o = o.parent; o === face || (o === leds && Math.cos(all.rotation.y) > 0) ? ksw.next() : ksw.apart(); };
 round.hidden = false; round.addEventListener("click", () => { back = !back; hand.home(); round.ariaPressed = back; round.textContent = back ? "Show the front" : "Turn it around"; poke(); }); addEventListener("ksw:sign", poke);
-ksw.wall = () => ({ apart: P1.v, back, yaw: all.rotation.y, lit: [...ink.getImageData(0, 0, WIDE, TALL).data].filter((v, i) => i % 4 < 3 && v > 60).length, calls: ropes.length });   // what the test reads
+ksw.wall = () => ({ apart: P1.v, back, yaw: all.rotation.y, lit: [...ink.getImageData(0, 0, WIDE, TALL).data].filter((v, i) => i % 4 < 3 && v > 60).length, sum: ink.getImageData(0, 0, WIDE, TALL).data.reduce((n, v, i) => i % 4 < 3 ? n + v : n, 0), calls: ropes.length });   // what the test reads
 // A new plane wipes in, column by column, as the real board does it.
 const page = now => {
-  if (sign.draw !== shown) { const key = `${sign.on}${sign.at}${!!sign.real}`; if (key !== drawn) { since = shown ? now : -1e9; drawn = key; } shown = sign.draw; turned = 0; last = now; }
-  const k = still ? 1 : clamp((now - since) / 420); if (turned === 1) { if (!still && !lazy && sign.on && !sign.real && now - last > 7000) ksw.next(); return; }
-  if (k < 1) { poke(); const w = Math.round(WIDE * k); ink.save(); ink.beginPath(); ink.rect(0, 0, w, TALL); ink.clip(); shown(ink); ink.restore(); ink.fillStyle = "#fff"; if (sign.on) ink.fillRect(w, 0, 1, TALL); } else shown(ink); turned = k; map.needsUpdate = true;
+  if (sign.draw !== shown) { const key = `${sign.dim}${sign.at}${!!sign.real}`; if (key !== drawn) { since = shown ? now : -1e9; drawn = key; } shown = sign.draw; turned = 0; last = now; }
+  const k = still ? 1 : clamp((now - since) / 420); if (turned === 1) { if (!still && !lazy && !sign.real && now - last > 7000) ksw.next(); return; }
+  if (k < 1) { poke(); const w = Math.round(WIDE * k); ink.save(); ink.beginPath(); ink.rect(0, 0, w, TALL); ink.clip(); shown(ink); ink.restore(); ink.fillStyle = "#fff"; ink.fillRect(w, 0, 1, TALL); } else shown(ink); turned = k; map.needsUpdate = true;
 };
 const scene = { s, cam, draw(now, r, R) {
   page(now); const p = ease(now, P1, sign.apart ? 1 : 0, 1100), turn = ease(now, P2, back ? P : 0, 900), roomy = W >= 900, dt = Math.min(60, now - then); then = now;
