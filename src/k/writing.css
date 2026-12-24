@@ -14,7 +14,7 @@
 .entry:focus-visible::before,.entry:focus-visible::after{background:var(--k)}.entry:focus-visible::after{transform:scale(1.35)}
 @media(hover:hover){.entry:hover{background:var(--o);color:var(--k)}.entry:hover :is(p,b,.when,.about){color:inherit}.entry:hover::before,.entry:hover::after{background:var(--k)}.entry:hover::after{transform:scale(1.35)}}
 .over{margin-top:clamp(18px,2.4vw,36px);font:400 .9375rem/1.4 Mono,monospace}.over span{background:var(--dim);color:var(--k);padding:.15em .4em}
-.tags{margin-top:1.4rem}
+.over ::selection{background:var(--k);color:var(--w)}.tags{margin-top:1.4rem}
 @media(max-width:599px){.ask .tip{display:block;margin:.35rem 0 0}.entry::after{width:1.15rem;height:.7rem}}
 @media(min-width:900px){.entry{grid-template-columns:8.5rem minmax(0,1fr);column-gap:clamp(24px,3vw,56px);--first:2.2rem}.when{display:grid;padding-top:0}}
 /* The commits come in one after the other, once. */
@@ -34,6 +34,7 @@ article section+section{margin-top:clamp(44px,5vw,76px)}article h2{font-size:cla
 
 /* What broke. It is the reason that people read these, so it gets the orange, cut on the slant of the site at both ends. */
 .fell{--cut:7vw;color:var(--k);margin-inline:calc(var(--pad)*-1);padding:calc(var(--cut) + 1.6rem) var(--pad) calc(var(--cut) + 2rem);clip-path:polygon(0 var(--cut),100% 0,100% calc(100% - var(--cut)),0 100%)}
+.fell ::selection{background:var(--k);color:var(--o)}.fell code::selection{background:var(--o);color:var(--k)}
 article .fell h2{font-size:clamp(2.35rem,1rem + 4.7vw,5.2rem);color:inherit}.fell .words{color:inherit;max-width:none}.fell .words :is(strong,a){color:inherit}.fell .words a{text-decoration-color:currentColor}.fell .words p{max-width:62ch;font-weight:500}.fell .words code{background:var(--k);color:var(--w)}
 .fell ul{counter-reset:n;display:grid;gap:clamp(20px,2.4vw,34px) clamp(24px,3.4vw,60px);margin-top:1.9rem!important}.fell .words ul>li{border-top:3px solid var(--k);padding:.85rem 0 0 3.8rem;margin:0;counter-increment:n;font-weight:500;line-height:1.5}.fell .words ul>li::before{content:counter(n);width:auto;height:auto;clip-path:none;background:none;top:.8rem;font:italic 900 2.1rem/1 Display,sans-serif;letter-spacing:-.04em}
 .fell li>strong:first-child{display:block;font:italic 900 1.45rem/1 Display,sans-serif;letter-spacing:-.03em;text-transform:uppercase;margin:.12rem 0 .5rem}

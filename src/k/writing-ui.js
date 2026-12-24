@@ -29,7 +29,8 @@ if (line) {
   const measure = () => { const y = scrollY; to = text.getBoundingClientRect().bottom + y; tops = heads.map(h => h.getBoundingClientRect().top + y); };
   const show = () => {
     line.style.transform = `scaleX(${part(0, to - innerHeight + $("#cli").offsetHeight, scrollY).toFixed(4)})`;
-    const at = tops.findLastIndex(t => t < scrollY + innerHeight * 0.35), a = links[at]; if (a === now) return; now = a;
+    // Close to the top of the window, or a click on a short part would mark the one after it.
+    const at = tops.findLastIndex(t => t < scrollY + Math.min(140, innerHeight * 0.2)), a = links[at]; if (a === now) return; now = a;
     links.forEach(l => { l === a ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"); }); mark?.classList.toggle("on", !!a);
     if (a) { mark.style.transform = `translateY(${a.offsetTop + parseFloat(getComputedStyle(a).paddingTop) + 4}px)`; if (beside.matches && toc.scrollHeight > toc.clientHeight) toc.scrollTop = a.offsetTop - toc.clientHeight / 2; }
   };

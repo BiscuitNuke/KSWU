@@ -38,7 +38,7 @@ export default async browser => {
       const text = await p.locator("article").evaluate(e => e.textContent); if (tight(text) !== tight(plain(marked.parse(f.body)))) say("the words are not the ones in the file");
       if (flat(await p.locator("h1").textContent()) !== f.title) say("another title"); if (!(await p.locator(".fell").count())) say("nothing is on orange"); if (await p.locator(".fell").evaluateAll(all => all.some(e => getComputedStyle(e).backgroundColor !== "rgb(242, 133, 13)"))) say("what broke isn't on orange");
       if (await p.locator(".toc a").first().isVisible() !== wide) say(wide ? "the contents don't show" : "the contents are not folded"); if (!wide) { await p.locator(".toc summary").click(); if (!(await p.locator(".toc a").first().isVisible())) say("the contents don't open"); }
-      if (await p.locator(".read").isVisible() !== js) say(js ? "no line on the command bar" : "a line that can't move");
+      if (await p.locator(".read").evaluate(e => getComputedStyle(e).display !== "none") !== js) say(js ? "no line on the command bar" : "a line that can't move");
       if (js) {
         // The line goes from nothing to all of the width, in one way, and it lies on the command bar.
         const at = () => p.evaluate(() => { const r = document.querySelector(".read").getBoundingClientRect(), b = document.getElementById("cli").getBoundingClientRect(); return { share: r.width / innerWidth, gap: b.top - r.bottom, tall: r.height }; }), seen = [], end = await p.evaluate(() => { const e = document.querySelector("article"); return e.getBoundingClientRect().bottom + scrollY - innerHeight + document.getElementById("cli").offsetHeight; });
