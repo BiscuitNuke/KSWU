@@ -19,11 +19,11 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    # Three machines side by side, as there is no graphics chip here and the 3D is slow without one.
+    # Four machines side by side, as there is no graphics chip here and the 3D is slow without one.
     strategy:
       fail-fast: false
       matrix:
-        part: ['all --not=home,overlap', 'home', 'overlap']
+        part: ['all --not=home,overlap,glide,shot,flick,rest', 'home', 'overlap', 'glide shot flick rest']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
