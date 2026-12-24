@@ -1,7 +1,7 @@
 /* /now/: the time in very large type, a cable to the next date, and what I'm on. */
 .tip{font-weight:700;color:var(--w)}
 /* The opening. The time is the one thing that you see from across the room. */
-.now h1{font-size:clamp(2.35rem,1rem + 4.7vw,5.2rem)}.when{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.6rem}.now .lead .hands{margin-top:clamp(18px,2.6vw,40px)}
+#old{font-weight:500}.now h1{font-size:clamp(2.35rem,1rem + 4.7vw,5.2rem)}.when{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.6rem}.now .lead .hands{margin-top:clamp(18px,2.6vw,40px)}
 .hands{--say:max(1.35rem,2.75vw)}#time{font:italic 900 min(17vw,42svh)/.86 Display,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:none;margin-left:-.02em}
 #doing{font:italic 900 var(--say)/1.05 Display,sans-serif;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance;max-width:none;margin-top:.55em}
 /* The script fills these in, so their room is kept. Nothing below them moves when they come. */
@@ -22,7 +22,7 @@
 .reel{left:0;top:0;width:calc(var(--r)*2)}.wound{fill:var(--o)}.lay{fill:none;stroke:#a85a05;stroke-width:2}.flange{fill:#39332d;stroke:#8b8178;stroke-width:2.5}.rim{fill:none;stroke:#8b8178;stroke-width:1.5}.hub{fill:#2b2621;stroke:#8b8178;stroke-width:2}.bolt,.nut{fill:#8b8178}
 .pull{left:var(--r);right:0;top:0;bottom:0;overflow-x:clip;pointer-events:none}.lead-in{position:absolute;top:0;left:calc(var(--port0) - var(--r));transform:var(--move)}
 /* The cable is one piece that only slides: along the tray, round the bend and down to the plug. What isn't pulled out yet is on the reel. */
-.cable,.leg{position:absolute;box-sizing:border-box}.cable{--bend:calc(var(--t)*2.1);right:calc(var(--t)*-.5);top:var(--y);width:100cqi;height:var(--bend);border:solid var(--o);border-width:var(--t) var(--t) 0 0;border-top-right-radius:var(--bend)}.leg{right:calc(var(--t)*-.5);width:0;border-right:var(--t) solid var(--o);top:calc(var(--y) + var(--t)*2.1 - 1px);height:calc(var(--top) + var(--edge) - var(--y) - var(--t)*2.1 + 1px)}
+.cable,.fall{position:absolute;box-sizing:border-box}.cable{--bend:calc(var(--t)*2.1);right:calc(var(--t)*-.5);top:var(--y);width:100cqi;height:var(--bend);border:solid var(--o);border-width:var(--t) var(--t) 0 0;border-top-right-radius:var(--bend)}.fall{right:calc(var(--t)*-.5);width:0;border-right:var(--t) solid var(--o);top:calc(var(--y) + var(--t)*2.1 - 1px);height:calc(var(--top) + var(--edge) - var(--y) - var(--t)*2.1 + 1px)}
 #plug{left:calc(var(--port0) - var(--j)/2);top:calc(var(--top) + var(--edge));width:var(--j);height:calc(var(--j)*.875);transform:var(--move)}#plug svg{width:100%}
 .board .sleeve{fill:#b8620a}.body{fill:var(--w)}
 .out #plug svg{transform:translateY(-46%)}.turn{transform:rotate(var(--turn,0deg))}
