@@ -9,7 +9,8 @@ const data = JSON.parse($("#data").textContent), ksw = window.ksw, DIM = 0.2;
 const look = i => { const list = listed(ksw.live); return list ? { on: "dell", off: "parked", parked: "parked" }[list[i]] || "unsure" : i === 3 ? "parked" : "unsure"; };
 const { s, g, frame, coat, units, mid, leads, ENDS, spin, rails } = makeRack(data.units, look), LOW = TOP - 48 * U;
 coat.color.set("#6b6a6d"); s.hemi.groundColor.set("#4a4038"); s.hemi.intensity = 1.45; s.sun.intensity = 2.6; s.sun.color.set("#ffffff"); s.environmentIntensity = 1.35;
-for (const [x, y, z, k] of [[-7, 2, -4, 2], [6, -1, -6, 1.5]]) { const l = new T.DirectionalLight("#ffa238", k); l.position.set(x, y, z); s.add(l); }
+// A little orange along the edges. More than this shines through the cabinet, and then it looks open at the back.
+for (const [x, y, z, k] of [[-7, 2, -4, 0.3], [6, -1, -6, 0.3]]) { const l = new T.DirectionalLight("#ffa238", k); l.position.set(x, y, z); s.add(l); }
 // The screws. They stay in the ears, so they come along.
 const bolts = units.flatMap(u => holes(u.h).flatMap(y => [-1, 1].map(k => ({ u, k, y })))), heads = new T.InstancedMesh(screw(false), new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.36 }), bolts.length), step = new T.Group(); heads.frustumCulled = false; g.add(heads);
 
@@ -71,7 +72,7 @@ const floors = (() => {
   ksw.floors = () => ({ layer, units: units.map((u, i) => ({ n: u.n, kind: u.kind, out: state[i].out, lit: state[i].lit, open: !!u.guts?.visible })), at: n => { const u = units.find(u => u.n === n); tip.set(0, u.y, u.pull + 0.06).project(cam); return [(tip.x + 1) / 2 * W, (1 - tip.y) / 2 * H]; } });
   return { s, cam, draw(t, r, R) {
     now = t; for (const q of state) { const k = still ? 1 : clamp((now - q.since) / GO), e = smooth(0, 1, k); q.out = mix(q.from[0], q.to[0], e); q.lit = mix(q.from[1], q.to[1], e); if (k < 1) poke(); }
-    pose((u, i) => state[i].out, (u, i) => state[i].lit * smooth(34, 27, u.n), DIM * 1.6, low - 0.35); around(from, at, -0.5 + turn(now, r), 0.33, 11);
+    pose((u, i) => state[i].out, (u, i) => state[i].lit * smooth(34, 27, u.n), DIM * 1.6, low - 0.08); around(from, at, -0.5 + turn(now, r), 0.33, 11);
     const roomy = R.w > 560, inset = { x: R.x + R.w * (roomy ? 0.03 : 0.05), y: R.y + R.h * 0.03, w: R.w * (roomy ? 0.68 : 0.9), h: R.h * 0.94 }; fit(cam, from, at, points, inset, 0);
     for (const k in layers) for (const n of layers[k]) { const u = units.find(u => u.n === n); tip.set(WIDE / 2 + 0.05, u.y, u.pull); pin(`l-${k}-${n}`, tip, cam, { left: R.x, top: R.y - 9, bottom: R.y + R.h + 9 }, roomy && k === layer); }
   } };
