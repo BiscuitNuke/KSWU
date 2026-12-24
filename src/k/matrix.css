@@ -4,7 +4,7 @@
 /* A cell that opens or closes above you must not pull the page along. matrix-ui.js holds the one you tapped in place. */
 html{overflow-anchor:none}
 #top .stack>p{max-width:60ch}#top h1 span{display:block}@media(min-width:700px){#top h1{font-size:min(8rem,(100vw - var(--pad)*2)/10.7)}}/* Two sentences, a line each. */
-#matrix,#top .num{font-variant-numeric:tabular-nums}#matrix :is(.stopped,[open]>summary) ::selection{background:var(--k);color:var(--o)}
+#matrix [data-feed]{font-variant-numeric:tabular-nums!important}#matrix :is(.stopped,[open]>summary) ::selection{background:var(--k);color:var(--o)}
 #matrix .why{margin-top:.9rem;max-width:66ch}
 .sift{margin-top:1.6rem}.pick small{font:400 .875rem Mono,monospace}.pick button:disabled{border-color:var(--rule);color:var(--dim);background:none;cursor:default}
 #shown,#live{font:400 .875rem/1.4 Mono,monospace;min-height:1.4em;max-width:none}#shown{margin-top:.9rem;color:var(--w)}#shown:empty{margin:0;min-height:0}#live{margin:.7rem 0 1.5rem}
