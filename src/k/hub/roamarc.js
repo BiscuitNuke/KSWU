@@ -42,12 +42,12 @@ const LOW = -0.72, HALF = 0.25, N = 260, curve = new T.CatmullRomCurve3([[0, 0.0
 const wideAt = t => mix(0.2, 1, Math.min(smooth(0, 0.24, t), smooth(1, 0.82, t)));   // as narrow at the phone as the road on its map
 // The road at each step: where, which way is left, which way is up. It is flat from side to side.
 const steps = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, at = curve.getPointAt(t), to = curve.getTangentAt(t), left = v3(to.z, 0, -to.x); if (left.lengthSq() < 0.03) left.set(1, 0, 0); left.normalize(); return { at, to, left, up: v3(0, 0, 0).crossVectors(to, left).normalize(), k: wideAt(t) }; });
-/** A strip along the road: a and b are the two edges, each [to the left, up]. */
-const strip = (m, a, b, gaps) => { const geo = surf([N, 1, (u, v) => { const q = steps[Math.round(u * N)], [x, y] = v ? b : a; return [0, 1, 2].map(i => q.at.getComponent(i) + (q.left.getComponent(i) * x + q.up.getComponent(i) * y) * q.k); }]); if (gaps) geo.setIndex([...geo.index.array].filter((_, i) => Math.floor(i / 6) % gaps < gaps / 2)); const o = mesh(geo, m); o.frustumCulled = false; add(o); return geo; };
+/** A strip along the road: a and b are the two edges, each [to the left, up]. A painted line has its `middle`, and it gets no thinner than half, or it would flicker at the phone. */
+const strip = (m, a, b, gaps, middle) => { const geo = surf([N, 1, (u, v) => { const q = steps[Math.round(u * N)], [x0, y] = v ? b : a, x = middle === undefined ? x0 : middle + (x0 - middle) * Math.max(1, 0.5 / q.k); return [0, 1, 2].map(i => q.at.getComponent(i) + (q.left.getComponent(i) * x + q.up.getComponent(i) * y) * q.k); }]); if (gaps) geo.setIndex([...geo.index.array].filter((_, i) => Math.floor(i / 6) % gaps < gaps / 2)); const o = mesh(geo, m); o.frustumCulled = false; add(o); return geo; };
 const tar = coat("#54545a", 0.035, 0.1, 0.9), side = coat("#a39b8f", 0.08, 0.24, 0.8), line = flat("#efe6da"), pale = flat("#8d857b"), lit = flat("#f2850d"), D = 0.045; for (const m of [line, pale, lit]) m.side = 2;
 strip(tar, [HALF, 0], [-HALF, 0]); strip(side, [HALF, 0], [HALF * 0.97, -D]); strip(side, [-HALF, 0], [-HALF * 0.97, -D]); strip(side, [HALF * 0.97, -D], [-HALF * 0.97, -D]);
-for (const x of [-1, 1]) strip(line, [x * (HALF - 0.012), 0.003], [x * (HALF - 0.026), 0.003]); strip(pale, [0.007, 0.003], [-0.007, 0.003], 8);
-const driven = strip(lit, [0.013, 0.005], [-0.013, 0.005]);
+for (const x of [-1, 1]) strip(line, [x * (HALF - 0.012), 0.003], [x * (HALF - 0.026), 0.003], 0, x * (HALF - 0.019)); strip(pale, [0.007, 0.003], [-0.007, 0.003], 8, 0);
+const driven = strip(lit, [0.013, 0.005], [-0.013, 0.005], 0, 0);
 // Where the road climbs, it stands on posts.
 for (const t of [0.115, 0.17, 0.62, 0.7, 0.78, 0.86, 0.93]) { const q = steps[Math.round(t * N)], w = HALF * q.k, top = q.at.y - D * q.k, h = top - LOW + D; if (h < 0.06) continue; const g = new T.Group(), post = mesh(new T.CylinderGeometry(0.018 + 0.014 * q.k, 0.022 + 0.018 * q.k, h, 16), side, 0, -h / 2, 0), foot = mesh(new T.CylinderGeometry(0.06, 0.065, 0.014, 20), side, 0, -h + 0.007, 0); g.add(post, foot, cube(w * 1.5, 0.03 * q.k, 0.05 * q.k + 0.02, side, 0, -0.018 * q.k, 0)); g.position.set(q.at.x, top, q.at.z); g.rotation.y = Math.atan2(-q.left.z, q.left.x); add(g); }
 
@@ -84,7 +84,7 @@ const START = 0.44, END = 0.84, scene = { s, cam, draw(now, r, R) {
   const dt = Math.min(60, now - then) / 1000; then = now;
   // It drives on while the page goes by, and it turns by about twelve degrees. Both follow by time and not by frame.
   const want = mix(START, END, clamp(-r.top / (r.height * 0.8))), turn = mix(-0.1, 0.1, clamp((H - r.top) / (r.height + H)));
-  if (along === undefined || still) { along = want; yaw = turn; } const k = 1 - Math.exp(-dt * 1000 / 150); along += (want - along) * k; yaw += (turn - yaw) * k; if (Math.abs(want - along) + Math.abs(turn - yaw) > 0.0004) poke(); else { along = want; yaw = turn; }
+  if (along === undefined || still) { along = still ? START : want; yaw = turn; } const k = 1 - Math.exp(-dt * 1000 / 150); if (!still) along += (want - along) * k; yaw += (turn - yaw) * k; if (!still) if (Math.abs(want - along) + Math.abs(turn - yaw) > 0.0004) poke(); else { along = want; yaw = turn; }
   if (goal > laps && !still) { speed = Math.min(speed + dt * 0.5, 0.34, Math.sqrt(goal - laps) + 0.004); laps = Math.min(goal, laps + speed * dt); poke(); if (laps === goal) speed = 0; }
   drive(laps + along); all.rotation.y = -0.52 + yaw + hand.x; all.updateMatrixWorld(true); seen.forEach((q, i) => q.copy(hull[i]).applyAxisAngle(UP, all.rotation.y));
   const high = clamp(0.3 + hand.y, 0.06, 0.85); from.set(0, Math.sin(high) * 9, Math.cos(high) * 9);

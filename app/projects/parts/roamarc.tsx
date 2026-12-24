@@ -70,7 +70,7 @@ const scenes: { id: string; title: string; sub: string; points?: ReactNode[]; mo
         points: ["39 badges, weekly challenges, and yearly recaps."],
         screen: <><text x="24" y="116" className="head">8 / 39 badges</text>
             <Card at={[24, 146, 342, 176]} c="c1" /><text x="46" y="188" className="dim">Next achievement</text><text x="46" y="226" className="b">A day of discovery</text><Bar y={250} part={0.72} /><text x="46" y="296" className="dim">18 of 25 roads in one drive</text>
-            <Card at={[24, 338, 342, 144]} c="c1" /><text x="46" y="384" className="b">October quest</text><Bar y={408} /><text x="46" y="454" className="dim">50 / 50 new roads this month</text>
+            <Card at={[24, 338, 342, 144]} c="c1" /><text x="46" y="384" className="b">October quest</text><Bar y={408} /><text x="46" y="454" className="dim">50 of 50 new roads this month</text>
             {["First contact", "Off the beaten path", "Side-street scout"].map((t, i) => <g key={t} transform={`translate(0 ${498 + i * 110})`}><Card at={[24, 0, 342, 96]} c="c1" /><g data-part=""><circle cx="70" cy="48" r="23" className="lit" /><path d="m59 48 8 8 14-15" className="check" /></g><text x="110" y="42" className="b">{t}</text><text x="110" y="72" className="dim">Earned</text></g>)}</>,
     },
     {
@@ -105,7 +105,7 @@ export function Share() {
             <path d="M20 250H600M20 340H600M20 190H600M20 80H600M80 20V420M200 20V420M330 20V420M450 20V420M545 20V420M20 130 200 80M330 340 545 250" className="lane fine" />
             {[[80, 340, 50], [330, 190, 58], [545, 80, 50]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} className="zone" />)}
             <path d="M80 290V250H200V190H272M388 190H450V80H495" className="route" /><path d="M80 340V290M272 190H388M495 80H545" className="route cut" /><g className="cut"><circle cx="80" cy="340" r="11" className="end-dot" /><circle cx="545" cy="80" r="11" className="end-dot" /></g>
-            <g className="mid"><g className="cut"><text x="80" y="422">Start</text><text x="545" y="162">End</text></g><g className="gone"><text x="92" y="422">Start hidden</text><text x="545" y="162">End hidden</text></g><text x="330" y="282">Private zone</text></g>
+            <g className="mid" aria-hidden="true"><g className="cut"><text x="80" y="422">Start</text><text x="545" y="162">End</text></g><g className="gone"><text x="92" y="422">Start hidden</text><text x="545" y="162">End hidden</text></g><text x="330" y="282">Private zone</text></g>
         </svg>
     </div></Fig>;
 }

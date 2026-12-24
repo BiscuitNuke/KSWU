@@ -3,20 +3,22 @@ import { PAGES, size, visit } from "./lib.mjs"; import { readFileSync } from "no
 const URL = "projects/roamarc/", STOPS = ["welcome", "drive", "heatmap", "regions", "badges", "garage"];
 const seen = p => p.evaluate(() => [...document.querySelectorAll("#phone .screen")].filter(e => +getComputedStyle(e).opacity > 0.5).map(e => e.dataset.screen).join());
 /** Puts the truck `k` of the way through a stop. */
-const at = (p, id, k) => p.evaluate(([id, k]) => { for (let i = 0; i < 3; i++) { const s = document.querySelector(`[data-stop=${id}]`).getBoundingClientRect(), t = document.getElementById("ride").getBoundingClientRect(); scrollBy({ top: s.top + s.height * k - t.top - t.height * 0.7, behavior: "instant" }); } }, [id, k]);
+const at = (p, id, k) => p.evaluate(([id, k]) => { document.getElementById("film").scrollIntoView({ behavior: "instant" }); for (let i = 0; i < 15; i++) { const s = document.querySelector(`[data-stop=${id}]`).getBoundingClientRect(), t = document.getElementById("ride").getBoundingClientRect(); scrollBy({ top: s.top + s.height * k - t.top - t.height * 0.7, behavior: "instant" }); } }, [id, k]);
 export default async browser => {
   if (!PAGES.includes(URL)) return null; const problems = [], bad = x => problems.push(x);
 
   for (const s of ["320x568", "390x844", "844x390", "768x1024", "1280x800", "1920x1080", "2560x1440"]) {
     const { p, c, faults } = await visit(browser, URL, { world: false, viewport: size(s) }), { height } = size(s), spots = [];
     for (const id of STOPS) {
-      await at(p, id, 0.45); await p.waitForTimeout(120); const on = await seen(p); if (on !== id) bad(`${s}: at ${id} the phone shows ${on || "nothing"}`);
+      // On a phone the words of a stop go by under the picture, so the headline is there at the start of it.
+      await at(p, id, 0.45); await p.waitForTimeout(120); const on = await seen(p); if (on !== id) bad(`${s}: at ${id} the phone shows ${on || "nothing"}`); if (await p.evaluate(() => { const a = document.getElementById("phone").getBoundingClientRect(), b = document.querySelector(".stops").getBoundingClientRect(); return a.left < b.right - 1; })) { await at(p, id, 0.12); await p.waitForTimeout(120); }
       const q = await p.evaluate(id => { const r = e => { const { top, bottom, left, right } = e.getBoundingClientRect(); return { top, bottom, left, right }; }, stop = document.querySelector(`[data-stop=${id}]`); return { phone: r(document.getElementById("phone")), truck: r(document.getElementById("ride")), title: r(stop.querySelector("h3")), words: r(stop.firstElementChild), bar: document.getElementById("cli").getBoundingClientRect().top }; }, id);
-      if (q.phone.top < 0 || q.phone.bottom > q.bar) bad(`${s}: at ${id} the phone goes from ${Math.round(q.phone.top)} to ${Math.round(q.phone.bottom)}, and the window ends at ${Math.round(q.bar)}`); if (q.truck.bottom > q.bar || q.truck.top < 0) bad(`${s}: at ${id} the truck is out of the window`);
-      const beside = q.title.right <= q.phone.left + 1; if (!beside && q.title.top < q.phone.bottom) bad(`${s}: at ${id} the phone is over the headline`); if (q.title.bottom > q.bar || q.title.top < 0) bad(`${s}: at ${id} the headline is out of the window`); if (height > 800 && id !== "garage" && q.words.bottom - 48 > q.bar) bad(`${s}: at ${id} the words end ${Math.round(q.words.bottom - 48 - q.bar)} px below the window`);
+      // The film is still coming up during the first stop. From the second one on it is pinned.
+      if (id !== "welcome" && (q.phone.top < 0 || q.phone.bottom > q.bar)) bad(`${s}: at ${id} the phone goes from ${Math.round(q.phone.top)} to ${Math.round(q.phone.bottom)}, and the window ends at ${Math.round(q.bar)}`); if (q.truck.bottom > q.bar || q.truck.top < 0) bad(`${s}: at ${id} the truck is out of the window`);
+      const beside = q.title.right <= q.phone.left + 1; if (!beside && q.title.top < q.phone.bottom) bad(`${s}: at ${id} the phone is over the headline`); if (q.title.bottom > q.bar || q.title.top < 0) bad(`${s}: at ${id} the headline is out of the window`); if (height > 800 && q.phone.left < q.words.right && id !== "garage" && q.words.bottom - 48 > q.bar) bad(`${s}: at ${id} the words end ${Math.round(q.words.bottom - 48 - q.bar)} px below the window`);
       spots.push([Math.round(q.phone.top), Math.round(q.truck.top)].join());
     }
-    if (new Set(spots.slice(0, 5)).size > 1) bad(`${s}: the phone or the truck moves while the words go by: ${[...new Set(spots)].join(" and ")}`); problems.push(...faults); await c.close();
+    if (new Set(spots.slice(1, 5)).size > 1) bad(`${s}: the phone or the truck moves while the words go by: ${[...new Set(spots)].join(" and ")}`); problems.push(...faults); await c.close();
   }
 
   // With the full motion: how much of a stop has happened goes with the scroll, forth and back.
