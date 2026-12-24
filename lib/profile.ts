@@ -261,7 +261,7 @@ export const projects: Project[] = [
         summary: "My own AI dev stack. Local models on my Mac and desktop do the work first. A frontier model only gets a turn when the local ones are stuck and I tap approve on my phone.",
         hook: "Local models do the work first. The big ones only get a turn when the local ones are stuck and I tap approve on my phone.",
         groups: ["software"],
-        stack: "llama.cpp / MLX / Python router / OpenCode / gVisor / Authentik / CAPE",
+        stack: "Local models / Python router / Coding agent / gVisor / Authentik / CAPE",
         facts: [
             { value: "3", label: "machines serving models" },
             { value: "0", label: "frontier calls without my approval" },
@@ -269,11 +269,11 @@ export const projects: Project[] = [
         ],
         story: [
             "I've been poking at language models since GPT-2. I wanted to know how far my own hardware could go before I had to pay someone else's API.",
-            "So every request goes to one router. It picks a model by how hard the task looks: a small fast one for simple stuff, a 35B coder for real work, a heavy model when that isn't enough. Only after the local models try and stay unsure does it ask a frontier model. That ask shows up as a card in Discord or on the portal. Nothing goes out until I approve it.",
+            "So every request goes to one router. It picks a model by how hard the task looks, from a small fast one up to a 35B coder and a heavy model. Only when they try and stay unsure does it ask me, and that ask shows up as a card in Discord or on the portal.",
             "None of the machines are always on. My desktop sleeps, the aux box powers off when idle, and the Mac is a laptop. The router knows which nodes are up and routes around the rest. The hub can wake the aux box when a job needs it.",
         ],
         did: [
-            "A router with tiers and automatic escalation, model-aware routing across the Mac (MLX), my desktop and a CPU box (llama.cpp).",
+            "A router with tiers and automatic escalation, model-aware routing across the Mac, my desktop and a CPU box.",
             "An agent hub. Jobs run in gVisor sandboxes on an isolated VLAN, write code on a branch, and open a pull request. The sandbox never holds push credentials.",
             "An approval gate for frontier models: local-first, one scrubbed question at a time, approved by me. Usage is measured, never capped by credits.",
             "A Flow lane for unrestricted local models that can never reach a frontier provider. That block is in code, not a config switch.",
@@ -291,9 +291,9 @@ export const projects: Project[] = [
         brokeTitles: ["The machine left mid-job", "The config that wouldn't change, again", "99% full", "Ghidra took too long"],
         wired: [["honeypot", "Sends it one sample a night."], ["hambot", "Where the approval card shows up."], ["wannacry", "The first sample it took apart."]],
         parts: [
-            { name: "Clients", what: "My Mac, OpenCode, Open WebUI, HamBot" },
+            { name: "Clients", what: "My Mac, a coding agent, a chat page, HamBot" },
             { name: "Router", what: "Picks a model by difficulty, routes around sleeping machines" },
-            { name: "Local models", what: "Mac (MLX), my desktop, CPU box (llama.cpp)" },
+            { name: "Local models", what: "Mac, my desktop, CPU box" },
             { name: "Approval gate", what: "A frontier model, only after I tap approve" },
             { name: "Agent hub", what: "Jobs in gVisor sandboxes, results as pull requests" },
             { name: "RE lane", what: "Triage, Ghidra and CAPE, local only" },
