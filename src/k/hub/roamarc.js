@@ -38,7 +38,7 @@ for (const [x, y, h] of [[1, 0.24, 0.2], [-1, 0.42, 0.07], [-1, 0.27, 0.13], [-1
 
 /* ── The road: one lap, from the screen around to the back ── */
 
-const LOW = -0.72, HALF = 0.2, N = 260, curve = new T.CatmullRomCurve3([[0, 0.09, 0.05], [0, -0.06, 0.06], [0, -0.26, 0.13], [0, -0.46, 0.33], [0.01, -0.62, 0.62], [0.09, LOW, 0.95], [0.36, LOW, 1.17], [0.74, LOW, 1.14], [1.02, LOW, 0.86], [1.12, LOW, 0.42], [1.1, LOW + 0.03, -0.06], [0.98, LOW + 0.14, -0.5], [0.72, -0.38, -0.84], [0.38, -0.14, -0.88], [0.12, 0.05, -0.62], [0.01, 0.11, -0.3], [0, 0.12, -0.05]].map(q => v3(...q)), false, "centripetal"); curve.arcLengthDivisions = 800;
+const LOW = -0.72, HALF = 0.25, N = 260, curve = new T.CatmullRomCurve3([[0, 0.09, 0.05], [0, -0.06, 0.06], [0, -0.26, 0.13], [0, -0.46, 0.33], [0.01, -0.62, 0.62], [0.08, LOW, 0.95], [0.32, LOW, 1.19], [0.67, LOW, 1.18], [0.92, LOW, 0.92], [1.01, LOW, 0.48], [1, LOW + 0.03, -0.02], [0.9, LOW + 0.14, -0.46], [0.68, -0.38, -0.8], [0.38, -0.14, -0.88], [0.12, 0.05, -0.62], [0.01, 0.11, -0.3], [0, 0.12, -0.05]].map(q => v3(...q)), false, "centripetal"); curve.arcLengthDivisions = 800;
 const wideAt = t => mix(0.2, 1, Math.min(smooth(0, 0.24, t), smooth(1, 0.82, t)));   // as narrow at the phone as the road on its map
 // The road at each step: where, which way is left, which way is up. It is flat from side to side.
 const steps = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, at = curve.getPointAt(t), to = curve.getTangentAt(t), left = v3(to.z, 0, -to.x); if (left.lengthSq() < 0.03) left.set(1, 0, 0); left.normalize(); return { at, to, left, up: v3(0, 0, 0).crossVectors(to, left).normalize(), k: wideAt(t) }; });
@@ -55,7 +55,7 @@ for (const t of [0.115, 0.17, 0.62, 0.7, 0.78, 0.86, 0.93]) { const q = steps[Ma
 
 const M = 60, trail = (() => { const geo = surf([M, 1, (u, v) => { const q = way.getPointAt(u), t = way.getTangentAt(u), k = (v - 0.5) * 0.036; return [q.x - t.y * k, q.y + t.x * k, q.z]; }]), m = flat("#ffb340"); m.side = 2; add(mesh(geo, m)); return geo; })();
 const tip = (k, m, z) => { const q = new T.Shape(); for (const [x, y] of [[0, 0.052], [0.04, -0.04], [0, -0.02], [-0.04, -0.04]]) q.lineTo(x * k, y * k); return mesh(new T.ShapeGeometry(q), m, 0, 0, z); }, arrow = new T.Group(); arrow.add(tip(1.45, flat("#0d1118"), 0.0015), tip(1, flat("#ffffff"), 0.003)); add(arrow);
-const ride = new T.Group(), car = truck(), basis = new T.Matrix4(), LONG = 0.47, SCREEN = 0.13; car.traverse(o => { o.castShadow = o.receiveShadow = false; }); car.scale.setScalar(LONG); car.position.set(-HALF * 0.5, 0.17 * LONG + 0.002, 0); ride.add(car); add(ride);   // it keeps to its own side of the road
+const ride = new T.Group(), car = truck(), basis = new T.Matrix4(), LONG = 0.62, SCREEN = 0.13; car.traverse(o => { o.castShadow = o.receiveShadow = false; }); car.scale.setScalar(LONG); car.position.set(-HALF * 0.5, 0.17 * LONG + 0.002, 0); ride.add(car); add(ride);   // it keeps to its own side of the road
 const far = curve.getLength(), idx = 6;
 /** u is the place in the lap, from 0 to 1. The first part of it is on the screen. */
 const drive = u => {
@@ -79,8 +79,8 @@ go.addEventListener("keydown", e => { const by = { ArrowLeft: -0.3, ArrowRight: 
 /* ── The picture ─────────────────────────────────────────── */
 
 // The outline that has to stay in the box: the phone, both edges of the road, and the roof of the truck over it.
-const hull = [...[-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => v3(x * 0.37, y * 0.75, z * 0.05)))), ...steps.filter((_, i) => i % 13 === 0).flatMap(q => [-1, 1].flatMap(x => [0, 0.2].map(y => q.at.clone().addScaledVector(q.left, x * HALF * q.k).addScaledVector(q.up, y * q.k))))], seen = hull.map(q => q.clone()), UP = v3(0, 1, 0), cam = camera(24, 1, 40), from = v3(0, 0, 0), look = v3(0, 0, 0);
-const START = 0.36, END = 0.74, scene = { s, cam, draw(now, r, R) {
+const hull = [...[-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => v3(x * 0.37, y * 0.75, z * 0.05)))), ...steps.filter((_, i) => i % 13 === 0).flatMap(q => [-1, 1].flatMap(x => [0, 0.22].map(y => q.at.clone().addScaledVector(q.left, x * HALF * q.k).addScaledVector(q.up, y * q.k))))], seen = hull.map(q => q.clone()), UP = v3(0, 1, 0), cam = camera(24, 1, 40), from = v3(0, 0, 0), look = v3(0, 0, 0);
+const START = 0.44, END = 0.84, scene = { s, cam, draw(now, r, R) {
   const dt = Math.min(60, now - then) / 1000; then = now;
   // It drives on while the page goes by, and it turns by about twelve degrees. Both follow by time and not by frame.
   const want = mix(START, END, clamp(-r.top / (r.height * 0.8))), turn = mix(-0.1, 0.1, clamp((H - r.top) / (r.height + H)));
@@ -88,7 +88,7 @@ const START = 0.36, END = 0.74, scene = { s, cam, draw(now, r, R) {
   if (goal > laps && !still) { speed = Math.min(speed + dt * 0.5, 0.34, Math.sqrt(goal - laps) + 0.004); laps = Math.min(goal, laps + speed * dt); poke(); if (laps === goal) speed = 0; }
   drive(laps + along); all.rotation.y = -0.52 + yaw + hand.x; all.updateMatrixWorld(true); seen.forEach((q, i) => q.copy(hull[i]).applyAxisAngle(UP, all.rotation.y));
   const high = clamp(0.3 + hand.y, 0.06, 0.85); from.set(0, Math.sin(high) * 9, Math.cos(high) * 9);
-  const big = W >= 900; fit(cam, from, look, seen, big ? { x: R.x + R.w * 0.13, y: R.y + R.h * 0.05, w: R.w * 0.83, h: R.h * 0.95 - go.offsetHeight - 56 } : { x: R.x + R.w * 0.2, y: R.y + R.h * 0.1, w: R.w * 0.76, h: R.h * 0.86 }, 0);
+  const big = W >= 900; fit(cam, from, look, seen, big ? { x: R.x + R.w * 0.07, y: R.y + R.h * 0.05, w: R.w * 0.88, h: R.h * 0.95 - go.offsetHeight - 56 } : { x: R.x + R.w * 0.05, y: R.y + R.h * 0.1, w: R.w * 0.9, h: R.h * 0.87 }, 0);
 } };
 // What the test reads.
 ksw.drive = () => ({ lap: laps + along, goal, out: ride.visible, turned: hand.x });

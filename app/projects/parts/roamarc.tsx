@@ -51,7 +51,7 @@ const scenes: { id: string; title: string; sub: string; points?: ReactNode[]; mo
     {
         id: "heatmap", title: "Watch it draw.", sub: "Every drive comes back as a map you can replay, colored by speed.",
         points: [<>Replay a trip at up to <span data-count="">64×</span> with speed and distance.</>, "Name, search, and favorite your drives."],
-        screen: <><text x="24" y="116" className="head">Evening explorer</text><Card at={[24, 142, 342, 104]} c="c1" /><Stats y={190} list={[["0.8", "miles"], ["14.8", "avg mph"], ["3m 18s", "elapsed"]]} />
+        screen: <><text x="24" y="116" className="head">Evening explorer</text><Card at={[24, 142, 342, 104]} c="c1" /><g className="less"><Stats y={188} list={[["0.8", "miles"], ["14.8", "avg mph"], ["3m 18s", "elapsed"]]} /></g>
             <Card at={[24, 262, 342, 54]} r={27} c="c1" /><Card at={[29, 267, 196, 44]} r={22} c="c3" /><g className="mid small"><text x="127" y="296">Speed heatmap</text><text x="296" y="296">Route</text></g>
             <Card at={[24, 332, 342, 312]} c="land" /><path d="M24 372H366M24 420H366M24 540H366M24 604H366M88 332V644M150 332V644M238 332V644M312 332V644M24 520 150 420 214 332" className="lane fine" />
             {lap.map(([d, speed]) => <path key={d} d={d} className={`run s${speed}`} data-part="" />)}<circle cx="88" cy="604" r="13" className="start" />
