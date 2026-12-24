@@ -20,6 +20,8 @@ async function pack(png, solid) { if (solid) png = await sharp(png).flatten({ ba
 const faded = async png => { const { width, height } = await sharp(png).metadata(); return sharp(png).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><linearGradient id="a" x2="0" y2="1"><stop offset=".88"/><stop offset=".99" stop-opacity="0"/></linearGradient><rect width="${width}" height="${height}" fill="url(#a)"/></svg>`), blend: "dest-in" }]).png().toBuffer(); };
 // On a phone the first picture of the rack is the one at the top of the page. It starts to come apart with the first scroll.
 const PHONE = { "home/still-top": p => p.evaluate(() => scrollTo({ top: 60, behavior: "instant" })) };
+// The pictures of a project page that change are in a file of its own: tests/stills/<slug>.mjs, with the same kind of list.
+for (const url of PAGES) { const file = `./stills/${url.split("/")[1]}.mjs`; if (/^projects\/./.test(url) && existsSync(new URL(file, import.meta.url))) MORE[url] = (await import(file)).default; }
 export default async browser => {
   const problems = [];
   for (const url of PAGES) for (const phone of [false, true]) {

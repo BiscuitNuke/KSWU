@@ -1,3 +1,4 @@
+import { done } from "../../../../lib/done";
 import { getProject, projects } from "../../../../lib/profile";
 import { ogCard, ogSize } from "../../../../lib/og";
 
@@ -7,7 +8,7 @@ export const contentType = "image/png";
 export const alt = "ksw.dev project";
 
 export function generateStaticParams() {
-    return projects.map(p => ({ slug: p.slug }));
+    return projects.filter(p => !done.includes(`/projects/${p.slug}/`)).map(p => ({ slug: p.slug }));
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

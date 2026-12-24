@@ -177,22 +177,3 @@ export function RequestTrace() {
     </div>;
 }
 
-/* ── HamLab: the stack, bottom to top. Hover a layer. ── */
-const layers = [
-    { k: "Monitoring", d: "Prometheus, Loki, Grafana. Wazuh agents on every VM." },
-    { k: "Identity", d: "Active Directory, two-tier PKI with an offline root, LDAPS, 802.1X." },
-    { k: "Compute", d: "Four Dell PowerEdge EPYC hosts, two of them in vSphere HA. 512 GB RAM across all four." },
-    { k: "Storage", d: "TrueNAS on the HL15, iSCSI with MPIO. 100 TB raw." },
-    { k: "Network", d: "Juniper EX4400 core, UniFi edge, household Wi-Fi kept apart." },
-    { k: "Cable", d: "Every Ethernet run in the house, pulled and terminated by me." },
-];
-export function StackLayers() {
-    const [k, setK] = useState(0);
-    return <div className="sc sc-stack">
-        <div className="sc-head"><span className="sc-dot" />N1 · what runs on what<span className="sc-meta">hover a layer</span></div>
-        <div className="st-wrap">
-            <ul className="st-layers">{layers.map((l, i) => <li key={l.k} className={i === k ? "on" : ""} onMouseEnter={() => setK(i)} onFocus={() => setK(i)} tabIndex={0} style={{ ["--i" as string]: i }}>{l.k}</li>)}</ul>
-            <p className="st-detail" key={k}><b>{layers[k].k}</b>{layers[k].d}</p>
-        </div>
-    </div>;
-}

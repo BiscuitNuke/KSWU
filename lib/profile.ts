@@ -232,10 +232,6 @@ export const projects: Project[] = [
         ],
         brokeTitles: ["\"Invalid parameter\"", "One power supply, three dark segments", "vCenter didn't trust me", "Junos wants it one at a time", "Quietly down for a week"],
         wired: [["honeypot", "Same Wazuh, very different neighbors."], ["raskal", "Where I break things first, so the house doesn't have to."], ["hambot", "Tells me before the house does."]],
-        photos: [
-            { src: "/images/hamlab/Hamlab1-1200.webp", w: 1200, h: 1600, alt: "The HamLab rack with servers and network gear." },
-            { src: "/images/hamlab/Hamlab2-1200.webp", w: 1200, h: 2122, alt: "The patch panel and switches where the house wiring lands." },
-        ],
         parts: [
             { name: "Edge", what: "UDM Pro Max with zone-based firewall" },
             { name: "Core", what: "Juniper EX4400 and UniFi switching" },

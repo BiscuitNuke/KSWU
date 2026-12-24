@@ -12,14 +12,16 @@ import { LabStatus, FlightsNow } from "../../components/live";
 import { RoamDemo } from "../../components/roam-demo";
 import { RoamTabs, RoamGallery } from "../../components/roam-more";
 import { RoamPrivacy } from "../../components/roam-privacy";
-import { CountUp, LedBoard, DiscordDemo, RevTerminal, RequestTrace, StackLayers } from "../../components/showcase";
+import { CountUp, LedBoard, DiscordDemo, RevTerminal, RequestTrace } from "../../components/showcase";
 import { DefendsAgainst } from "../../components/defends";
+import { done } from "../../../../lib/done";
 import { getProject, projects } from "../../../../lib/profile";
 
 export const dynamicParams = false;
 
+// A finished project has a folder of its own in app/projects/. Next takes that one first, and this page makes the others.
 export function generateStaticParams() {
-    return projects.map(project => ({ slug: project.slug }));
+    return projects.filter(project => !done.includes(`/projects/${project.slug}/`)).map(project => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -69,7 +71,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                     "flight-wall": <><FlightsNow /><LedBoard /></>,
                     raskal: <><LabStatus /><RequestTrace /></>,
                     honeypot: <AttackMap compact />,
-                    hamlab: <StackLayers />,
                     hambot: <DiscordDemo />,
                     wannacry: <RevTerminal />,
                     roamarc: <><RoamDemo /><RoamTabs /></>,

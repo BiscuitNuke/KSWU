@@ -1,0 +1,39 @@
+/* The page of a project. Everything here is layout. Colors and type live in site.css. */
+/* The opening is orange on the left and black on the right, cut on the slant of the buttons, so that dark gear always stands on black.
+   --at is where the cut ends at the bottom, and --long is how wide the longest word of the name is, in em, so that the name is as large as it can be. On a phone the black is below the words. */
+.hub{--at:56%;--long:5.65;overflow:clip}.hub.long{--long:7.5}.hub.wide{--at:47%}.hub .hook{font-size:clamp(1.15rem,1rem + .55vw,1.6rem);line-height:1.35;font-weight:600;max-width:30em}.hub .box img{padding:4%}
+@media(max-width:899px){
+ .hub h1{font-size:min(calc((100vw - var(--pad)*2)/var(--long)),24svh,8rem)}
+ .hub .lead{gap:0;padding-bottom:0}.hub .stack{display:contents}.hub .stack>*{order:0}.hub .stack>*+*{margin-top:1.1rem}.hub .stack>.num{margin-top:1.7rem}
+ .hub .box{order:1;height:min(112vw,54svh);margin:1.6rem calc(var(--pad)*-1) 0}.hub.wide .box{height:min(74vw,52svh)}
+ /* The black goes on under the buttons and into the next part. */
+ .hub .box::before{content:"";position:absolute;inset:0 0 -30rem;background:var(--k);clip-path:polygon(0 var(--rise),100% 0,100% 100%,0 100%)}.hub .slab{display:none}
+ .hub .stack>.acts{order:2;position:relative;margin:0 calc(var(--pad)*-1);padding:1rem var(--pad) 1.4rem;background:var(--k);--ink:var(--w)}.hub .acts .btn{--face:var(--o);color:var(--k)}.hub .acts .two{--face:transparent;color:var(--w);box-shadow:inset 0 0 0 2px var(--o)}
+}
+@media(min-width:900px){
+ .hub .slab{clip-path:polygon(calc(var(--at) + min(22svh,13vw)) -1px,100% -1px,100% 100.2%,var(--at) 100.2%)}
+ .hub>.copy{min-height:max(calc(100svh - var(--bar)),540px);display:grid;grid-template-rows:auto 1fr}.hub .bar{width:calc(var(--at) - var(--pad)*.5)}
+ .hub .lead:has(.box){grid-template-columns:minmax(0,1fr);padding-block:clamp(20px,3vw,48px)}.hub .stack{width:calc(var(--at) - var(--pad)*1.2);container-type:inline-size}
+ .hub .lead:has(.box) h1{font-size:min(calc(100cqi/var(--long)),26svh)}.hub .stack>.acts{margin-top:2.2rem}
+ .hub .box{position:absolute;inset:0 0 0 calc(var(--at) + min(22svh,13vw)*.55);height:auto}
+}
+/* A headline on the left and its words on the right. */
+@media(min-width:900px){.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);column-gap:clamp(24px,3.4vw,64px)}}.pair>h2+*{margin-top:1.2rem}@media(min-width:900px){.pair>h2+*{margin-top:.3rem}}
+section.k+section.k>.sec{padding-top:0}.own h2+.fig{margin-top:1.6rem}
+.story p:first-child{font-size:1.3em;line-height:1.4;color:var(--w);max-width:40ch}.tools{font:400 .9375rem/1.6 Mono,monospace;color:var(--o)!important}
+.did li{padding-block:14px;border-top:2px solid var(--rule);max-width:64ch;color:var(--dim)}.did li:first-child{color:var(--w)}.others summary{cursor:pointer;font-weight:700;padding-block:.75em;border-top:2px solid var(--o);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.others li:first-child{color:inherit}.others li{color:var(--dim)!important}
+/* The ground changes back to black on the slant of the site. */
+#broke{--rise:clamp(2.6rem,7vw,11rem)}#broke>.slab{position:absolute;inset:0;background:var(--k);clip-path:polygon(0 100.2%,100% calc(100% - var(--rise)),100% 100.2%)}#broke>.copy{position:relative;padding-bottom:calc(var(--rise) + clamp(28px,4vw,64px))}#broke+.k>.sec{padding-top:clamp(28px,4vw,64px)}
+.point{font-size:clamp(1.5rem,1rem + 1.9vw,2.7rem);line-height:1.2;font-weight:700;color:var(--w)!important;max-width:26em;letter-spacing:-.01em}
+/* Who lives where, above who gets to what. */
+.zones{display:grid;gap:1.1rem 1.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));padding-bottom:1.3rem;margin-bottom:1.3rem;border-bottom:2px solid var(--rule)}.zones dt{color:var(--o)}.zones dd{margin:0;color:var(--dim)}.zones dt+dd{color:var(--w)}
+.tags{display:flex;flex-wrap:wrap;gap:10px}.tags a{display:flex;gap:.7em;align-items:center;min-height:44px;padding:.3em .9em;border:2px solid var(--o);color:var(--w);font-weight:700;text-decoration:none}.tags span{font:400 .875rem/1 Mono,monospace;color:var(--o)}@media(hover:hover){.tags a:hover{background:var(--o);color:var(--k)}.tags a:hover span{color:var(--k)}}
+#now .status b{font-size:1.3em}#wired .more a{font-weight:700}
+.photos{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}.photos img{display:block;width:100%;height:auto}.photos figcaption{font-size:.95rem;line-height:1.4;padding-top:8px;color:var(--dim)}
+/* Hints: what a hand can do here. */.tip{font-weight:700;color:var(--w)}.o .tip{color:inherit}@media(hover:none){.tip.mouse{display:none}}
+/* A phone gets a little less air, so that a project is nine screens at most. */
+@media(max-width:599px){
+ main>section>.sec{padding-block:34px}section.k+section.k>.sec{padding-top:6px}.hub .acts{gap:10px}.hub .acts .btn{padding-inline:min(1.3rem,5vw)}.story p:first-child{font-size:1.16em}
+ .zones{grid-template-columns:1fr 1fr;gap:.9rem 1rem;font-size:.875rem}.fig .in{padding:.9rem}.flows li{padding-block:9px;grid-template-columns:auto minmax(0,1fr);column-gap:.9em}.flows p{grid-column:1/-1}
+ .broke{gap:20px}.did li{padding-block:10px}.parts li{padding-bottom:1rem}#wired .row{padding-block:14px}#wired .row div{display:none}
+}
