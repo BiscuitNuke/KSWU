@@ -19,15 +19,15 @@
     "id": "attacks",
     "state": "pass",
     "claim": "The attack numbers add up",
-    "result": "63,422 in 24 hours, country level only.",
+    "result": "65,281 in 24 hours, country level only.",
     "command": "curl -s https://ksw.dev/attacks.json",
     "checked": "2026-12-24"
   },
   {
     "id": "report",
-    "state": "fail",
+    "state": "pass",
     "claim": "You can report a problem to me",
-    "result": "security.txt answers 403.",
+    "result": "security.txt is there, with my PGP key.",
     "command": "curl -i https://ksw.dev/.well-known/security.txt",
     "checked": "2026-12-24"
   },
