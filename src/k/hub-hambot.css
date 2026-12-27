@@ -1,0 +1,31 @@
+@import "./hub.css";
+/* The line under Clover. It stands in her box, below her. */
+.hub .pet{position:absolute;z-index:1;left:0;right:5%;text-align:center;bottom:clamp(.7rem,2.4svh,1.6rem);max-width:none;color:var(--w);--ink:var(--w)}@media(max-width:899px){.hub .pet{right:0;bottom:.35rem;font-size:1rem}}
+/* A sample day in # house: what is plugged in on the left, the channel on the right, and a lead from each plug into the channel. */
+/* The longest word fits on the smallest phone. */
+@media(max-width:359px){#house h2{font-size:10.6vw}}
+#house .fig .in{padding:0}.day{font-family:Txt,sans-serif;font-size:1rem;line-height:1.45;display:grid}.day p{max-width:none;color:var(--dim)}.day code{font:400 .875rem/1.4 Mono,monospace;color:var(--o)}
+.plugs{display:grid;align-content:space-evenly;padding:1.1rem 0 1.1rem 1.1rem;gap:.9rem}.plugs li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.9em;align-items:baseline}.plugs p{grid-column:1/-1}.plugs :is(b,button){font:700 1.125rem/1.3 Txt,sans-serif;color:var(--w)}
+.plugs button{background:none;border:0;padding:.2rem 0;margin-block:-.2rem;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;text-decoration-color:var(--rule)}.plugs .now button{color:var(--o);text-decoration-color:var(--o)}@media(hover:hover){.plugs button:hover{text-decoration-color:currentColor}}
+.cable{display:none}#plugged{padding:0 1.1rem}
+/* The channel. The bot speaks on a card, and I type. */
+.chan{display:flex;flex-direction:column;background:#120f0d;border-top:2px solid var(--rule)}#log{flex:1 1 0px;padding:1.1rem;display:flex;flex-direction:column;gap:1.05rem;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:#5b5046 transparent}
+.msg{display:grid;grid-template-columns:2.75rem minmax(0,1fr);column-gap:.9rem;flex:none}.msg>img{width:2.75rem;height:2.5rem;object-fit:contain}.msg>i{width:2.5rem;height:2.5rem;display:grid;place-items:center;background:var(--w);color:var(--k);font:italic 900 1.3rem/1 Display,sans-serif;clip-path:polygon(16% 0,100% 0,84% 100%,0 100%)}
+.day .who{font-weight:700;color:var(--w);line-height:1.3}.who small{font:400 .8125rem/1 Mono,monospace;color:var(--o);margin-left:.7em}.msg:not(.card) .said p{color:var(--w);font-family:Mono,monospace;font-size:.9375rem}
+.card .said{background:#221c17;padding:.75rem 1rem;margin-top:.45rem;border-left:4px solid var(--o)}.card .said p{color:var(--w)}.card h3{font-size:1.3rem;margin-bottom:.3rem}
+.ask{display:flex;flex-wrap:wrap;gap:8px;padding-top:.6rem}.ask :is(b,button){font:700 1rem/1.2 Txt,sans-serif;color:var(--w);background:none;border:2px solid var(--o);padding:.55rem .95rem}.ask button{cursor:pointer}@media(hover:hover){.ask button:hover{background:var(--o);color:var(--k)}}
+.on #log{mask-image:linear-gradient(transparent,#000 1rem)}.send{display:flex;align-items:center;gap:1rem;padding:.8rem 1.1rem;border-top:2px solid var(--rule)}.send span{flex:1;font:400 .9375rem/1.4 Mono,monospace;color:var(--w)}.send .btn{flex:none}#log:focus-visible{outline-offset:-3px}
+@media(max-width:899px){
+ .day.on .plugs{display:flex;flex-wrap:wrap;gap:8px;padding:1rem .9rem .7rem}.on .plugs li{display:block}.on .plugs :is(p,code){display:none}
+ .on .plugs button{min-height:44px;margin:0;padding:0 .7rem;border:2px solid var(--o);text-decoration:none;font-size:.95rem}.on .plugs .now button{background:var(--o);color:var(--k)}
+ #plugged{min-height:4.6em;padding-inline:1rem}#plugged code{margin-right:.4em}.on #log{flex:none;height:20rem;overflow-y:auto}
+}
+@media(min-width:900px){
+ .day{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}#plugged{display:none}.chan{border-top:0}.day.on #log{overflow-y:auto}
+ .plugs li{grid-template-columns:auto minmax(0,1fr) clamp(7.5rem,12vw,17rem)}.plugs p{grid-column:1/3}
+ /* A lead: a jack on each side, a plug in each jack, and the cable between the two. The dot is the message. */
+ .cable{display:block;grid-area:1/3/3/4;align-self:center;position:relative;height:.625rem;margin-left:1rem;background:linear-gradient(#8b7c6c,#4f463d 55%,#2f2924)}
+ .cable::before,.cable::after{content:"";box-sizing:border-box;position:absolute;top:calc(50% - .8125rem);width:1.875rem;height:1.625rem;border:2px solid #9a8b7a;background:linear-gradient(var(--w),#c9baa6) 100% 50%/1.05rem .85rem no-repeat #000}.cable::before{left:0}.cable::after{right:0;background-position:0 50%}
+ .cable i{position:absolute;z-index:1;left:0;top:calc(50% - .5rem);width:1.6rem;height:1rem;border-radius:.5rem;background:var(--w);opacity:0}
+ .was .cable{background:linear-gradient(#b56a1b,#7a4408 55%,#4d2b05)}.now .cable{background:linear-gradient(#ffb35c,var(--o) 45%,#a35606)}
+}

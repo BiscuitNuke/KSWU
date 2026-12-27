@@ -1,21 +1,55 @@
-import { Navigation } from "../components/nav";
-import Footer from "../components/footer";
-import { experience, profile, projects, skills } from "../../lib/profile";
-import { CareerPath } from "../components/pages";
-export const metadata = { title: "Resume" };
-const PDF = "/resume/Kieran-Wittstruck-Resume.pdf";
+import type { ReactNode } from "react";
+import { Page } from "../ui/frame";
+import { Ld } from "../ui/ld";
+import { A } from "../ui/link";
+import { meta } from "../ui/meta";
+import { Opening } from "../ui/opening";
+import { experience, profile, projects, skills, work } from "../../lib/profile";
+import { author, SITE, trail } from "../../lib/seo";
+
+export const metadata = meta({ title: `Resume of ${profile.name}`, description: `${profile.name}, cybersecurity BS/MS student at RIT and network tech. Looking for infrastructure, security engineering or incident response work.`, path: "/resume/" });
+
+const to = (dates: string) => dates.replace(" — ", " to "), short = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
+/** The security projects show what I did. The others are one line each, as each project has a page of its own. */
+const main = projects.filter(p => p.groups.includes("security")), rest = work.filter(p => !main.includes(p));
+/** A plain list on purpose. The last three are still to come, and their words say so. */
+const path: [when: string, what: string][] = [["Apr 2023", "iVue"], ["Aug 2023", "Vital Air Services"], ["May 2024", "Security+"], ["2024", "HamLab"], ["2024", "IRSeC, 3rd place"], ["Jan 2026", "RIT NetComm"], ["2026", "Raskal"], ["May 2027", "B.S., expected"], ["Summer 2027", "Co-op, lined up"], ["Dec 2027", "M.S., expected"]];
+const sections: [string, string][] = [["School and certs", "#school"], ["Work experience", "#work"], ["Stuff I've built", "#built"], ["Technical skills", "#skills"], ["Leadership & activities", "#lead"], ["The path so far", "#path"]];
+
+/** Keeps a word with a dash in one piece, so that "Wi-Fi" never ends a line as "Wi-". */
+const whole = (text: string) => text.split(/(\b(?:Wi-Fi(?: \d)?|on-prem|two-tier|step-up|non-web|Co-op|ADS-B)\b)/).map((t, i) => i % 2 ? <span className="nb" key={i}>{t}</span> : t);
+const Part = ({ id, children }: { id: string; children: ReactNode }) => <section id={id} aria-labelledby={`${id}-h`}><h2 id={`${id}-h`}>{sections.find(s => s[1] === `#${id}`)![0]}</h2>{children}</section>;
+/** One job or one project: the name and its dates, then what I did. */
+const Entry = ({ name, dates, about, points }: { name: ReactNode; dates: string; about: ReactNode; points: string[] }) => <article><div className="who"><h3>{name}</h3><p className="when">{to(dates)}</p><div className="about">{about}</div></div><ul>{points.map(p => <li key={p}>{whole(p)}</li>)}</ul></article>;
+
 export default function Resume() {
-    return <><Navigation /><main className="wrap resume-page" id="main"><div className="resume-heading"><div><p className="label">Resume</p><h1>Kieran Wittstruck</h1><p>{profile.location} · <a href={"mailto:" + profile.email}>{profile.email}</a></p><p><a href={profile.linkedin}>LinkedIn</a> · <a href={profile.github}>GitHub</a></p></div>
-            <div className="resume-actions"><a className="button" href={PDF} download>Download PDF</a><a className="text-link" href={PDF} target="_blank" rel="noopener">Open full size</a></div></div>
-        <a className="resume-sheet" href={PDF} target="_blank" rel="noopener" aria-label="Open my resume as a PDF"><img src="/resume/page1.webp" width={1275} height={1650} alt="My resume, page one. The text version is below." /></a>
-        <CareerPath />
-        <details className="resume-text"><summary>Text version</summary>
-        <section><h2>Education</h2><h3>Rochester Institute of Technology</h3><p>B.S./M.S. in Cybersecurity · B.S. May 2027, M.S. December 2027 expected.</p><p>Coursework: cyber defense techniques, network security administration, reverse engineering, security policy.</p></section>
-        <section><h2>Certifications</h2><p>CompTIA Security+ CE · May 2024, active through May 2027.</p><p>FCC Amateur Radio License · General Class · K2KSW.</p></section>
-        <section><h2>Experience</h2>{experience.map(job => <article key={job.company}><div className="resume-job"><h3>{job.company}</h3><span>{job.dates}</span></div><p>{job.role}</p>{job.note && <p>{job.note}</p>}<ul>{job.points.map(point => <li key={point}>{point}</li>)}</ul></article>)}</section>
-        <section><h2>Projects</h2>{projects.filter(project => project.kind !== "Garage").map(project => <article key={project.slug}><div className="resume-job"><h3><a href={"/projects/" + project.slug + "/"}>{project.name}</a></h3><span>{project.dates}</span></div><p>{project.stack}</p><ul>{project.did.slice(0, 3).map(item => <li key={item}>{item}</li>)}</ul></article>)}</section>
-        <section><h2>Leadership & activities</h2><p>Associate Member Education Chair, Pi Kappa Phi: run education and onboarding for new members.</p><p>3rd Place, IRSeC 2024 (RITSEC): red vs. blue competition defending services against a student red team.</p><p>RITSEC, Film Photography Club; amateur radio, ADS-B tracking, engine rebuilds, photography.</p></section>
-        <section><h2>Technical skills</h2>{skills.map(skill => <p key={skill.name}><strong>{skill.name}:</strong> {skill.tools}</p>)}<p><strong>Additional:</strong> Sentinel (personal lab), MITRE ATT&CK (risk registers), NIST CSF, CIS Controls, DNS/DNSSEC, DHCP, WAF, Azure, AWS.</p></section>
-        </details>
-    </main><Footer /></>;
+    return <Page path="/resume/" script="resume-ui" css="resume" sections={sections} skip={["Skip to the resume", "#school"]}>
+        <Ld data={trail(["Resume", "/resume/"])} />
+        <Ld data={{ "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE}/resume/#page`, url: `${SITE}/resume/`, name: `Resume of ${profile.name}`, isPartOf: { "@id": `${SITE}/#site` }, about: author }} />
+        <Opening className="cv"><h1>{profile.name}</h1>
+            <div className="top">
+                <div><p>{`${profile.location}. I'm a cybersecurity BS/MS student at RIT and a network tech on the NetComm team.`}</p>{" "}
+                    <p><strong>Looking for:</strong> infrastructure, security engineering or incident response. <span className="nb">Full-time</span> after I finish my MS in December 2027.</p></div>
+                <div><ul className="reach"><li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>{[profile.linkedin, profile.github].map(u => <li key={u}><A href={u}>{short(u)}</A></li>)}<li className="paper-only">{short(SITE)}</li></ul>
+                    <button className="btn" id="print" type="button" hidden>Print or save as PDF</button></div>
+            </div></Opening>
+
+        <div className="k under"><div className="sheet">
+            <div className="a">
+                <Part id="school"><h3>Rochester Institute of Technology</h3><p>B.S./M.S. in Cybersecurity</p><p>B.S. May 2027, M.S. December 2027, expected.</p><p>Coursework: cyber defense techniques, network security administration, reverse engineering, security policy.</p>
+                    <h3>CompTIA Security+ CE</h3><p>May 2024, active through May 2027.</p>
+                    <h3>FCC Amateur Radio License</h3><p>{`General Class, ${profile.callsign}.`}</p></Part>
+            </div>
+            <div className="b">
+                <Part id="work">{experience.map(j => <Entry key={j.company} name={j.company} dates={j.dates} points={j.points} about={<><p><strong>{j.role}</strong></p> <p>{j.note ? to(j.note) : j.team}</p></>} />)}</Part>
+                <Part id="built">{main.map(p => <Entry key={p.slug} name={<a href={`/projects/${p.slug}/`}>{p.name}</a>} dates={p.dates} points={p.did.slice(0, 3)} about={<p className="stack-of">{p.stack.replaceAll(" / ", ", ")}</p>} />)}
+                    <ul className="also">{rest.map(p => <li key={p.slug}><a href={`/projects/${p.slug}/`}>{p.name}</a><span>{`${p.kind}, ${to(p.dates)}`}</span><span className="stack-of">{p.stack.replaceAll(" / ", ", ")}</span></li>)}</ul></Part>
+            </div>
+            <div className="c">
+                <Part id="skills"><dl>{[...skills, { name: "Additional", tools: "Sentinel (personal lab), MITRE ATT&CK (risk registers), NIST CSF, CIS Controls, DNS/DNSSEC, DHCP, WAF, Azure, AWS" }].map(s => <div key={s.name}><dt>{s.name}</dt><dd>{s.tools}</dd></div>)}</dl></Part>
+                <Part id="lead"><p><strong>Associate Member Education Chair, Pi Kappa Phi.</strong> Run education and onboarding for new members.</p><p><strong>3rd Place, IRSeC 2024 (RITSEC).</strong> Red vs. blue competition defending services against a student red team.</p><p>RITSEC, Film Photography Club. {whole("Amateur radio, ADS-B tracking, engine rebuilds, photography.")}</p></Part>
+                <Part id="path"><ol>{path.map(([when, what]) => <li key={what}><span>{when}</span><strong>{whole(what)}</strong></li>)}</ol></Part>
+            </div>
+        </div></div>
+    </Page>;
 }

@@ -55,6 +55,6 @@ Every night one new captured file goes to my malware lab: triage, Ghidra, and a 
 
 ## Next
 
-- Wazuh agents on every real server, so correlation has more to look at.
+- Wazuh agents on every real server, so correlation has more to look at. (Done.)
 - Turn the blocklist from report-only to actually blocking at the gateway, once a week of data says it's safe.
 - Build the second LED wall when the parts show up.

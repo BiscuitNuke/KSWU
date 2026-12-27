@@ -1,6 +1,8 @@
 # CI packages the already validated export; it does not fetch content or rebuild.
-FROM nginxinc/nginx-unprivileged:stable-alpine
+# The digest makes the base image exact. A daily update request brings the newer one.
+FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY deploy/headers.conf /etc/nginx/ksw-headers.conf
 COPY out /usr/share/nginx/html
 # The live feed (feed/feed.py) runs from this same image as a second service.
 USER root

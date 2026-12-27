@@ -2,7 +2,7 @@ name: Build portfolio
 
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main]
     paths-ignore: ['deploy/compose.yaml', '**/*.md']
   pull_request:
     branches: [main]
@@ -23,14 +23,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
+      - run: node tests/leaks.mjs
+        env:
+          LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
+      - run: npm ci --ignore-scripts && node node_modules/esbuild/install.js
+      - run: npm run typecheck
       - run: npm run build
       - name: Verify export
         run: test -s out/index.html && test -s out/404.html
@@ -38,7 +42,7 @@ jobs:
         run: |
           docker build --pull -f deploy/Dockerfile -t kswu-check .
           bash deploy/smoke-container.sh kswu-check
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: portfolio-preview-${{ github.run_id }}
           path: out/
@@ -51,77 +55,121 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
       - run: node scripts/attack-data.mjs --strict
 
   publish-image:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.repository == 'BiscuitNuke/KSWU' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     permissions:
-      contents: write
-      packages: write
+      contents: write       # commits the refreshed data and the new image pin
+      packages: write       # pushes the image
+      id-token: write       # signs the image as this workflow
+      attestations: write   # stores the signature
+    env:
+      ORIGIN: https://github.com/${{ github.repository }}.git
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          # A second try starts from the newest main. The first one may have pushed its data commit already.
+          ref: ${{ github.run_attempt > 1 && 'main' || github.sha }}
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-          cache: npm
-      - run: npm ci
-      - name: Refresh public activity and build
-        run: npm run build
-      - name: Verify export
-        run: test -s out/index.html && test -s out/404.html
+      - run: npm ci --ignore-scripts && node node_modules/esbuild/install.js
+      - run: node tests/leaks.mjs
+        env:
+          LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
+      # The data comes first and gets its own commit. Then the build only depends on that commit, so anybody can repeat it.
+      - name: Refresh public data and run the checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm run refresh
+          npm run checks
       - name: Record refreshed public data
-        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/activity.json lib/attack-data.json
+          git add public/activity.json lib/attack-data.json content/checks.json
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh public project activity [skip ci]'
-            git push origin HEAD:main
+            git -c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "$ORIGIN" HEAD:main
           fi
       - name: Identify source
         id: source
-        shell: bash
         run: |
           source_sha=$(git rev-parse HEAD)
-          remote_sha=$(git ls-remote origin refs/heads/main | cut -f1)
+          remote_sha=$(git ls-remote "$ORIGIN" refs/heads/main | cut -f1)
           test "$source_sha" = "$remote_sha" || { echo 'Main advanced; refusing stale image promotion.'; exit 1; }
           echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:sha-$source_sha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-      - uses: docker/setup-buildx-action@v4
+          echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-$source_sha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - run: npm run build
+      - name: Verify export
+        run: test -s out/index.html && test -s out/404.html
+      - uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
       - name: Package validated export
-        run: docker build --pull -f deploy/Dockerfile -t kswu-check .
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          docker build --pull -f deploy/Dockerfile -t kswu-check \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$SOURCE_SHA" \
+            --label "org.opencontainers.image.created=$(git log -1 --format=%cI)" .
       - name: Smoke test hardened container
         run: bash deploy/smoke-container.sh kswu-check
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push immutable source image
+        id: push
         env:
-          IMAGE: ${{ steps.source.outputs.image }}
+          IMAGE: ${{ steps.source.outputs.name }}:${{ steps.source.outputs.tag }}
         run: |
           docker tag kswu-check "$IMAGE"
           docker push "$IMAGE"
+          echo "digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE" | cut -d@ -f2)" >> "$GITHUB_OUTPUT"
+      - name: List the parts of the image
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: kswu-check
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Sign the image
+        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
+        with:
+          subject-name: ${{ steps.source.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          create-storage-record: false
+      - name: Sign the list of parts
+        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
+        with:
+          subject-name: ${{ steps.source.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: sbom.spdx.json
+          create-storage-record: false
       - name: Pin image for Dockhand
         env:
-          IMAGE: ${{ steps.source.outputs.image }}
+          IMAGE: ${{ steps.source.outputs.name }}:${{ steps.source.outputs.tag }}
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
-        shell: bash
+          GH_TOKEN: ${{ github.token }}
         run: |
-          remote_sha=$(git ls-remote origin refs/heads/main | cut -f1)
+          remote_sha=$(git ls-remote "$ORIGIN" refs/heads/main | cut -f1)
           test "$SOURCE_SHA" = "$remote_sha" || { echo 'Main advanced; refusing stale deployment pin.'; exit 1; }
           python3 - <<'PY'
           import os
@@ -137,4 +185,4 @@ jobs:
           git add deploy/compose.yaml
           git diff --cached --quiet && exit 0
           git commit -m "Pin portfolio image to $SOURCE_SHA [skip ci]"
-          git push origin HEAD:main
+          git -c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "$ORIGIN" HEAD:main

@@ -1,0 +1,20 @@
+@import "./hub.css";
+/* The drawing beside the list. A number lights its place on the truck and its line in the list. */
+.manual{display:grid;gap:18px}.manual .plan{position:relative;aspect-ratio:1570/1070}.manual .plan img{position:absolute;left:5.732%;top:12.15%;width:89.172%;height:auto;transition:opacity .2s}
+.manual svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.manual svg *{transition:opacity .2s,fill .12s,stroke .12s}.leash,.mark{fill:none;stroke:var(--o);stroke-width:2.6px}.mark{stroke-width:1.6px}.tack{fill:var(--o)}
+.manual .plan a{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center;text-decoration:none}.knob{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--k);box-shadow:0 0 0 2px var(--o);color:var(--w);font:700 1rem/1 Mono,monospace;transition:background .12s}.manual a:hover .knob,.manual a.on .knob{background:var(--o);color:var(--k)}
+.manual a[data-n="1"]{left:24.2%;top:24.3%}.manual a[data-n="2"]{left:41.4%;top:6.54%}.manual a[data-n="3"]{left:4.46%;top:43%}.manual a[data-n="4"]{left:4.46%;top:83.2%}.manual a[data-n="5"]{left:41.4%;top:92.5%}.manual a[data-n="6"]{left:77.7%;top:89.7%}.manual a[data-n="7"]{left:96.2%;top:24.3%}
+.manual.picked .plan img{opacity:.42}.manual.picked svg>g:not(.on){opacity:.3}.manual svg .on .mark{stroke:var(--w);stroke-width:5px;fill:#f2850d66}.manual svg .on .leash{stroke:var(--w);stroke-width:4px}.manual svg .on .tack{fill:var(--w)}
+.manual table{width:100%;border-collapse:collapse;font-size:.875rem;line-height:1.45}.manual :is(td,th){text-align:left;vertical-align:top;padding:8px 12px 8px 0;font-weight:400}.manual thead th{color:var(--dim);font-size:.8125rem;text-transform:uppercase;border-bottom:2px solid var(--o)}.manual tbody tr{scroll-margin:8px;border-bottom:1px solid var(--rule)}.manual tbody th{color:var(--w)}.manual td:first-child{color:var(--o);width:3.4em;padding-left:8px}.manual td{color:var(--dim)}
+.manual tr:target,.manual tr.on{background:var(--o)}.manual :is(tr:target,tr.on)>*{color:var(--k)}.manual[data-js] tr:target:not(.on){background:none}.manual[data-js] tr:target:not(.on) td{color:var(--dim)}.manual[data-js] tr:target:not(.on) :is(th,td:first-child){color:var(--o)}
+@media(hover:hover){.manual[data-js] tr[data-n]{cursor:pointer}.manual[data-js] tr[data-n]:not(.on):hover{background:#241b13}}
+/* Beside the list, the line that lights up says it. Where the list is below the drawing, the words come up under the drawing too. */
+#told{background:var(--o);color:var(--k);font-size:.9375rem;line-height:1.45;min-height:4.7em;padding:.6em .8em;margin-top:16px}#told:empty{min-height:0;padding:0;margin:0}
+@media(min-width:1100px){#told{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}.manual{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start;column-gap:clamp(20px,2.4vw,44px)}}
+.block{display:flex;flex-wrap:wrap;gap:4px 1.6rem;margin:14px 0 0;font-size:.8125rem;line-height:1.5}.block dt{color:var(--dim);text-transform:uppercase}.block dd{margin:0;color:var(--w)}
+@media(max-width:699px),(max-height:499px){.manual .plan{max-width:calc(56svh*1.467);margin-inline:auto}.manual td:first-child{width:2em}.leash{stroke-width:4px}.mark{stroke-width:2.6px}}
+@media(max-width:699px) and (min-height:500px){.manual .plan{max-width:none}}
+/* The button for the hood lies below the truck, inside its box. */
+.hub .hood{position:absolute;z-index:2;right:var(--pad);bottom:clamp(14px,3vh,34px);display:flex;align-items:center;gap:1rem;color:var(--w);margin:0}.hub .hood .btn{color:var(--w);box-shadow:inset 0 0 0 2px var(--o)}
+/* The truck is long and low, so its nose fits under the slant. */
+@media(min-width:900px){.hub.wide .box{left:calc(var(--at) + min(22svh,13vw)*.27)}}
