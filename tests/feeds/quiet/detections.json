@@ -1,0 +1,73 @@
+{
+ "schema": 1,
+ "generated": 1798459200,
+ "wazuh": "5.0.0",
+ "summary": {
+  "rules": 3,
+  "tests": 12,
+  "techniques": 3
+ },
+ "last_run": {
+  "t": 1798444800,
+  "passed": 12,
+  "failed": 0,
+  "live": false,
+  "drift": 0
+ },
+ "rules": [
+  {
+   "id": "00000000-0000-4000-8000-000000000001",
+   "title": "File downloaded through the fake shell",
+   "level": "high",
+   "source": "honeypot",
+   "what": "Someone inside the fake SSH shell pulls a file down, and the honeypot keeps a copy.",
+   "blind": "A file that they paste in as text. No download, no alert.",
+   "techniques": [
+    "T1105"
+   ],
+   "logic": "selection:\n  event.action: cowrie.session.file_download\ncondition: selection",
+   "sample": "{\"eventid\":\"cowrie.session.file_download\",\"src_ip\":\"198.51.100.23\",\"url\":\"http://files.example.com/a.sh\"}",
+   "tests": 4,
+   "state": "offline",
+   "hits_24h": null,
+   "hits_30d": null,
+   "last_hit": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "title": "SSH key added in the fake shell",
+   "level": "critical",
+   "source": "honeypot",
+   "what": "A command writes to authorized_keys, so they can come back without the password.",
+   "blind": "A script that builds the file name out of pieces.",
+   "techniques": [
+    "T1098.004"
+   ],
+   "logic": "selection:\n  event.action: cowrie.command.input\n  process.command_line|contains: authorized_keys\nwrite:\n  process.command_line|contains:\n    - '>>'\n    - 'tee '\ncondition: selection and write",
+   "sample": "{\"eventid\":\"cowrie.command.input\",\"src_ip\":\"203.0.113.9\",\"input\":\"echo ssh-ed25519 AAAAexample >> ~/.ssh/authorized_keys\"}",
+   "tests": 5,
+   "state": "offline",
+   "hits_24h": null,
+   "hits_30d": null,
+   "last_hit": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000003",
+   "title": "New user on a server",
+   "level": "medium",
+   "source": "servers",
+   "what": "Someone adds a local account on one of my Linux servers.",
+   "blind": "A line added to the account file by hand, as nothing logs that.",
+   "techniques": [
+    "T1136.001"
+   ],
+   "logic": "selection:\n  process.name: useradd\n  message|contains: new user\ncondition: selection",
+   "sample": "Dec 28 04:10:11 web01 useradd[4120]: new user: name=example, UID=1002, GID=1002, home=/home/example, shell=/bin/bash",
+   "tests": 3,
+   "state": "offline",
+   "hits_24h": null,
+   "hits_30d": null,
+   "last_hit": null
+  }
+ ]
+}

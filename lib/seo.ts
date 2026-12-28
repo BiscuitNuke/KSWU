@@ -28,6 +28,7 @@ export const pages: { path: string; changed?: string }[] = [
     ...projects.map(p => ({ path: `/projects/${p.slug}/`, changed: when("-L", `/slug: "${p.slug}"/,/^    },/:lib/profile.ts`) })),
     { path: "/attacks/", changed: changed("app/attacks/page.tsx", "src/k/knock.js") },
     { path: "/matrix/", changed: changed("app/matrix/page.tsx", "lib/attack.ts") },
+    { path: "/detections/", changed: changed("app/detections/page.tsx", "lib/detections.json") },
     { path: "/writeups/", changed: latest(...getWriteups().map(w => w.date)) },
     ...getWriteups().map(w => ({ path: `/writeups/${w.slug}/`, changed: latest(w.date, changed(`content/writeups/${w.slug}.md`)) })),
     { path: "/resume/", changed: changed("app/resume/page.tsx") },

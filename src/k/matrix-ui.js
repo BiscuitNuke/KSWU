@@ -2,6 +2,7 @@
 import { $, $$, calm, ksw, say } from "./ui.js";
 import { ago, follow, late } from "./feed.js";
 import { good, n } from "./day.js";
+import { clean, short } from "./detect.js";
 
 const at = id => document.getElementById(id), KINDS = ["all", "stopped", "caught", "gaps", "seen"], wide = matchMedia("(min-width:1100px)");
 const tacs = $$(".tac"), pick = $("#tactic"), first = pick.value;
@@ -82,6 +83,15 @@ follow("/attacks.json", 60000, d => {
   for (const t of tacs) { const mine = cells.filter(c => c.tac === t && c.panel.querySelector("[data-feed]")), all = mine.reduce((a, c) => a + (seen[c.id] || 0), 0); t.querySelector(".hd p").textContent = !mine.length ? "" : `${all ? n(all) : "none"} in 24 h`; }
   const many = Object.keys(seen).length, b = at("seen"); b.disabled = !many; b.querySelector("small").textContent = many;
   $("#live").textContent = `${n(many)} of them showed up ${when}. ${old || `Read ${ago(last.end)}.`}`; if (show === "seen") draw("seen", pick.value);
+});
+
+/* ── My own rules: the mark on a cell, and the line with the links in what opens ── */
+follow("/detections.json", 600000, d => {
+  const doc = clean(d); if (!doc) return;   // without the live copy, the saved one stays
+  for (const c of cells) {
+    const mine = doc.rules.filter(r => r.techniques.includes(c.id)), line = c.panel.querySelector(".mine"); c.top.querySelector("em").hidden = !mine.some(r => r.state === "passing"); line.hidden = !mine.length;
+    line.replaceChildren("My rules for it: ", ...mine.flatMap((r, i) => { const a = document.createElement("a"); a.href = "/detections/#" + r.id; a.textContent = r.title; return [i ? ", " : "", a, ` (${short(r, doc.run)})`]; }), ".");
+  }
 });
 
 /* ── Commands ────────────────────────────────────────────── */

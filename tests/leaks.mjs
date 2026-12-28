@@ -11,7 +11,7 @@ const RULES = [
   ["a mail address", /\b(?!kieran@ksw\.dev\b)(?!\d+\+github-actions\[bot\]@)[\w.+-]+@[\w-]+\.(?:com|edu|net|org|dev)\b/i],   // the public one is on the contact page on purpose
 ];
 const mine = [existsSync(".leaks") ? readFileSync(".leaks", "utf8") : "", process.env.LEAK_PATTERNS || ""].join("\n").split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#")).map(l => new RegExp(l, "i"));
-const SKIP = /^(package-lock\.json|licenses\/|tests\/leaks\.mjs|lib\/attack-data\.json)|\.(webp|png|ico|jpe?g|woff2?|ttf|pdf|asc)$/i, OUT = /\.(html|css|m?js|json|xml|txt|svg)$/, OK = /\bhost\.docker\.internal\b/g;
+const SKIP = /^(package-lock\.json|licenses\/|tests\/leaks\.mjs|lib\/attack-data\.json)|\.(webp|png|ico|jpe?g|woff2?|ttf|pdf|asc)$/i, OUT = /\.(html|css|m?js|json|xml|txt|svg)$/, OK = /\bhost\.docker\.internal\b|\brc\.local\b/g;   // rc.local is a file on each Linux
 const files = d => existsSync(d) ? readdirSync(d).flatMap(f => { const p = path.join(d, f); return statSync(p).isDirectory() ? files(p) : [p]; }) : [];
 const look = async () => {
   // -z: without it, Git puts a name with an accent in quotes, and then no file has that name.

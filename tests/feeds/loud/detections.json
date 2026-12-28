@@ -1,0 +1,126 @@
+{
+ "schema": 1,
+ "generated": 1798459200,
+ "wazuh": "5.0.0",
+ "summary": {
+  "rules": 6,
+  "tests": 18,
+  "techniques": 6
+ },
+ "last_run": {
+  "t": 1798444800,
+  "passed": 17,
+  "failed": 1,
+  "live": true,
+  "drift": 0
+ },
+ "rules": [
+  {
+   "id": "00000000-0000-4000-8000-000000000001",
+   "title": "File downloaded through the fake shell",
+   "level": "high",
+   "source": "honeypot",
+   "what": "Someone inside the fake SSH shell pulls a file down, and the honeypot keeps a copy.",
+   "blind": "A file that they paste in as text. No download, no alert.",
+   "techniques": [
+    "T1105"
+   ],
+   "logic": "selection:\n  event.action: cowrie.session.file_download\ncondition: selection",
+   "sample": "{\"eventid\":\"cowrie.session.file_download\",\"src_ip\":\"198.51.100.23\",\"url\":\"http://files.example.com/a.sh\"}",
+   "tests": 4,
+   "state": "passing",
+   "hits_24h": 41,
+   "hits_30d": 1204,
+   "last_hit": 1798455600
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "title": "SSH key added in the fake shell",
+   "level": "critical",
+   "source": "honeypot",
+   "what": "A command writes to authorized_keys, so they can come back without the password.",
+   "blind": "A script that builds the file name out of pieces.",
+   "techniques": [
+    "T1098.004"
+   ],
+   "logic": "selection:\n  event.action: cowrie.command.input\n  process.command_line|contains: authorized_keys\nwrite:\n  process.command_line|contains:\n    - '>>'\n    - 'tee '\ncondition: selection and write",
+   "sample": "{\"eventid\":\"cowrie.command.input\",\"src_ip\":\"203.0.113.9\",\"input\":\"echo ssh-ed25519 AAAAexample >> ~/.ssh/authorized_keys\"}",
+   "tests": 5,
+   "state": "passing",
+   "hits_24h": 2,
+   "hits_30d": 37,
+   "last_hit": 1798452000
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000003",
+   "title": "New user on a server",
+   "level": "medium",
+   "source": "servers",
+   "what": "Someone adds a local account on one of my Linux servers.",
+   "blind": "A line added to the account file by hand, as nothing logs that.",
+   "techniques": [
+    "T1136.001"
+   ],
+   "logic": "selection:\n  process.name: useradd\n  message|contains: new user\ncondition: selection",
+   "sample": "Dec 28 04:10:11 web01 useradd[4120]: new user: name=example, UID=1002, GID=1002, home=/home/example, shell=/bin/bash",
+   "tests": 3,
+   "state": "passing",
+   "hits_24h": null,
+   "hits_30d": null,
+   "last_hit": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000004",
+   "title": "Probe for a secrets file",
+   "level": "low",
+   "source": "gateway",
+   "what": "A request to the gateway for a file that should never be on the web, like .env or .git/config.",
+   "blind": "A file name that isn't on my list.",
+   "techniques": [
+    "T1595.003",
+    "T1552.001"
+   ],
+   "logic": "selection:\n  url.path|endswith:\n    - /.env\n    - /.git/config\ncondition: selection",
+   "sample": "{\"request\":{\"remote_ip\":\"192.0.2.44\",\"method\":\"GET\",\"host\":\"www.example.com\",\"uri\":\"/.env\"},\"status\":404}",
+   "tests": 3,
+   "state": "failing",
+   "hits_24h": null,
+   "hits_30d": null,
+   "last_hit": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000005",
+   "title": "Login worked on the fake shell",
+   "level": "informational",
+   "source": "honeypot",
+   "what": "A bot guessed a password that the honeypot accepts, so it is in.",
+   "blind": null,
+   "techniques": [],
+   "logic": "selection:\n  event.action: cowrie.login.success\ncondition: selection",
+   "sample": "{\"eventid\":\"cowrie.login.success\",\"src_ip\":\"198.51.100.80\",\"username\":\"root\",\"password\":\"example\"}",
+   "tests": 2,
+   "state": "offline",
+   "hits_24h": null,
+   "hits_30d": null,
+   "last_hit": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000006",
+   "title": "Firewall flushed in the fake shell",
+   "level": "high",
+   "source": "honeypot",
+   "what": "A command flushes the firewall rules on the fake box.",
+   "blind": "A tool that does it without the usual command.",
+   "techniques": [
+    "T1686"
+   ],
+   "logic": "selection:\n  process.command_line|contains: iptables -F\ncondition: selection",
+   "sample": "{\"eventid\":\"cowrie.command.input\",\"src_ip\":\"192.0.2.8\",\"input\":\"iptables -F\"}",
+   "tests": 1,
+   "state": "offline",
+   "hits_24h": 0,
+   "hits_30d": 0,
+   "last_hit": null
+  }
+ ]
+}

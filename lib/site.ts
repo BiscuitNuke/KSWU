@@ -7,7 +7,7 @@ export const groups: Group[] = [
         name: "Attacks", pages: [
             { name: "Who's knocking", href: "/attacks/", note: "Live hits on my honeypot" },
             { name: "ATT&CK matrix", href: "/matrix/", note: "What gets tried, what stops it" },
-            { name: "Detections", href: "/detections/", note: "The rules that catch it", planned: true },
+            { name: "Detections", href: "/detections/", note: "The rules that catch it" },
             { name: "Attack history", href: "/attacks/history/", note: "Day by day, week by week", planned: true },
         ],
     },

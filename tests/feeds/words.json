@@ -30,7 +30,7 @@
     "no-monitoring": [["#hosts-h", "^Four hosts$", "asleep|parked|down|awake"], ["#hosts-say", "^My monitoring doesn't answer right now, so I can't say which ones are on\\.$", "asleep|parked|down|awake"]]
   },
   "/matrix/": {
-    "loud": [["#live", "^13 of them showed up in the last 24 hours\\. Read 3 minutes ago\\.$"], ["#seen", "^Last 24 h 13$"], ["[id='T1133'] i", "^18,381$"], ["[id='T1200'] i", "^$"], ["#TA0001 .hd p", "^18,749 in 24 h$"]],
+    "loud": [["#live", "^13 of them showed up in the last 24 hours\\. Read 3 minutes ago\\.$"], ["#seen", "^Last 24 h 13$"], ["[id='T1133'] i", "^18,381$"], ["[id='T1200'] i", "^$"], ["#TA0001 .hd p", "^18,749 in 24 h$"], ["[id='T1105'] em", "^Tested$"], ["[id='T1105'] + .pn .mine", "^My rules for it: File downloaded through the fake shell \\(passed its tests [A-Z][a-z]{2} \\d+\\)\\.$"]],
     "quiet": [["#live", "^6 of them showed up in the last 24 hours"], ["[id='T1133'] i", "^none$"], ["#TA0001 .hd p", "^4 in 24 h$"]],
     "stale": [["#live", "^13 of them showed up in 24 hours, as of 2 hours ago\\. Feed's stale. These are from 2 hours ago.$", "last 24"], ["[id='T1133'] i", "^18,381$"]],
     "empty": [["#live", "^The feed has no counts right now\\.$", "\\d"], ["[id='T1133'] i", "^$"]],
@@ -82,5 +82,17 @@
     "empty": [["#lab-say", "^$"]],
     "gone": [["#lab-say", "^$"]],
     "future": [["#lab-say", "^$"]]
+  },
+  "/detections/": {
+    "loud": [["#facts", "^rules 6 tests 18 last test run [A-Z][a-z]{2} \\d+ passing on the live server 17/18$"], ["#run", "^The last run was on my live Wazuh\\.$"], ["#shown", "^$"], ["#honeypot", "^Honeypot 4$"], ["#list li:nth-child(1) summary", "^Critical SSH key added in the fake shell T1098.004 Honeypot Passing$"]],
+    "quiet": [["#facts", "last test run [A-Z][a-z]{2} \\d+ passing in my own checker 12/12$", "live server"], ["#run", "in my own checker, so it says nothing about the live server yet\\.$"], ["#list", "Not live yet", "Passing|Failing"]],
+    "stale": [["#stale", "^Stale\\. The last test run was 3 days ago, so I can't promise that these still work\\.$"]],
+    "empty": [["#run", "^No feed right now\\. This is the copy from [A-Z][a-z]{2} \\d+, 20\\d\\d\\."]],
+    "gone": [["#run", "^No feed right now\\. This is the copy from [A-Z][a-z]{2} \\d+, 20\\d\\d\\."]],
+    "bad-schema": [["#run", "^No feed right now\\. This is the copy from [A-Z][a-z]{2} \\d+, 20\\d\\d\\."]],
+    "bad-run": [["#facts", "last test run – passing –$"], ["#run", "^I don't have a test run to show yet\\.$"]],
+    "drift": [["#run", "2 rules there don't match my repo right now\\.$"]],
+    "future": [["#stale", "^Stale\\. The last test run was a time that isn't here yet"]],
+    "nasty-rules": [["#facts", "^rules 6 "], ["#list li:nth-child(2) h3", "^<img src=x onerror=x\\(\\)>$"], ["#list", "", "7,?777|8,?888|constructor|toString"]]
   }
 }

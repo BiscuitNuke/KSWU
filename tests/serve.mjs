@@ -15,7 +15,9 @@ export function feed(name, file) {
   if (!name) return null;
   const from = `tests/feeds/${name === "stale" || VARIANTS[name] ? "loud" : name}/${file}`; if (!fs.existsSync(from)) return null;
   const doc = JSON.parse(fs.readFileSync(from, "utf8")), then = doc.generated || doc.updated, move = Math.round(Date.now() / 1000) - (FEEDS[name] ?? 200) - then;
-  if (doc.generated) { doc.generated += move; for (const e of doc.events) e.t += move; for (const v of Object.values(doc.techniques_24h?.seen || {})) v[1] += move; } if (doc.updated) doc.updated += move;
+  if (doc.generated) { doc.generated += move; for (const e of doc.events || []) e.t += move; for (const v of Object.values(doc.techniques_24h?.seen || {})) v[1] += move; } if (doc.updated) doc.updated += move;
+  // The tests of the rules run once a day, so in the stale feed the last run is three days old.
+  if (doc.last_run) doc.last_run.t += move - (name === "stale" ? 252000 : 0); for (const r of doc.rules || []) if (r.last_hit) r.last_hit += Math.floor(move / 3600) * 3600;
   VARIANTS[name]?.(doc, file); return JSON.stringify(doc);
 }
 
@@ -24,7 +26,7 @@ export function serve(port = PORT, root = path.resolve("out")) {
     let at; try { at = decodeURIComponent(new URL(q.url, "http://x").pathname); } catch { r.writeHead(400); return r.end(); }
     let f = path.join(root, at), status = 200, body;
     if (f !== root && !f.startsWith(root + path.sep)) { r.writeHead(400); return r.end(); }
-    if (at === "/live.json" || at === "/attacks.json") { body = feed(app.feed, at.slice(1)); if (!body) { r.writeHead(404); return r.end(); } }
+    if (["/live.json", "/attacks.json", "/detections.json"].includes(at)) { body = feed(app.feed, at.slice(1)); if (!body) { r.writeHead(404); return r.end(); } }
     else {
       if (fs.existsSync(f) && fs.statSync(f).isDirectory()) { if (!at.endsWith("/")) { r.writeHead(301, { location: at + "/" }); return r.end(); } f = path.join(f, "index.html"); }
       if (/\/opengraph-image$/.test(at) && !fs.existsSync(f)) f = ENDINGS.map(e => f + e).find(x => fs.existsSync(x)) || f;

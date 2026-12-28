@@ -21,21 +21,27 @@ Env:
   FLIGHTWALL_URL  Flight Wall base URL (empty = off). Uses GET /api/bot/now.
   ATTACKS_URL     attackfeed public copy, .../public/attacks.json (empty = off). Written to
                   /live/attacks.json after a strict allowlist check (country, kind, counts only).
+  DETECT_URL      raskal-detect public copy, .../public/detections.json (empty = off). Written to
+                  /live/detections.json after a strict allowlist check. Hit counts only for honeypot rules.
   INTERVAL        seconds between runs (default 120)
   OUT             output file (default /live/live.json)
 """
 import json
 import os
 import re
+import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 
 PROM = os.environ.get("PROM_URL", "").rstrip("/")
 FW = os.environ.get("FLIGHTWALL_URL", "").rstrip("/")
 ATTACKS = os.environ.get("ATTACKS_URL", "").strip()
+DETECT = os.environ.get("DETECT_URL", "").strip()
 OUT = os.environ.get("OUT", "/live/live.json")
 OUT_ATTACKS = os.path.join(os.path.dirname(OUT) or ".", "attacks.json")
+OUT_DETECT = os.path.join(os.path.dirname(OUT) or ".", "detections.json")
 INTERVAL = max(30, int(os.environ.get("INTERVAL", "120")))
 HOST_JOB = os.environ.get("HOST_JOB", "idrac").strip()
 HOST_POWER = os.environ.get("HOST_POWER", "idrac_system_power_on").strip()
@@ -56,10 +62,13 @@ LABELS = pairs("JOB_LABELS")
 PARKED = {job: int(n) for job, n in pairs("PARKED").items() if n.isdigit()}
 
 
-def get(url, timeout=5):
+def get(url, timeout=5, most=8_000_000):
     req = urllib.request.Request(url, headers={"User-Agent": "ksw-feed/1"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+        body = r.read(most + 1)
+    if len(body) > most:   # the container has 64 MB
+        raise ValueError("the answer is too large")
+    return json.loads(body.decode("utf-8", "replace"))
 
 
 def ask(query):
@@ -231,6 +240,87 @@ def attacks():
     }
 
 
+LEVELS = {"critical", "high", "medium", "low", "informational"}
+STATES = {"passing", "failing", "offline"}
+SOURCES = {"honeypot", "servers", "gateway"}
+UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+RULE_TECHNIQUE = re.compile(r"T[0-9]{4}(\.[0-9]{3})?")
+VERSION = re.compile(r"[0-9]{1,2}(\.[0-9]{1,3}){1,3}")
+# rc.local is a file and not a host. What must never leave the network, wherever it is in a text. tests/leaks.mjs has the same list for the repository.
+PRIVATE = re.compile(
+    r"(?<![0-9])(?:0*10(?:\.[0-9]{1,3}){3}|0*192\.0*168(?:\.[0-9]{1,3}){2}|0*172\.0*(?:1[6-9]|2[0-9]|3[01])(?:\.[0-9]{1,3}){2}"
+    r"|0*100\.0*(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])(?:\.[0-9]{1,3}){2}|0*169\.0*254(?:\.[0-9]{1,3}){2})(?![0-9])"
+    r"|(?<![0-9a-f:])(?:f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):[0-9a-f:]*"
+    r"|\bvlan[ _-]?[0-9]+"
+    r"|\b(?!rc\.local\b)[a-z0-9][\w-]*\.(?:lan|local|internal|intranet|home\.arpa)\b"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY|\bgh[pousr]_\w{20,}|\bgithub_pat_\w{20,}|\bAKIA[0-9A-Z]{16}\b|discord(?:app)?\.com/api/webhooks", re.I)
+
+
+def whole(v, lo=0, hi=10**9):
+    """A real whole number. True, "5" and 5.0 are not."""
+    return v if type(v) is int and lo <= v <= hi else None
+
+
+def words(v, most, lines=False):
+    """A text that may go out as it is, or nothing. It is never cut or repaired: a text with something wrong in it stays here."""
+    if not isinstance(v, str) or not v.strip() or len(v) > most:
+        return None
+    # Every category that starts with C is a control, a hidden or a direction character. Zl and Zp are other kinds of new line.
+    if any((unicodedata.category(c)[0] == "C" or unicodedata.category(c) in ("Zl", "Zp")) and not (lines and c == "\n") for c in v):
+        return None
+    return None if PRIVATE.search(unicodedata.normalize("NFKC", v)) else v
+
+
+def rule(r):
+    """One detection rule, built from nothing, or nothing if a part that it needs is wrong."""
+    if not isinstance(r, dict):
+        return None
+    rid, title, what, many = r.get("id"), words(r.get("title"), 90), words(r.get("what"), 300), whole(r.get("tests"), 0, 999)
+    level, source, state = (r.get(k) if isinstance(r.get(k), str) else "" for k in ("level", "source", "state"))
+    tids = r.get("techniques")
+    if not (isinstance(rid, str) and UUID.fullmatch(rid) and title and what and many is not None
+            and level in LEVELS and source in SOURCES and state in STATES and isinstance(tids, list)):
+        return None
+    out = {"id": rid, "title": title, "level": level, "source": source, "what": what, "blind": words(r.get("blind"), 300),
+           "techniques": list(dict.fromkeys(t for t in tids[:20] if isinstance(t, str) and RULE_TECHNIQUE.fullmatch(t))),
+           "logic": words(r.get("logic"), 1500, True), "sample": words(r.get("sample"), 600, True),
+           "tests": many, "state": state, "hits_24h": None, "hits_30d": None, "last_hit": None}
+    if source == "honeypot":   # what fires on a real server is nobody's business
+        last = whole(r.get("last_hit"), 1, int(time.time()) + 3600)
+        out.update(hits_24h=whole(r.get("hits_24h")), hits_30d=whole(r.get("hits_30d")), last_hit=last // 3600 * 3600 if last else None)
+    return out
+
+
+def detections(d=None):
+    """My detection rules. raskal-detect makes them public-safe; this is a second, strict filter."""
+    d = d or get(DETECT, timeout=8, most=2_000_000)
+    if not isinstance(d, dict) or whole(d.get("schema")) != 1 or not isinstance(d.get("rules"), list):
+        raise ValueError("not schema 1")
+    rules = {}
+    for r in map(rule, d["rules"][:200]):
+        if r:
+            rules.setdefault(r["id"], r)
+    if not rules:   # an empty list is a fault, so the last good file stays
+        raise ValueError("no rules")
+    rules, run, now = list(rules.values()), d.get("last_run"), int(time.time())
+    if isinstance(run, dict):
+        run = {"t": whole(run.get("t"), 1, now + 300), "live": run.get("live"), **{k: whole(run.get(k), 0, 99999) for k in ("passed", "failed", "drift")}}
+    if not isinstance(run, dict) or None in run.values() or not isinstance(run["live"], bool):
+        run = None
+    wazuh, told = d.get("wazuh"), d.get("summary")
+    # One test can belong to several rules or to none (a line that must stay quiet), so only the source knows how many there are.
+    tests = whole(told.get("tests"), 1, 99999) if isinstance(told, dict) else None
+    return {
+        "schema": 1,
+        "generated": whole(d.get("generated"), 1, now + 300) or now,
+        "wazuh": wazuh if isinstance(wazuh, str) and VERSION.fullmatch(wazuh) else None,
+        # The other two are counted here, so they always fit the list.
+        "summary": {"rules": len(rules), "tests": tests or sum(r["tests"] for r in rules), "techniques": len({t for r in rules for t in r["techniques"]})},
+        "last_run": run,
+        "rules": rules,
+    }
+
+
 def write(doc, out=OUT):
     tmp = out + ".tmp"
     with open(tmp, "w") as fh:
@@ -261,8 +351,17 @@ def main():
                 write(doc)
             except Exception as e:  # attackfeed down: keep the last file, the page shows its age
                 print("attacks failed:", type(e).__name__, flush=True)
+        if DETECT:
+            try:
+                write(detections(), OUT_DETECT)
+            except Exception as e:  # keep the last good file, the page shows the age of the last test run
+                print("detections failed:", type(e).__name__, flush=True)
         time.sleep(INTERVAL)
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--filter"]:   # the same check for the copy in the repository: feed.py --filter export.json > lib/detections.json
+        with open(sys.argv[2]) as fh:
+            print(json.dumps(detections(json.load(fh)), indent=1, ensure_ascii=False))
+    else:
+        main()
