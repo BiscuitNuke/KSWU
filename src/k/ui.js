@@ -80,10 +80,10 @@ roomy.addEventListener("change", fold); fold();
 input.addEventListener("input", () => { if (up()) search(input.value); });
 // A link to a part of this page: go there and draw it behind the sheet, then drop the edge.
 site.addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; if (calm || !a.hash) return leave(); ksw.covered = false; requestAnimationFrame(() => requestAnimationFrame(() => { if (up()) { ksw.covered = true; leave(); } })); });
-if (scene) $(".here ul").append(...(() => { const li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("b"); a.href = "#"; b.textContent = "Turn on the 3D"; a.append(b); li.append(a); a.addEventListener("click", e => { e.preventDefault(); if (asked) return say("it's already on."); world(); say("Loading the 3D. It might run slow here."); }); return wanted ? [] : [li]; })());
+if (scene) $(".here ul").append(...(() => { const li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("b"); a.href = "#"; b.textContent = "Turn on the 3D"; a.append(b); li.append(a); a.addEventListener("click", e => { e.preventDefault(); if (asked) return say("already on."); world(); say("Loading. It might run slow here."); }); return wanted ? [] : [li]; })());
 entries.push(...$$(".here li").filter(e => !entries.includes(e)));
 const boot = () => {
-  if (calm) return say("booted. (you asked for less motion, so no show)");
+  if (calm) return say("booted. (less motion, so no show)");
   const d = document.createElement("div"), p = document.createElement("pre"); d.className = "boot"; d.append(p); document.body.append(d);
   ["ksw.OS 26.12 // secure boot", "handshake ........ ok", "locating visitor .. you, probably", "profile loaded ... K. WITTSTRUCK", "access granted"].forEach((l, i) => setTimeout(() => { p.textContent += "> " + l + "\n"; }, 100 + i * 170));
   setTimeout(() => d.classList.add("out"), 1300); setTimeout(() => d.remove(), 1700);
@@ -97,7 +97,7 @@ const cmds = {
   ls: () => say($$(".there a[href^='/projects/']").map(a => a.pathname.split("/")[2]).filter(Boolean).join("   ")), whoami: () => say("K. WITTSTRUCK, K2KSW. network tech, RIT NetComm. cybersecurity BS/MS.", "threat: friendly · low"), resume: () => { visit("/resume/"); say("opening it."); }, contact: () => visit("/contact/"), boot, clear: shut,
   secrets: () => say("seven things under N2, a cat, paws, an eight of clubs."),
   "3d": () => { if (!scene) return say("no 3D on this page."); world(); say("loading."); },
-  open: n => { const a = n && named($$("#site a"), n); if (!a) return say("no page called that. try the Menu."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit. there's a back button."),
+  open: n => { const a = n && named($$("#site a"), n); if (!a) return say("no such page. try the Menu."); a.click(); say("opening " + n + "."); }, sudo: () => say("nice try. it's a YubiKey."), exit: () => say("there's no exit. there's a back button."),
 };
 form.addEventListener("submit", e => { e.preventDefault(); const t = input.value.trim().toLowerCase(); if (up()) { if (!t) return; const hit = named(seen(), t) || seen()[0]; if (hit) return hit.click(); leave(); } past.push(t); at = past.length; input.value = ""; const [c, ...a] = t.split(/\s+/); if (!c) return; shut(); const rest = a.join(" "); if (Object.hasOwn(ksw.cmds, c)) ksw.cmds[c](rest); else if (Object.hasOwn(cmds, c)) cmds[c](rest); else say(c + ": not found. try: help"); });
 input.addEventListener("keydown", e => { if (up()) { if (e.key === "ArrowDown") { seen()[0]?.focus(); e.preventDefault(); } return; } if (e.key === "ArrowUp" && at > 0) { input.value = past[--at]; e.preventDefault(); } else if (e.key === "ArrowDown") { at = Math.min(past.length, at + 1); input.value = past[at] || ""; } });
