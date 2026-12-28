@@ -55,7 +55,7 @@ Set these variables on the `kswu` stack in Dockhand:
 | `KSWU_HOST_POWER` | `idrac_system_power_on` (the default) | The metric that is 1 while a server is on. The management card of a server also answers when the server is off, so `up` cannot tell. Without this metric, the site says nothing about how many servers are on. |
 | `KSWU_FLIGHTWALL_URL` | the same value as HamBot's `FLIGHTWALL_URL` | Flight Wall base URL. Empty turns the flight numbers off. |
 | `KSWU_ATTACKS_URL` | attackfeed's `/public/attacks.json` on its private address | The honeypot feed. Empty turns it off. |
-| `KSWU_DETECT_URL` | `http://host.docker.internal:8096/public/detections.json`, or the private address of the host that runs Raskal Detect | The public copy of Raskal Detect. Empty turns it off. Then `/detections/` and `/matrix/` show the copy in `lib/detections.json`. |
+| `KSWU_DETECT_URL` | `http://host.docker.internal:8097/public/detections.json`, or the private address of the host that runs Raskal Detect | The public copy of Raskal Detect. Empty turns it off. Then `/detections/` and `/matrix/` show the copy in `lib/detections.json`. |
 
 Public output: public service name, its state (up, parked, down or no data), how many of its machines are on, a list of on, off, parked or unknown for the servers in the rack (only with `KSWU_PARKED_HOSTS`), 24-hour uptime, aircraft in range, aircraft heard today, farthest range today, and the type and rounded altitude of the aircraft on the board. The feed does not publish job names, targets, addresses, callsigns, positions, or distances.
 
