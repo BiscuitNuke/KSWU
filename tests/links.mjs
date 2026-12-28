@@ -1,7 +1,8 @@
 // Each link inside the site leads somewhere, each #part exists, and each address that ever existed still answers.
-import { BASE, OLD, PAGES, name } from "./lib.mjs";
+import { readFileSync } from "node:fs"; import { BASE, OLD, PAGES, name } from "./lib.mjs";
 export default async browser => {
   const problems = [], c = await browser.newContext({ reducedMotion: "reduce" }), p = await c.newPage(), ids = {};
+  const live = JSON.parse(readFileSync("tests/feeds/loud/detections.json", "utf8")).rules.map(r => r.id);   // the live feed brings these cards, so they aren't in the file. tests/detections.mjs checks that a link opens them
   for (const u of OLD) { const r = await c.request.get(BASE + u); if (r.status() !== 200) problems.push(`/${u} answers ${r.status()}`); }
   if ((await c.request.get(BASE + "no-such-page/")).status() !== 404) problems.push("a wrong address doesn't answer 404");
   // Each page gets all that it asks for. A font or a picture that was removed shows up here.
@@ -11,7 +12,7 @@ export default async browser => {
   for (const u of ["projects/raskal/", "writeups/one-login/", "matrix/", "attacks/"]) { const r = await c.request.get(BASE + u + "opengraph-image"); if (r.status() !== 200 || r.headers()["content-type"] !== "image/png") problems.push(`/${u}opengraph-image, the first address of the share picture, answers ${r.status()}`); }
   for (const u of [...OLD.filter(u => !u || u.endsWith("/")), ...PAGES]) for (const [, json] of (await (await c.request.get(BASE + u)).text()).matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) for (const [, at] of JSON.stringify(JSON.parse(json)).matchAll(/"image":"https:\/\/ksw\.dev\/([^"]+)"/g)) { const s = (await c.request.get(BASE + at)).status(); if (s !== 200) problems.push(`the search data of /${u} has the picture /${at}, which answers ${s}`); }
   const k = (await (await c.request.get(BASE + "404.html")).text()).match(/\/(k\/[0-9a-f]+\/)/)[1]; for (const f of ["Archivo-OFL", "B612Mono-OFL", "three-MIT"]) if ((await c.request.get(BASE + k + `licenses/${f}.txt`)).status() !== 200) problems.push(`the license ${f} isn't on the site`);
-  const has = async (at, id) => { ids[at] ??= [...(await (await c.request.get(BASE + at)).text()).matchAll(/\sid="([^"]+)"/g)].map(m => m[1]); return ids[at].includes(id); };
+  const has = async (at, id) => { ids[at] ??= [...(await (await c.request.get(BASE + at)).text()).matchAll(/\sid="([^"]+)"/g)].map(m => m[1]); return ids[at].includes(id) || at === "detections/" && live.includes(id); };
   for (const url of PAGES) {
     await p.goto(BASE + url, { waitUntil: "load" });
     for (const [href, text] of await p.evaluate(() => [...document.querySelectorAll("a[href]")].map(a => [a.href, a.textContent.trim().slice(0, 30)]))) {

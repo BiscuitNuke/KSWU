@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Page } from "../ui/frame";
 import { Ld } from "../ui/ld";
 import { A } from "../ui/link";
@@ -7,9 +8,11 @@ import { Opening } from "../ui/opening";
 import data from "../../lib/attack-data.json";
 import { controls, techniques, type Technique } from "../../lib/attack";
 import { built } from "../../lib/build";
+import { detections } from "../../lib/detect";
 import { getProject } from "../../lib/profile";
 import { trail } from "../../lib/seo";
 import { word } from "../../src/k/day.js";
+import { short } from "../../src/k/detect.js";
 
 export const metadata = meta({ title: "ATT&CK matrix of my homelab", description: "My homelab mapped to MITRE ATT&CK: what bots try on my honeypot, what catches it, and what stops it on my real servers.", path: "/matrix/", picture: null });
 
@@ -42,7 +45,7 @@ export default function Matrix() {
 
         <section className="k" id="matrix" aria-labelledby="m-h"><div className="copy sec">
             <h2 id="m-h">{gaps ? `${big(word(gaps))} I haven't tied yet.` : "All of them are tied."}</h2>
-            <p className="why">Solid orange is stopped. An orange line is only caught. A dashed line is caught too. MITRE lists a way to stop it, and I haven&apos;t tied one of mine to it yet.{checked > 0 && ` ${big(word(checked))} say checked: Wazuh looks at my servers for it, but nothing stops it.`} <span className="tip" hidden>Type T1110.001 in the bar below and it opens.</span></p>
+            <p className="why">Solid orange is stopped. An orange line is only caught. A dashed line is caught too. MITRE lists a way to stop it, and I haven&apos;t tied one of mine to it yet.{checked > 0 && ` ${big(word(checked))} say checked: Wazuh looks at my servers for it, but nothing stops it.`} &quot;Tested&quot; means <a href="/detections/">a rule I wrote</a> covers it and passed its tests on my live Wazuh. <span className="tip" hidden>Type T1110.001 in the bar below and it opens.</span></p>
             {/* These need the script, so they stay hidden without it. The address does the same: /matrix/#gaps */}
             <div className="sift" id="sift" hidden>
                 <div className="pick" role="group" aria-label="Which techniques to show">{filters.map(([id, name, many]) => <button key={id} id={id} type="button" aria-pressed={id === "all"} disabled={many === undefined}>{name}{" "}<small>{many}</small></button>)}</div>
@@ -79,9 +82,9 @@ export default function Matrix() {
 /** One technique. The browser opens and closes it by itself, and matrix-ui.js adds the rest: the counts, the keys and the filter.
  *  The ID is on the line that you tap and not on the box around it, as the box has no place of its own in the columns. */
 function Cell({ t }: { t: Technique }) {
-    const m = MITRE[t.id], state = stateOf(t), others = m.tactics.filter(x => x !== t.tactic);
+    const m = MITRE[t.id], state = stateOf(t), others = m.tactics.filter(x => x !== t.tactic), rules = detections.rules.filter(r => r.techniques.includes(t.id));
     return <li data-is={[state === "stopped" && "stopped", t.caught && "caught", state === "gap" && "gaps"].filter(Boolean).join(" ")} data-c={t.stops?.map(([c]) => c).join(" ")}><details name="t">
-        <summary id={t.id} className={state}><code>{t.id}{t.id.startsWith("T0") && " · ICS"}</code><b>{m.name}</b><i data-feed="" /><span>{WORD[state]}{t.stops && t.caught && <span className="vh"> and caught</span>}</span></summary>
+        <summary id={t.id} className={state}><code>{t.id}{t.id.startsWith("T0") && " · ICS"}</code><b>{m.name}</b><em hidden={!rules.some(r => r.state === "passing")}>Tested</em><i data-feed="" /><span>{WORD[state]}{t.stops && t.caught && <span className="vh"> and caught</span>}</span></summary>
         <div className="pn" tabIndex={-1} role="group" aria-label={`${t.id} ${m.name}`}>
             <div className="hw"><h4>{m.parent && <span>{m.parent}: </span>}{m.name}</h4><p>{t.what}</p></div>
             <dl>
@@ -90,6 +93,7 @@ function Cell({ t }: { t: Technique }) {
                 <div className="by"><dt>{state === "checked" ? "Checked by" : "Stopped by"}</dt>{t.stops ? t.stops.map(([c, mid]) => <dd key={c}><b>{CONTROL[c].name}{CONTROL[c].status && <> <em>{CONTROL[c].status}</em></>}</b> {CONTROL[c].what} <small>MITRE {mid} {MITIGATION[mid]} · <a href={`/projects/${CONTROL[c].project}/`}>{project(CONTROL[c].project)}</a></small></dd>)
                     : <dd>{state === "gap" ? "MITRE lists ways to stop this one, but I haven't tied one of mine to it yet." : "MITRE doesn't list a way to stop this one, as it only uses normal parts of the system. Catching it is the job."}</dd>}</div>
             </dl>
+            <p className="mine" hidden={!rules.length}>{rules.length > 0 && <>My rules for it: {rules.map((r, i) => <Fragment key={r.id}>{i > 0 && ", "}<a href={`/detections/#${r.id}`}>{r.title}</a>{` (${short(r, detections.run)})`}</Fragment>)}.</>}</p>
             <p className="at">{others.length > 0 && <>Also under {others.join(", ")}. </>}<A href={`https://attack.mitre.org/techniques/${t.id.replace(".", "/")}/`}>{t.id} on attack.mitre.org</A></p>
         </div></details></li>;
 }

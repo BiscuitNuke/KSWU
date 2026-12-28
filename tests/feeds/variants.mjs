@@ -1,5 +1,5 @@
 // Feeds that are nearly the loud one. Each function changes the document: `f` is the file, attacks.json or live.json.
-const attacks = change => (d, f) => { if (f === "attacks.json") change(d); }, live = change => (d, f) => { if (f === "live.json") change(d); };
+const attacks = change => (d, f) => { if (f === "attacks.json") change(d); }, live = change => (d, f) => { if (f === "live.json") change(d); }, rules = change => (d, f) => { if (f === "detections.json") change(d); };
 const quiet = i => ({ ssh: 40 + i, web: 6, smb: 110, ics: 3, other: 20 });
 /** A day from made-up numbers: remote desktop and the like, then SSH, for each hour. */
 const made = (smb, ssh, desktop) => attacks(d => { d.hourly_24h = smb.map((n, i) => ({ smb: n, ssh: ssh[i], other: 12, web: 3 })); d.attacks_24h = d.hourly_24h.reduce((n, h) => n + Object.values(h).reduce((a, b) => a + b, 0), 0); d.honeypots = [["rdphoneypot", desktop], ["cowrie", 4000]]; });
@@ -25,9 +25,12 @@ export const VARIANTS = {
   "nasty": attacks(d => { d.top_passwords_7d = [["<img src=x onerror=x()>", 30], ["</script><b>hi</b>", 20], ["__proto__", 9], ["{{7*7}}", 8]]; d.countries[0][1] = "<b>Nowhere</b>"; d.honeypots.unshift(["<i>pot</i>", 90000]); d.techniques_24h.seen["<u>T1</u>"] = [5, 1]; }),
   // One more hit than in the loud feed, and it just came in.
   "fresh": attacks(d => { d.events.push({ t: d.generated - 300, cc: "PK", kind: "ssh", lat: 29.33, lon: 68.55 }); d.attacks_24h++; }),
+  // The detection rules. Text that looks like code stays text, and a wrong value doesn't reach the page.
+  "nasty-rules": rules(d => { const evil = "<img src=x onerror=x()>"; Object.assign(d.rules[0], { title: evil, what: "</dd><script>x()</script>", blind: "{{7*7}}", logic: evil + "\n</pre><b>hi</b>", sample: evil, techniques: ["T1105", evil, "../../x", null] }); d.rules.push(null, 7, { ...d.rules[1], id: evil }, { ...d.rules[1], id: "00000000-0000-4000-8000-000000000099", level: "constructor" }, { ...d.rules[1], id: "00000000-0000-4000-8000-000000000098", state: "toString" }, { ...d.rules[1], id: "00000000-0000-4000-8000-000000000097", tests: "many" }); Object.assign(d.rules[2], { hits_24h: 7777, hits_30d: 8888, last_hit: d.generated }); }),
+  "bad-run": rules(d => { d.last_run.t = "today"; }), "bad-schema": rules(d => { d.schema = 2; }), "drift": rules(d => { d.last_run.drift = 2; }),
   "no-lists": attacks(d => { d.events = null; d.countries = {}; d.top_passwords_7d = []; d.techniques_24h = null; }),
   "nobody-in": attacks(d => { delete d.techniques_24h.seen["T1059.004"]; }),
-  "future": (d, f) => { d[f === "live.json" ? "updated" : "generated"] += 172800; },
+  "future": (d, f) => { d[f === "live.json" ? "updated" : "generated"] += 172800; if (d.last_run) d.last_run.t += 400000; },
   // The feed as it was on ksw.dev before this version: only if all of a kind answer, and the share of the day.
   "first-feed": live(d => { delete d.lab.hosts; d.lab.services = d.lab.services.map(({ name, uptime24 }) => ({ name, uptime24, up: name !== "PowerEdge hosts" })); }),
   "all-on": live(d => { d.lab.hosts = ["on", "on", "on", "on"]; }), "no-monitoring": live(d => { d.lab.stale = true; }),

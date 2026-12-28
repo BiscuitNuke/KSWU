@@ -34,6 +34,7 @@ To add a project, add its facts to `lib/profile.ts`. Then make `app/projects/<sl
 | `lib/home.ts` | What Home says: the rack, the firewall rules, the rows |
 | `lib/site.ts` | All pages, for the Menu. A new page is one new line |
 | `lib/attack.ts` | The ATT&CK map, written by hand |
+| `lib/detections.json` | The saved copy of my detection rules |
 | `content/` | The write-ups, `/now`, the results of the checks, and one saved day of attacks |
 | `app/ui/` | The frame of a page and the shared parts |
 | `src/k/site.css` | Colors, type and space. No other file sets them |
@@ -108,6 +109,14 @@ The test does not print a name that it finds. It prints only the file. Without a
 
 - The feed service reads attackfeed's public copy (`KSWU_ATTACKS_URL`, a private address that is set in Dockhand) each minute. It lets through only country codes, attack kinds, times, counts and filtered wordlist passwords, and writes `/live/attacks.json`. nginx serves it as `/attacks.json` with `no-store`.
 - The data is country level and at least 5 minutes old. It has no IP address, username, command, URL or hash. The page shows the DB-IP credit (CC BY 4.0).
+
+## Detection rules
+
+- `/detections/` shows the rules of Raskal Detect. The build uses `lib/detections.json`, so the page works without a feed and without scripts. The build stops if a rule in that file is not correct.
+- With `KSWU_DETECT_URL`, the feed service reads the public copy of Raskal Detect each minute, checks it and writes `/live/detections.json`. nginx serves it as `/detections.json` with `no-store`. The page then shows the live data.
+- To replace the fallback, run `python -m detect export-public export.json` in Raskal Detect. Then run `python3 feed/feed.py --filter export.json > lib/detections.json` here and commit the file. The filter is the one of the feed service.
+- `src/k/detect.js` has the words for each state. The build and the browser use the same ones. "Offline" means that only the local checker tested the rule.
+- `/matrix/` shows "Tested" on a technique only if a rule for it has the state `passing`.
 
 ## ATT&CK matrix
 

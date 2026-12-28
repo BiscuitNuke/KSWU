@@ -1,0 +1,30 @@
+/* The detection rules. One list of cards, each with its logic inside. Colors and type live in site.css. */
+html{overflow-anchor:none}
+#top .stack>p{max-width:60ch}#top h1 span{display:block}
+#run{font:400 .875rem/1.5 Mono,monospace;font-variant-numeric:tabular-nums!important}
+#stale{background:var(--k);color:var(--w);border-left:8px solid var(--red);padding:.9rem 1.1rem;font-weight:700}
+.why{margin-top:.9rem;max-width:66ch}
+.sift{display:grid;gap:8px;margin-top:1.6rem}.pick small{font:400 .875rem Mono,monospace}.pick button:disabled{border-color:var(--rule);color:var(--dim);background:none;cursor:default}
+.lvl{position:relative;max-width:16rem}.lvl select{appearance:none;font:700 1rem Txt,sans-serif;min-height:46px;width:100%;padding:0 1.9rem 0 14px;background:var(--k);color:var(--w);border:2px solid var(--o);border-radius:0;cursor:pointer}.lvl::after{content:"";position:absolute;right:12px;top:50%;width:.8rem;height:.5rem;translate:0 -50%;background:var(--o);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none}
+#shown{font:400 .875rem/1.4 Mono,monospace;color:var(--w);max-width:none}#shown:empty{display:none}
+#list{margin-top:1.4rem;display:grid;gap:8px}
+/* A card, closed. The level is on the left, and the state is on the right in words. */
+#list summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.35rem .9rem;align-items:baseline;padding:.8rem .9rem .85rem;cursor:pointer;list-style:none;border:2px solid var(--o);color:var(--w);scroll-margin:2rem 0 9rem;transition:background .12s,color .12s}#list summary::-webkit-details-marker{display:none}
+#list h3{grid-area:2/1/3/-1;font:700 1.2rem/1.25 Txt,sans-serif;letter-spacing:0;text-transform:none;color:inherit}
+.lv{font-weight:700;font-size:.9375rem;line-height:1.3;padding:.1rem .75rem;margin-left:-.1rem;border:2px solid transparent}
+:is([data-level=critical],[data-level=high]) .lv{background:var(--o);color:var(--k);border:0;padding-block:.2rem;clip-path:polygon(.35rem 0,100% 0,calc(100% - .35rem) 100%,0 100%)}[data-level=medium] .lv{border-color:var(--o)}:is([data-level=low],[data-level=informational]) .lv{padding-inline:0;margin-left:0;border-width:2px 0}
+#list :is([data-level=critical],[data-level=high]) .lv::selection{background:var(--k);color:var(--o)}#list :is([data-level=critical],[data-level=high]) [open]>summary .lv::selection{background:var(--o);color:var(--k)}
+.st{grid-area:1/3;font-weight:700;font-size:.9375rem;text-align:right}.src{grid-area:1/2;font-size:.9375rem}.ids{grid-area:3/1/4/-1;font:400 .8125rem/1.5 Mono,monospace;overflow-wrap:anywhere}.ids:empty{display:none}
+[data-state=failing] .st{color:var(--red)}
+#list summary:focus-visible{outline-color:currentColor;outline-offset:-7px}
+#list [open]>summary{border-color:var(--w);background:var(--w);color:var(--k)}#list [open]>summary .lv{background:var(--k);color:var(--w)}#list :is([data-level=medium],[data-level=low],[data-level=informational]) [open]>summary .lv{background:none;color:var(--k)}[data-level=medium] [open]>summary .lv{border-color:var(--k)}#list [open]>summary .st{color:var(--k)}#list [open]>summary ::selection{background:var(--k);color:var(--o)}
+@media(hover:hover){#list :not([open])>summary:hover{border-color:var(--w)}}
+/* A link to a rule shows it without a script too. */
+#list details:has(>summary:target:not([data-js] *))::details-content{content-visibility:visible}
+.pn{border:2px solid var(--w);border-top-width:8px;padding:1.1rem 1rem 1.2rem}
+.pn dl{display:grid;gap:1rem 2.4rem}.pn dt,.pn h4{font:700 1em/1.45 Txt,sans-serif;color:var(--o);margin:0}.pn dd{margin:0;color:var(--dim);line-height:1.45;max-width:62ch}.pn dd[data-f=what]{color:var(--w)}.pn dd a{display:block;width:fit-content;color:var(--w);padding-block:.2em}
+.pn h4{margin-top:1.3rem}.pn pre{margin-top:.4rem;border:2px solid var(--rule);padding:.8rem .9rem;font:400 .875rem/1.55 Mono,monospace;color:var(--w);white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:760px){.sift{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}.lvl{width:11rem}.pn{padding:1.3rem 1.6rem 1.5rem}.pn dl{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){
+ #list summary{grid-template-columns:6.2rem minmax(0,1fr) minmax(0,15rem) 6rem 7rem;align-items:center;padding-block:.75rem}#list h3{grid-area:1/2}.lv{justify-self:start}.ids{grid-area:1/3}.src{grid-area:1/4}.st{grid-area:1/5}.ids:empty{display:block}
+}

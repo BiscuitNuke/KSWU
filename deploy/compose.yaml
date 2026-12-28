@@ -24,9 +24,9 @@ services:
         max-size: "5m"
         max-file: "3"
 
-  # Reads Prometheus, the Flight Wall and the honeypot feed every minute and
-  # writes /live/live.json for the site. Pull only; nothing in the lab is exposed.
-  # Leave PROM_URL / FLIGHTWALL_URL empty to turn a section off.
+  # Reads Prometheus, the Flight Wall, the honeypot feed and the detection rules
+  # every minute and writes the files in /live for the site. Pull only; nothing in the lab is exposed.
+  # Leave PROM_URL, FLIGHTWALL_URL or DETECT_URL empty to turn a section off.
   feed:
     image: *image
     restart: unless-stopped
@@ -45,6 +45,7 @@ services:
       HOST_POWER: "${KSWU_HOST_POWER:-idrac_system_power_on}"
       FLIGHTWALL_URL: "${KSWU_FLIGHTWALL_URL:-}"
       ATTACKS_URL: "${KSWU_ATTACKS_URL:-}"
+      DETECT_URL: "${KSWU_DETECT_URL:-}"
       INTERVAL: "60"
     extra_hosts:
       - "host.docker.internal:host-gateway"

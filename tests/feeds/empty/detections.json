@@ -1,0 +1,12 @@
+{
+ "schema": 1,
+ "generated": 1798459200,
+ "wazuh": "5.0.0",
+ "summary": {
+  "rules": 0,
+  "tests": 0,
+  "techniques": 0
+ },
+ "last_run": null,
+ "rules": []
+}

@@ -39,7 +39,7 @@ if [ "$ready" != true ]; then
 fi
 
 request_limits=(--connect-timeout 2 --max-time 5)
-for route in / /projects/ /projects/raskal/ /projects/hamlab/ /projects/wannacry/ /contact/ /resume/ /attacks/ /matrix/ /activity.json /.well-known/security.txt /humans.txt /pgp.asc /writeups/feed.xml; do
+for route in / /projects/ /projects/raskal/ /projects/hamlab/ /projects/wannacry/ /contact/ /resume/ /attacks/ /matrix/ /detections/ /activity.json /.well-known/security.txt /humans.txt /pgp.asc /writeups/feed.xml; do
     curl "${request_limits[@]}" --fail --silent --show-error "$origin$route" >/dev/null
 done
 # Next's trailingSlash export creates route/index.html. nginx should redirect the
