@@ -32,6 +32,17 @@ const rack = (() => {
   // Where each unit goes in the blast. The four hosts come out as a staircase, so you can see into each one.
   const spots = { 15: [0, 1.4, 0.1], 17: [0, 1.02, 0.5], 19: [0, 0.64, 0.9], 21: [0, 0.26, 1.3], 24: [0, -0.72, 0.9] };
   units.forEach((u, i) => { const { n, y } = u, at = spots[n]; Object.assign(u, { near: 0, p: 0, q: 0, out: at ? v3(at[0], at[1] - y, at[2]) : v3(0, n < 15 ? (y - mid) * 0.62 + 0.02 : (y - mid) * 0.24, 0.4), turn: at || n < 11 ? 0 : ((i * 5 % 7) - 3) * 0.018, tip: at || n < 11 ? 0 : ((i * 3 % 5) - 2) * 0.012 }); });
+  // A phone's picture is wider than it is high, and one stack in it is a thin line. So there it opens into two: the gear and the UPS units on the left, the hosts and the
+  // storage on the right. Each piece is about twice as large that way. `apart` is how far each stack is from the middle: a little for the view of all of it, and more
+  // for the close views, so the other stack is out of the picture.
+  const FAR = 2.7; let two, stops; const lay = (now, apart) => {
+    const go = far => units.forEach(u => { u.out.x = now ? spots[u.n] ? far : -far : 0; });
+    if (now !== two) {
+      two = now; units.forEach(u => { u.high ??= u.out.y; u.out.y = !now || spots[u.n] ? u.high : (u.y - mid) * 0.35 + (u.n < 15 ? -1.2 : 1.44); });
+      const x = now ? FAR : 0; go(x); stops = [[v3(0, 0, 0), v3(0, 0, 0)], now ? [v3(1.1, 1.55, 6.55), v3(0.04, 0.19, 0.3)] : [v3(4.1, mid + 2.35, 12.3), v3(0.1, mid + 0.68, 0.3)], shot(4, 0.75, 0.42, 2.5), shot(10, -0.4, 0.4, 2.5), [v3(x + 1.5, 2.45, 5.15), v3(x + 0.02, 0.7, 0.86)], [v3(x - 0.95, 0.76, 3.95), v3(x, -0.72, 0.52)], shot(43, 0.7, 0.4, 2.5)];
+    }
+    go(apart);
+  };
   // Things for those who look. The fans of the storage box turn and the drives of a host blink while somebody points at it or has it out, and only if the feed doesn't say that it is down.
   hosts.forEach(u => { u.lamps = parts(DRIVES[u.id].flatMap(i => [9, 20].map(x => [portX(70.5 + i * 36.9 + x), u.h * U / 2 - 0.0168, 0.0035, 0.0085, 0.0075, 0.003, "#ffffff"])), glowing); u.lamps.castShadow = false; u.lamps.visible = false; u.a.add(u.lamps); });
   const runs = u => u.bez ? u.kind === "dell" : ksw.lab?.find(x => x?.name === "Storage")?.state !== "down", tint = new T.Color(); let turned = 0;
@@ -73,7 +84,6 @@ const rack = (() => {
     rails(1 - back);
   };
   const shot = (n, dx, dy, dz) => { const u = at(n); return [v3(u.out.x + dx, u.y + u.out.y + dy, u.out.z + dz), v3(u.out.x, u.y + u.out.y, u.out.z)]; };
-  const stops = [[v3(0, 0, 0), v3(0, 0, 0)], [v3(4.1, mid + 2.35, 12.3), v3(0.1, mid + 0.68, 0.3)], shot(4, 0.75, 0.42, 2.5), shot(10, -0.4, 0.4, 2.5), [v3(1.5, 2.45, 5.15), v3(0.02, 0.7, 0.86)], [v3(-0.95, 0.76, 3.95), v3(0, -0.72, 0.52)], shot(43, 0.7, 0.4, 2.5)];
   const part = $("#n1"), steps = $$("#n1 [data-step]"), rest = new T.Color("#b9a28c"), night = new T.Color("#4a4038"), onOrange = new T.Color("#3f3e40"), onBlack = new T.Color("#6b6a6d"), away = v3(2.9, 1.1, 8.6), side = v3(0.948, 0, -0.319), ink = floor.material.opacity;
   // Beside the words, or under them? The layout decides, so ask the layout.
   const beside = R => R.w < W * 0.9, aim = v3(0, 0, 0), tall = v3(0, 0, 0), corner = v3(0.6, 0.3, 0.74).normalize(), aside = (R, far, at = 0.79) => (W * at - R.x - R.w / 2) * (2 * far * Math.tan(cam.base * Math.PI / 360)) / R.h;
@@ -103,15 +113,15 @@ const rack = (() => {
   // Where a unit is in the window, in px.
   const place = u => { u.a.updateWorldMatrix(true, false); const xs = [], ys = []; for (const c of corners(-0.615, -u.h * U / 2, -u.d, 0.615, u.h * U / 2, 0.06)) { c.applyMatrix4(u.a.matrixWorld).project(cam); xs.push((c.x + 1) / 2 * W); ys.push((1 - c.y) / 2 * H); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
   // What the tests read: how far each unit is out, and how far its screws are.
-  ksw.rack = () => ({ e: me.e, fans: turned, plugs: ENDS.map((n, i) => [n, ...leads.own.off.value[i].toArray()]), tips: leads.tips, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, back: u.back?.visible ? u.back.userData.bits : 0, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
+  ksw.rack = () => ({ e: me.e, fans: turned, plugs: ENDS.map((n, i) => [n, ...leads.own.off.value[i].toArray()]), tips: leads.tips, hours: Array.from({ length: 24 }, (_, i) => { ports.getColorAt(i, tint); return tint.g; }), turn: { ...me.turn }, units: units.map(u => ({ n: u.n, name: u.name, kind: u.kind, x: u.a.position.x, y: u.a.position.y, z: u.a.position.z, out: u.p, inside: !!u.guts?.visible, back: u.back?.visible ? u.back.userData.bits : 0, lit: !!u.lamps?.visible, at: place(u), screws: bolts.filter(b => b.u === u).map(b => b.t ?? 1), fall: bolts.filter(b => b.u === u).map(b => b.fall ?? 0) })) });
   const me = {
     s, cam, units, mid, place, e: 0, hover: -1, out: -1, room: 90, turn: { x: 0, y: 0 },
     // One rack, start to finish. The black edge coming up the page is what sets it off.
     draw(now, r, R) {
-      const wide = beside(R), edge = part.getBoundingClientRect().top, way = scrollY / Math.max(1, edge + scrollY - R.h), e = me.e = still ? ((wide ? edge < H * 0.55 : way > 0.6) ? 1 : 0) : wide ? clamp((scrollY / Math.max(1, edge + scrollY) - 0.02) / 0.93) : clamp((way - 0.28) / 0.68); pose(e); open(R);
+      const wide = beside(R), edge = part.getBoundingClientRect().top, way = scrollY / Math.max(1, edge + scrollY - R.h), e = me.e = still ? ((wide ? edge < H * 0.55 : way > 0.6) ? 1 : 0) : wide ? clamp((scrollY / Math.max(1, edge + scrollY) - 0.02) / 0.93) : clamp((way - 0.28) / 0.68);
       let t = e; const line = H * (wide ? 0.5 : 0.66);
       steps.forEach((st, i) => { if (i) t += smooth(line + H * (wide ? 0.38 : 0.22), line - H * 0.05, st.getBoundingClientRect().top); });
-      t = clamp(t, 0, stops.length - 1.001); const i = Math.floor(t), f = still ? Math.round(t - i) : i ? t - i : 0, dusk = smooth(0.02, 0.45, e);
+      t = clamp(t, 0, 5.999); const i = Math.floor(t), f = still ? Math.round(t - i) : i ? t - i : 0, dusk = smooth(0.02, 0.45, e); lay(!wide, i ? mix(0.74, FAR, i > 1 ? 1 : f) : 0.74); pose(e); open(R);
       where.lerpVectors(stops[i][0], stops[i + 1][0], f); look.lerpVectors(stops[i][1], stops[i + 1][1], f);
       // First right up to the corner of the lowest unit, where the driver works. Then a step back, and up along the rack with the screws. Then all the way back, as the stack needs the room.
       cam.near = 0.6; let calm = 0.3;
@@ -366,6 +376,8 @@ const hit = (x, y) => {
   const q = n1box.getBoundingClientRect(); if (rack.e < 1 || x < q.left || x > q.right || y < q.top || y > q.bottom) return -1;
   point.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(point, rack.cam); return ray.intersectObjects(rack.out < 0 ? rack.units.map(u => u.m) : [rack.units[rack.out].m], false)[0]?.object.userData.i ?? -1;
 };
+// A finger is wider than a patch panel is high. If it lands just over or under a piece, it gets the nearest one.
+const touched = (x, y) => { for (const d of rack.out < 0 ? [0, -6, 6, -12, 12, -18, 18] : [0]) { const i = hit(x, y + d); if (i >= 0) return i; } return -1; };
 const take = i => {
   if (i >= 0 && rack.e < 1) { want = i; return drive(700); }   // still coming apart: first go to where it is done
   want = -1; if (i === rack.out) return; rack.out = i; if (i >= 0) { rack.turn.x = rack.turn.y = 0; from = scrollY; }
@@ -381,7 +393,7 @@ addEventListener("pointermove", e => {
   if (!down.turns && down.touch && Math.abs(down.dy) > Math.abs(down.dx)) { down.i = -1; return; }
   down.turns = true; take(down.i); rack.turn.x += dx * 0.009; rack.turn.y = clamp(rack.turn.y + dy * 0.007, -0.9, 0.9); poke();
 }, { passive: true });
-addEventListener("pointerdown", e => { if (e.button || !e.isPrimary || aside(e)) return; const i = e.target.closest?.("#walk") ? hit(e.clientX, e.clientY) : -1; down = { i, x: e.clientX, y: e.clientY, dx: 0, dy: 0, far: 0, touch: e.pointerType !== "mouse" }; if (i >= 0 && !down.touch) e.preventDefault(); });
+addEventListener("pointerdown", e => { if (e.button || !e.isPrimary || aside(e)) return; const i = e.target.closest?.("#walk") ? (e.pointerType === "mouse" ? hit : touched)(e.clientX, e.clientY) : -1; down = { i, x: e.clientX, y: e.clientY, dx: 0, dy: 0, far: 0, touch: e.pointerType !== "mouse" }; if (i >= 0 && !down.touch) e.preventDefault(); });
 addEventListener("pointerup", () => { if (down && down.far < 7) take(down.i === rack.out ? -1 : down.i); down = null; }); addEventListener("pointercancel", () => { down = null; });
 document.addEventListener("pointerleave", () => { on = null; });
 // The same with the keys: two buttons under the words of the rack, and the names in its steps. Up and down go from piece to piece.

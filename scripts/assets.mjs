@@ -23,7 +23,10 @@ const lean = { name: "lean", setup(b) { b.onLoad({ filter: /three[\\/]build[\\/]
     for (const m of UNUSED.mats) for (const end of ["vert", "frag"]) { const name = code.match(new RegExp(`^\\t${m}_${end}: ([\\w$]+),?$`, "m"))?.[1]; need(name, `${m}_${end}`); empty(name); }
     UNUSED.parts.forEach(empty);
     const from = code.indexOf("class WebXRManager extends"), to = code.indexOf("\n}\n", from); need(from > 0 && to > from, "WebXRManager"); return { contents: code.slice(0, from) + VR + code.slice(to + 3), loader: "js" };
-}); } };
+});
+    // The names of the 148 colors of CSS. All colors here are written as numbers, so nobody asks for a name.
+    b.onLoad({ filter: /three[\\/]build[\\/]three\.core\.js$/ }, ({ path: file }) => { const was = readFileSync(file, "utf8"), code = was.replace(/^const _colorKeywords = \{[^}]*\};$/m, "const _colorKeywords = {};"); if (was === code) throw new Error("scripts/assets.mjs: the 3D library has no list of color names any more."); return { contents: code, loader: "js" }; });
+} };
 
 // A page loads ui.js or its own <page>-ui.js, and later the scene file that calls run([...]). All the others are parts of those.
 const scripts = files(SRC).filter(f => f.endsWith(".js") && (/(^|[/-])ui\.js$/.test(posix(f)) || /^run\(\[/m.test(readFileSync(f, "utf8"))) && ships(f));

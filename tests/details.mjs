@@ -73,7 +73,7 @@ export default async browser => {
     await say("help"); await p.click("#menu"); if (await p.locator("#cliout").isVisible()) here("an answer stays on top of the Menu"); await p.fill("#cmd", "ham"); await p.evaluate(() => { document.querySelector("#site .list").scrollTop = 200; }); await p.keyboard.press("Escape"); if (await p.locator("#site").isVisible()) here("Escape doesn't close the Menu"); await p.click("#menu");
     if (await p.evaluate(() => document.querySelector("#site .list").scrollTop || document.getElementById("cmd").value || document.querySelector("#site[data-find]"))) here("the Menu remembers the last time"); await p.keyboard.press("Escape"); await say("help"); await p.keyboard.press("Escape"); if (await p.locator("#cliout").isVisible()) here("Escape doesn't close an answer");
     // The jokes, and less motion.
-    for (const [cmd, line] of [["sudo", "nice try. it's a YubiKey."], ["exit", "there's no exit. there's a back button."], ["boot", "booted. (you asked for less motion, so no show)"]]) { const t = await say(cmd); if (t !== line) here(`${cmd} says "${t}"`); }
+    for (const [cmd, line] of [["sudo", "nice try. it's a YubiKey."], ["exit", "there's no exit. there's a back button."], ["boot", "booted. (less motion, so no show)"]]) { const t = await say(cmd); if (t !== line) here(`${cmd} says "${t}"`); }
     // Numbers that can change keep their width.
     if (await p.evaluate(() => [...document.querySelectorAll(".num,.num :is(b,dd),.row b:not(.word),output,#clock,[data-feed]")].some(e => !/tabular/.test(getComputedStyle(e).fontVariantNumeric)))) here("a number isn't in tabular figures");
     // The tab, and what a shared link shows.
