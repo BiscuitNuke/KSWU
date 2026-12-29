@@ -7,7 +7,11 @@ COPY out /usr/share/nginx/html
 # The live feed (feed/feed.py) runs from this same image as a second service.
 USER root
 # The base image can be weeks old. This brings the security fixes that came out since.
-RUN apk upgrade --no-cache && apk add --no-cache python3 && install -d -o 101 -g 101 /live
+# It holds nginx at one version, and nginx is not in the repositories of Alpine, so nginx has a line of its own. It comes from
+# the stable repository of nginx.org, and apk checks it with the key that the base image already has. The site uses no modules, so they go.
+RUN apk del --no-cache nginx-module-xslt nginx-module-geoip nginx-module-image-filter nginx-module-njs \
+    && apk add --no-cache --upgrade -X "https://nginx.org/packages/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/main" nginx \
+    && apk upgrade --no-cache && apk add --no-cache python3 && install -d -o 101 -g 101 /live
 COPY feed/feed.py /feed/feed.py
 USER 101:101
 EXPOSE 8080
