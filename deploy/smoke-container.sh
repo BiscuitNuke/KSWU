@@ -39,6 +39,13 @@ if [ "$ready" != true ]; then
 fi
 
 request_limits=(--connect-timeout 2 --max-time 5)
+# The image has the site as it was built, and not a page of nginx. A 200 alone does not show that.
+site=$(mktemp -d)
+docker cp "$name:/usr/share/nginx/html/." "$site"
+other=$(diff -rq out "$site" | grep -v ': 50x\.html$' || true)
+if [ -n "$other" ]; then echo "the image does not have the pages that were built: $other" >&2; exit 1; fi
+rm -rf "$site"
+curl "${request_limits[@]}" --fail --silent --show-error "$origin/" | cmp - out/index.html
 for route in / /projects/ /projects/raskal/ /projects/hamlab/ /projects/wannacry/ /contact/ /resume/ /attacks/ /matrix/ /detections/ /activity.json /.well-known/security.txt /humans.txt /pgp.asc /writeups/feed.xml; do
     curl "${request_limits[@]}" --fail --silent --show-error "$origin$route" >/dev/null
 done
