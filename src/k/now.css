@@ -29,7 +29,9 @@
 @media(prefers-reduced-motion:no-preference){#plug svg{transition:transform .11s}.ready :is(.lead-in,#plug,.turn){transition:transform .24s .06s cubic-bezier(.4,0,.2,1)}.ready.held :is(.lead-in,#plug,.turn){transition:none}}
 /* Where the plug is before the script runs. */
 [data-at="0"]{--at:0}[data-at="1"]{--at:1}[data-at="2"]{--at:2}[data-at="3"]{--at:3}[data-at="4"]{--at:4}[data-at="5"]{--at:5}[data-at="6"]{--at:6}[data-at="7"]{--at:7}[data-at="8"]{--at:8}[data-at="9"]{--at:9}[data-at="10"]{--at:10}[data-at="11"]{--at:11}
-#port{margin-top:1.2rem;font-size:clamp(1.0625rem,1rem + .4vw,1.5rem);font-weight:700;color:var(--w);max-width:none;font-variant-numeric:tabular-nums}@media(scripting:enabled){#port{min-height:1.55em}}html:not([data-js]) #port{display:none}
+#port{margin-top:1.2rem;font-size:clamp(1.0625rem,1rem + .4vw,1.5rem);font-weight:700;color:var(--w);max-width:none;font-variant-numeric:tabular-nums}@media(scripting:enabled){#port{min-height:1.55em}}@media(scripting:none){#port{display:none}}
+/* The script fills these lines. Their place is kept from the start, or the page grows under the visitor and Back ends too low. */
+@media(scripting:enabled){.stops i{min-height:1.3em}#plan .tip[hidden]{display:inline!important;visibility:hidden}}
 
 .stops{display:grid;gap:10px;margin-top:1.1rem}.stops li{border:2px solid var(--o)}.stops li>button,.stops li:not(:has(button)){display:grid;grid-template-columns:6rem minmax(0,1fr);gap:0 1rem;align-items:center;padding:.7rem 1rem;text-align:left}
 .stops button{width:100%;height:100%;border:0;background:none;color:var(--w);font:inherit;cursor:pointer}.stops b{grid-row:1/3;white-space:nowrap;font:italic 900 clamp(1.7rem,1.2rem + 1.6vw,3rem)/.95 Display,sans-serif;letter-spacing:-.03em;color:var(--o)}.stops span{font-weight:700;line-height:1.3}.stops i{font-style:normal;line-height:1.3;font-variant-numeric:tabular-nums}
