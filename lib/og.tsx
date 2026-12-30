@@ -6,7 +6,7 @@ import { join } from "node:path";
 export const ogSize = { width: 1200, height: 630 };
 
 export function ogCard(label: string, title: string, line?: string) {
-    const bee = readFileSync(join(process.cwd(), "public/fonts/bee.ttf"));
+    const mark = readFileSync(join(process.cwd(), "lib/fonts/display.ttf"));
     const geist = readFileSync(join(process.cwd(), "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf"));
     const t = title.length > 70 ? title.slice(0, 68) + "…" : title;
     const l = line && line.length > 150 ? line.slice(0, 148) + "…" : line;
@@ -18,10 +18,10 @@ export function ogCard(label: string, title: string, line?: string) {
                 {l && <div style={{ marginTop: 28, fontSize: 30, lineHeight: 1.35, color: "#b9b2a8" }}>{l}</div>}
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-                <div style={{ display: "flex", fontFamily: "Bee", fontSize: 44 }}>KSW<span style={{ color: "#f2850d" }}>.</span>DEV</div>
+                <div style={{ display: "flex", fontFamily: "Mark", fontSize: 44 }}>KSW<span style={{ color: "#f2850d" }}>.</span>DEV</div>
                 <div style={{ display: "flex", fontSize: 24, color: "#8a847b" }}>Kieran Wittstruck · Rochester, NY</div>
             </div>
         </div>,
-        { ...ogSize, fonts: [{ name: "Geist", data: geist, style: "normal" }, { name: "Bee", data: bee, style: "normal" }] },
+        { ...ogSize, fonts: [{ name: "Geist", data: geist, style: "normal" }, { name: "Mark", data: mark, style: "normal" }] },
     );
 }
